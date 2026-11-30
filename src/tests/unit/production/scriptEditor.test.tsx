@@ -15,7 +15,7 @@ const latest: ScriptVersion = {
   content: 'CẢNH 1 - NỘI. CĂN HỘ - ĐÊM',
   note: null,
   createdAt: '2026-11-02T00:00:00.000Z',
-  submittedBy: { id: 'creator-id', fullName: 'Creator Một' },
+  submittedBy: { id: 'manager-id', fullName: 'Manager Một' },
 };
 
 function editor(from: ScriptVersion | null = latest) {
@@ -25,7 +25,7 @@ function editor(from: ScriptVersion | null = latest) {
 }
 
 const content = () => screen.getByLabelText('Nội dung kịch bản');
-const submit = () => screen.getByRole('button', { name: 'Nộp cho Reviewer' });
+const submit = () => screen.getByRole('button', { name: 'Lưu bản kịch bản' });
 
 beforeEach(() => vi.mocked(toast.error).mockClear());
 afterEach(() => vi.unstubAllGlobals());
@@ -37,7 +37,7 @@ describe('ScriptEditor', () => {
     expect(screen.getByText('Soạn bản 3')).toBeInTheDocument();
     expect(content()).toHaveValue(latest.content);
     expect(submit()).toBeDisabled();
-    expect(screen.getByText('Sửa kịch bản theo góp ý trước khi nộp lại.')).toBeInTheDocument();
+    expect(screen.getByText('Sửa kịch bản theo góp ý trước khi lưu lại.')).toBeInTheDocument();
   });
 
   it('sends the revised text with the change note and clears the note afterwards', async () => {
@@ -77,7 +77,7 @@ describe('ScriptEditor', () => {
     await userEvent.type(content(), 'CẢNH 1');
     await userEvent.click(submit());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Kịch bản đang ở trạng thái Đã nộp; hãy chờ duyệt. Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Kịch bản đang ở trạng thái Đã lưu; hãy chờ duyệt. Màn hình đã được tải lại.'));
     expect(onSubmitted).not.toHaveBeenCalled();
     expect(content()).toHaveValue('CẢNH 1');
   });

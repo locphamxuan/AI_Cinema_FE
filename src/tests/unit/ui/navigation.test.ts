@@ -10,8 +10,8 @@ describe('activeNavHref', () => {
   it('prefers the most specific entry, and the one whose query matches', () => {
     expect(activeNavHref(NAVIGATION.admin, '/admin/support/ai/articles')).toBe('/admin/support/ai');
     expect(activeNavHref(NAVIGATION.admin, '/admin/projects/p1')).toBe('/admin/projects');
-    expect(activeNavHref(NAVIGATION.reviewer, '/reviewer/projects', 'filter=approved')).toBe('/reviewer/projects?filter=approved');
-    expect(activeNavHref(NAVIGATION.reviewer, '/reviewer/projects')).toBe('/reviewer/projects');
+    expect(activeNavHref(NAVIGATION.manager, '/manager/projects', 'filter=approved')).toBe('/manager/projects?filter=approved');
+    expect(activeNavHref(NAVIGATION.manager, '/manager/projects')).toBe('/manager/projects');
   });
 
   it('gives Staff its support desk and the read-only lookup as two pages', () => {

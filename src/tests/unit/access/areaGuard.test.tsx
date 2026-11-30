@@ -11,13 +11,12 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 describe('Areas of the web portal', () => {
   it.each([
-    ['creator', ['creator'], 'creator'],
-    ['reviewer', ['reviewer'], 'reviewer'],
+    ['manager', ['manager'], 'manager'],
     ['staff', ['staff'], 'staff'],
-    ['admin', ['reviewer', 'staff', 'admin'], 'admin'],
+    ['admin', ['staff', 'admin'], 'admin'],
     ['user', [], null],
   ] as const)('lets a %s into %j and lands them on %s', (role, allowed, home) => {
-    for (const area of ['creator', 'reviewer', 'staff', 'admin'] as const) {
+    for (const area of ['manager', 'staff', 'admin'] as const) {
       expect(canEnter(area, role)).toBe((allowed as readonly string[]).includes(area));
     }
     expect(homeAreaOf(role)).toBe(home);
@@ -27,7 +26,7 @@ describe('Areas of the web portal', () => {
     for (const role of ['user', 'vip'] as const) {
       expect(homeAreaOf(role)).toBeNull();
     }
-    for (const role of ['creator', 'reviewer', 'staff', 'admin'] as const) {
+    for (const role of ['manager', 'staff', 'admin'] as const) {
       expect(homeAreaOf(role)).not.toBeNull();
     }
   });
@@ -46,17 +45,17 @@ describe('AreaGuard', () => {
   });
 
   it('renders the area for an allowed role', () => {
-    signInAs('admin');
-    render(<AreaGuard area="reviewer">Nội dung kiểm duyệt</AreaGuard>);
-    expect(screen.getByText('Nội dung kiểm duyệt')).toBeInTheDocument();
+    signInAs('manager');
+    render(<AreaGuard area="manager">Nội dung quản lý</AreaGuard>);
+    expect(screen.getByText('Nội dung quản lý')).toBeInTheDocument();
   });
 
-  it('turns a creator away from the admin area and offers their own', () => {
-    signInAs('creator');
+  it('turns a Content Manager away from the admin area and offers their own', () => {
+    signInAs('manager');
     render(<AreaGuard area="admin">Bí mật</AreaGuard>);
     expect(screen.queryByText('Bí mật')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Bạn không có quyền vào trang này' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Đến trang Sản xuất nội dung/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Đến trang Quản lý nội dung/ })).toBeInTheDocument();
   });
 
   it('sends a visitor straight to the sign-in screen, which brings them back to the page they opened', () => {
@@ -68,7 +67,7 @@ describe('AreaGuard', () => {
   });
 
   it('signs a turned-away account out and opens the sign-in screen for another one', () => {
-    signInAs('creator');
+    signInAs('manager');
     render(<AreaGuard area="admin">Bí mật</AreaGuard>);
     fireEvent.click(screen.getByRole('button', { name: /Đăng nhập bằng tài khoản khác/ }));
     expect(router.push).toHaveBeenCalledWith('/login');

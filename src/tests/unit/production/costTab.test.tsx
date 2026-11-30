@@ -13,7 +13,6 @@ vi.mock('@/components/ui/Toast', () => ({ toast: { error: vi.fn(), success: vi.f
 const cost = { budgetVnd: 200_000_000, committedVnd: 150_000_000, remainingVnd: 50_000_000 };
 const project = () => assignedProject({ cost, studioHandoffs: [] } as Partial<ProjectDetail>);
 const ledger = { ...cost, entries: [] };
-const noRequests = { '/projects/m1/cost-requests': { data: [], meta: { totalItems: 0 } } };
 
 beforeEach(() => {
   localStorage.clear();
@@ -21,11 +20,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('CostTab - budget correction (Admin)', () => {
-  beforeEach(() => signInAs('admin'));
+describe('CostTab - budget correction (Content Manager in charge)', () => {
+  beforeEach(() => signInAs('manager'));
 
   it('explains why a correction below what studios hold cannot be sent', async () => {
-    routeFetch({ '/projects/m1/costs': ledger, ...noRequests });
+    routeFetch({ '/projects/m1/costs': ledger });
     render(withProject(project(), <CostTab />));
 
     await userEvent.type(await screen.findByLabelText('Số tiền'), '-60000000');
@@ -35,7 +34,7 @@ describe('CostTab - budget correction (Admin)', () => {
   });
 
   it('asks before writing the correction, then sends it and reloads', async () => {
-    const calls = routeFetch({ '/projects/m1/costs': ledger, ...noRequests });
+    const calls = routeFetch({ '/projects/m1/costs': ledger });
     const reload = vi.fn(async () => undefined);
     render(withProject(project(), <CostTab />, reload));
 
@@ -52,12 +51,12 @@ describe('CostTab - budget correction (Admin)', () => {
     expect(JSON.parse(sent.body as string)).toEqual({ entryType: 'CORRECTION', amountVnd: -20_000_000, reason: 'Studio giảm giá' });
   });
 
-  it('reloads the project when another Admin changed the budget meanwhile (409)', async () => {
+  it('reloads the project when the budget changed meanwhile (409)', async () => {
     const reload = vi.fn(async () => undefined);
-    routeFetch({ '/projects/m1/costs': ledger, ...noRequests });
+    routeFetch({ '/projects/m1/costs': ledger });
     render(withProject(project(), <CostTab />, reload));
     await screen.findByLabelText('Số tiền');
-    routeFetch({ '/projects/m1/costs': ledger, '/projects/m1/costs/entries': failWith(409, 'Set the budget first'), ...noRequests });
+    routeFetch({ '/projects/m1/costs': ledger, '/projects/m1/costs/entries': failWith(409, 'Set the budget first') });
 
     await userEvent.type(screen.getByLabelText('Số tiền'), '10000000');
     await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Thêm cảnh');
@@ -69,16 +68,15 @@ describe('CostTab - budget correction (Admin)', () => {
   });
 });
 
-describe('CostTab - asking for more cost (Reviewer)', () => {
-  beforeEach(() => signInAs('reviewer'));
+describe('CostTab - oversight (Admin)', () => {
+  beforeEach(() => signInAs('admin'));
 
-  it('refuses an amount that is not whole thousands', async () => {
-    routeFetch({ '/projects/m1/costs': ledger, ...noRequests });
-    const reviewing = assignedProject({ cost, studioHandoffs: [], reviewerId: 'reviewer-id' } as Partial<ProjectDetail>);
-    render(withProject(reviewing, <CostTab />));
+  it('shows the Admin the budget without any form to change it', async () => {
+    routeFetch({ '/projects/m1/costs': ledger });
+    render(withProject(project(), <CostTab />));
 
-    await userEvent.type(await screen.findByLabelText('Số tiền xin thêm'), '1500');
-    expect(screen.getByText(/Bội số 1\.000 ₫, từ 1\.000 ₫ đến/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Gửi yêu cầu cho Admin' })).toBeDisabled();
+    expect(await screen.findByText('Tổng ngân sách')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Số tiền')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ghi điều chỉnh' })).toBeNull();
   });
 });

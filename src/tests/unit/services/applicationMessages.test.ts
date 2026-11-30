@@ -41,7 +41,7 @@ describe('application messages', () => {
       'Không tìm thấy mùa phim trong dự án.',
     );
     expect(localizeApiError('Cannot sign a contract that is SENT (expected STUDIO_SIGNED or ADMIN_COUNTERED)', 409, undefined, '/c')).toBe(
-      'Không thể ký hợp đồng đang ở trạng thái Đã gửi Studio (cần Studio đã ký hoặc Admin đề xuất giá mới).',
+      'Không thể ký hợp đồng đang ở trạng thái Đã gửi Studio (cần Studio đã ký hoặc Content Manager đề xuất giá mới).',
     );
   });
 
@@ -66,7 +66,7 @@ describe('application messages', () => {
   it('names what a release still misses (BR-19) instead of a generic refusal', () => {
     expect(
       localizeApiError('The episode cannot be released yet (BR-19)', 409, ['the movie synopsis', 'the movie age rating'], '/episodes/e1/publications'),
-    ).toBe('Chưa thể phát hành tập này. Còn thiếu: tóm tắt phim (Reviewer điền ở tab Tổng quan); độ tuổi phim (Reviewer điền ở tab Tổng quan).');
+    ).toBe('Chưa thể phát hành tập này. Còn thiếu: tóm tắt phim (điền ở tab Tổng quan); độ tuổi phim (điền ở tab Tổng quan).');
     expect(localizeApiError('The episode cannot be released yet (BR-19)', 409, undefined, '/episodes/e1/publications')).toBe(
       APPLICATION_MESSAGES.MSG14.message,
     );

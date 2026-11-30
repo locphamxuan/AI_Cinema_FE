@@ -19,7 +19,7 @@ const account = {
   id: 'u1',
   email: 'creator09@aicinema.com',
   fullName: 'Lê Minh Châu',
-  role: 'CONTENT_CREATOR',
+  role: 'CONTENT_MANAGER',
   isActive: true,
   createdAt: '2026-10-01T00:00:00.000Z',
 };
@@ -90,7 +90,7 @@ describe('AccountsPanel', () => {
     expect(JSON.parse((post![1] as RequestInit).body as string)).toEqual({
       fullName: 'Phạm Thu',
       email: 'thu@aicinema.com',
-      role: 'CONTENT_CREATOR',
+      role: 'CONTENT_MANAGER',
       password: 'Thu@2026',
     });
   });

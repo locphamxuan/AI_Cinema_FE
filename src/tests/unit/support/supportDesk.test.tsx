@@ -178,11 +178,12 @@ describe('Support notifications', () => {
     expect(notificationHref('/admin/support/conversations/c1', 'admin')).toBe('/admin/support?case=c1');
   });
 
-  it('gives Staff a support tab and uses the backend codes for change requests', () => {
-    expect(notificationTabsFor('staff').flatMap(typesOf)).toEqual(['SUPPORT_CASE_ESCALATED', 'SUPPORT_CASE_ASSIGNED', 'SUPPORT_MEMBER_REPLIED']);
-    const admin = notificationTabsFor('admin').flatMap(typesOf);
-    expect(admin).toEqual(expect.arrayContaining(['CHANGE_REQUESTED', 'STUDIO_SELECTED', 'EPISODE_RELEASE_FAILED', 'SUPPORT_CASE_ESCALATED']));
-    expect(admin).not.toContain('PROJECT_CHANGE_REQUESTED');
-    expect(notificationTabsFor('creator').flatMap(typesOf)).toEqual(expect.arrayContaining(['STUDIO_SELECTED', 'CHANGE_RESOLVED']));
+  it('gives Staff and the Admin a support tab, and support stays out of the Content Manager inbox', () => {
+    const support = ['SUPPORT_CASE_ESCALATED', 'SUPPORT_CASE_ASSIGNED', 'SUPPORT_MEMBER_REPLIED'];
+    expect(notificationTabsFor('staff').flatMap(typesOf)).toEqual(support);
+    expect(notificationTabsFor('admin').flatMap(typesOf)).toEqual(expect.arrayContaining([...support, 'PROJECT_CANCELLED']));
+    const manager = notificationTabsFor('manager').flatMap(typesOf);
+    expect(manager).toEqual(expect.arrayContaining(['STUDIO_SELECTED', 'EPISODE_RELEASE_FAILED']));
+    for (const type of support) expect(manager).not.toContain(type);
   });
 });

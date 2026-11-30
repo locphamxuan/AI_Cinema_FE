@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const project = (revision: { episodeCount: number; bySeason: { seasonNumber: number; episodeNumbers: number[] }[] }) =>
-  assignedProject({ seasons: [], genres: [], ideaFiles: [], studioHandoffs: [], creatorAssignments: [], revision });
+  assignedProject({ seasons: [], genres: [], ideaFiles: [], studioHandoffs: [], revision });
 
 afterEach(() => vi.unstubAllGlobals());
 

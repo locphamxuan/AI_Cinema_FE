@@ -23,7 +23,7 @@ describe('RolePermissionsPanel', () => {
     );
     api.listRoles.mockReturnValue(
       ok(
-        ['MEMBER', 'CONTENT_CREATOR', 'CONTENT_REVIEWER', 'STAFF', 'ADMIN'].map((role) => ({
+        ['MEMBER', 'CONTENT_MANAGER', 'CONTENT_MANAGER', 'STAFF', 'ADMIN'].map((role) => ({
           role,
           permissions: role === 'ADMIN' ? ['member:ops.read', 'role:manage'] : [],
           lockedPermissions: role === 'ADMIN' ? ['role:manage'] : [],

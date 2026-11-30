@@ -16,10 +16,10 @@ const round = (status: string, overrides: Record<string, unknown> = {}) => ({
 });
 
 const row = (overrides: Partial<ProjectPipeline> = {}) =>
-  ({ id: 'm1', title: 'Mưa Sài Gòn', status: 'ASSIGNED', script: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
+  ({ id: 'm1', title: 'Mưa Sài Gòn', status: 'DRAFT', script: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
 
 describe('contractsToSignOf', () => {
-  it('lists the first contract of an ASSIGNED project once the studio signed it', () => {
+  it('lists the first contract of a DRAFT project once the studio signed it', () => {
     const first = row({ script: { status: 'FINAL', currentVersion: 1, latestVersionAt: null }, contract: round('STUDIO_SIGNED') as never });
     expect(contractsToSignOf([first])).toEqual([{ contract: first.contract, project: first }]);
   });

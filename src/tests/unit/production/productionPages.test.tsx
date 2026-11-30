@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { ProjectDetailPage } from '@/features/production/components/project/ProjectDetailPage';
 import { signInAs } from '@/tests/support/signIn';
+import { PERMISSION } from '@/lib/permissions';
 import { useAppStore } from '@/store/useAppStore';
 import type { ProjectDetail } from '@/types/production';
 import { fakeResponse } from '@/tests/support/fakeResponse';
 
-const nav = vi.hoisted(() => ({ pathname: '/reviewer/projects', params: {} as Record<string, string>, search: '' }));
+const nav = vi.hoisted(() => ({ pathname: '/manager/projects', params: {} as Record<string, string>, search: '' }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -27,12 +27,10 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
     defaultLanguage: 'vi',
     ageRating: null,
     releaseYear: null,
-    status: 'ASSIGNED',
+    status: 'DRAFT',
     posterUrl: null,
-    reviewerId: 'reviewer-id',
-    creatorId: 'creator-id',
-    reviewer: person('reviewer-id', 'Reviewer Một'),
-    creator: person('creator-id', 'Creator Một'),
+    managerId: 'manager-id',
+    manager: person('manager-id', 'Manager Một'),
     studio: null,
     cancelReason: null,
     handedOffAt: null,
@@ -54,8 +52,6 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
             id: 'e1',
             movieId: 'm1',
             seasonId: 's1',
-            assignedCreatorId: null,
-            assignedCreator: null,
             episodeNumber: 1,
             title: 'Cơn mưa đầu',
             synopsis: null,
@@ -80,9 +76,7 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
     ],
     ideaFiles: [],
     studioHandoffs: [],
-    creatorAssignments: [],
     cost: { budgetVnd: 100_000_000, committedVnd: 0, remainingVnd: 100_000_000 },
-    openChangeRequests: 0,
     revision: { episodeCount: 0, bySeason: [] },
     ...overrides,
   };
@@ -111,12 +105,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ProjectDetailPage', () => {
-  it('hides Studio and Cost from the Creator but lists the contract rounds (W47)', async () => {
-    nav.pathname = '/creator/projects/m1';
+  const open = (search = '') => {
+    nav.pathname = '/manager/projects/m1';
     nav.params = { projectId: 'm1' };
-    nav.search = 'tab=studio';
-    signInAs('creator');
-    useAppStore.setState((s) => ({ user: { ...s.user!, id: 'creator-id' } }));
+    nav.search = search;
+  };
+
+  it('hides Studio and Cost from an account that may neither manage nor oversee, but lists the contract rounds (W47)', async () => {
+    open('tab=studio');
+    signInAs('manager', [PERMISSION.SCRIPT_WRITE]);
     routeFetch({ '/projects/m1': project(), '/projects/m1/idea-files': [], '/projects/m1/notes': [] });
     render(<ProjectDetailPage />);
 
@@ -127,11 +124,9 @@ describe('ProjectDetailPage', () => {
     expect(screen.getByRole('tab', { name: 'Tổng quan & Ý tưởng' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('shows Studio, Cost and the read-only Contract tab to the Reviewer', async () => {
-    nav.pathname = '/reviewer/projects/m1';
-    nav.params = { projectId: 'm1' };
-    nav.search = 'tab=studio';
-    signInAs('reviewer');
+  it('shows Studio, Cost and the Contract tab to the Content Manager in charge', async () => {
+    open('tab=studio');
+    signInAs('manager');
     routeFetch({ '/projects/m1': project(), '/projects/m1/handoffs': [] });
     render(<ProjectDetailPage />);
 
@@ -145,79 +140,61 @@ describe('ProjectDetailPage', () => {
     expect(tiers).toHaveTextContent('Phần 1 (trọn bộ)');
   });
 
-  it('shows the season window, price and, per episode, Creator, prices and expected release date', async () => {
-    nav.pathname = '/reviewer/projects/m1';
-    nav.params = { projectId: 'm1' };
-    nav.search = 'tab=episodes';
-    signInAs('reviewer');
-    useAppStore.setState((s) => ({ user: { ...s.user!, id: 'reviewer-id' } }));
-    routeFetch({ '/projects/m1': project(), '/projects/m1/creators': [] });
+  it('shows the season window and, per episode, prices and expected release date, with no Creator column', async () => {
+    open('tab=episodes');
+    signInAs('manager');
+    routeFetch({ '/projects/m1': project() });
     render(<ProjectDetailPage />);
 
     const season = await screen.findByRole('region', { name: 'Phần 1 (trọn bộ)' });
     expect(season).toHaveTextContent('01/01/2027 → 31/03/2027');
     expect(season).not.toHaveTextContent('Token');
-    expect(within(season).getByRole('columnheader', { name: 'Creator phụ trách' })).toBeInTheDocument();
+    expect(within(season).queryByRole('columnheader', { name: 'Creator phụ trách' })).not.toBeInTheDocument();
     expect(within(season).getByRole('columnheader', { name: 'Giá Coin' })).toBeInTheDocument();
     expect(within(season).getByRole('columnheader', { name: 'Ngày dự kiến phát hành' })).toBeInTheDocument();
     expect(within(season).queryByRole('columnheader', { name: 'Thời hạn' })).not.toBeInTheDocument();
     expect(within(season).getByText('15/01/2027')).toBeInTheDocument();
   });
 
-  it('lets the Admin reassign the Creator and decide requests, cancel before publish, but not edit directly (BR-55)', async () => {
-    nav.pathname = '/reviewer/projects/m1';
-    nav.params = { projectId: 'm1' };
-    nav.search = '';
+  it('lets the Admin reassign the Content Manager and cancel before publish, but not edit directly (BR-55)', async () => {
+    open();
     signInAs('admin');
-    routeFetch({ '/projects/m1': project(), '/projects/m1/change-requests': [] });
+    routeFetch({ '/projects/m1': project() });
     render(<ProjectDetailPage />);
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.getAllByText('Manager Một').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Đổi Creator/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Đổi Content Manager' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
 
     expect(screen.getByRole('tab', { name: 'Studio' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Chi phí sản xuất' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('tab', { name: /Đề xuất chỉnh sửa/ }));
-    expect(await screen.findByText('Chưa có đề xuất nào.')).toBeInTheDocument();
-    // The Admin decides requests; the form to send one is for the Reviewer and the Creators.
-    expect(screen.queryByRole('button', { name: /Gửi đề xuất/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Đề xuất/ })).not.toBeInTheDocument();
   });
 
-  it('lets the Reviewer in charge and a Creator of the team send the Admin a request', async () => {
-    nav.pathname = '/reviewer/projects/m1';
-    nav.params = { projectId: 'm1' };
-    nav.search = 'tab=changes';
-    signInAs('reviewer');
-    useAppStore.setState((s) => ({ user: { ...s.user!, id: 'reviewer-id' } }));
-    routeFetch({ '/projects/m1': project(), '/projects/m1/change-requests': [] });
-    const { unmount } = render(<ProjectDetailPage />);
-    expect(await screen.findByRole('button', { name: /Gửi đề xuất/ })).toBeDisabled();
-    unmount();
-
-    nav.pathname = '/creator/projects/m1';
-    signInAs('creator');
-    useAppStore.setState((s) => ({ user: { ...s.user!, id: 'second-id' } }));
-    routeFetch({
-      '/projects/m1': project({ creatorAssignments: [{ creatorId: 'second-id' } as never] }),
-      '/projects/m1/change-requests': [],
-    });
-    render(<ProjectDetailPage />);
-    expect(await screen.findByRole('button', { name: /Gửi đề xuất/ })).toBeInTheDocument();
-  });
-
-  it('prevents the Reviewer in charge from cancelling, leaving cancel to the Admin', async () => {
-    nav.pathname = '/reviewer/projects/m1';
-    nav.params = { projectId: 'm1' };
-    nav.search = '';
-    signInAs('reviewer');
-    useAppStore.setState((s) => ({ user: { ...s.user!, id: 'reviewer-id' } }));
+  it('lets the Content Manager in charge edit and cancel the project, but not hand it to another manager', async () => {
+    open();
+    signInAs('manager');
     routeFetch({ '/projects/m1': project() });
     render(<ProjectDetailPage />);
 
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.getByRole('button', { name: 'Sửa' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
+  });
+
+  it('gives a Content Manager who does not own the project no action on it', async () => {
+    open();
+    signInAs('manager');
+    routeFetch({ '/projects/m1': project({ managerId: 'other-manager' }) });
+    render(<ProjectDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Đổi Creator/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
   });
 });

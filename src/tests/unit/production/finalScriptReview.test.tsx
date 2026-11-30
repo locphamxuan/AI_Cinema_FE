@@ -16,7 +16,7 @@ const scriptIn = (status: ProjectScript['status'] = 'REVIEWER_APPROVED'): Projec
   status,
   currentVersion: 1,
   finalizedAt: null,
-  versions: [{ id: 'v1', version: 1, content: 'CẢNH 1', note: null, createdAt: '2026-11-01T00:00:00.000Z', submittedBy: { id: 'c', fullName: 'Creator Một' } }],
+  versions: [{ id: 'v1', version: 1, content: 'CẢNH 1', note: null, createdAt: '2026-11-01T00:00:00.000Z', submittedBy: { id: 'manager-id', fullName: 'Manager Một' } }],
   reviews: [],
 });
 
@@ -30,7 +30,7 @@ const bodyOf = (calls: ReturnType<typeof routeFetch>) =>
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(toast.error).mockClear();
-  signInAs('admin');
+  signInAs('manager');
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,7 +45,7 @@ describe('FinalScriptReview', () => {
     await waitFor(() => expect(calls.filter((c) => c.path === `/studios/${STUDIO.id}/accounts`).length).toBeGreaterThan(1));
   });
 
-  it('sends the script back to the Creator with the reason of the Admin', async () => {
+  it('sends the script back for changes with the reason of the Content Manager', async () => {
     const calls = routeFetch({ ...LOGINS, '/projects/m1/script/final-review': scriptIn('REVISION_REQUESTED') });
     const onDecided = vi.fn();
     render(withProject(assignedProject(), <FinalScriptReview onDecided={onDecided} />));
@@ -90,10 +90,10 @@ describe('FinalScriptReview', () => {
     expect(screen.getByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).toBeDisabled();
   });
 
-  it('cannot approve before the Reviewer planned any episode', () => {
+  it('cannot approve before any episode was planned', () => {
     routeFetch({ ...LOGINS });
     render(withProject(assignedProject({ seasons: [] }), <FinalScriptReview onDecided={vi.fn()} />));
-    expect(screen.getByRole('status')).toHaveTextContent('Reviewer chưa tạo tập nào cho dự án');
+    expect(screen.getByRole('status')).toHaveTextContent('Dự án chưa có tập nào');
   });
 
   it('needs a studio picked when the project has none', async () => {
@@ -114,27 +114,30 @@ describe('FinalScriptReview', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Đồng ý Kịch bản bản cuối' }));
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Kịch bản đang ở trạng thái Đã nộp (cần Reviewer đã duyệt). Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Kịch bản đang ở trạng thái Đã lưu (cần Đã kiểm tra). Màn hình đã được tải lại.'));
     expect(onDecided).not.toHaveBeenCalled();
   });
 });
 
 describe('ScriptTab gating of the Final Script decision', () => {
-  it('is offered to the Admin once the Reviewer approved the script', async () => {
+  it('is offered to the Content Manager in charge once the script was checked', async () => {
     routeFetch({ ...LOGINS, '/projects/m1/script': scriptIn() });
     render(withProject(assignedProject(), <ScriptTab />));
     expect(await screen.findByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).toBeInTheDocument();
   });
 
-  it('is not offered to the Reviewer in charge', async () => {
-    signInAs('reviewer');
-    routeFetch({ ...LOGINS, '/projects/m1/script': scriptIn() });
-    render(withProject(assignedProject({ reviewerId: 'reviewer-id' }), <ScriptTab />));
-    expect(await screen.findByText('CẢNH 1')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).not.toBeInTheDocument();
+  it('is not offered to the overseeing Admin, nor to a Content Manager who does not own the project', async () => {
+    for (const project of [assignedProject(), assignedProject({ managerId: 'other-manager' })]) {
+      signInAs(project.managerId === 'manager-id' ? 'admin' : 'manager');
+      routeFetch({ ...LOGINS, '/projects/m1/script': scriptIn() });
+      const { unmount } = render(withProject(project, <ScriptTab />));
+      expect(await screen.findByText('CẢNH 1')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).not.toBeInTheDocument();
+      unmount();
+    }
   });
 
-  it('is not offered on a script still waiting for the Reviewer', async () => {
+  it('is not offered on a script still waiting to be checked', async () => {
     routeFetch({ ...LOGINS, '/projects/m1/script': scriptIn('SUBMITTED') });
     render(withProject(assignedProject(), <ScriptTab />));
     expect(await screen.findByText('CẢNH 1')).toBeInTheDocument();
