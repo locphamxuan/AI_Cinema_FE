@@ -46,6 +46,7 @@ function HandoffFields(props: {
         </div>
         <FormField label="Số điện thoại (không bắt buộc)">
           <input value={props.studioPhone} onChange={(e) => props.onChange({ studioPhone: e.target.value })} maxLength={30} className={fieldInputClass} aria-label="Số điện thoại Studio" />
+          {!phoneValid(props.studioPhone) && <span className="block mt-1 text-[11px] text-rose-600">Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -</span>}
         </FormField>
       </fieldset>
       <FormField label="Phạm vi giao việc">
@@ -61,6 +62,10 @@ function HandoffFields(props: {
     </>
   );
 }
+
+/** StudioChoiceDto.studioPhone: optional, else 6–30 digits, spaces and + ( ) . - */
+const STUDIO_PHONE = /^[0-9+().\s-]{6,30}$/;
+const phoneValid = (phone: string) => !phone.trim() || STUDIO_PHONE.test(phone.trim());
 
 const EMPTY: HandoffForm = { studioName: '', studioEmail: '', studioPhone: '', seasonId: '', fee: '' };
 
@@ -90,7 +95,8 @@ function typedStudio(form: HandoffForm) {
   return email ? { studioEmail: email, studioName: form.studioName.trim(), studioPhone: form.studioPhone.trim() } : {};
 }
 
-const studioTyped = (form: HandoffForm) => form.studioEmail.trim() !== '' && form.studioName.trim().length >= 2;
+const studioTyped = (form: HandoffForm) =>
+  form.studioEmail.trim() !== '' && form.studioName.trim().length >= 2 && phoneValid(form.studioPhone);
 
 
 export function ChangeStudioModal({ onClose }: { onClose: () => void }) {

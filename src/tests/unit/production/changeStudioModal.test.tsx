@@ -128,4 +128,17 @@ describe('ChangeStudioModal', () => {
     expect(reload).toHaveBeenCalled();
     expect(screen.getByLabelText('Email Studio')).toHaveValue('moi@studio.vn');
   });
+
+  it('blocks a phone number the API would refuse', async () => {
+    routeFetch({});
+    render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
+
+    await fill();
+    await userEvent.type(screen.getByLabelText('Số điện thoại Studio'), '12ab');
+    expect(screen.getByText('Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -')).toBeInTheDocument();
+    expect(submitButton()).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Số điện thoại Studio'));
+    await userEvent.type(screen.getByLabelText('Số điện thoại Studio'), '028 3888 0000');
+    expect(submitButton()).toBeEnabled();
+  });
 });
