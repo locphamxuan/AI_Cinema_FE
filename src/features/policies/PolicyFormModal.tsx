@@ -10,7 +10,7 @@ import type { Policy, PolicyType } from '@/types/policy';
 import { POLICY_TYPE_KEYS, POLICY_TYPES } from './policyLabels';
 
 /** Same limit as the BE `CreatePolicyDto.content`. */
-export const CONTENT_MAX = 20000;
+const CONTENT_MAX = 20000;
 
 /** ISO instant → the `YYYY-MM-DDTHH:mm` local value a datetime-local input shows. */
 export function toLocalInput(iso: string | null | undefined): string {

@@ -35,7 +35,7 @@ const amount = (n: number) => (n === 0 ? '0' : signed(n));
 type Watched = { positionSeconds: number; durationSeconds: number | null; completed: boolean; lastWatchedAt: string; episode: { episodeNumber: number; movie: { title: string } } };
 
 /** "Đang xem 12:34 / 45:00": where the member stopped, out of the episode length when known. */
-export function watchedAt(w: Pick<Watched, 'positionSeconds' | 'durationSeconds' | 'completed'>): string {
+function watchedAt(w: Pick<Watched, 'positionSeconds' | 'durationSeconds' | 'completed'>): string {
   if (w.completed) return 'Đã xem hết';
   return w.durationSeconds ? `Dừng ở ${formatDuration(w.positionSeconds)} / ${formatDuration(w.durationSeconds)}` : `Dừng ở ${formatDuration(w.positionSeconds)}`;
 }

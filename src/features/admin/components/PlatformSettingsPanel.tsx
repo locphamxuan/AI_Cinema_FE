@@ -47,7 +47,7 @@ const STREAMING_FIELDS: SettingField[] = [
 const ALL_FIELDS = [...COIN_FIELDS, ...PRODUCTION_FIELDS, ...STREAMING_FIELDS];
 
 /** Why a typed setting would be refused, or null; an emptied box never goes out as 0. */
-export function settingProblem(raw: string, { min, max }: Pick<SettingField, 'min' | 'max'>): string | null {
+function settingProblem(raw: string, { min, max }: Pick<SettingField, 'min' | 'max'>): string | null {
   const n = Number(raw);
   if (raw.trim() === '' || !Number.isInteger(n) || n < min || (max !== undefined && n > max)) {
     return max === undefined ? `Nhập số nguyên từ ${formatNumber(min)} trở lên.` : `Nhập số nguyên từ ${formatNumber(min)} đến ${formatNumber(max)}.`;

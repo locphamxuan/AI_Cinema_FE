@@ -10,7 +10,6 @@ import {
   FolderKanban,
   Gift,
   Headset,
-  Inbox,
   LayoutDashboard,
   MonitorPlay,
   ScrollText,
@@ -46,7 +45,6 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       items: [
         { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
         { href: '/admin/projects', label: 'Dự án phim', icon: FolderKanban },
-        { href: '/admin/requests', label: 'Duyệt yêu cầu', icon: Inbox },
         { href: '/admin/studios', label: 'Studio đối tác', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
         { href: '/admin/movies', label: 'Quản lý phim', icon: MonitorPlay },
         { href: '/admin/genres', label: 'Thể loại', icon: Tags, permission: PERMISSION.GENRE_MANAGE },

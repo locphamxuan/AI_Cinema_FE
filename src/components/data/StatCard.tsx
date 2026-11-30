@@ -15,7 +15,7 @@ const NOTE_TONE = {
 const ACCENTS = ['var(--viz-1)', 'var(--viz-2)', 'var(--viz-3)', 'var(--viz-4)', 'var(--viz-5)'] as const;
 export type StatAccent = 0 | 1 | 2 | 3 | 4;
 
-export function accentOf(label: string): StatAccent {
+function accentOf(label: string): StatAccent {
   let hash = 0;
   for (const ch of label) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return (hash % ACCENTS.length) as StatAccent;

@@ -20,7 +20,7 @@ const FILTERS: { key: AnswerFilter; label: string }[] = [
 ];
 
 /** A weak answer becomes the start of an article: the question as title, the note as what to write. */
-export function draftFrom(answer: AiAnswerLog): ArticleDraft {
+function draftFrom(answer: AiAnswerLog): ArticleDraft {
   const question = answer.question?.trim() || 'Câu hỏi của Member';
   return {
     title: question.slice(0, 200),

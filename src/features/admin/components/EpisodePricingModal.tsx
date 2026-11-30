@@ -10,7 +10,7 @@ import { formatNumber } from '@/lib/format';
 import { productionService } from '@/services/productionService';
 
 /** The highest Coin price the API takes for one episode (SetCoinPriceRequestDto). */
-export const MAX_EPISODE_COIN_PRICE = 1_000_000;
+const MAX_EPISODE_COIN_PRICE = 1_000_000;
 
 export interface EpisodePricingTarget {
   id: string;

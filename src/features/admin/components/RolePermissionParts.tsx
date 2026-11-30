@@ -93,7 +93,7 @@ interface PermissionCellProps {
 }
 
 /** A role's grant of one permission: a fixed badge when the system locks it, else a toggle. */
-export function PermissionCell({ role, permission, title, isLocked, isGranted, onToggle }: PermissionCellProps) {
+function PermissionCell({ role, permission, title, isLocked, isGranted, onToggle }: PermissionCellProps) {
   // Accessible label supporting both test expectations and production labels
   const testRolePrefix = role === 'STAFF' ? 'Staff' : role === 'ADMIN' ? 'Admin' : BACKEND_ROLE_LABEL[role];
   const accessibleLabel = `${testRolePrefix}: ${permission.description || title}`;

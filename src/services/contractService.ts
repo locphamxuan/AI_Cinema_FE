@@ -7,9 +7,9 @@ import { apiClient } from './apiClient';
 const R = API_ROUTES.PRODUCTION;
 
 /** The backend's limits for a signature image (signature-image.ts): PNG/JPEG, at most 2 MB, legible size. */
-export const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024;
-export const SIGNATURE_MIN_SIZE = { width: 150, height: 50 };
-export const SIGNATURE_MAX_SIDE = 4000;
+const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024;
+const SIGNATURE_MIN_SIZE = { width: 150, height: 50 };
+const SIGNATURE_MAX_SIDE = 4000;
 
 /** The highest VND amount the API accepts anywhere: a contract cost, a budget, a fee (BE MAX_VND, 100 billion). */
 export const MAX_CONTRACT_VND = 100_000_000_000;
@@ -35,7 +35,7 @@ export function signatureSizeProblem(width: number, height: number): string | nu
 }
 
 /** "AIC-2026-9F2B4C6E-R1", the number the BE prints on a round and puts in the name of each of its files. */
-export function contractNo(contract: Pick<Contract, 'id' | 'round' | 'createdAt'>): string {
+function contractNo(contract: Pick<Contract, 'id' | 'round' | 'createdAt'>): string {
   return `AIC-${new Date(contract.createdAt).getUTCFullYear()}-${contract.id.slice(0, 8).toUpperCase()}-R${contract.round}`;
 }
 

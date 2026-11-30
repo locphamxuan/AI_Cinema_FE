@@ -185,7 +185,7 @@ describe('StudiosPage (BR-59)', () => {
 describe('AppShell header', () => {
   it.each([
     ['manager', '/manager/projects', 'Quản lý nội dung'],
-    ['admin', '/admin/accounts', 'Quản trị'],
+    ['admin', '/admin/permissions', 'Quản trị'],
     ['staff', '/staff', 'Vận hành'],
   ] as const)('shows the area label without the removed role pill for %s', (role, pathname, areaLabel) => {
     const area = role;
@@ -199,7 +199,7 @@ describe('AppShell header', () => {
   });
 
   it('keeps only the profile of the current area and sign out in the account menu', async () => {
-    nav.pathname = '/admin/accounts';
+    nav.pathname = '/admin/permissions';
     signInAs('admin');
     routeFetch({});
     render(<AppShell area="admin"><div /></AppShell>);
