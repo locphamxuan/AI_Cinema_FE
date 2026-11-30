@@ -11,7 +11,6 @@ import { filmReportService } from '@/services/filmReportService';
 import { useCan } from '@/hooks/useCan';
 import { PERMISSION } from '@/lib/permissions';
 import type { FilmFigures } from '@/types/film-report';
-import { EpisodeAdSlotsModal } from './EpisodeAdSlotsModal';
 import { EpisodePricingModal, type EpisodePricingTarget } from './EpisodePricingModal';
 import { Pager, pageOf } from '@/components/data/Pager';
 
@@ -27,7 +26,6 @@ export function AdminMoviesPanel() {
   const genreId = chosen ?? genres.data?.[0]?.id ?? null;
   const films = useResource(genreId ? `admin:films:${genreId}` : null, () => filmReportService.movies(genreId!));
   const [open, setOpen] = useState<string | null>(null);
-  const [adsOf, setAdsOf] = useState<{ id: string; label: string } | null>(null);
   const [pricingOf, setPricingOf] = useState<EpisodePricingTarget | null>(null);
   const can = useCan();
   const rows = films.data ?? [];
@@ -91,7 +89,6 @@ export function AdminMoviesPanel() {
                       film={film}
                       expanded={open === film.id}
                       onToggle={() => setOpen(open === film.id ? null : film.id)}
-                      onAds={can(PERMISSION.AD_MANAGE) ? setAdsOf : undefined}
                       onPricing={can(PERMISSION.EPISODE_PRICE) ? setPricingOf : undefined}
                     />
                   ))}
@@ -102,7 +99,6 @@ export function AdminMoviesPanel() {
           )}
         </Panel>
       )}
-      {adsOf && <EpisodeAdSlotsModal episode={adsOf} onClose={() => setAdsOf(null)} />}
       {pricingOf && (
         <EpisodePricingModal
           episode={pricingOf}
@@ -120,13 +116,11 @@ interface FilmRowProps {
   film: FilmFigures;
   expanded: boolean;
   onToggle: () => void;
-  /** Present for an account allowed to place the episode's ads (BR-32). */
-  onAds?: (episode: { id: string; label: string }) => void;
   /** Present for an account allowed to set episode Coin price and access flags (Admin). */
   onPricing?: (target: EpisodePricingTarget) => void;
 }
 
-function FilmRow({ film, expanded, onToggle, onAds, onPricing }: FilmRowProps) {
+function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
   const many = film.episodes.length > 1;
   return (
     <Fragment>
@@ -178,7 +172,6 @@ function FilmRow({ film, expanded, onToggle, onAds, onPricing }: FilmRowProps) {
                   <th className="py-1.5 text-right">Lượt xem</th>
                   <th className="py-1.5 text-right">Lượt mua</th>
                   <th className="py-1.5 pr-0 text-right">Coin nhận được</th>
-                  {onAds && <th className="py-1.5 pl-3 text-right">Quảng cáo</th>}
                   {onPricing && <th className="py-1.5 pl-3 text-right">Quyền xem & Giá</th>}
                 </tr>
               </thead>
@@ -193,17 +186,6 @@ function FilmRow({ film, expanded, onToggle, onAds, onPricing }: FilmRowProps) {
                       {formatNumber(e.coinsEarned)}
                       {e.refundedCoins > 0 && <span className="text-rose-500"> (hoàn {formatNumber(e.refundedCoins)})</span>}
                     </td>
-                    {onAds && (
-                      <td className="py-1.5 pl-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onAds({ id: e.id, label: `${film.title} - Tập ${e.episodeNumber}` })}
-                          className="inline-flex items-center gap-1 text-sky-700 hover:text-sky-800 font-semibold cursor-pointer"
-                        >
-                          Đặt vị trí
-                        </button>
-                      </td>
-                    )}
                     {onPricing && (
                       <td className="py-1.5 pl-3 text-right">
                         <button

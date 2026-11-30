@@ -18,7 +18,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     permissions: [PERMISSION.PROJECT_CHANGE_REVIEW, PERMISSION.COST_APPROVE],
   },
   { href: '/admin/movies', label: 'Quản lý phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
-  { href: '/admin/ads', label: 'Quảng cáo', permissions: [PERMISSION.AD_MANAGE] },
   {
     href: '/admin/membership-plans',
     label: 'Gói thành viên & Doanh thu',

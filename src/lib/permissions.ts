@@ -41,8 +41,6 @@ export const PERMISSION = {
   REWARD_RULE_MANAGE: 'reward.rule.manage',
   ANALYTICS_REVENUE_READ: 'analytics.revenue.read',
   ANALYTICS_CHURN_READ: 'analytics.churn.read',
-  // MF-3 - playback & ads
-  AD_MANAGE: 'ad.manage',
   // MF-5 - support desk, AI Chatbox console, finance
   SUPPORT_CASE_READ: 'support:case.read',
   SUPPORT_CASE_MANAGE: 'support:case.manage',
