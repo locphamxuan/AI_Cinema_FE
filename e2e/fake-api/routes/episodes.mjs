@@ -1,7 +1,8 @@
-// One episode from delivery to release (MF-1 steps 5–16): the versions the studio delivered, review, AI label,
-// compliance, the Final Film, Coin price and free flags, releases and take-downs, and the Admin's price alerts.
+// One episode from delivery to release (MF-1 steps 5–16, 2026-11-28): the versions the studio delivered, then the
+// Content Manager in charge reviews, labels, checks compliance, confirms the Final Film, prices it inside the Admin's
+// range, publishes and takes it down. The Admins follow releases and take-downs.
 import { id, notify, now, on, paged, person, refuse, userById } from '../core.mjs';
-import { DELIVERY_PROJECT, adminIds, assertStatus, findEpisode, findProject, projectFor, touch } from '../production.mjs';
+import { DELIVERY_PROJECT, adminIds, assertStatus, episodeFor, findEpisode, findProject, projectFor, studioLoginOf, touch } from '../production.mjs';
 
 const POLICY = { id: 'pol-ai', name: 'Quy định gắn nhãn AI', documentReference: null };
 const REVIEWED = ['APPROVED', 'LABELED', 'COMPLIANCE_PASSED'];
@@ -39,12 +40,12 @@ function sheetOf(db, m) {
   };
 }
 
-/** The version and its episode, for the Reviewer in charge of a project still being delivered. */
+/** The version and its episode, for the Content Manager in charge of a project still being delivered. */
 function forReview(db, user, mediaId) {
   const m = db.media.find((x) => x.id === mediaId);
   if (!m) throw refuse(404, 'Media asset not found');
   const episode = findEpisode(db, m.episodeId);
-  const project = projectFor(db, episode.movieId, user, 'reviewer');
+  const project = projectFor(db, episode.movieId, user, 'manager');
   assertStatus(project.status, DELIVERY_PROJECT, 'review an episode');
   return { m, episode, project };
 }
@@ -53,8 +54,7 @@ function forReview(db, user, mediaId) {
 function requestChanges(db, m, episode, project, reviewerId, comments) {
   m.reviews.push({ id: id(), decision: 'CHANGES_REQUESTED', comments, createdAt: now(), reviewerId });
   Object.assign(episode, { status: 'CHANGES_REQUESTED', finalConfirmedAt: null, finalConfirmedById: null, updatedAt: now() });
-  const studio = db.studios.find((s) => s.id === project.studioId);
-  const login = db.users.find((u) => u.role === 'STUDIO' && u.email === studio?.email);
+  const login = studioLoginOf(db, project.studioId);
   if (login) notify(login.id, `Yêu cầu sửa tập ${episode.episodeNumber} của phim "${project.title}": ${comments}`);
   touch(project);
 }
@@ -83,7 +83,7 @@ on('POST', '/media-assets/:id/reviews', ({ db, user, params, body }) => {
     requestChanges(db, m, episode, project, user.id, body.comments.trim());
   }
   return sheetOf(db, m);
-}, ['CONTENT_REVIEWER']);
+}, ['CONTENT_MANAGER']);
 
 on('POST', '/media-assets/:id/ai-content-labels', ({ db, user, params, body }) => {
   const { m, episode, project } = forReview(db, user, params.id);
@@ -95,7 +95,7 @@ on('POST', '/media-assets/:id/ai-content-labels', ({ db, user, params, body }) =
   episode.status = 'LABELED';
   touch(project);
   return sheetOf(db, m);
-}, ['CONTENT_REVIEWER']);
+}, ['CONTENT_MANAGER']);
 
 on('POST', '/media-assets/:id/compliance-checks', ({ db, user, params, body }) => {
   const { m, episode, project } = forReview(db, user, params.id);
@@ -112,49 +112,45 @@ on('POST', '/media-assets/:id/compliance-checks', ({ db, user, params, body }) =
     touch(project);
   } else requestChanges(db, m, episode, project, user.id, 'Không đạt kiểm tra tuân thủ');
   return sheetOf(db, m);
-}, ['CONTENT_REVIEWER']);
+}, ['CONTENT_MANAGER']);
 
-// ---- Final Film (the Reviewer confirms, the Admin may send it back) ----
+// ---- Final Film (the Content Manager in charge confirms it, or sends a confirmed one back) ----
 on('POST', '/episodes/:id/final-confirmation', ({ db, user, params }) => {
-  const episode = findEpisode(db, params.id);
-  const project = projectFor(db, episode.movieId, user, 'reviewer');
+  const { episode, project } = episodeFor(db, params.id, user, 'manager');
   assertStatus(episode.status, ['COMPLIANCE_PASSED'], 'confirm the Final Film');
   if (episode.finalConfirmedAt) throw refuse(409, 'The Final Film is already confirmed');
   Object.assign(episode, { finalConfirmedAt: now(), finalConfirmedById: user.id, finalRejectionNote: null });
-  for (const admin of adminIds()) notify(admin, `Phim bản cuối tập ${episode.episodeNumber} của "${project.title}" chờ phát hành.`, `/projects/${project.id}/episodes/${episode.id}`);
   touch(project);
   return episode;
-}, ['CONTENT_REVIEWER']);
-on('POST', '/episodes/:id/final-rejection', ({ db, params, body }) => {
-  const episode = findEpisode(db, params.id);
-  const project = findProject(db, episode.movieId);
+}, ['CONTENT_MANAGER']);
+on('POST', '/episodes/:id/final-rejection', ({ db, user, params, body }) => {
+  const { episode, project } = episodeFor(db, params.id, user, 'manager');
   if (!episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
   if (!String(body.reason ?? '').trim()) throw refuse(400, 'Say why the Final Film goes back (reason)');
   Object.assign(episode, { finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: body.reason.trim() });
-  notify(project.reviewerId, `Admin trả lại Phim bản cuối tập ${episode.episodeNumber}: ${body.reason.trim()}`, `/projects/${project.id}/episodes/${episode.id}`);
   touch(project);
   return episode;
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
-// ---- Price, free flags and releases (the Admin) ----
+// ---- Price, free flags and releases (the Content Manager in charge) ----
 on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
-  const episode = findEpisode(db, params.id);
+  const { episode, project } = episodeFor(db, params.id, user, 'manager');
   const price = Number(body.coinPrice);
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) throw refuse(400, 'The Coin price must be a whole number from 0 to 1000000');
-  episode.coinPrice = price;
+  // BR-47: the price must sit inside the range the Admin sets (pricing.service).
   const { episodeCoinPriceMin: rangeMin, episodeCoinPriceMax: rangeMax } = db.settings;
   if (price < rangeMin || price > rangeMax) {
-    db.priceAlerts.unshift({ id: id(), episodeId: episode.id, coinPrice: price, rangeMin, rangeMax, status: 'OPEN', adminNote: null, createdAt: now(), handledAt: null, setById: user.id, handledById: null });
-    for (const admin of adminIds()) notify(admin, `Giá ${price} Coin của tập ${episode.episodeNumber} nằm ngoài khoảng ${rangeMin}–${rangeMax}.`, '/admin/price-alerts');
+    throw refuse(400, `The price must be between ${rangeMin} and ${rangeMax} Coins`, { reason: 'PRICE_OUT_OF_RANGE', rangeMin, rangeMax });
   }
-  touch(findProject(db, episode.movieId));
-  return episode;
-}, ['ADMIN']);
-on('PATCH', '/episodes/:id/access-flags', ({ db, params, body }) => {
-  const episode = findEpisode(db, params.id);
+  episode.coinPrice = price;
+  touch(project);
+  return { episodeId: episode.id, coinPrice: price, inRange: true, rangeMin, rangeMax, alert: null };
+}, ['CONTENT_MANAGER']);
+on('PATCH', '/episodes/:id/access-flags', ({ db, user, params, body }) => {
+  const { episode } = episodeFor(db, params.id, user, 'manager');
   Object.assign(episode, { isFreeForGuest: !!body.isFreeForGuest, isFreeForMember: !!(body.isFreeForGuest || body.isFreeForMember) });
   return episode;
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 const publicationView = (p) => ({ ...p, publishedBy: person(userById(p.publishedById)), unpublishedBy: person(p.unpublishedById ? userById(p.unpublishedById) : null) });
 on('GET', '/episodes/:id/publications', ({ db, user, params }) => {
@@ -163,8 +159,7 @@ on('GET', '/episodes/:id/publications', ({ db, user, params }) => {
   return db.publications.filter((p) => p.episodeId === episode.id).reverse().map(publicationView);
 });
 on('POST', '/episodes/:id/publications', ({ db, user, params, body }) => {
-  const episode = findEpisode(db, params.id);
-  const project = findProject(db, episode.movieId);
+  const { episode, project } = episodeFor(db, params.id, user, 'manager');
   assertStatus(episode.status, RELEASABLE, 'publish an episode');
   if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
   if (episode.coinPrice === null) throw refuse(409, 'Set the Coin price of the episode first');
@@ -175,16 +170,18 @@ on('POST', '/episodes/:id/publications', ({ db, user, params, body }) => {
   };
   db.publications.push(publication);
   Object.assign(episode, { status: scheduledAt ? 'SCHEDULED' : 'PUBLISHED', revisionStartedAt: null });
+  if (!scheduledAt) {
+    for (const admin of adminIds()) notify(admin, `Tập ${episode.episodeNumber} của phim "${project.title}" đã phát hành.`, `/projects/${project.id}/episodes/${episode.id}`, 'EPISODE_PUBLISHED');
+  }
   touch(project);
   return publicationView(publication);
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 on('POST', '/publications/:id/unpublish', ({ db, user, params, body }) => {
   const publication = db.publications.find((p) => p.id === params.id);
   if (!publication) throw refuse(404, 'Publication not found');
   if (publication.unpublishedAt) throw refuse(409, 'This release was already taken down');
-  const episode = findEpisode(db, publication.episodeId);
-  const project = findProject(db, episode.movieId);
+  const { episode, project } = episodeFor(db, publication.episodeId, user, 'manager');
   const live = publication.publishedAt !== null;
   assertStatus(episode.status, [live ? 'PUBLISHED' : 'SCHEDULED'], 'unpublish an episode');
   if (live && !body.mode) throw refuse(400, 'Say whether the episode is taken down to be fixed (REVISION) or for good (REMOVAL)');
@@ -195,7 +192,6 @@ on('POST', '/publications/:id/unpublish', ({ db, user, params, body }) => {
     requestChanges(db, m, episode, project, user.id, `Taken down to be fixed: ${note}`);
     episode.revisionStartedAt = now();
     if (project.status === 'COMPLETED') project.status = 'UNDER_REVISION';
-    notify(project.reviewerId, `Tập ${episode.episodeNumber} của "${project.title}" bị gỡ để sửa: ${note}`, `/projects/${project.id}/episodes/${episode.id}`);
   } else {
     episode.status = live ? 'UNPUBLISHED' : 'COMPLIANCE_PASSED';
     // BR-52: an episode taken down for good pays back everyone who bought it.
@@ -210,9 +206,12 @@ on('POST', '/publications/:id/unpublish', ({ db, user, params, body }) => {
       }
     }
   }
+  if (live) {
+    for (const admin of adminIds()) notify(admin, `Tập ${episode.episodeNumber} của phim "${project.title}" đã bị gỡ.`, `/projects/${project.id}/episodes/${episode.id}`, 'EPISODE_UNPUBLISHED');
+  }
   touch(project);
   return publicationView(publication);
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 on('GET', '/admin/coin-transactions', ({ db, query }) => {
   const type = query.get('entryType');
@@ -227,36 +226,6 @@ on('GET', '/admin/wallets/:userId', ({ db, params }) => {
   if (!latest) throw refuse(404, 'Wallet not found', { reason: 'WALLET_NOT_FOUND' });
   return { id: latest.walletId, userId: params.userId, mainBalance: latest.mainBalanceAfter, bonusBalance: latest.bonusBalanceAfter, updatedAt: latest.createdAt, lots: [] };
 }, ['ADMIN']);
-
-// ---- Price alerts (BR-47) ----
-function alertView(db, a) {
-  const episode = findEpisode(db, a.episodeId);
-  const project = findProject(db, episode.movieId);
-  return {
-    ...a,
-    episode: { id: episode.id, episodeNumber: episode.episodeNumber, title: episode.title, coinPrice: episode.coinPrice, movie: { id: project.id, title: project.title } },
-    setBy: person(userById(a.setById)),
-    handledBy: person(a.handledById ? userById(a.handledById) : null),
-  };
-}
-on('GET', '/admin/price-alerts', ({ db, query }) => {
-  const status = query.get('filter.status')?.replace(/^\$eq:/, '');
-  return paged(db.priceAlerts.filter((a) => !status || a.status === status).map((a) => alertView(db, a)), query);
-}, ['ADMIN']);
-function handle(db, user, alertId, fields) {
-  const alert = db.priceAlerts.find((a) => a.id === alertId);
-  if (!alert) throw refuse(404, 'Price alert not found');
-  if (alert.status === 'RESOLVED') throw refuse(409, 'This alert was already resolved');
-  Object.assign(alert, fields, { handledAt: now(), handledById: user.id });
-  return alert;
-}
-on('POST', '/admin/price-alerts/:id/request-change', ({ db, user, params, body }) => {
-  const alert = handle(db, user, params.id, { status: 'CHANGE_REQUESTED', adminNote: String(body.note ?? '').trim() });
-  const project = findProject(db, findEpisode(db, alert.episodeId).movieId);
-  notify(project.reviewerId, `Admin hỏi ý kiến về giá ${alert.coinPrice} Coin: ${alert.adminNote}`);
-  return alertView(db, alert);
-}, ['ADMIN']);
-on('POST', '/admin/price-alerts/:id/resolve', ({ db, user, params }) => alertView(db, handle(db, user, params.id, { status: 'RESOLVED' })), ['ADMIN']);
 
 // ---- Studio Web: the studio delivers a new version (studio-portal media) ----
 on('POST', '/studio-portal/episodes/:id/media', ({ db, user, params, body }) => {
