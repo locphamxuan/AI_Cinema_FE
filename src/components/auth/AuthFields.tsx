@@ -59,6 +59,7 @@ export function PasswordField({ id, label, autoComplete, value, onChange, placeh
         id={id}
         type={visible ? 'text' : 'password'}
         required
+        maxLength={72}
         autoComplete={autoComplete}
         value={value}
         onChange={(e) => onChange(e.target.value)}
