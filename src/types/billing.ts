@@ -112,7 +112,7 @@ export interface PlanInput {
   features?: PlanFeatures;
 }
 
-/** What a plan allows (BR-34): device and stream limits, no ads, the highest quality. */
+/** What a plan allows (BR-34): device and stream limits and the highest quality. */
 export interface PlanFeatures {
   maxRegisteredDevices?: number;
   maxConcurrentStreams?: number;
