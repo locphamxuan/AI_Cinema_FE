@@ -74,28 +74,24 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       ],
     },
   ],
-  reviewer: [
+  manager: [
     {
-      label: 'Kiểm duyệt',
+      label: 'Dự án phim',
       items: [
-        { href: '/reviewer', label: 'Duyệt video gốc', icon: Clapperboard },
-        { href: '/reviewer/projects', label: 'Danh sách dự án', icon: FolderKanban },
-        { href: '/reviewer/projects?filter=approved', label: 'Phim bản cuối', icon: FileCheck2 },
-        { href: '/reviewer/projects?filter=revising', label: 'Yêu cầu chỉnh sửa', icon: FilePenLine },
+        { href: '/manager/projects', label: 'Dự án của tôi', icon: FolderKanban },
+        { href: '/manager', label: 'Duyệt phim Studio giao', icon: Clapperboard },
+        { href: '/manager/projects?filter=approved', label: 'Phim bản cuối', icon: FileCheck2 },
+        { href: '/manager/projects?filter=revising', label: 'Yêu cầu chỉnh sửa', icon: FilePenLine },
       ],
     },
     {
       label: 'Đối tác & quy định',
       items: [
-        { href: '/reviewer/studios', label: 'Studio đối tác', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
-        { href: '/reviewer/policies', label: 'Chính sách', icon: BookOpenCheck, permission: PERMISSION.CONTENT_REVIEW },
+        { href: '/manager/studios', label: 'Studio đối tác', icon: Building2 },
+        { href: '/manager/policies', label: 'Chính sách', icon: BookOpenCheck, permission: PERMISSION.CONTENT_REVIEW },
       ],
     },
-    { label: 'Tài khoản', items: [{ href: '/reviewer/notifications', label: 'Thông báo', icon: Bell }, { href: '/reviewer/profile', label: 'Hồ sơ', icon: UserRound }] },
-  ],
-  creator: [
-    { label: 'Biên kịch', items: [{ href: '/creator/projects', label: 'Dự án kịch bản', icon: FilePenLine }] },
-    { label: 'Tài khoản', items: [{ href: '/creator/notifications', label: 'Thông báo', icon: Bell }, { href: '/creator/profile', label: 'Hồ sơ', icon: UserRound }] },
+    { label: 'Tài khoản', items: [{ href: '/manager/notifications', label: 'Thông báo', icon: Bell }, { href: '/manager/profile', label: 'Hồ sơ', icon: UserRound }] },
   ],
   staff: [
     {

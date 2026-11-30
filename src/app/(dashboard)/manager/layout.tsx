@@ -2,11 +2,11 @@ import { Suspense } from 'react';
 import { AreaGuard } from '@/components/auth/AreaGuard';
 import { AppShell } from '@/components/shell/AppShell';
 
-export default function CreatorLayout({ children }: { children: React.ReactNode }) {
+export default function ManagerLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AreaGuard area="creator">
+    <AreaGuard area="manager">
       <Suspense>
-        <AppShell area="creator">{children}</AppShell>
+        <AppShell area="manager">{children}</AppShell>
       </Suspense>
     </AreaGuard>
   );

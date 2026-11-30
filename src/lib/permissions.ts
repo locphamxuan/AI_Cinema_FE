@@ -8,10 +8,7 @@ export const PERMISSION = {
   PROJECT_CREATE: 'project:create',
   PROJECT_MANAGE: 'project:manage',
   PROJECT_READ_ALL: 'project:read.all',
-  PROJECT_SUGGEST: 'project:suggest',
-  PROJECT_CHANGE_REVIEW: 'project:change.review',
-  COST_REQUEST: 'cost:request',
-  COST_APPROVE: 'cost:approve',
+  PROJECT_OVERSEE: 'project:oversee',
   COST_ADJUST: 'cost:adjust',
   CONTRACT_MANAGE: 'contract:manage',
   CONTRACT_DOCUMENT_READ: 'contract:document.read',
@@ -23,7 +20,6 @@ export const PERMISSION = {
   CONTENT_REVIEW: 'content:review',
   EPISODE_PRICE: 'episode:price',
   EPISODE_PUBLISH: 'episode:publish',
-  PRICE_ALERT_MANAGE: 'price-alert:manage',
   GENRE_MANAGE: 'genre:manage',
   // MF-2 - episode access, Coin, monthly plan, rewards
   ACCESS_EPISODE_READ: 'access.episode.read',
@@ -61,15 +57,14 @@ export const PERMISSION = {
 export type PermissionKey = (typeof PERMISSION)[keyof typeof PERMISSION];
 
 /** Web roles (the backend's UserRole, as the web spells it). A studio signs in to Studio Web, not here. */
-export type WebRole = 'user' | 'vip' | 'creator' | 'reviewer' | 'studio' | 'staff' | 'admin';
+export type WebRole = 'user' | 'vip' | 'manager' | 'studio' | 'staff' | 'admin';
 
 /** Internal areas of the web portal and which roles may enter each. */
-export type Area = 'creator' | 'reviewer' | 'staff' | 'admin';
+export type Area = 'manager' | 'staff' | 'admin';
 
 export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[] }> = {
-  creator: { label: 'Sản xuất nội dung', path: '/creator/projects', roles: ['creator'] },
-  // The Admin oversees every project and decides the change requests sent to them (BR-55); actions follow permissions.
-  reviewer: { label: 'Kiểm duyệt nội dung', path: '/reviewer', roles: ['reviewer', 'admin'] },
+  // 2026-11-28: one Content Manager owns a project end to end; the Admin oversees from its own area.
+  manager: { label: 'Quản lý nội dung', path: '/manager', roles: ['manager'] },
   staff: { label: 'Vận hành', path: '/staff', roles: ['staff', 'admin'] },
   admin: { label: 'Quản trị', path: '/admin', roles: ['admin'] },
 };
@@ -77,8 +72,7 @@ export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[]
 export const ROLE_LABEL: Record<WebRole, string> = {
   user: 'Member',
   vip: 'Member',
-  creator: 'Content Creator',
-  reviewer: 'Content Reviewer',
+  manager: 'Content Manager',
   studio: 'Studio',
   staff: 'Staff',
   admin: 'Admin',
@@ -87,10 +81,8 @@ export const ROLE_LABEL: Record<WebRole, string> = {
 /** Where an account lands after signing in; members stay on the viewer site. */
 export function homeAreaOf(role: WebRole | undefined): Area | null {
   switch (role) {
-    case 'creator':
-      return 'creator';
-    case 'reviewer':
-      return 'reviewer';
+    case 'manager':
+      return 'manager';
     case 'staff':
       return 'staff';
     case 'admin':
