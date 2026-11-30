@@ -1,8 +1,8 @@
 import { expect, signIn, test } from './fixtures';
 
-test('ST-WEB-32 the Reviewer reads only the policies in force, read-only', async ({ page }) => {
-  await signIn(page, 'reviewer');
-  await page.goto('/reviewer/policies');
+test('ST-WEB-32 the Content Manager reads only the policies in force, read-only', async ({ page }) => {
+  await signIn(page, 'manager');
+  await page.goto('/manager/policies');
 
   await expect(page.getByRole('heading', { name: 'Chính sách đang áp dụng', level: 2 })).toBeVisible();
   // The three in-force policies are shown, grouped by type (one summary per policy).

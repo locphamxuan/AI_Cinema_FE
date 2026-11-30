@@ -20,7 +20,7 @@ export function CreatorAnalyticsSection({ projects, roleTitle = 'Creator', defau
 
   // Status breakdown
   const statusCounts = {
-    plan: projects.filter((p) => p.status === 'DRAFT' || p.status === 'ASSIGNED').length,
+    plan: projects.filter((p) => p.status === 'DRAFT').length,
     production: projects.filter((p) => p.status === 'IN_PRODUCTION' || p.status === 'UNDER_REVISION').length,
     done: projects.filter((p) => p.status === 'COMPLETED').length,
     cancelled: projects.filter((p) => p.status === 'CANCELLED').length,

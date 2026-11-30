@@ -9,7 +9,7 @@ import { formatDateTime } from '@/lib/format';
 import { TextPromptModal } from '@/components/data/ui';
 import { IdeaFilesPanel } from './IdeaFilesPanel';
 import { PosterPanel } from './PosterPanel';
-import { AssignCreatorModal, EditProjectModal } from './ProjectModals';
+import { ReassignManagerModal, EditProjectModal } from './ProjectModals';
 import { ProjectNotesPanel } from './ProjectNotesPanel';
 import { useProject } from './ProjectContext';
 
@@ -135,33 +135,17 @@ export function OverviewTab() {
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/60 border border-border">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0">
-                {project.reviewer.fullName.charAt(0)}
+                {project.manager.fullName.charAt(0)}
               </div>
               <div>
-                <p className="text-xs font-medium text-muted-foreground">Reviewer phụ trách</p>
-                <p className="text-xs font-bold text-foreground">{project.reviewer.fullName}</p>
+                <p className="text-xs font-medium text-muted-foreground">Content Manager phụ trách</p>
+                <p className="text-xs font-bold text-foreground">{project.manager.fullName}</p>
               </div>
             </div>
 
-            <div className={`flex items-center gap-3 p-3 rounded-xl border ${
-              project.creator
-                ? 'bg-muted/60 border-border'
-                : 'bg-muted/60 border-border border-dashed'
-            }`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                project.creator ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-              }`}>
-                {project.creator ? project.creator.fullName.charAt(0) : '?'}
-              </div>
-              <div>
-                <p className="text-xs font-medium text-muted-foreground">Creator chính</p>
-                <p className="text-xs font-bold text-foreground">{project.creator?.fullName ?? 'Chưa giao Creator'}</p>
-              </div>
-            </div>
-
-            {caps.create && open && (
+            {caps.oversee && project.status !== 'CANCELLED' && (
               <Button size="sm" className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={() => setAssigning(true)}>
-                {project.creator ? 'Đổi Creator' : 'Giao cho Creator'}
+                Đổi Content Manager
               </Button>
             )}
           </div>
@@ -183,7 +167,7 @@ export function OverviewTab() {
       </div>
 
       {editing && <EditProjectModal onClose={() => setEditing(false)} />}
-      {assigning && <AssignCreatorModal current={project.creator} onClose={() => setAssigning(false)} />}
+      {assigning && <ReassignManagerModal current={project.manager} onClose={() => setAssigning(false)} />}
       <TextPromptModal
         open={cancelling}
         title="Huỷ dự án"

@@ -24,8 +24,8 @@ describe('loadPipelines', () => {
 
   it('filters by status the way the project list does', async () => {
     const fetchMock = mockApi({ 'GET /projects/pipeline': pageOf([]) });
-    await loadPipelines(['ASSIGNED', 'IN_PRODUCTION']);
-    expect(new URL(fetchMock.mock.calls[0][0], 'http://x').searchParams.get('filter.status')).toBe('$in:ASSIGNED,IN_PRODUCTION');
+    await loadPipelines(['DRAFT', 'IN_PRODUCTION']);
+    expect(new URL(fetchMock.mock.calls[0][0], 'http://x').searchParams.get('filter.status')).toBe('$in:DRAFT,IN_PRODUCTION');
   });
 
   it('answers no project when the request fails', async () => {

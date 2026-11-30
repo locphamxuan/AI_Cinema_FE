@@ -2,30 +2,24 @@
 
 import { GreetingCard } from '@/components/data/GreetingCard';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ErrorNote, Loading } from '@/components/data/ui';
-import { useCan } from '@/hooks/useCan';
 import { useResource } from '@/hooks/useResource';
-import { PERMISSION } from '@/lib/permissions';
-import { CreateProjectModal } from '@/features/production/components/list/CreateProjectModal';
 import { useAppStore } from '@/store/useAppStore';
-import { loadAdminPipeline, type ContractToSign } from '../adminPipeline';
+import { loadAdminPipeline } from '../adminPipeline';
 import { AdminOverviewDashboard } from './AdminOverviewDashboard';
-import { PortalContractQuickSign, PortalMetrics, PortalReadyFilms } from './AdminPortalSections';
-import { SignContractModal } from './SignContractModal';
+import { PortalContractsWaiting, PortalMetrics, PortalReadyFilms } from './AdminPortalSections';
 
 const TAB = 'inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-reel';
 const tabClass = (active: boolean) =>
   `${TAB} ${active ? 'bg-card text-foreground shadow-sm ring-1 ring-foreground/10' : 'text-muted-foreground hover:text-foreground'}`;
 
-/** /admin: what the Admin must decide in MF-1 (Final Scripts, contracts, Final Films) and the platform charts. */
+/**
+ * /admin: oversight of MF-1 (2026-11-28) - what the Content Managers have waiting (Final Scripts, contracts, Final
+ * Films), read-only with links into the projects - and the platform charts.
+ */
 export function AdminExecutivePortal() {
-  const router = useRouter();
   const user = useAppStore((s) => s.user);
-  const can = useCan();
   const [tab, setTab] = useState<'projects' | 'charts'>('projects');
-  const [creating, setCreating] = useState(false);
-  const [signing, setSigning] = useState<ContractToSign | null>(null);
   const pipeline = useResource('admin-pipeline', loadAdminPipeline);
 
   return (
@@ -49,7 +43,7 @@ export function AdminExecutivePortal() {
               name={user?.name ?? 'Quản trị viên'}
               summary={
                 pipeline.data
-                  ? `${pipeline.data.finalScripts.length} kịch bản bản cuối chờ duyệt, ${pipeline.data.contractsToSign.length} hợp đồng chờ ký, ${pipeline.data.readyFilms.length} phim chờ phát hành.`
+                  ? `${pipeline.data.finalScripts.length} kịch bản chờ chốt bản cuối, ${pipeline.data.contractsToSign.length} hợp đồng chờ Content Manager ký, ${pipeline.data.readyFilms.length} phim chờ phát hành.`
                   : user?.email
               }
               figures={
@@ -61,13 +55,6 @@ export function AdminExecutivePortal() {
                     ]
                   : undefined
               }
-              action={
-                can(PERMISSION.PROJECT_CREATE) && (
-                  <button type="button" onClick={() => setCreating(true)} className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    Tạo dự án mới
-                  </button>
-                )
-              }
             />
 
             {pipeline.error && <ErrorNote message={pipeline.error} onRetry={pipeline.reload} />}
@@ -75,16 +62,13 @@ export function AdminExecutivePortal() {
             {pipeline.data && (
               <>
                 <PortalMetrics data={pipeline.data} />
-                <PortalContractQuickSign items={pipeline.data.contractsToSign} onOpen={setSigning} />
-                <PortalReadyFilms films={pipeline.data.readyFilms} onPublished={pipeline.reload} />
+                <PortalContractsWaiting items={pipeline.data.contractsToSign} />
+                <PortalReadyFilms films={pipeline.data.readyFilms} />
               </>
             )}
           </>
         )}
       </div>
-
-      {creating && <CreateProjectModal onClose={() => setCreating(false)} onCreated={(id) => router.push(`/admin/projects/${id}`)} />}
-      {signing && <SignContractModal item={signing} onClose={() => setSigning(null)} onChanged={pipeline.reload} />}
     </div>
   );
 }

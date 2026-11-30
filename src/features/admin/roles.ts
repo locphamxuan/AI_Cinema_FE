@@ -1,17 +1,16 @@
 import type { UserRole } from '@/types/production';
 
-export const BACKEND_ROLES: UserRole[] = ['MEMBER', 'CONTENT_CREATOR', 'CONTENT_REVIEWER', 'STUDIO', 'STAFF', 'ADMIN'];
+export const BACKEND_ROLES: UserRole[] = ['MEMBER', 'CONTENT_MANAGER', 'STUDIO', 'STAFF', 'ADMIN'];
 
 /** Roles the Admin can create accounts for here; members sign up themselves, studio logins open from the studio. */
-export const STAFF_ROLES: UserRole[] = ['CONTENT_CREATOR', 'CONTENT_REVIEWER', 'STAFF', 'ADMIN'];
+export const STAFF_ROLES: UserRole[] = ['CONTENT_MANAGER', 'STAFF', 'ADMIN'];
 
 /** Roles an account can be moved to: never STUDIO, which needs its studio (Studio page → Tài khoản đăng nhập). */
 export const ASSIGNABLE_ROLES: UserRole[] = BACKEND_ROLES.filter((role) => role !== 'STUDIO');
 
 export const BACKEND_ROLE_LABEL: Record<UserRole, string> = {
   MEMBER: 'Thành viên (Khán giả)',
-  CONTENT_CREATOR: 'Nhà sáng tạo nội dung',
-  CONTENT_REVIEWER: 'Kiểm duyệt viên',
+  CONTENT_MANAGER: 'Quản lý nội dung (Content Manager)',
   STUDIO: 'Studio đối tác',
   STAFF: 'Nhân viên vận hành',
   ADMIN: 'Quản trị viên',
@@ -19,8 +18,7 @@ export const BACKEND_ROLE_LABEL: Record<UserRole, string> = {
 
 export const ROLE_SHORT_LABEL: Record<UserRole, string> = {
   MEMBER: 'Thành viên',
-  CONTENT_CREATOR: 'Creator',
-  CONTENT_REVIEWER: 'Reviewer',
+  CONTENT_MANAGER: 'Content Manager',
   STUDIO: 'Studio',
   STAFF: 'Vận hành',
   ADMIN: 'Quản trị',
@@ -28,8 +26,7 @@ export const ROLE_SHORT_LABEL: Record<UserRole, string> = {
 
 export const ROLE_TONE: Record<UserRole, 'purple' | 'emerald' | 'blue' | 'amber' | 'neutral'> = {
   ADMIN: 'purple',
-  CONTENT_REVIEWER: 'emerald',
-  CONTENT_CREATOR: 'blue',
+  CONTENT_MANAGER: 'emerald',
   STUDIO: 'neutral',
   STAFF: 'amber',
   MEMBER: 'neutral',
@@ -46,7 +43,6 @@ export const PERMISSION_AREA_LABEL: Record<string, string> = {
   'episode-access': 'Quyền xem tập & ví Member',
   billing: 'Gói thành viên & Doanh thu',
   coin: 'Coin & thưởng điểm danh',
-  advertising: 'Quảng cáo & lần chèn',
   administration: 'Hệ thống & Quản trị',
   operations: 'Vận hành & Hỗ trợ',
   admin: 'Quản trị hệ thống',
@@ -58,20 +54,20 @@ export const PERMISSION_AREA_LABEL: Record<string, string> = {
 const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Movie project
   'project:create': {
-    title: 'Tạo dự án phim & giao Creator',
-    desc: 'Tạo dự án phim, chọn Reviewer phụ trách, giao (hoặc đổi) Creator chính và chọn Studio.',
+    title: 'Tạo dự án phim',
+    desc: 'Tạo dự án phim và phụ trách dự án đó từ đầu đến cuối; có thể chọn Studio ngay khi tạo.',
   },
   'project:manage': {
     title: 'Quản trị dự án phim được giao',
     desc: 'Chỉnh sửa thông tin, mùa, tập phim, hạn giao và huỷ dự án mình phụ trách.',
   },
   'script:write': {
-    title: 'Viết & nộp kịch bản',
-    desc: 'Creator chính soạn kịch bản của dự án được giao và nộp cho Reviewer duyệt.',
+    title: 'Viết & kiểm tra kịch bản',
+    desc: 'Content Manager phụ trách soạn, lưu và kiểm tra kịch bản của dự án mình phụ trách.',
   },
   'script:approve': {
-    title: 'Duyệt kịch bản bản cuối',
-    desc: 'Đồng ý Kịch bản bản cuối (hệ thống gửi hợp đồng mẫu cho Studio) hoặc yêu cầu Creator sửa.',
+    title: 'Chốt kịch bản bản cuối',
+    desc: 'Chốt Kịch bản bản cuối (hệ thống gửi hợp đồng mẫu cho Studio) hoặc trả kịch bản về để sửa.',
   },
   'studio:portal': {
     title: 'Cổng Studio (Studio Web)',
@@ -79,15 +75,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'episode:price': {
     title: 'Đặt giá Coin cho tập phim',
-    desc: 'Admin đặt giá Coin và quyền xem của tập trước khi phát hành; giá ngoài khoảng cho phép được ghi cảnh báo.',
-  },
-  'cost:request': {
-    title: 'Yêu cầu thêm chi phí sản xuất',
-    desc: 'Gửi Admin yêu cầu thêm chi phí (VND) cho dự án mình phụ trách, kèm báo giá của Studio.',
-  },
-  'cost:approve': {
-    title: 'Duyệt yêu cầu thêm chi phí sản xuất',
-    desc: 'Cấp đủ, cấp một phần hoặc từ chối yêu cầu thêm chi phí sản xuất của Reviewer.',
+    desc: 'Content Manager phụ trách đặt giá Coin (trong khoảng Admin cho phép) và quyền xem của tập trước khi phát hành.',
   },
   'cost:adjust': {
     title: 'Đặt và điều chỉnh ngân sách sản xuất',
@@ -97,13 +85,9 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     title: 'Xem toàn bộ dự án phim trên nền tảng',
     desc: 'Xem danh sách và tiến độ sản xuất tất cả các dự án phim trên hệ thống (không chỉ dự án của mình).',
   },
-  'project:suggest': {
-    title: 'Gửi đề xuất thay đổi dự án',
-    desc: 'Gửi yêu cầu thay đổi tiến độ, nhân sự hoặc ngân sách kèm lý do và minh chứng rõ ràng.',
-  },
-  'project:change.review': {
-    title: 'Phê duyệt đề xuất thay đổi dự án',
-    desc: 'Xem xét, chấp thuận hoặc từ chối các đề xuất thay đổi gửi từ Reviewer và Creator.',
+  'project:oversee': {
+    title: 'Giám sát dự án phim',
+    desc: 'Đổi Content Manager phụ trách dự án (kèm lý do) hoặc huỷ dự án khi giám sát.',
   },
 
   // Studio
@@ -115,7 +99,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Media
   'media:ingest': {
     title: 'Làm việc trên các tập của dự án được giao',
-    desc: 'Nhóm Creator, uỷ quyền tập và ghi chú tập; phim do Studio nộp trên Studio Web.',
+    desc: 'Theo dõi bản phim Studio nộp trên Studio Web cho các tập của dự án mình phụ trách.',
   },
 
   // Review
@@ -127,11 +111,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Publishing
   'episode:publish': {
     title: 'Xuất bản & gỡ tập phim',
-    desc: 'Xem phim bản cuối Reviewer đã xác nhận, phát hành ngay hoặc hẹn giờ, trả lại qua Reviewer hoặc gỡ tập.',
-  },
-  'price-alert:manage': {
-    title: 'Theo dõi & Cảnh báo giá tập phim',
-    desc: 'Theo dõi tập có giá ngoài khoảng cho phép, hỏi ý kiến Reviewer rồi tự đặt lại giá.',
+    desc: 'Phát hành ngay hoặc hẹn giờ Phim bản cuối đã xác nhận, trả lại Phim bản cuối hoặc gỡ tập.',
   },
 
   // Catalog
@@ -204,12 +184,6 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   'reward.rule.manage': {
     title: 'Cấu hình thang thưởng điểm danh',
     desc: 'Thiết lập mức Coin thưởng mỗi ngày trong tuần và tỷ lệ trúng thưởng vòng quay.',
-  },
-
-  // Advertising
-  'ad.manage': {
-    title: 'Quản trị chiến dịch quảng cáo',
-    desc: 'Tạo quảng cáo, tải video lên, đặt vị trí chèn và bật / tắt quảng cáo.',
   },
 
   // Administration

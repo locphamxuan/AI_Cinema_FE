@@ -57,7 +57,7 @@ export function StudioTab() {
       <div className="lg:col-span-2 space-y-5">
         <Panel
           title="Dòng thời gian Studio"
-          description="Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Studio (bản yêu cầu dạng PDF và tài liệu). Studio nộp phim từng tập trên Studio Web để Reviewer duyệt."
+          description="Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Studio (bản yêu cầu dạng PDF và tài liệu). Studio nộp phim từng tập trên Studio Web để Content Manager phụ trách duyệt."
         >
           <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-1.5 mb-4">
             {FILTERS.map((f) => {
@@ -119,15 +119,8 @@ export function StudioTab() {
                 Đổi Studio
               </Button>
             )}
-            {project.status === 'DRAFT' && <p className="text-xs text-muted-foreground">Chờ Admin giao Creator chính.</p>}
-            {project.status === 'ASSIGNED' && (
-              <p className="text-xs text-muted-foreground">Tự động giao việc cho Studio khi hợp đồng có đủ chữ ký Admin và Studio (tab Hợp đồng).</p>
-            )}
-            {caps.creator && !caps.lead && (
-              <p className="rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 p-3 text-xs text-sky-800 dark:text-sky-300">
-                Bạn là Creator phụ của dự án. Studio nộp phim từng tập trên Studio Web, Reviewer duyệt; các mốc bàn giao do hệ thống tự
-                cập nhật. Bạn theo dõi các tập được giao và trao đổi với Creator chính {project.creator?.fullName ?? ''} ở mục Trao đổi về tập.
-              </p>
+            {project.status === 'DRAFT' && (
+              <p className="text-xs text-muted-foreground">Tự động giao việc cho Studio khi hợp đồng có đủ chữ ký của Content Manager và Studio (tab Hợp đồng).</p>
             )}
           </div>
         </Panel>

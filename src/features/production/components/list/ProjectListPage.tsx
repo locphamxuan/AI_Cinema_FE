@@ -20,7 +20,7 @@ import { DataPagination } from '@/components/data/DataPagination';
 
 const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
   { key: 'all', label: 'Tất cả' },
-  { key: 'plan', label: 'Đang lên kế hoạch', status: ['DRAFT', 'ASSIGNED'] },
+  { key: 'plan', label: 'Đang lên kế hoạch', status: ['DRAFT'] },
   { key: 'production', label: 'Đang sản xuất', status: ['IN_PRODUCTION', 'UNDER_REVISION'] },
   { key: 'done', label: 'Hoàn tất', status: ['COMPLETED'] },
   { key: 'cancelled', label: 'Đã huỷ', status: ['CANCELLED'] },
@@ -35,9 +35,8 @@ type ViewMode = (typeof VIEWS)[number]['key'];
 
 /** What each role does with its projects, under the page title. */
 const INTRO: Record<ProductionBase, string> = {
-  '/creator': 'Các dự án bạn được giao: trao đổi ý tưởng với Admin, viết kịch bản và theo dõi Studio sản xuất.',
-  '/reviewer': 'Các dự án bạn phụ trách: tạo mùa và tập, duyệt kịch bản và phim Studio nộp, gắn nhãn AI, đặt giá và xác nhận Phim bản cuối.',
-  '/admin': 'Mọi dự án trên nền tảng. Admin tạo dự án, giao Creator, duyệt Kịch bản bản cuối, ký hợp đồng với Studio và phát hành Phim bản cuối.',
+  '/manager': 'Các dự án bạn phụ trách: tạo dự án, mùa và tập, viết kịch bản, ký hợp đồng với Studio, duyệt phim, gắn nhãn AI, đặt giá và phát hành.',
+  '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Admin có thể đổi Content Manager phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
 };
 
 /** Projects the account may see (own projects of a Reviewer, assigned ones of a Creator, all for the Admin). */
@@ -57,7 +56,6 @@ export function ProjectListPage() {
     productionService.listProjects({ page, search, status }),
   );
   const canCreate = can(PERMISSION.PROJECT_CREATE);
-  const isCreator = base === '/creator';
   const totalCount = projects.data?.meta.totalItems ?? 0;
 
   return (
@@ -154,7 +152,7 @@ export function ProjectListPage() {
             {projects.data.data.length > 0 && (
               <CreatorAnalyticsSection
                 projects={projects.data.data}
-                roleTitle={isCreator ? 'Creator' : base === '/reviewer' ? 'Reviewer' : 'Admin'}
+                roleTitle={base === '/manager' ? 'Content Manager' : 'Admin'}
                 defaultCollapsed
               />
             )}
@@ -162,10 +160,10 @@ export function ProjectListPage() {
             {projects.data.data.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-border p-12 text-center bg-white dark:bg-white/[0.02]">
                 <p className="text-base font-semibold text-foreground">
-                  {isCreator ? 'Bạn chưa được giao dự án nào' : 'Không có dự án nào khớp bộ lọc'}
+                  {'Không có dự án nào khớp bộ lọc'}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {isCreator ? 'Dự án sẽ hiện ở đây khi bạn được giao dự án.' : 'Đổi từ khoá hoặc chọn trạng thái khác.'}
+                  {'Đổi từ khoá hoặc chọn trạng thái khác.'}
                 </p>
               </div>
             ) : viewMode === 'grid' ? (

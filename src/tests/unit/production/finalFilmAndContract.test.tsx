@@ -8,6 +8,7 @@ import { assignedProject, withProject } from '@/tests/support/projectContext';
 import { failWith, routeFetch } from '@/tests/support/routeFetch';
 import { attachSignature, formOf } from '@/tests/support/signature';
 import { signInAs } from '@/tests/support/signIn';
+import { PERMISSION } from '@/lib/permissions';
 import { toast } from '@/components/ui/Toast';
 import type { Episode } from '@/types/production';
 
@@ -23,7 +24,7 @@ beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('FinalFilmPanel', () => {
-  it('lets the Reviewer confirm a checked and priced episode', async () => {
+  it('lets the Content Manager in charge confirm a checked and priced episode', async () => {
     const calls = routeFetch({ '/episodes/e1/final-confirmation': episode() });
     const onChanged = vi.fn(async () => undefined);
     render(panel(episode(), { canConfirm: true }, onChanged));
@@ -45,16 +46,16 @@ describe('FinalFilmPanel', () => {
     expect(screen.queryByRole('button', { name: 'Xác nhận Phim bản cuối' })).not.toBeInTheDocument();
   });
 
-  it('shows the Reviewer why the Admin sent the film back', () => {
+  it('shows why the Final Film was sent back', () => {
     render(panel(episode({ finalRejectionNote: 'Âm thanh tập 1 lệch' }), { canConfirm: true }));
     expect(screen.getByRole('note')).toHaveTextContent('Âm thanh tập 1 lệch');
   });
 
-  it('lets the Admin send a confirmed film back through the Reviewer with a reason', async () => {
+  it('lets the Content Manager in charge send a confirmed film back with a reason', async () => {
     const calls = routeFetch({ '/episodes/e1/final-rejection': episode() });
     render(panel(episode({ finalConfirmedAt: '2026-11-03T00:00:00.000Z' }), { canSendBack: true }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Trả lại qua Reviewer' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trả lại Phim bản cuối' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByRole('textbox'), 'Sai màu cảnh cuối');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Trả lại' }));
@@ -70,15 +71,15 @@ describe('PublishPanel', () => {
   const show = (ep: Episode, who: { canPrice?: boolean; canPublish?: boolean }) =>
     render(<PublishPanel episode={ep} projectStatus="IN_PRODUCTION" canPrice={!!who.canPrice} canPublish={!!who.canPublish} onChanged={vi.fn(async () => undefined)} />);
 
-  it('keeps the Admin from publishing until the Reviewer confirmed the Final Film', async () => {
+  it('keeps the Content Manager from publishing until the Final Film was confirmed', async () => {
     routeFetch({ '/episodes/e1/publications': [] });
     show(episode(), { canPublish: true });
     expect(await screen.findByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
-    expect(screen.getByText(/Chờ Reviewer xác nhận Phim bản cuối/)).toBeInTheDocument();
+    expect(screen.getByText(/Cần xác nhận Phim bản cuối trước khi phát hành/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu giá' })).not.toBeInTheDocument();
   });
 
-  it('lets the Admin publish a confirmed Final Film', async () => {
+  it('lets the Content Manager in charge publish a confirmed Final Film', async () => {
     const calls = routeFetch({ '/episodes/e1/publications': [] });
     show(episode({ finalConfirmedAt: '2026-11-03T00:00:00.000Z' }), { canPublish: true });
     await userEvent.click(await screen.findByRole('button', { name: 'Phát hành ngay' }));
@@ -86,7 +87,7 @@ describe('PublishPanel', () => {
     await waitFor(() => expect(calls.some((c) => c.path === '/episodes/e1/publications' && c.method === 'POST')).toBe(true));
   });
 
-  it('lets the Reviewer price the episode but gives them no publish button', async () => {
+  it('lets an account with episode:price only price the episode, with no publish button', async () => {
     routeFetch({ '/episodes/e1/publications': [], '/platform-settings': { episodeCoinPriceMin: 1, episodeCoinPriceMax: 50 } });
     show(episode({ finalConfirmedAt: '2026-11-03T00:00:00.000Z' }), { canPrice: true });
     expect(await screen.findByRole('button', { name: 'Lưu giá' })).toBeInTheDocument();
@@ -114,8 +115,8 @@ describe('ContractTab', () => {
     handoff: null,
   };
 
-  it('lets the Admin sign the round the studio signed, with no hand-off yet', async () => {
-    signInAs('admin');
+  it('lets the Content Manager in charge sign the round the studio signed, with no hand-off yet', async () => {
+    signInAs('manager');
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': round });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -134,8 +135,8 @@ describe('ContractTab', () => {
     });
   });
 
-  it('lets the Admin counter-propose a cost in whole thousands', async () => {
-    signInAs('admin');
+  it('lets the Content Manager in charge counter-propose a cost in whole thousands', async () => {
+    signInAs('manager');
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -159,8 +160,8 @@ describe('ContractTab', () => {
 
   const doc = { id: 'd1', side: 'STUDIO', fileName: 'studio.pdf', sizeBytes: 10, checksum: 'x', uploadedAt: '2026-11-04T00:00:00.000Z' };
 
-  it('shows the Reviewer the negotiation and the signed PDFs, without any decision', async () => {
-    signInAs('reviewer');
+  it('shows the overseeing Admin the negotiation and the signed PDFs, without any decision', async () => {
+    signInAs('admin');
     routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc] });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -172,7 +173,7 @@ describe('ContractTab', () => {
   });
 
   it('downloads the unsigned contract the studio received, and says when it cannot', async () => {
-    signInAs('reviewer');
+    signInAs('manager');
     const createObjectURL = vi.fn(() => 'blob:x');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc], '/contracts/c1/template': {} });
@@ -187,21 +188,21 @@ describe('ContractTab', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải được hợp đồng', 'Thử lại sau.'));
   });
 
-  it('shows a Creator the rounds only: no PDF request, which the backend refuses them', async () => {
-    signInAs('creator');
+  it('shows an account without contract:document.read the rounds only: no PDF request, which the backend refuses it', async () => {
+    signInAs('admin', [PERMISSION.PROJECT_READ_ALL]);
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc] });
     render(withProject(assignedProject(), <ContractTab />));
 
     await screen.findByText(/Hợp đồng với Studio Lumen Studio/);
     expect(calls.some((c) => c.path === '/contracts/c1/documents')).toBe(false);
     expect(screen.queryByRole('button', { name: 'Bản Studio đã ký' })).not.toBeInTheDocument();
-    // A Creator never sees production costs, so the round shows no price.
+    // Without contract documents nor the right to negotiate, the round shows no price.
     expect(screen.queryByText(/Studio báo giá/)).not.toBeInTheDocument();
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 
   it('explains an invalid counter-offer under the price field', async () => {
-    signInAs('admin');
+    signInAs('manager');
     routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -211,7 +212,7 @@ describe('ContractTab', () => {
   });
 
   it('refuses a counter-offer at the price the studio already signed', async () => {
-    signInAs('admin');
+    signInAs('manager');
     routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -223,7 +224,7 @@ describe('ContractTab', () => {
   });
 
   it('says in Vietnamese why a round signed before signature images cannot be completed, and reloads', async () => {
-    signInAs('admin');
+    signInAs('manager');
     vi.mocked(toast.error).mockClear();
     const missing = "The other side's signature image of this round is missing; the round must be sent again";
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
@@ -241,7 +242,7 @@ describe('ContractTab', () => {
   });
 
   it('saves the unsigned contract under the contract number the backend prints on it', async () => {
-    signInAs('reviewer');
+    signInAs('manager');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }));
     const names: string[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
@@ -256,7 +257,7 @@ describe('ContractTab', () => {
   });
 
   it('explains that the template goes out with the Final Script, and resends it only then', async () => {
-    signInAs('admin');
+    signInAs('manager');
     const calls = routeFetch({ '/projects/m1/contracts': [], '/projects/m1/script': { status: 'FINAL' } });
     render(withProject(assignedProject(), <ContractTab />));
 
@@ -265,12 +266,12 @@ describe('ContractTab', () => {
   });
 });
 
-describe('FinalFilmPanel – poster check before the Admin', () => {
+describe('FinalFilmPanel – poster check before confirming', () => {
   const withPoster = (poster: { set: boolean; fromStudio: boolean }) => (
     <FinalFilmPanel episode={episode()} canConfirm canSendBack={false} poster={poster} onChanged={vi.fn(async () => undefined)} />
   );
 
-  it('reminds the Reviewer to check the poster the studio sent before confirming', () => {
+  it('reminds the Content Manager to check the poster the studio sent before confirming', () => {
     routeFetch({});
     render(withPoster({ set: false, fromStudio: true }));
     expect(screen.getByRole('note')).toHaveTextContent(/Studio đã nộp poster/);

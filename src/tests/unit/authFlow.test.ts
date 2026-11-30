@@ -21,12 +21,12 @@ describe('auth flow', () => {
   });
 
   it('signs a back-office account in and points it at its area', async () => {
-    const fetchMock = backendAnswers('CONTENT_REVIEWER');
+    const fetchMock = backendAnswers('CONTENT_MANAGER');
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await useAppStore.getState().login('alice@example.com', 'secret123');
 
-    expect(result).toMatchObject({ success: true, redirectUrl: '/reviewer' });
+    expect(result).toMatchObject({ success: true, redirectUrl: '/manager' });
     expect(fetchMock.mock.calls[0][0]).toEqual(expect.stringContaining('/api/auth/login'));
     expect(useAppStore.getState().isAuthenticated).toBe(true);
   });

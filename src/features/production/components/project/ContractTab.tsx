@@ -26,8 +26,8 @@ function byStudio(contracts: Contract[]): { studio: Contract['studio']; rounds: 
 }
 
 /**
- * MF-1 §3–4: when the Admin approves the Final Script the system sends the project's studio a template contract
- * without a cost; the studio (on Studio Web) fills it in and signs; the Admin signs to agree or proposes another
+ * MF-1 §3–4: when the Content Manager finalises the script the system sends the project's studio a template contract
+ * without a cost; the studio (on Studio Web) fills it in and signs; the manager signs to agree or proposes another
  * cost, until one round carries both signatures - which hands the project off to the studio automatically.
  */
 export function ContractTab() {
@@ -51,8 +51,8 @@ export function ContractTab() {
           title={`Hợp đồng với Studio ${studio.name}`}
           description={
             caps.contractManage
-              ? `Studio tải hợp đồng (giá trị bằng ngân sách tối đa), ký và tải lên trên Studio Web; Admin ký Bên A để hoàn tất hoặc đề xuất giá khác. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
-              : 'Studio tải hợp đồng và ký trên Studio Web; Admin ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
+              ? `Studio tải hợp đồng (giá trị bằng ngân sách tối đa), ký và tải lên trên Studio Web; bạn ký Bên A để hoàn tất hoặc đề xuất giá khác. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
+              : 'Studio tải hợp đồng và ký trên Studio Web; Content Manager phụ trách ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
           }
         >
           <ul className="space-y-3">
@@ -62,7 +62,7 @@ export function ContractTab() {
                 contract={c}
                 canDecide={caps.contractManage}
                 canDownload={caps.contractDocuments}
-                showCost={caps.contractManage || caps.costRequest || caps.contractDocuments}
+                showCost={caps.contractManage || caps.contractDocuments}
                 onChanged={changed}
               />
             ))}
@@ -74,14 +74,14 @@ export function ContractTab() {
 }
 
 /**
- * No live contract yet: normally the template goes out when the Admin approves the Final Script. The Admin may
- * send it again (e.g. after the studio changed) while the project is ASSIGNED with a studio and a Final Script.
+ * No live contract yet: normally the template goes out when the Final Script is approved. The Content Manager may
+ * send it again (e.g. after the studio changed) while the project is a DRAFT with a studio and a Final Script.
  */
 function ResendTemplate({ canSend, onSent }: { canSend: boolean; onSent: () => Promise<void> }) {
   const { project } = useProject();
   const script = useResource(canSend ? `script:${project.id}` : null, () => scriptService.get(project.id));
   const { busy, run } = useAction({ onStale: onSent });
-  const ready = project.status === 'ASSIGNED' && !!project.studio && script.data?.status === 'FINAL';
+  const ready = project.status === 'DRAFT' && !!project.studio && script.data?.status === 'FINAL';
 
   const send = async () => {
     if (await run(() => contractService.create(project.id), 'Đã gửi hợp đồng mẫu cho Studio')) await onSent();
@@ -89,7 +89,7 @@ function ResendTemplate({ canSend, onSent }: { canSend: boolean; onSent: () => P
 
   return (
     <Panel title="Hợp đồng sản xuất">
-      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu cho Studio khi Admin duyệt Kịch bản bản cuối (tab Kịch bản).</Empty>
+      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu cho Studio khi Kịch bản được chốt bản cuối (tab Kịch bản).</Empty>
       {canSend && ready && (
         <div className="mt-3">
           <Button type="button" onClick={send} disabled={busy}>

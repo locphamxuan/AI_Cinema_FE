@@ -1,16 +1,14 @@
 import type { WebRole } from '@/lib/permissions';
 
-/** Production lives under /creator for Content Creators, /reviewer for Reviewers and /admin for the Admin. */
-export type ProductionBase = '/creator' | '/reviewer' | '/admin';
+/** Production lives under /manager for Content Managers and /admin for the overseeing Admin. */
+export type ProductionBase = '/manager' | '/admin';
 
 export function productionBaseFor(role: WebRole | undefined): ProductionBase {
-  if (role === 'creator') return '/creator';
-  return role === 'admin' ? '/admin' : '/reviewer';
+  return role === 'admin' ? '/admin' : '/manager';
 }
 
 export function baseFromPath(pathname: string): ProductionBase {
-  if (pathname.startsWith('/creator')) return '/creator';
-  return pathname.startsWith('/admin') ? '/admin' : '/reviewer';
+  return pathname.startsWith('/admin') ? '/admin' : '/manager';
 }
 
 export const productionPaths = {

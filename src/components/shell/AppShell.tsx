@@ -107,8 +107,8 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const { user, logout } = useAppStore();
   const can = useCan();
   const title = useTitle(area);
-  // The Admin oversees production in the Reviewer area: it reads every project but never edits one (BR-55).
-  const oversight = area === 'reviewer' && !can(PERMISSION.PROJECT_MANAGE) && can(PERMISSION.PROJECT_READ_ALL);
+  // An account that reads every project without managing any only oversees it (BR-55).
+  const oversight = area === 'manager' && !can(PERMISSION.PROJECT_MANAGE) && can(PERMISSION.PROJECT_READ_ALL);
 
   return (
     <TooltipProvider delayDuration={0}>

@@ -36,7 +36,7 @@ export function HandoffCard({
   /** Episodes of the handed-off season: one episode reads as a whole film. */
   episodeCount?: number;
   base: ProductionBase;
-  /** The Admin, who signs or counter-proposes the round the new studio signed (contract:manage). */
+  /** The Content Manager in charge, who signs or counter-proposes the round the new studio signed (contract:manage). */
   canDecide?: boolean;
   onBrief: () => void;
   onMaterial: (material: HandoffMaterial) => void;
@@ -75,7 +75,7 @@ export function HandoffCard({
             </Link>
           ) : (
             <span className="inline-block font-medium text-amber-700 dark:text-amber-300">
-              Hợp đồng đang chờ Admin xử lý.
+              Hợp đồng đang chờ Content Manager phụ trách xử lý.
             </span>
           )}
         </div>

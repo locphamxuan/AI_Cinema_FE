@@ -1,10 +1,11 @@
-// Contract rounds of a project (contract.service, contract-studio.service): the Admin signs or counters here, the
-// studio proposes, signs or counters on Studio Web (/studio-portal). A round with both signatures hands off.
+// Contract rounds of a project (contract.service, contract-studio.service): the Content Manager in charge signs or
+// counters here as Party A, the studio proposes, signs or counters on Studio Web (/studio-portal). A round with both
+// signatures hands the project off; the Admins hear of every signed contract as oversight.
 import { id, notify, now, on, refuse } from '../core.mjs';
 import { adminIds, contractView, findProject, projectFor, touch } from '../production.mjs';
 import { sendTemplate } from './script.mjs';
 
-const NEGOTIATING = ['ASSIGNED', 'IN_PRODUCTION', 'UNDER_REVISION'];
+const NEGOTIATING = ['DRAFT', 'IN_PRODUCTION', 'UNDER_REVISION'];
 const PDF = '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n';
 
 /** The signature image the request carries: PNG or JPEG in the "file" field (signature-image.ts). */
@@ -16,10 +17,10 @@ function signatureOf(body) {
   return file;
 }
 
-function contractFor(db, contractId, studioId) {
+function contractFor(db, contractId, studioId, user, need) {
   const contract = db.contracts.find((c) => c.id === contractId && (!studioId || c.studioId === studioId));
   if (!contract) throw refuse(404, 'Contract not found');
-  const project = findProject(db, contract.projectId);
+  const project = user ? projectFor(db, contract.projectId, user, need) : findProject(db, contract.projectId);
   if (!NEGOTIATING.includes(project.status)) throw refuse(409, `The project is ${project.status}; its contract can no longer be answered`);
   return { contract, project };
 }
@@ -67,61 +68,62 @@ function complete(db, contract, project) {
     db.handoffs.push(handoff);
     contract.handoffId = handoff.id;
   }
-  if (project.status === 'ASSIGNED') {
+  if (project.status === 'DRAFT') {
     project.status = 'IN_PRODUCTION';
     project.handedOffAt = now();
     for (const e of db.episodes.filter((x) => x.movieId === project.id && x.status === 'DRAFT')) e.status = 'AWAITING_MEDIA';
   }
-  for (const who of [project.reviewerId, project.creatorId]) notify(who, `Hợp đồng phim "${project.title}" đã ký đủ hai bên; Studio bắt đầu sản xuất.`);
+  for (const who of [project.managerId, ...adminIds()]) notify(who, `Hợp đồng phim "${project.title}" đã ký đủ hai bên; Studio bắt đầu sản xuất.`, `/projects/${project.id}`, 'CONTRACT_UPDATED');
   touch(project);
 }
 
-const PROJECT_ROLES = ['ADMIN', 'CONTENT_REVIEWER', 'CONTENT_CREATOR'];
+const PROJECT_ROLES = ['ADMIN', 'CONTENT_MANAGER'];
 on('GET', '/projects/:id/contracts', ({ db, user, params }) => {
   const project = projectFor(db, params.id, user);
   return db.contracts.filter((c) => c.projectId === project.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.round - b.round).map((c) => contractView(db, c));
 }, PROJECT_ROLES);
 
 on('POST', '/projects/:id/contracts', ({ db, user, params, body }) => {
-  const project = findProject(db, params.id);
+  const project = projectFor(db, params.id, user, 'manager');
   if (!project.studioId) throw refuse(409, 'Pick the studio of the project before sending its contract');
-  if (project.status !== 'ASSIGNED') throw refuse(409, `A contract is only sent while the project is ASSIGNED, not ${project.status}`);
+  if (project.status !== 'DRAFT') throw refuse(409, `A contract is only sent while the project is DRAFT, not ${project.status}`);
   return contractView(db, sendTemplate(db, project, user, body.terms));
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 on('POST', '/contracts/:id/sign', ({ db, user, params, body }) => {
-  const { contract, project } = contractFor(db, params.id);
+  const { contract, project } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED'], 'sign');
   signatureOf(body);
   Object.assign(contract, { adminSignedAt: now(), adminSignedById: user.id });
   sign(contract, 'ADMIN');
   complete(db, contract, project);
   return contractView(db, contract);
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
-  const { contract } = contractFor(db, params.id);
+  const { contract } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED', 'SENT'], 'counter');
   const costVnd = wholeCost(body.costVnd, contract);
   signatureOf(body);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
   sign(next, 'ADMIN');
   return contractView(db, next);
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
-on('GET', '/contracts/:id/documents', ({ db, params }) => contractFor(db, params.id).contract.documents, ['ADMIN', 'CONTENT_REVIEWER']);
+on('GET', '/contracts/:id/documents', ({ db, user, params }) => contractFor(db, params.id, null, user, 'read').contract.documents, ['ADMIN', 'CONTENT_MANAGER']);
 
 const servePdf = ({ res }) => {
   res.writeHead(200, { 'Content-Type': 'application/pdf' });
   res.end(PDF);
 };
-on('GET', '/contracts/:id/template', servePdf, ['ADMIN', 'CONTENT_REVIEWER']);
-on('GET', '/contracts/:id/documents/:side/content', servePdf, ['ADMIN', 'CONTENT_REVIEWER']);
+on('GET', '/contracts/:id/template', servePdf, ['ADMIN', 'CONTENT_MANAGER']);
+on('GET', '/contracts/:id/documents/:side/content', servePdf, ['ADMIN', 'CONTENT_MANAGER']);
 
 // ---- Studio Web (/studio-portal): the studio answers its own rounds ----
 const studioOf = (db, user) => db.studios.find((s) => s.email === user.email);
-function tellAdmins(project, message) {
-  for (const admin of adminIds()) notify(admin, message, '/contracts', 'CONTRACT');
+/** The Content Manager in charge answers the studio's round. */
+function tellManager(project, message) {
+  notify(project.managerId, message, `/projects/${project.id}?tab=contract`, 'CONTRACT_UPDATED');
   touch(project);
 }
 
@@ -135,7 +137,7 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   }
   Object.assign(contract, { costVnd, proposedBy: 'STUDIO', studioSignedAt: now(), status: 'STUDIO_SIGNED' });
   sign(contract, 'STUDIO');
-  tellAdmins(project, `Studio báo giá ${costVnd} ₫ và đã ký hợp đồng, chờ Admin.`);
+  tellManager(project, `Studio báo giá ${costVnd} ₫ và đã ký hợp đồng, chờ Content Manager.`);
   return contractView(db, contract);
 }, ['STUDIO']);
 
@@ -156,7 +158,7 @@ on('POST', '/studio-portal/contracts/:id/counter', ({ db, user, params, body }) 
   signatureOf(body);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
   sign(next, 'STUDIO');
-  tellAdmins(project, `Studio đề xuất giá ${costVnd} ₫, chờ Admin.`);
+  tellManager(project, `Studio đề xuất giá ${costVnd} ₫, chờ Content Manager.`);
   return contractView(db, next);
 }, ['STUDIO']);
 

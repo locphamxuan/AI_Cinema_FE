@@ -3,9 +3,9 @@ import { callApi, expect, signIn, test, writes } from './fixtures';
 const WINTER = '/projects/11111111-1111-4111-8111-000000000002';
 const MONSOON = '/projects/11111111-1111-4111-8111-000000000004';
 
-test('ST-WEB-05 the Reviewer adds a season with deadlines and an idea file, and a file of a wrong type is refused', async ({ page }) => {
-  await signIn(page, 'reviewer');
-  await page.goto(`/reviewer${WINTER}?tab=episodes`);
+test('ST-WEB-05 the Content Manager adds a season with deadlines and an idea file, and a file of a wrong type is refused', async ({ page }) => {
+  await signIn(page, 'manager');
+  await page.goto(`/manager${WINTER}?tab=episodes`);
   await page.getByRole('button', { name: 'Thêm mùa' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -32,57 +32,59 @@ test('ST-WEB-05 the Reviewer adds a season with deadlines and an idea file, and 
   await expect(ideas.getByText('cong-cu.exe')).toHaveCount(0);
 });
 
-test('ST-WEB-06 the Admin assigns the lead, the Reviewer adds a co-Creator and an episode, the Creator writes a note', async ({ page }) => {
+test('ST-WEB-06 the Admin hands a project to another Content Manager, who then works on it alone', async ({ page }) => {
   await signIn(page, 'admin');
   await page.goto(`/admin${WINTER}`);
-  await page.getByRole('button', { name: 'Giao cho Creator' }).click();
-  await page.getByRole('dialog').getByRole('combobox').selectOption({ label: 'Creator Một (creator@aicinema.vn)' });
-  await page.getByRole('dialog').getByRole('button', { name: 'Giao' }).click();
-  await expect(page.getByLabel('Trạng thái dự án, mùa và tập').getByText('Đã giao Creator')).toBeVisible();
+  await page.getByRole('button', { name: 'Đổi Content Manager' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Đang phụ trách: Manager Một');
+  await dialog.getByLabel('Content Manager mới').selectOption({ label: 'Manager Hai (manager2@aicinema.vn)' });
+  // The reason is required: the button stays off until it is long enough.
+  await expect(dialog.getByRole('button', { name: 'Đổi', exact: true })).toBeDisabled();
+  await dialog.getByLabel('Lý do').fill('Manager Một nghỉ phép dài ngày.');
+  await dialog.getByRole('button', { name: 'Đổi', exact: true }).click();
+  await expect(page.getByText('Đã đổi Content Manager phụ trách')).toBeVisible();
+  const [reassigned] = await writes(page, /\/manager$/);
+  expect(reassigned).toMatchObject({ user: 'admin@aicinema.vn', body: { managerId: '00000000-0000-4000-8000-000000000003', reason: 'Manager Một nghỉ phép dài ngày.' } });
 
-  await signIn(page, 'reviewer');
-  await page.goto(`/reviewer${WINTER}?tab=team`);
-  await page.getByRole('button', { name: 'Thêm Creator' }).click();
-  await page.getByRole('dialog').getByLabel('Creator', { exact: true }).selectOption({ label: 'Creator Hai (creator2@aicinema.vn)' });
-  await page.getByRole('dialog').getByRole('button', { name: 'Thêm', exact: true }).click();
-  const team = page.getByRole('region', { name: 'Phân công Creator' });
-  await expect(team.getByRole('row', { name: /Creator Hai/ })).toBeVisible();
-  await page.getByRole('tab', { name: 'Mùa & tập phim' }).click();
-  await page.getByLabel('Creator phụ trách tập 2').selectOption({ label: 'Creator Hai (0 tập)' });
-  await expect(page.getByText('Đã giao tập')).toBeVisible();
-  await page.getByRole('tab', { name: 'Nhóm Creator' }).click();
-  await expect(team.getByRole('row', { name: /Creator Hai/ })).toContainText('Tập 2');
-
-  // The lead Creator has no way to add members, and the API refuses one sent anyway.
-  await signIn(page, 'creator');
-  await page.goto(`/creator${WINTER}?tab=team`);
-  await expect(page.getByRole('region', { name: 'Phân công Creator' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Thêm Creator' })).toHaveCount(0);
-  expect(await callApi(page, 'POST', `${WINTER}/creators`, { creatorId: '00000000-0000-4000-8000-000000000005' })).toBe(403);
-
-  await page.getByRole('tab', { name: 'Tổng quan & Ý tưởng' }).click();
+  // The new Content Manager was told, finds the project and writes on it.
+  await signIn(page, 'manager2');
+  await page.goto('/manager/notifications');
+  await expect(page.locator('main').getByText('Bạn được giao phụ trách dự án phim "Mùa đông ấm"')).toBeVisible();
+  await page.goto(`/manager${WINTER}`);
   await page.getByLabel('Nội dung trao đổi').fill('Giữ tông ấm áp, cao trào ở tập cuối.');
   await page.getByRole('button', { name: 'Gửi trao đổi' }).click();
   const notes = page.getByRole('region', { name: 'Trao đổi ý tưởng' });
   await expect(notes.getByText('Giữ tông ấm áp, cao trào ở tập cuối.')).toBeVisible();
-  await expect(notes.getByText('Creator Một')).toBeVisible();
+  await expect(notes.getByText('Manager Hai')).toBeVisible();
+
+  // The previous Content Manager no longer reaches it: the API answers as if it did not exist.
+  await signIn(page, 'manager');
+  expect(await callApi(page, 'GET', WINTER)).toBe(404);
+  expect(await callApi(page, 'POST', `${WINTER}/seasons`, { episodes: [] })).toBe(404);
 });
 
-test('ST-WEB-07 the Admin cancels a project with a reason; the Reviewer has no cancel action and the API refuses it', async ({ page }) => {
-  await signIn(page, 'admin');
-  await page.goto(`/admin${WINTER}`);
+test('ST-WEB-07 a Content Manager cancels an own project, the Admin cancels another; nobody else may', async ({ page }) => {
+  await signIn(page, 'manager');
+  await page.goto(`/manager${WINTER}`);
   await page.getByRole('button', { name: 'Huỷ dự án' }).click();
-  const dialog = page.getByRole('dialog');
+  let dialog = page.getByRole('dialog');
   await dialog.getByLabel('Lý do huỷ').fill('Đối tác rút vốn đầu tư.');
   await dialog.getByRole('button', { name: 'Huỷ dự án' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Dự án đã bị huỷ' })).toContainText('Đối tác rút vốn đầu tư.');
   await expect(page.getByRole('button', { name: 'Huỷ dự án' })).toHaveCount(0);
 
-  // A Reviewer's own open project, with no published episode, offers no cancel action; the API answers 403.
-  await signIn(page, 'reviewer');
-  await page.goto(`/reviewer${MONSOON}`);
-  await expect(page.getByRole('heading', { name: 'Gió mùa' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Huỷ dự án' })).toHaveCount(0);
-  expect(await callApi(page, 'POST', `${MONSOON}/cancel`, { reason: 'Reviewer thử huỷ dự án.' })).toBe(403);
-  expect((await writes(page, /\/cancel$/)).map((c) => c.user)).toEqual(['admin@aicinema.vn']);
+  // Another Content Manager cannot cancel a project it does not own: the API hides it (404).
+  await signIn(page, 'manager2');
+  expect(await callApi(page, 'POST', `${MONSOON}/cancel`, { reason: 'Manager Hai thử huỷ dự án.' })).toBe(404);
+
+  // The Admin cancels any open project with no published episode, as oversight.
+  await signIn(page, 'admin');
+  await page.goto(`/admin${MONSOON}`);
+  await page.getByRole('button', { name: 'Huỷ dự án' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Lý do huỷ').fill('Kịch bản vi phạm bản quyền.');
+  await dialog.getByRole('button', { name: 'Huỷ dự án' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Dự án đã bị huỷ' })).toContainText('Kịch bản vi phạm bản quyền.');
+  expect((await writes(page, /\/cancel$/)).map((c) => c.user)).toEqual(['manager@aicinema.vn', 'manager2@aicinema.vn', 'admin@aicinema.vn']);
 });

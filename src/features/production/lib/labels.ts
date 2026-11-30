@@ -1,6 +1,4 @@
 import type {
-  ChangeRequestStatus,
-  ChangeRequestType,
   ComplianceCheckType,
   ComplianceResult,
   EpisodeStatus,
@@ -10,13 +8,12 @@ import type {
   MediaIngestStatus,
   MediaSourceMethod,
   MovieStatus,
-  PriceAlertStatus,
   SeasonStatus,
   StudioMilestoneStatus,
   UnpublishMode,
   UnpublishReason,
 } from '@/types/production';
-import type { CostEntryType, CostRequestStatus } from '@/types/cost';
+import type { CostEntryType } from '@/types/cost';
 import type { ContractStatus } from '@/types/contract';
 import type { ScriptReviewStage, ScriptStatus } from '@/types/script';
 
@@ -29,7 +26,6 @@ interface Label {
 
 export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   DRAFT: { label: 'Nháp', tone: 'neutral' },
-  ASSIGNED: { label: 'Đã giao Creator', tone: 'blue' },
   IN_PRODUCTION: { label: 'Studio đang sản xuất', tone: 'purple' },
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
@@ -113,40 +109,22 @@ export const COST_ENTRY: Record<CostEntryType, string> = {
   CORRECTION: 'Điều chỉnh',
 };
 
-export const COST_REQUEST_STATUS: Record<CostRequestStatus, Label> = {
-  OPEN: { label: 'Chờ Admin duyệt', tone: 'amber' },
-  APPROVED: { label: 'Admin đã cấp', tone: 'emerald' },
-  REJECTED: { label: 'Admin từ chối', tone: 'rose' },
-};
-
 export const CONTRACT_STATUS: Record<ContractStatus, Label> = {
   SENT: { label: 'Đã gửi Studio, chờ Studio ký', tone: 'neutral' },
-  STUDIO_SIGNED: { label: 'Studio đã ký, chờ Admin', tone: 'amber' },
-  ADMIN_COUNTERED: { label: 'Admin đề xuất giá mới, chờ Studio', tone: 'amber' },
+  STUDIO_SIGNED: { label: 'Studio đã ký, chờ Content Manager', tone: 'amber' },
+  ADMIN_COUNTERED: { label: 'Content Manager đề xuất giá mới, chờ Studio', tone: 'amber' },
   SIGNED: { label: 'Đã ký đủ 2 bên', tone: 'emerald' },
   SUPERSEDED: { label: 'Đã thay bằng vòng mới', tone: 'neutral' },
 };
 
 export const SCRIPT_STATUS: Record<ScriptStatus, Label> = {
-  SUBMITTED: { label: 'Đã nộp, chờ Reviewer duyệt', tone: 'amber' },
-  REVIEWER_APPROVED: { label: 'Reviewer đã duyệt, chờ Admin', tone: 'blue' },
+  SUBMITTED: { label: 'Đã lưu, chờ kiểm tra', tone: 'amber' },
+  REVIEWER_APPROVED: { label: 'Đã kiểm tra, chờ chốt bản cuối', tone: 'blue' },
   REVISION_REQUESTED: { label: 'Cần sửa', tone: 'rose' },
   FINAL: { label: 'Kịch bản bản cuối', tone: 'emerald' },
 };
 
-export const SCRIPT_STAGE: Record<ScriptReviewStage, string> = { REVIEWER: 'Reviewer', ADMIN: 'Admin' };
-
-export const CHANGE_REQUEST_STATUS: Record<ChangeRequestStatus, Label> = {
-  OPEN: { label: 'Chờ Admin duyệt', tone: 'amber' },
-  APPROVED: { label: 'Admin đã duyệt', tone: 'emerald' },
-  REJECTED: { label: 'Admin từ chối', tone: 'rose' },
-};
-
-export const CHANGE_REQUEST_TYPE: Record<ChangeRequestType, string> = {
-  PROJECT_UPDATE: 'Chỉnh sửa dự án',
-  DEADLINE_EXTENSION: 'Gia hạn thời gian',
-  OTHER: 'Khác',
-};
+export const SCRIPT_STAGE: Record<ScriptReviewStage, string> = { REVIEWER: 'Kiểm tra', ADMIN: 'Chốt bản cuối' };
 
 /** Where a hand-off stands with the studio (BR-58). */
 export const MILESTONE_STATUS: Record<StudioMilestoneStatus, Label> = {
@@ -165,16 +143,10 @@ export const MATERIAL_KIND: Record<HandoffMaterialKind, string> = {
   OTHER: 'Khác',
 };
 
-export const PRICE_ALERT_STATUS: Record<PriceAlertStatus, Label> = {
-  OPEN: { label: 'Mới', tone: 'amber' },
-  CHANGE_REQUESTED: { label: 'Đã hỏi ý kiến Reviewer', tone: 'blue' },
-  RESOLVED: { label: 'Đã xử lý', tone: 'emerald' },
-};
-
 export const UNPUBLISH_MODE: Record<UnpublishMode, { label: string; hint: string }> = {
   REVISION: {
     label: 'Gỡ để sửa',
-    hint: 'Tập về lại Creator để Studio sửa. Người đã mua vẫn giữ quyền xem, không hoàn Coin; người xem thấy thông báo bảo trì.',
+    hint: 'Tập quay lại khâu sản xuất để Studio sửa. Người đã mua vẫn giữ quyền xem, không hoàn Coin; người xem thấy thông báo bảo trì.',
   },
   REMOVAL: {
     label: 'Gỡ hẳn',
@@ -183,7 +155,7 @@ export const UNPUBLISH_MODE: Record<UnpublishMode, { label: string; hint: string
 };
 
 export const UNPUBLISH_REASON: Record<UnpublishReason, string> = {
-  MANUAL: 'Quyết định của Reviewer',
+  MANUAL: 'Quyết định của Content Manager',
   COMPLIANCE_ISSUE: 'Vấn đề tuân thủ',
   BROKEN_SOURCE: 'Nguồn video hỏng',
 };
@@ -204,26 +176,26 @@ export const EVENT_LABEL: Record<string, string> = {
   PROJECT_UPDATED: 'Sửa thông tin dự án',
   IDEA_FILE_UPLOADED: 'Tải file ý tưởng',
   IDEA_FILE_DELETED: 'Xoá file ý tưởng',
-  COST_BUDGET_SET: 'Admin đặt ngân sách sản xuất',
+  COST_BUDGET_SET: 'Đặt ngân sách sản xuất',
   COST_ADDED: 'Cấp thêm chi phí sản xuất',
   COST_CORRECTED: 'Điều chỉnh ngân sách sản xuất',
   COST_REQUESTED: 'Yêu cầu thêm chi phí sản xuất',
   COST_REQUEST_APPROVED: 'Admin duyệt yêu cầu thêm chi phí',
   COST_REQUEST_REJECTED: 'Admin từ chối yêu cầu thêm chi phí',
-  PROJECT_ASSIGNED: 'Giao cho Creator',
+  PROJECT_ASSIGNED: 'Giao Content Manager phụ trách',
   PROJECT_NOTE_SENT: 'Trao đổi ý tưởng',
-  SCRIPT_SUBMITTED: 'Creator nộp kịch bản',
-  SCRIPT_REVIEWED: 'Duyệt kịch bản',
+  SCRIPT_SUBMITTED: 'Lưu bản kịch bản',
+  SCRIPT_REVIEWED: 'Kiểm tra kịch bản',
   SCRIPT_REVISION_REQUESTED: 'Yêu cầu sửa kịch bản',
-  SCRIPT_FINALIZED: 'Admin duyệt Kịch bản bản cuối',
+  SCRIPT_FINALIZED: 'Chốt Kịch bản bản cuối',
   CONTRACT_SENT: 'Gửi hợp đồng mẫu cho Studio',
   CONTRACT_PROPOSED: 'Studio báo giá và ký',
   CONTRACT_COUNTERED: 'Đề xuất giá mới',
   CONTRACT_SIGNED: 'Hợp đồng ký đủ 2 bên',
   STUDIO_ACCOUNT_CREATED: 'Mở tài khoản Studio',
   STUDIO_POSTER_UPLOADED: 'Studio nộp poster phim',
-  FINAL_FILM_CONFIRMED: 'Reviewer xác nhận Phim bản cuối',
-  FINAL_FILM_REJECTED: 'Admin trả lại Phim bản cuối',
+  FINAL_FILM_CONFIRMED: 'Xác nhận Phim bản cuối',
+  FINAL_FILM_REJECTED: 'Trả lại Phim bản cuối',
   STUDIO_HANDOFF_SENT: 'Gửi bản yêu cầu cho Studio',
   STUDIO_CHANGED: 'Đổi Studio',
   STUDIO_MILESTONE_UPDATED: 'Cập nhật mốc Studio',

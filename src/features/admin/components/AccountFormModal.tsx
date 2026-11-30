@@ -30,7 +30,7 @@ export function AccountFormModal({
   const creating = account === null;
   const [fullName, setFullName] = useState(account?.fullName ?? '');
   const [email, setEmail] = useState(account?.email ?? '');
-  const [role, setRole] = useState<UserRole>(account?.role ?? 'CONTENT_CREATOR');
+  const [role, setRole] = useState<UserRole>(account?.role ?? 'CONTENT_MANAGER');
   const [password, setPassword] = useState('');
   const { busy, run } = useAction();
 
@@ -66,7 +66,7 @@ export function AccountFormModal({
       onClose={onClose}
       maxWidth="max-w-md"
       title={creating ? 'Tạo tài khoản' : 'Sửa tài khoản'}
-      subtitle={creating ? 'Tài khoản nội bộ: Creator, Reviewer, Staff hoặc Admin.' : account.email}
+      subtitle={creating ? 'Tài khoản nội bộ: Content Manager, Staff hoặc Admin.' : account.email}
     >
       <form onSubmit={submit} className="space-y-4">
         <FormField label="Họ tên" required>

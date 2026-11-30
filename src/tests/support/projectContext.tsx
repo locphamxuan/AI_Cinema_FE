@@ -18,16 +18,14 @@ export const STUDIO = {
   createdAt: '2026-11-01T00:00:00.000Z',
 };
 
-/** An ASSIGNED project with one episode that has its delivery deadline, which a tab reads from its context. */
+/** A DRAFT project with one episode that has its delivery deadline, which a tab reads from its context. */
 export function assignedProject(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
   return {
     id: 'm1',
     title: 'Mưa Sài Gòn',
-    status: 'ASSIGNED',
-    reviewerId: 'reviewer-id',
-    creatorId: 'creator-id',
-    reviewer: person('reviewer-id', 'Reviewer Một'),
-    creator: person('creator-id', 'Creator Một'),
+    status: 'DRAFT',
+    managerId: 'manager-id',
+    manager: person('manager-id', 'Reviewer Một'),
     studio: STUDIO,
     updatedAt: '2026-11-01T00:00:00.000Z',
     cost: { budgetVnd: 200_000_000, committedVnd: 0, remainingVnd: 200_000_000 },

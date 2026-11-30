@@ -11,7 +11,6 @@ import { CARD, StatusPill } from '@/components/data/ui';
 /** The projects as a table; a Creator sees who reviews each one, the others who creates it. */
 export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; base: ProductionBase }) {
   const router = useRouter();
-  const isCreator = base === '/creator';
   return (
     <div className={`${CARD} overflow-hidden`}>
       <table className="w-full text-xs">
@@ -20,7 +19,7 @@ export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; b
             <th className="px-4 py-3 font-semibold">Phim</th>
             <th className="px-4 py-3 font-semibold">Trạng thái</th>
             <th className="px-4 py-3 font-semibold hidden md:table-cell">Studio</th>
-            <th className="px-4 py-3 font-semibold hidden md:table-cell">{isCreator ? 'Reviewer' : 'Creator'}</th>
+            <th className="px-4 py-3 font-semibold hidden md:table-cell">Content Manager</th>
             <th className="px-4 py-3 font-semibold hidden sm:table-cell text-right">Số tập</th>
             <th
               className="px-4 py-3 font-semibold hidden lg:table-cell"
@@ -49,7 +48,7 @@ export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; b
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">{p.studio?.name ?? '—'}</td>
                 <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
-                  {(isCreator ? p.reviewer : p.creator)?.fullName ?? 'Chưa giao'}
+                  {p.manager?.fullName ?? '—'}
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell text-right text-muted-foreground font-bold tabular-nums">
                   {p._count.episodes}

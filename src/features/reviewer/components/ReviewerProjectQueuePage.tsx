@@ -4,12 +4,15 @@ import { GreetingCard } from '@/components/data/GreetingCard';
 import { StageBar } from '@/components/data/StageBar';
 import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { LayoutGrid, List, Search } from 'lucide-react';
 import { Pager, pageOf } from '@/components/data/Pager';
 import { ErrorNote, Loading } from '@/components/data/ui';
+import { useCan } from '@/hooks/useCan';
 import { useResource } from '@/hooks/useResource';
+import { PERMISSION } from '@/lib/permissions';
 import { loadPipelines } from '@/services/pipelineService';
+import { CreateProjectModal } from '@/features/production/components/list/CreateProjectModal';
 import { useAppStore } from '@/store/useAppStore';
 import { FILTER_STAGE, filterQueue, toQueueItems, type QueueFilter, type QueueItem } from '../reviewQueue';
 import { ReviewerQueueCard, STAGE_STYLE, episodeText } from './ReviewerQueueCard';
@@ -34,7 +37,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
         <thead>
           <tr className="border-b border-border bg-muted/60 text-muted-foreground font-bold text-[11px]">
             <th className="py-3.5 px-4">Dự án & tập phim</th>
-            <th className="py-3.5 px-4">Biên kịch</th>
+            <th className="py-3.5 px-4">Content Manager</th>
             <th className="py-3.5 px-4">Studio</th>
             <th className="py-3.5 px-4">Trạng thái</th>
             <th className="py-3.5 px-4 text-right">Hành động</th>
@@ -47,7 +50,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
                 <p className="font-extrabold text-foreground line-clamp-1">{item.title}</p>
                 <p className="text-[11px] text-muted-foreground tabular-nums">{episodeText(item)}</p>
               </td>
-              <td className="py-3.5 px-4 font-medium text-foreground">{item.creatorName}</td>
+              <td className="py-3.5 px-4 font-medium text-foreground">{item.managerName}</td>
               <td className="py-3.5 px-4 font-medium text-foreground">{item.studioName}</td>
               <td className="py-3.5 px-4">
                 <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${STAGE_STYLE[item.stage].badge}`}>{item.stageLabel}</span>
@@ -65,10 +68,13 @@ function QueueTable({ items }: { items: QueueItem[] }) {
   );
 }
 
-/** The Reviewer's queue of real projects: scripts and films to check, with a way into each. */
+/** The Content Manager's queue of own projects: scripts and films to check, with a way into each and a new project. */
 export function ReviewerProjectQueuePage() {
   const params = useSearchParams();
+  const router = useRouter();
+  const can = useCan();
   const user = useAppStore((s) => s.user);
+  const [creating, setCreating] = useState(false);
   const requested = params.get('filter');
   const [filter, setFilter] = useState<QueueFilter>(isFilter(requested) ? requested : 'all');
   const [search, setSearch] = useState(params.get('q') ?? '');
@@ -95,8 +101,8 @@ export function ReviewerProjectQueuePage() {
     <div className="min-h-screen w-full bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <GreetingCard
-          label="Hồ sơ Reviewer"
-          name={user?.name ?? 'Reviewer'}
+          label="Hồ sơ Content Manager"
+          name={user?.name ?? 'Content Manager'}
           summary="Dự án bạn phụ trách: kịch bản chờ duyệt, bản phim Studio vừa nộp và những tập cần sửa."
           figures={
             pipelines.data
@@ -108,9 +114,16 @@ export function ReviewerProjectQueuePage() {
               : undefined
           }
           action={
-            <Link href="/reviewer" className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Mở trang duyệt phim
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {can(PERMISSION.PROJECT_CREATE) && (
+                <button type="button" onClick={() => setCreating(true)} className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  Tạo dự án
+                </button>
+              )}
+              <Link href="/manager" className="inline-flex h-10 items-center rounded-lg border border-white/40 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Mở trang duyệt phim
+              </Link>
+            </div>
           }
         />
 
@@ -144,7 +157,7 @@ export function ReviewerProjectQueuePage() {
               <div className="flex items-center gap-2">
                 <div className="relative w-full sm:w-64">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
-                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Studio, Creator…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
+                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Studio, Content Manager…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
                 </div>
                 <div className="flex items-center rounded-2xl bg-card border border-border p-1">
                   {([['grid', LayoutGrid, 'Xem dạng thẻ'], ['table', List, 'Xem dạng bảng']] as const).map(([mode, Icon, label]) => (
@@ -184,6 +197,7 @@ export function ReviewerProjectQueuePage() {
           </>
         )}
       </div>
+      {creating && <CreateProjectModal onClose={() => setCreating(false)} onCreated={(id) => router.push(`/manager/projects/${id}`)} />}
     </div>
   );
 }

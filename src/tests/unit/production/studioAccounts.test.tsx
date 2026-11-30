@@ -41,7 +41,7 @@ describe('STUDIO accounts', () => {
   });
 
   it('gives a Reviewer the catalog but not the logins', async () => {
-    signInAs('reviewer');
+    signInAs('manager');
     routeFetch({ '/studios': [STUDIO] });
     render(<StudiosPage />);
 
@@ -60,7 +60,7 @@ describe('STUDIO accounts', () => {
       '/users': {
         data: [
           { id: 'u1', email: 'studio@aicinema.com', fullName: 'Lan Studio', role: 'STUDIO', isActive: true, createdAt: '2026-11-01T00:00:00.000Z' },
-          { id: 'u2', email: 'c@x.vn', fullName: 'Creator Hai', role: 'CONTENT_CREATOR', isActive: true, createdAt: '2026-11-01T00:00:00.000Z' },
+          { id: 'u2', email: 'c@x.vn', fullName: 'Creator Hai', role: 'CONTENT_MANAGER', isActive: true, createdAt: '2026-11-01T00:00:00.000Z' },
         ],
         meta: { totalItems: 2, currentPage: 1, totalPages: 1, itemsPerPage: 20 },
       },

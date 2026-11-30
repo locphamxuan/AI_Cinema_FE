@@ -12,16 +12,16 @@ import { ConfirmModal } from '@/components/data/ConfirmModal';
 /** Where the episode stands on the way to the Final Film, in words. */
 function stateOf(episode: Episode): string {
   if (episode.status !== 'COMPLIANCE_PASSED') {
-    return 'Phim bản cuối được xác nhận sau khi Reviewer duyệt bản Studio nộp, gắn nhãn AI và đạt 4 mục kiểm tra tuân thủ.';
+    return 'Phim bản cuối được xác nhận sau khi duyệt bản Studio nộp, gắn nhãn AI và đạt 4 mục kiểm tra tuân thủ.';
   }
-  if (episode.finalConfirmedAt) return `Reviewer đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}; chờ Admin đặt giá và phát hành.`;
-  return 'Đã đạt kiểm tra tuân thủ; Reviewer xác nhận Phim bản cuối để chuyển sang Admin.';
+  if (episode.finalConfirmedAt) return `Đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}; chờ đặt giá Coin và phát hành.`;
+  return 'Đã đạt kiểm tra tuân thủ; xác nhận Phim bản cuối để đặt giá Coin và phát hành.';
 }
 
 /**
- * MF-1 §5–6: the Reviewer in charge confirms the checked, labeled and priced version as the Final Film, and the
- * Admin is told. The Admin publishes it (Publish panel) or sends it back through the Reviewer with a reason; the
- * Reviewer then asks the studio for changes on the review sheet, which clears the confirmation.
+ * MF-1 §5–6 (2026-11-28): the Content Manager in charge confirms the checked and labeled version as the Final Film,
+ * then publishes it (Publish panel) or sends it back with a reason, and asks the studio for changes on the review
+ * sheet, which clears the confirmation.
  */
 export function FinalFilmPanel({
   episode,
@@ -31,11 +31,11 @@ export function FinalFilmPanel({
   onChanged,
 }: {
   episode: Episode;
-  /** The Reviewer in charge while the studio works. */
+  /** The Content Manager in charge while the studio works. */
   canConfirm: boolean;
-  /** The Admin (episode:publish). */
+  /** The Content Manager in charge (episode:publish). */
   canSendBack: boolean;
-  /** Whether the movie has its poster, and whether the studio sent one: the Reviewer checks it before confirming. */
+  /** Whether the movie has its poster, and whether the studio sent one: the Content Manager checks it before confirming. */
   poster?: { set: boolean; fromStudio: boolean };
   onChanged: () => Promise<void>;
 }) {
@@ -47,13 +47,13 @@ export function FinalFilmPanel({
   const returnable = canSendBack && checked && !!episode.finalConfirmedAt;
 
   const confirm = async () => {
-    if (await run(() => productionService.confirmFinalFilm(episode.id), 'Đã xác nhận Phim bản cuối, Admin được báo')) {
+    if (await run(() => productionService.confirmFinalFilm(episode.id), 'Đã xác nhận Phim bản cuối')) {
       setConfirming(false);
       await onChanged();
     }
   };
   const sendBack = async (reason: string) => {
-    if (await run(() => productionService.rejectFinalFilm(episode.id, reason), 'Đã trả Phim bản cuối lại cho Reviewer')) {
+    if (await run(() => productionService.rejectFinalFilm(episode.id, reason), 'Đã trả lại Phim bản cuối')) {
       setSendingBack(false);
       await onChanged();
     }
@@ -64,7 +64,7 @@ export function FinalFilmPanel({
       <div className="space-y-3 text-xs">
         {episode.finalRejectionNote && !episode.finalConfirmedAt && (
           <p role="note" className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-2.5 text-rose-700 dark:text-rose-300">
-            <span className="font-semibold">Admin trả lại Phim bản cuối:</span> {episode.finalRejectionNote}
+            <span className="font-semibold">Phim bản cuối bị trả lại:</span> {episode.finalRejectionNote}
             {canConfirm && ' - yêu cầu Studio sửa ở phiếu duyệt (Yêu cầu sửa), rồi xác nhận lại bản mới.'}
           </p>
         )}
@@ -84,7 +84,7 @@ export function FinalFilmPanel({
           )}
           {returnable && (
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => setSendingBack(true)}>
-              Trả lại qua Reviewer
+              Trả lại Phim bản cuối
             </Button>
           )}
         </div>
@@ -98,7 +98,7 @@ export function FinalFilmPanel({
           ['Trạng thái mới', 'Phim bản cuối chờ phát hành'],
           ...(poster ? [['Ảnh bìa', poster.set ? 'Đã có' : 'Chưa có'] as [string, string]] : []),
         ]}
-        consequence="Admin được báo để đặt giá Coin, cấu hình tập miễn phí và phát hành."
+        consequence="tập chuyển sang đặt giá Coin, cấu hình tập miễn phí và phát hành."
         confirmLabel="Xác nhận Phim bản cuối"
         busy={busy}
         onClose={() => setConfirming(false)}
@@ -106,9 +106,9 @@ export function FinalFilmPanel({
       />
       <TextPromptModal
         open={sendingBack}
-        title="Trả phim bản cuối lại qua Reviewer"
+        title="Trả lại Phim bản cuối"
         subtitle={`Tập ${episode.episodeNumber}: ${episode.title}`}
-        label="Lý do (Reviewer sẽ trao đổi với Studio để sửa)"
+        label="Lý do (dùng để yêu cầu Studio sửa)"
         confirmLabel="Trả lại"
         danger
         busy={busy}

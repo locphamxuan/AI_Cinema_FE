@@ -35,7 +35,7 @@ const handoff = (over: Partial<StudioHandoff> = {}) =>
     ...over,
   }) as unknown as StudioHandoff;
 
-const renderCard = (h: StudioHandoff, base: '/creator' | '/admin' | '/reviewer' = '/creator', canDecide = false) =>
+const renderCard = (h: StudioHandoff, base: '/manager' | '/admin' = '/manager', canDecide = false) =>
   render(<HandoffCard handoff={h} movieId="m1" base={base} canDecide={canDecide} onBrief={vi.fn()} onMaterial={vi.fn()} />);
 
 /** The hand-off a studio change opened: it waits in BRIEF_SENT for the new studio's contract. */
@@ -52,7 +52,7 @@ const waiting = (status: 'SENT' | 'STUDIO_SIGNED' | 'ADMIN_COUNTERED', costVnd: 
 describe('HandoffCard (read-only timeline)', () => {
   it('lists the milestones the system moved, linking the Submission the studio delivered', () => {
     renderCard(handoff());
-    expect(screen.getByText('Submission v1').getAttribute('href')).toBe('/creator/projects/m1/episodes/e1');
+    expect(screen.getByText('Submission v1').getAttribute('href')).toBe('/manager/projects/m1/episodes/e1');
     expect(screen.getByText(/Studio Ánh Trăng$/, { selector: 'span' })).toBeTruthy();
   });
 
@@ -69,31 +69,31 @@ describe('HandoffCard (read-only timeline)', () => {
 });
 
 describe('HandoffCard - a studio change waiting for its contract', () => {
-  it('tells a non-Admin reader the contract is waiting on Admin without linking a hidden tab', () => {
+  it('tells a reader who does not negotiate that the contract waits on the Content Manager, without a link', () => {
     renderCard(waiting('SENT'));
     const note = screen.getByRole('status');
     expect(note).toHaveTextContent('Đang chờ Studio mới ký hợp đồng');
     expect(note).toHaveTextContent('Vòng 1: Đã gửi Studio, chờ Studio ký');
-    expect(screen.getByText('Hợp đồng đang chờ Admin xử lý.')).toBeInTheDocument();
+    expect(screen.getByText('Hợp đồng đang chờ Content Manager phụ trách xử lý.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /hợp đồng/i })).toBeNull();
     expect(screen.getByText(/phí đề xuất trong bản yêu cầu: 45\.000\.000/)).toBeTruthy();
   });
 
-  it('sends the Admin to sign once the new studio signed its quote', () => {
-    renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/admin', true);
-    expect(screen.getByRole('status')).toHaveTextContent('Studio đã ký, chờ Admin · 44.000.000');
-    expect(screen.getByRole('link', { name: 'Xem báo giá và ký hợp đồng' }).getAttribute('href')).toBe('/admin/projects/m1?tab=contract');
+  it('sends the Content Manager in charge to sign once the new studio signed its quote', () => {
+    renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/manager', true);
+    expect(screen.getByRole('status')).toHaveTextContent('Studio đã ký, chờ Content Manager · 44.000.000');
+    expect(screen.getByRole('link', { name: 'Xem báo giá và ký hợp đồng' }).getAttribute('href')).toBe('/manager/projects/m1?tab=contract');
   });
 
-  it('gives the Admin the read link even before the studio signs', () => {
-    renderCard(waiting('SENT'), '/admin', true);
-    expect(screen.getByRole('link', { name: 'Xem hợp đồng' }).getAttribute('href')).toBe('/admin/projects/m1?tab=contract');
+  it('gives the Content Manager in charge the read link even before the studio signs', () => {
+    renderCard(waiting('SENT'), '/manager', true);
+    expect(screen.getByRole('link', { name: 'Xem hợp đồng' }).getAttribute('href')).toBe('/manager/projects/m1?tab=contract');
   });
 
-  it('offers the Reviewer no contract decision link once the studio signs', () => {
-    renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/reviewer', false);
+  it('offers the overseeing Admin no contract decision link once the studio signs', () => {
+    renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/admin', false);
     expect(screen.queryByRole('link', { name: 'Xem báo giá và ký hợp đồng' })).toBeNull();
-    expect(screen.getByText('Hợp đồng đang chờ Admin xử lý.')).toBeTruthy();
+    expect(screen.getByText('Hợp đồng đang chờ Content Manager phụ trách xử lý.')).toBeTruthy();
   });
 
   it('shows no waiting note once production started, and calls the fee the signed one', () => {

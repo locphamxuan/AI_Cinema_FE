@@ -50,8 +50,7 @@ function project(id, title, status, fields) {
     status,
     posterUrl: null,
     studioId: null,
-    reviewerId: U.reviewer.id,
-    creatorId: null,
+    managerId: U.manager.id,
     createdAt: AT,
     updatedAt: AT,
     lastActivityAt: AT,
@@ -61,15 +60,11 @@ function project(id, title, status, fields) {
 
 export function seed() {
   const projects = [
-    project(PROJECT.light, 'Ánh sáng cuối', 'IN_PRODUCTION', { studioId: LUMEN, creatorId: U.creator.id }),
+    project(PROJECT.light, 'Ánh sáng cuối', 'IN_PRODUCTION', { studioId: LUMEN }),
     project(PROJECT.winter, 'Mùa đông ấm', 'DRAFT'),
-    project('11111111-1111-4111-8111-000000000003', 'Bến cảng', 'COMPLETED', {
-      studioId: LUMEN,
-      reviewerId: U.reviewer2.id,
-      creatorId: U.creator2.id,
-    }),
-    project(PROJECT.monsoon, 'Gió mùa', 'IN_PRODUCTION', { studioId: LUMEN, creatorId: U.creator.id }),
-    project(PROJECT.alley, 'Hẻm nhỏ', 'ASSIGNED', { studioId: LUMEN, creatorId: U.creator.id }),
+    project('11111111-1111-4111-8111-000000000003', 'Bến cảng', 'COMPLETED', { studioId: LUMEN, managerId: U.manager2.id }),
+    project(PROJECT.monsoon, 'Gió mùa', 'IN_PRODUCTION', { studioId: LUMEN }),
+    project(PROJECT.alley, 'Hẻm nhỏ', 'DRAFT', { studioId: LUMEN }),
   ];
   return {
     users: people(),
@@ -91,6 +86,7 @@ export function seed() {
     ],
     settings: {
       freeStarterEpisodeCount: 1,
+      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 100,
@@ -118,7 +114,6 @@ export function seed() {
       riskFlag('rf-1', 'LARGE_TOP_UP', 'Nạp 6000000 VND trong một lần', 'TOP_UP', 6000),
       { ...riskFlag('rf-2', 'RAPID_UNLOCKS', '15 lượt mở khóa trong 10 phút', 'EPISODE_PURCHASE', -10), pendingScan: true },
     ],
-    ads: [{ id: 'ad-1', title: 'Nước cam', mediaUrl: 'https://cdn.example/ads/cam.mp4', durationSeconds: 30, status: 'ACTIVE' }],
     knowledge: [
       {
         id: 'kb-1',

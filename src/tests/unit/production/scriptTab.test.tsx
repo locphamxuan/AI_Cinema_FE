@@ -39,42 +39,42 @@ beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ScriptTab', () => {
-  it('lets the lead Creator write the first version and submit it to the Reviewer', async () => {
-    signIn('creator', 'creator-id');
+  it('lets the Content Manager in charge write the first version and save it for checking', async () => {
+    signIn('manager', 'manager-id');
     const calls = routeFetch({ '/projects/m1/script': null, '/projects/m1/script/versions': script({ currentVersion: 1 }) });
     render(withProject(assignedProject(), <ScriptTab />));
 
-    const submit = await screen.findByRole('button', { name: 'Nộp cho Reviewer' });
+    const submit = await screen.findByRole('button', { name: 'Lưu bản kịch bản' });
     expect(submit).toBeDisabled();
     await userEvent.type(screen.getByLabelText('Nội dung kịch bản'), 'CẢNH 1');
     await userEvent.click(submit);
 
     await waitFor(() => expect(bodyOf(calls, '/projects/m1/script/versions')).toEqual({ content: 'CẢNH 1' }));
-    // Once submitted the script waits for its review: no editor.
+    // Once saved the script waits for its check: no editor.
     await waitFor(() => expect(screen.queryByLabelText('Nội dung kịch bản')).not.toBeInTheDocument());
   });
 
   it('reopens the editor from the latest version once changes were requested', async () => {
-    signIn('creator', 'creator-id');
+    signIn('manager', 'manager-id');
     routeFetch({ '/projects/m1/script': script({ status: 'REVISION_REQUESTED' }) });
     render(withProject(assignedProject(), <ScriptTab />));
 
     expect(await screen.findByLabelText('Nội dung kịch bản')).toHaveValue('CẢNH 2 - bản mới');
-    expect(screen.getByRole('button', { name: 'Nộp cho Reviewer' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lưu bản kịch bản' })).toBeDisabled();
     expect(within(screen.getByRole('list', { name: 'Góp ý kịch bản' })).getByText('Cần đổi kết')).toBeInTheDocument();
   });
 
-  it('keeps a Creator who is not the lead out of the editor', async () => {
-    signIn('creator', 'second-id');
+  it('keeps a Content Manager who does not own the project out of the editor', async () => {
+    signIn('manager', 'second-id');
     routeFetch({ '/projects/m1/script': null });
     render(withProject(assignedProject(), <ScriptTab />));
 
-    expect(await screen.findByText('Creator chính chưa nộp kịch bản.')).toBeInTheDocument();
+    expect(await screen.findByText('Chưa có bản kịch bản nào.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Nội dung kịch bản')).not.toBeInTheDocument();
   });
 
-  it('lets the Reviewer in charge approve, or send back only with a comment', async () => {
-    signIn('reviewer', 'reviewer-id');
+  it('lets the Content Manager in charge check it, or send it back only with a comment', async () => {
+    signIn('manager', 'manager-id');
     const calls = routeFetch({ '/projects/m1/script': script(), '/projects/m1/script/review': script({ status: 'REVISION_REQUESTED' }) });
     render(withProject(assignedProject(), <ScriptTab />));
 
@@ -88,8 +88,8 @@ describe('ScriptTab', () => {
     await waitFor(() => expect(bodyOf(calls, '/projects/m1/script/review')).toEqual({ approve: false, comment: 'Đổi cảnh mở đầu' }));
   });
 
-  it('makes the Admin pick the studio when the project has none, then approves the Final Script', async () => {
-    signIn('admin', 'admin-id');
+  it('makes the Content Manager in charge pick the studio when the project has none, then makes the script final', async () => {
+    signIn('manager', 'manager-id');
     const calls = routeFetch({
       '/projects/m1/script': script({ status: 'REVIEWER_APPROVED' }),
       '/projects/m1/script/final-review': script({ status: 'FINAL', finalizedAt: '2026-11-03T00:00:00.000Z' }),
@@ -114,12 +114,12 @@ describe('ScriptTab', () => {
     expect(screen.queryByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).not.toBeInTheDocument();
   });
 
-  it('blocks the Final Script until the Reviewer planned every episode with a deadline', async () => {
-    expect(finalScriptBlockers(assignedProject({ seasons: [] }))).toEqual(['Reviewer chưa tạo tập nào cho dự án']);
+  it('blocks the Final Script until every episode was planned with a deadline', async () => {
+    expect(finalScriptBlockers(assignedProject({ seasons: [] }))).toEqual(['Dự án chưa có tập nào']);
     const undated = assignedProject({ seasons: [{ episodes: [{ id: 'e3', episodeNumber: 3, title: 'Ba', deliveryDeadline: null }] }] as never });
     expect(finalScriptBlockers(undated)).toEqual(['tập 3 chưa có hạn giao Studio']);
 
-    signIn('admin', 'admin-id');
+    signIn('manager', 'manager-id');
     routeFetch({ '/projects/m1/script': script({ status: 'REVIEWER_APPROVED' }) });
     render(withProject(undated, <ScriptTab />));
     expect(await screen.findByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).toBeDisabled();
@@ -130,8 +130,8 @@ describe('ScriptTab', () => {
 describe('ProjectNotesPanel', () => {
   const note = { id: 'n1', message: 'Giữ tông trầm', createdAt: '2026-11-01T00:00:00.000Z', author: { id: 'a', fullName: 'An Admin', role: 'ADMIN' } };
 
-  it('lets the lead Creator read and answer the idea notes', async () => {
-    signIn('creator', 'creator-id');
+  it('lets the Content Manager in charge read and answer the idea notes', async () => {
+    signIn('manager', 'manager-id');
     const calls = routeFetch({ '/projects/m1/notes': [note] });
     render(withProject(assignedProject(), <ProjectNotesPanel />));
 
@@ -141,8 +141,8 @@ describe('ProjectNotesPanel', () => {
     await waitFor(() => expect(bodyOf(calls, '/projects/m1/notes')).toEqual({ message: 'Đã rõ' }));
   });
 
-  it('only lets a Creator outside the lead read', async () => {
-    signIn('creator', 'second-id');
+  it('only lets a Content Manager who does not own the project read', async () => {
+    signIn('manager', 'second-id');
     routeFetch({ '/projects/m1/notes': [note] });
     render(withProject(assignedProject(), <ProjectNotesPanel />));
 

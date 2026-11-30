@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from '@/components/ui/Toast';
-import { AssignCreatorModal, EditProjectModal } from '@/features/production/components/project/ProjectModals';
+import { ReassignManagerModal, EditProjectModal } from '@/features/production/components/project/ProjectModals';
 import { assignedProject, withProject } from '@/tests/support/projectContext';
 import { failWith, routeFetch } from '@/tests/support/routeFetch';
 import { signInAs } from '@/tests/support/signIn';
@@ -41,7 +41,7 @@ const sentPatch = (calls: ReturnType<typeof routeFetch>) =>
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(toast.error).mockClear();
-  signInAs('reviewer');
+  signInAs('manager');
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -99,44 +99,43 @@ describe('EditProjectModal', () => {
   });
 });
 
-describe('AssignCreatorModal (Admin)', () => {
-  const creators = page([
-    { id: 'creator-id', fullName: 'Creator Một', email: 'c1@x.vn' },
-    { id: 'c2', fullName: 'Creator Hai', email: 'c2@x.vn' },
+describe('ReassignManagerModal (Admin oversight)', () => {
+  const managers = page([
+    { id: 'manager-id', fullName: 'Manager Một', email: 'm1@x.vn' },
+    { id: 'm2', fullName: 'Manager Hai', email: 'm2@x.vn' },
   ]);
 
-  function assign() {
+  function open() {
     signInAs('admin');
     const onClose = vi.fn();
     const reload = vi.fn(async () => undefined);
-    render(withProject(film(), <AssignCreatorModal current={film().creator} onClose={onClose} />, reload));
+    render(withProject(film(), <ReassignManagerModal current={film().manager} onClose={onClose} />, reload));
     return { onClose, reload };
   }
 
-  it('gives the project to another active Creator', async () => {
-    const calls = routeFetch({ '/users': creators, '/projects/m1/assign': null });
-    const { onClose, reload } = assign();
+  it('hands the project to another active Content Manager with a reason', async () => {
+    const calls = routeFetch({ '/users': managers, '/projects/m1/manager': null });
+    const { onClose, reload } = open();
 
-    const give = screen.getByRole('button', { name: 'Giao' });
-    expect(give).toBeDisabled();
-    await screen.findByRole('option', { name: /Creator Hai/ });
-    await userEvent.selectOptions(screen.getByLabelText('Creator'), 'c2');
-    await userEvent.click(give);
+    const confirm = screen.getByRole('button', { name: 'Đổi' });
+    expect(confirm).toBeDisabled();
+    await screen.findByRole('option', { name: /Manager Hai/ });
+    await userEvent.selectOptions(screen.getByLabelText('Content Manager mới'), 'm2');
+    await userEvent.type(screen.getByLabelText('Lý do'), 'Người cũ nghỉ phép dài ngày');
+    await userEvent.click(confirm);
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(JSON.parse(calls.find((c) => c.path === '/projects/m1/assign')!.body as string)).toEqual({ creatorId: 'c2' });
+    expect(JSON.parse(calls.find((c) => c.path === '/projects/m1/manager')!.body as string)).toEqual({
+      managerId: 'm2',
+      reason: 'Người cũ nghỉ phép dài ngày',
+    });
     expect(reload).toHaveBeenCalled();
   });
 
-  it('shows the refusal of the API and keeps the dialog open', async () => {
-    routeFetch({ '/users': creators, '/projects/m1/assign': failWith(409, 'Pick an active Content Creator account') });
-    const { onClose } = assign();
-
-    await screen.findByRole('option', { name: /Creator Hai/ });
-    await userEvent.selectOptions(screen.getByLabelText('Creator'), 'c2');
-    await userEvent.click(screen.getByRole('button', { name: 'Giao' }));
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Hãy chọn một tài khoản Creator đang hoạt động. Màn hình đã được tải lại.'));
-    expect(onClose).not.toHaveBeenCalled();
+  it('never offers the current Content Manager again', async () => {
+    routeFetch({ '/users': managers });
+    open();
+    await screen.findByRole('option', { name: /Manager Hai/ });
+    expect(screen.queryByRole('option', { name: /Manager Một/ })).not.toBeInTheDocument();
   });
 });

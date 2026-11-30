@@ -42,7 +42,7 @@ describe('restoreSession', () => {
 
   it('restores an internal session and follows a role the Admin changed since', async () => {
     vi.spyOn(authService, 'hasSession').mockReturnValue(true);
-    vi.spyOn(authService, 'getStoredUser').mockReturnValue(profile('reviewer'));
+    vi.spyOn(authService, 'getStoredUser').mockReturnValue(profile('manager'));
     const me = vi.spyOn(authService, 'me').mockResolvedValue({ success: true, data: profile('admin') } as never);
     useAppStore.getState().restoreSession();
     expect(useAppStore.getState().isAuthenticated).toBe(true);
@@ -56,7 +56,7 @@ describe('restoreSession', () => {
 
     me.mockResolvedValue({ success: false, data: null } as never);
     useAppStore.getState().restoreSession();
-    await vi.waitFor(() => expect(useAppStore.getState().user?.role).toBe('reviewer'));
+    await vi.waitFor(() => expect(useAppStore.getState().user?.role).toBe('manager'));
   });
 });
 
@@ -70,10 +70,10 @@ describe('login', () => {
   });
 
   it('opens the session of an internal account on its own area, and logout ends it', async () => {
-    vi.spyOn(authService, 'login').mockResolvedValue({ success: true, data: profile('reviewer') } as never);
+    vi.spyOn(authService, 'login').mockResolvedValue({ success: true, data: profile('manager') } as never);
     const res = await useAppStore.getState().login('rev@aicinema.vn', 'pw');
-    expect(res).toEqual({ success: true, redirectUrl: '/reviewer' });
-    expect(useAppStore.getState().user?.role).toBe('reviewer');
+    expect(res).toEqual({ success: true, redirectUrl: '/manager' });
+    expect(useAppStore.getState().user?.role).toBe('manager');
     vi.spyOn(authService, 'login').mockResolvedValue({ success: true, data: { ...profile('admin'), role: undefined } } as never);
     // A profile without a role is sent to the default area rather than refused.
     expect((await useAppStore.getState().login('x@aicinema.vn', 'pw')).success).toBe(true);

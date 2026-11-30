@@ -31,8 +31,7 @@ interface AuthSession {
 
 const ROLE_MAP: Record<BackendRole, UserProfile['role']> = {
   MEMBER: 'user',
-  CONTENT_CREATOR: 'creator',
-  CONTENT_REVIEWER: 'reviewer',
+  CONTENT_MANAGER: 'manager',
   STUDIO: 'studio',
   STAFF: 'staff',
   ADMIN: 'admin',

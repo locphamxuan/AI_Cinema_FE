@@ -147,7 +147,7 @@ export interface KnowledgeFilters {
 // ---- AI health, Playground, answer log (Admin) ----
 
 export interface SupportAiHealth {
-  mode: 'live' | 'mock' | 'disabled';
+  mode: 'live' | 'disabled';
   chatModel: string | null;
   chatConfigured: boolean;
   embeddingModel: string | null;

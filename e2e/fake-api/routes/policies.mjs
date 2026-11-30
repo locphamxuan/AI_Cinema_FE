@@ -1,4 +1,4 @@
-// Chính sách (policies): the plain-text rules a Reviewer follows, managed by the Admin.
+// Chính sách (policies): the plain-text rules a Content Manager follows, managed by the Admin.
 import { id, now, on, paged, refuse } from '../core.mjs';
 
 const inForce = (p) => {

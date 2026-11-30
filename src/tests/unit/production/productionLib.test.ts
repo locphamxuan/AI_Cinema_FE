@@ -17,19 +17,19 @@ const grant = (...keys: PermissionKey[]) => (p: PermissionKey) => keys.includes(
 
 describe('production routes', () => {
   it('sends Creators to /creator and everyone else to /reviewer', () => {
-    expect(productionBaseFor('creator')).toBe('/creator');
-    expect(productionBaseFor('reviewer')).toBe('/reviewer');
+    expect(productionBaseFor('manager')).toBe('/manager');
+    expect(productionBaseFor('manager')).toBe('/manager');
     expect(productionBaseFor('admin')).toBe('/admin');
-    expect(productionPaths.project('/creator', 'm1', 'studio')).toBe('/creator/projects/m1?tab=studio');
+    expect(productionPaths.project('/manager', 'm1', 'studio')).toBe('/manager/projects/m1?tab=studio');
   });
 
   it.each([
-    ['/projects/m1/episodes/e1', 'creator', '/creator/projects/m1/episodes/e1'],
-    ['/projects/m1/episodes/e1', 'reviewer', '/reviewer/projects/m1/episodes/e1'],
-    ['/projects/m1/change-requests', 'reviewer', '/reviewer/projects/m1?tab=changes'],
-    ['/projects/m1/studio', 'creator', '/creator/projects/m1?tab=studio'],
+    ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
+    ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
+    ['/projects/m1/change-requests', 'manager', '/manager/projects/m1?tab=changes'],
+    ['/projects/m1/studio', 'manager', '/manager/projects/m1?tab=studio'],
     ['/projects/m1', 'admin', '/admin/projects/m1'],
-    ['/projects/m1/script', 'creator', '/creator/projects/m1?tab=script'],
+    ['/projects/m1/script', 'manager', '/manager/projects/m1?tab=script'],
     ['/projects/m1/script', 'admin', '/admin/projects/m1?tab=script'],
     ['/projects/m1/contract', 'admin', '/admin/projects/m1?tab=contract'],
     ['/projects/m1/episodes/e1', 'admin', '/admin/projects/m1/episodes/e1'],
@@ -39,84 +39,55 @@ describe('production routes', () => {
   });
 
   it('ignores a missing or external link', () => {
-    expect(notificationHref(null, 'reviewer')).toBeNull();
-    expect(notificationHref('https://studio.example/playlist.m3u8', 'reviewer')).toBeNull();
+    expect(notificationHref(null, 'manager')).toBeNull();
+    expect(notificationHref('https://studio.example/playlist.m3u8', 'manager')).toBeNull();
   });
 });
 
 describe('projectCapabilities', () => {
-  const project = { status: 'IN_PRODUCTION' as const, reviewerId: 'rev', creatorId: 'cre' };
-  const reviewerKeys = grant(PERMISSION.PROJECT_MANAGE, PERMISSION.COST_REQUEST, PERMISSION.CONTENT_REVIEW, PERMISSION.EPISODE_PRICE);
+  const project = { status: 'IN_PRODUCTION' as const, managerId: 'man' };
+  const managerKeys = grant(
+    PERMISSION.PROJECT_MANAGE,
+    PERMISSION.SCRIPT_WRITE,
+    PERMISSION.CONTENT_REVIEW,
+    PERMISSION.CONTRACT_MANAGE,
+    PERMISSION.EPISODE_PRICE,
+    PERMISSION.EPISODE_PUBLISH,
+    PERMISSION.COST_ADJUST,
+  );
 
-  it('lets only the Reviewer in charge manage, review scripts and films and price, never publish', () => {
-    expect(projectCapabilities(project, 'rev', reviewerKeys)).toMatchObject({
+  it('gives the whole project to its Content Manager (2026-11-28)', () => {
+    expect(projectCapabilities(project, 'man', managerKeys)).toMatchObject({
       owner: true,
       manage: true,
+      scriptWrite: true,
       review: true,
-      price: true,
-      publish: false,
-      create: false,
-      scriptApprove: false,
-      note: true,
-      costRequest: true,
-    });
-    // Another Reviewer holds the same permissions but does not own the project.
-    expect(projectCapabilities(project, 'other', reviewerKeys)).toMatchObject({ manage: false, review: false, price: false, note: false, costRequest: false });
-  });
-
-  it('lets the Reviewer in charge and the Admin who publishes put up the poster, nobody else', () => {
-    expect(projectCapabilities(project, 'rev', reviewerKeys).posterUpload).toBe(true);
-    expect(projectCapabilities(project, 'other', reviewerKeys).posterUpload).toBe(false);
-    expect(projectCapabilities(project, 'admin', grant(PERMISSION.EPISODE_PUBLISH)).posterUpload).toBe(true);
-    expect(projectCapabilities(project, 'cre', grant(PERMISSION.SCRIPT_WRITE)).posterUpload).toBe(false);
-  });
-
-  it('lets the lead Creator write the script, not the other Creators', () => {
-    const keys = grant(PERMISSION.SCRIPT_WRITE, PERMISSION.MEDIA_INGEST);
-    const team = { ...project, creatorAssignments: [{ creatorId: 'second' }] };
-    expect(projectCapabilities(team, 'cre', keys)).toMatchObject({ scriptWrite: true, note: true });
-    expect(projectCapabilities(team, 'second', keys)).toMatchObject({ scriptWrite: false, note: false });
-  });
-
-  it('lets the Creators of the team work on its episodes, and nobody move the studio hand-off by hand', () => {
-    const creatorKeys = grant(PERMISSION.MEDIA_INGEST, PERMISSION.PROJECT_SUGGEST);
-    const team = { ...project, creatorAssignments: [{ creatorId: 'cre' }, { creatorId: 'second' }] };
-    const lead = projectCapabilities(team, 'cre', creatorKeys);
-    expect(lead).toMatchObject({ creator: true, lead: true, costRequest: false, ingest: true, manage: false });
-    expect(projectCapabilities(team, 'second', creatorKeys)).toMatchObject({ creator: true, lead: false, ingest: true, delegate: true });
-    expect(projectCapabilities(team, 'someone', creatorKeys)).toMatchObject({ creator: false, ingest: false, suggest: false });
-    // The milestones move on their own (contract signed, film delivered, changes requested): no capability for it.
-    expect(lead).not.toHaveProperty('handoff');
-    expect(projectCapabilities(team, 'rev', grant(PERMISSION.CONTENT_REVIEW))).not.toHaveProperty('handoff');
-  });
-
-  it('lets the Reviewer in charge and the Creators of the team ask the Admin (BR-55)', () => {
-    const suggestKeys = grant(PERMISSION.PROJECT_SUGGEST);
-    expect(projectCapabilities(project, 'rev', suggestKeys).suggest).toBe(true);
-    expect(projectCapabilities(project, 'cre', suggestKeys).suggest).toBe(true);
-    expect(projectCapabilities(project, 'other', suggestKeys).suggest).toBe(false);
-  });
-
-  it('lets the Admin create, assign, approve the Final Script, sign and publish, but not edit the structure', () => {
-    const adminKeys = grant(
-      PERMISSION.PROJECT_CREATE,
-      PERMISSION.PROJECT_READ_ALL,
-      PERMISSION.PROJECT_CHANGE_REVIEW,
-      PERMISSION.SCRIPT_APPROVE,
-      PERMISSION.CONTRACT_MANAGE,
-      PERMISSION.EPISODE_PUBLISH,
-    );
-    expect(projectCapabilities(project, 'admin', adminKeys)).toMatchObject({
-      create: true,
-      scriptApprove: true,
       contractManage: true,
+      price: true,
       publish: true,
+      costAdjust: true,
+      canCancel: true,
       note: true,
-      suggest: false,
+      oversee: false,
+    });
+  });
+
+  it('gives nothing to another Content Manager holding the same permissions', () => {
+    expect(projectCapabilities(project, 'other', managerKeys)).toMatchObject({
+      owner: false,
       manage: false,
       review: false,
       price: false,
+      publish: false,
+      contractManage: false,
+      canCancel: false,
+      note: false,
     });
+  });
+
+  it('lets the Admin only read, reassign the manager and cancel', () => {
+    const admin = projectCapabilities(project, 'admin', grant(PERMISSION.PROJECT_READ_ALL, PERMISSION.PROJECT_OVERSEE));
+    expect(admin).toMatchObject({ oversee: true, canCancel: true, note: true, manage: false, publish: false, price: false });
   });
 });
 

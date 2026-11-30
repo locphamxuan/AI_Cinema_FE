@@ -1,4 +1,4 @@
-/** The Reviewer's work, derived from the real projects: scripts to review, films to check, and everything else. */
+/** The Content Manager's work, derived from the real projects: scripts to review, films to check, and everything else. */
 import type { PipelineEpisode, ProjectPipeline } from '@/services/pipelineService';
 
 export type QueueStage = 'SCRIPT_PENDING' | 'MASTER_AUDIT' | 'STUDIO_REVISING' | 'FINAL_CONFIRMED' | 'PROJECT';
@@ -13,7 +13,7 @@ export interface QueueItem {
   episodeNumber: number | null;
   totalEpisodes: number;
   genre: string;
-  creatorName: string;
+  managerName: string;
   studioName: string;
   stage: QueueStage;
   stageLabel: string;
@@ -38,12 +38,12 @@ const AUDIT_LABEL: Partial<Record<PipelineEpisode['status'], string>> = {
 
 function episodeStage(episode: PipelineEpisode): { stage: QueueStage; label: string } | null {
   if (episode.status === 'CHANGES_REQUESTED') return { stage: 'STUDIO_REVISING', label: 'Studio đang sửa' };
-  if (episode.status === 'COMPLIANCE_PASSED' && episode.finalConfirmedAt) return { stage: 'FINAL_CONFIRMED', label: 'Phim bản cuối chờ Admin phát hành' };
+  if (episode.status === 'COMPLIANCE_PASSED' && episode.finalConfirmedAt) return { stage: 'FINAL_CONFIRMED', label: 'Phim bản cuối chờ phát hành' };
   const label = AUDIT_LABEL[episode.status];
   return label ? { stage: 'MASTER_AUDIT', label } : null;
 }
 
-/** Every item the Reviewer can act on; a project with none still gets one, so each project stays reachable. */
+/** Every item the Content Manager can act on; a project with none still gets one, so each project stays reachable. */
 export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
   return rows.flatMap((project) => {
     const { script, episodes } = project;
@@ -52,11 +52,11 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
       title: project.title,
       totalEpisodes: episodes.length,
       genre: project.genres.map((g) => g.name).join(' / '),
-      creatorName: project.creator?.fullName ?? 'Chưa giao Creator',
+      managerName: project.manager?.fullName ?? '—',
       studioName: project.studio?.name ?? 'Chưa có Studio',
       posterUrl: project.posterUrl,
     };
-    const projectHref = `/reviewer/projects/${project.id}`;
+    const projectHref = `/manager/projects/${project.id}`;
     const items: QueueItem[] = [];
     if (script?.status === 'SUBMITTED') {
       items.push({
@@ -81,7 +81,7 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
         stage: state.stage,
         stageLabel: state.label,
         updatedAt: episode.updatedAt,
-        href: `/reviewer?project=${project.id}&episode=${episode.id}`,
+        href: `/manager?project=${project.id}&episode=${episode.id}`,
       });
     }
     if (items.length === 0) {
@@ -105,6 +105,6 @@ export function filterQueue(items: QueueItem[], filter: QueueFilter, search: str
   return items.filter(
     (item) =>
       (filter === 'all' || item.stage === FILTER_STAGE[filter]) &&
-      (!query || [item.title, item.studioName, item.creatorName].some((text) => text.toLowerCase().includes(query))),
+      (!query || [item.title, item.studioName, item.managerName].some((text) => text.toLowerCase().includes(query))),
   );
 }

@@ -15,8 +15,7 @@ import type { AuthRole } from '@/types/auth';
 
 const ROLE_LABEL: Record<AuthRole, string> = {
   MEMBER: 'Thành viên',
-  CONTENT_CREATOR: 'Content Creator',
-  CONTENT_REVIEWER: 'Content Reviewer',
+  CONTENT_MANAGER: 'Content Manager',
   STUDIO: 'Studio',
   STAFF: 'Nhân viên',
   ADMIN: 'Quản trị viên',
@@ -97,7 +96,7 @@ function EditDetails({ account, onSaved }: { account: AccountDetails; onSaved: (
   };
 
   return (
-    <Panel title="Thông tin cá nhân" description="Tên hiển thị cho Reviewer, Creator và Admin trong các dự án.">
+    <Panel title="Thông tin cá nhân" description="Tên hiển thị cho Content Manager và Admin trong các dự án.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField label="Họ và tên" required>

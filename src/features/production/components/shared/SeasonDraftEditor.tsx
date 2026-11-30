@@ -66,6 +66,7 @@ export function SeasonDraftEditor({
           onChange={(e) => patch({ title: e.target.value })}
           aria-label={`Tên mùa ${number}`}
           placeholder={`Mùa ${number}`}
+          maxLength={255}
           className={`${fieldInputClass} py-1.5 font-semibold`}
         />
         {onRemove && (
