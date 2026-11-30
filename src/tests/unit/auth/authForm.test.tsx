@@ -19,7 +19,7 @@ describe('AuthForm sign-in', () => {
   beforeEach(() => {
     push.mockReset();
     search = new URLSearchParams();
-    login.mockReset().mockResolvedValue({ success: true, redirectUrl: '/reviewer' });
+    login.mockReset().mockResolvedValue({ success: true, redirectUrl: '/manager' });
     localStorage.clear();
     useToastStore.setState({ toasts: [] });
     useAppStore.setState({ login });
@@ -42,7 +42,7 @@ describe('AuthForm sign-in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
     expect(login).toHaveBeenCalledWith('reviewer@example.com', 'matkhau123');
-    expect(push).toHaveBeenCalledWith('/reviewer');
+    expect(push).toHaveBeenCalledWith('/manager');
   });
 
   it('ignores a next that leaves the site (no open redirect)', async () => {
@@ -54,7 +54,7 @@ describe('AuthForm sign-in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
     expect(login).toHaveBeenCalledWith('reviewer@example.com', 'matkhau123');
-    expect(push).toHaveBeenCalledWith('/reviewer');
+    expect(push).toHaveBeenCalledWith('/manager');
   });
 
   it('shows why a sign-in was refused and stays on the form', async () => {

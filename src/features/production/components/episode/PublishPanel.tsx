@@ -19,8 +19,9 @@ import { UnpublishModal } from './UnpublishModal';
 const MAX_COIN_PRICE = 1_000_000;
 
 /**
- * Steps 12–16: the Admin sets the Coin price (BR-29, BR-47) and the free flags (BR-03/19), releases the Final Film
- * now or on a schedule once the Reviewer confirmed it, and takes an episode down (BR-52, BR-56).
+ * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-29, BR-47; the API
+ * answers 400 PRICE_OUT_OF_RANGE otherwise) and the free flags (BR-03/19), releases the Final Film now or on a
+ * schedule once it was confirmed, and takes an episode down (BR-52, BR-56).
  */
 export function PublishPanel({
   episode,
@@ -31,9 +32,9 @@ export function PublishPanel({
 }: {
   episode: Episode;
   projectStatus: MovieStatus;
-  /** The Admin (episode:price). */
+  /** The Content Manager in charge (episode:price). */
   canPrice: boolean;
-  /** The Admin (episode:publish). */
+  /** The Content Manager in charge (episode:publish). */
   canPublish: boolean;
   onChanged: () => Promise<void>;
 }) {
@@ -52,12 +53,15 @@ export function PublishPanel({
   const max = settings.data?.episodeCoinPriceMax;
   const priceValue = Number(price);
   const priceValid = price !== '' && Number.isInteger(priceValue) && priceValue >= 0 && priceValue <= MAX_COIN_PRICE;
-  const priceProblem =
-    price === '' || priceValid ? null : `Giá Coin phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`;
   const outOfRange = priceValid && min !== undefined && max !== undefined && (priceValue < min || priceValue > max);
+  const priceProblem =
+    price === '' ? null
+    : !priceValid ? `Giá Coin phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`
+    : outOfRange ? `Giá Coin phải trong khoảng Admin cho phép (${min}–${max}).`
+    : null;
   const canPrice = mayPrice && isIn(projectStatus, EDITABLE_PROJECT);
   const canRelease = canPublish && isIn(projectStatus, RELEASING_PROJECT) && isIn(episode.status, RELEASABLE_EPISODE);
-  // A freshly checked version needs the Reviewer's Final Film confirmation; a re-release does not (BE publication.service).
+  // A freshly checked version needs its Final Film confirmation; a re-release does not (BE publication.service).
   const awaitingFinal = episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt;
   const releaseBlocked = episode.coinPrice === null || awaitingFinal;
   const active = publications.data?.find((p) => !p.unpublishedAt);
@@ -80,7 +84,7 @@ export function PublishPanel({
     e.preventDefault();
     const done = await run(
       () => productionService.setCoinPrice(episode.id, priceValue),
-      outOfRange ? 'Đã lưu giá - giá ngoài khoảng nên Admin được báo' : 'Đã lưu giá Coin',
+      'Đã lưu giá Coin',
     );
     if (done) await onChanged();
   };
@@ -100,7 +104,7 @@ export function PublishPanel({
   return (
     <Panel
       title="Định giá & phát hành"
-      description="Admin đặt giá Coin và quyền xem miễn phí; Admin phát hành Phim bản cuối sau khi Reviewer xác nhận và tập có giá Coin."
+      description="Content Manager phụ trách đặt giá Coin trong khoảng Admin cho phép và quyền xem miễn phí, rồi phát hành Phim bản cuối đã xác nhận và có giá Coin."
     >
       <div className="space-y-5 text-xs">
         {canPrice ? (
@@ -109,10 +113,9 @@ export function PublishPanel({
               <FormField label={`Giá Coin${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={priceProblem}>
                 <input type="number" min={0} max={MAX_COIN_PRICE} step={1} aria-invalid={!!priceProblem} value={price} onChange={(e) => setPrice(e.target.value)} className={fieldInputClass} />
               </FormField>
-              <Button type="submit" variant="secondary" disabled={busy || !priceValid || priceValue === episode.coinPrice}>
+              <Button type="submit" variant="secondary" disabled={busy || !priceValid || outOfRange || priceValue === episode.coinPrice}>
                 Lưu giá
               </Button>
-              {outOfRange && <p className="w-full text-amber-600">Giá ngoài khoảng: vẫn lưu được nhưng Admin sẽ nhận cảnh báo.</p>}
             </form>
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -151,8 +154,8 @@ export function PublishPanel({
 
         {canRelease && (
           <div className="space-y-2 rounded-xl border border-sky-100 dark:border-white/10 p-3">
-            {episode.coinPrice === null && <p className="text-amber-600">Admin cần đặt giá Coin trước khi phát hành.</p>}
-            {awaitingFinal && <p className="text-amber-600">Chờ Reviewer xác nhận Phim bản cuối trước khi phát hành.</p>}
+            {episode.coinPrice === null && <p className="text-amber-600">Cần đặt giá Coin trước khi phát hành.</p>}
+            {awaitingFinal && <p className="text-amber-600">Cần xác nhận Phim bản cuối trước khi phát hành.</p>}
             <div className="flex flex-wrap items-end gap-2">
               <Button disabled={busy || releaseBlocked} onClick={() => setConfirming('now')}>
                 Phát hành ngay

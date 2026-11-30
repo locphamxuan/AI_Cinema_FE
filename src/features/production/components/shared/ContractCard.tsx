@@ -11,7 +11,7 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { CONTRACT_STATUS } from '../../lib/labels';
 import { formatDateTime, formatVnd } from '@/lib/format';
-import { parseVnd } from './CostRequestCard';
+import { parseVnd } from '@/lib/vnd';
 import { StatusPill } from '@/components/data/ui';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
 
@@ -91,7 +91,7 @@ export function ContractCard({
       </div>
       {showCost && c.costVnd !== null && (
         <p>
-          Chi phí {c.proposedBy === 'ADMIN' ? 'Admin đề xuất' : 'Studio báo giá'}:{' '}
+          Chi phí {c.proposedBy === 'ADMIN' ? 'Content Manager đề xuất' : 'Studio báo giá'}:{' '}
           <span className="font-semibold text-foreground">{formatVnd(c.costVnd)}</span>
         </p>
       )}

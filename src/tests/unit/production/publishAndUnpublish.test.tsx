@@ -41,10 +41,10 @@ const bodyOf = (calls: ReturnType<typeof routeFetch>, path: string, method = 'PO
 beforeEach(() => vi.mocked(toast.error).mockClear());
 afterEach(() => vi.unstubAllGlobals());
 
-describe('PublishPanel - the Coin price (Reviewer)', () => {
+describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
   const settings = { episodeCoinPriceMin: 1, episodeCoinPriceMax: 50 };
 
-  it('saves a new price and warns when it is outside the platform range', async () => {
+  it('refuses a price outside the range the Admin set, and saves one inside it', async () => {
     const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/coin-price': {} });
     const onChanged = show(episode(), { canPrice: true });
 
@@ -53,12 +53,17 @@ describe('PublishPanel - the Coin price (Reviewer)', () => {
     expect(save).toBeDisabled();
     await userEvent.clear(input);
     await userEvent.type(input, '80');
-    expect(screen.getByText(/Giá ngoài khoảng/)).toBeInTheDocument();
+    // The API answers 400 PRICE_OUT_OF_RANGE: the price is refused before it is sent.
+    expect(screen.getByText('Giá Coin phải trong khoảng Admin cho phép (1–50).')).toBeInTheDocument();
+    expect(save).toBeDisabled();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '30');
     await userEvent.click(save);
 
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
-    expect(bodyOf(calls, '/episodes/e1/coin-price', 'PATCH')).toEqual({ coinPrice: 80 });
-    expect(toast.success).toHaveBeenCalledWith('Đã lưu giá - giá ngoài khoảng nên Admin được báo');
+    expect(bodyOf(calls, '/episodes/e1/coin-price', 'PATCH')).toEqual({ coinPrice: 30 });
+    expect(toast.success).toHaveBeenCalledWith('Đã lưu giá Coin');
   });
 
   it('refuses a price above the API limit', async () => {
@@ -92,11 +97,11 @@ describe('PublishPanel - the Coin price (Reviewer)', () => {
   });
 });
 
-describe('PublishPanel - release (Admin)', () => {
+describe('PublishPanel - release (Content Manager in charge)', () => {
   it('needs a Coin price before release', async () => {
     routeFetch({ '/episodes/e1/publications': [] });
     show(episode({ coinPrice: null }), { canPublish: true });
-    expect(await screen.findByText(/cần đặt giá Coin trước khi phát hành/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cần đặt giá Coin trước khi phát hành/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
   });
 
@@ -117,7 +122,7 @@ describe('PublishPanel - release (Admin)', () => {
 
   it('offers no release while the project is not delivering', async () => {
     routeFetch({ '/episodes/e1/publications': [] });
-    show(episode(), { canPublish: true }, 'ASSIGNED');
+    show(episode(), { canPublish: true }, 'DRAFT');
     expect(await screen.findByText('Chưa phát hành lần nào.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Phát hành ngay' })).not.toBeInTheDocument();
   });
@@ -130,7 +135,7 @@ describe('PublishPanel - release (Admin)', () => {
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Phát hành' }));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Reviewer chưa xác nhận Phim bản cuối này. Màn hình đã được tải lại.'),
+      expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Phim bản cuối này chưa được xác nhận. Màn hình đã được tải lại.'),
     );
     // A 409 means the episode changed meanwhile: the panel reloads it.
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
@@ -185,7 +190,7 @@ describe('UnpublishModal (from the PublishPanel)', () => {
     await waitFor(() => expect(bodyOf(calls, '/publications/pub1/unpublish')).toEqual({ reason: 'MANUAL', note: 'Dời sang tuần sau' }));
   });
 
-  it('is not offered to the Reviewer', async () => {
+  it('is not offered to an account that may only price the episode', async () => {
     routeFetch({ '/episodes/e1/publications': [publication()], '/platform-settings': {} });
     show(episode({ status: 'PUBLISHED' }), { canPrice: true });
     expect(await screen.findByText(/Phát hành .* · Admin Một/)).toBeInTheDocument();

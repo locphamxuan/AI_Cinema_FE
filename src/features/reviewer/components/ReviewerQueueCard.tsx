@@ -46,7 +46,7 @@ export function ReviewerQueueCard({ item }: { item: QueueItem }) {
           </span>
           <h3 className="line-clamp-1 font-display text-base font-semibold text-foreground">{item.title}</h3>
           <p className="text-xs text-muted-foreground">
-            Biên kịch: <strong className="text-foreground">{item.creatorName}</strong>
+            Content Manager: <strong className="text-foreground">{item.managerName}</strong>
           </p>
         </div>
         <Link href={item.href} className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all ${style.button}`}>

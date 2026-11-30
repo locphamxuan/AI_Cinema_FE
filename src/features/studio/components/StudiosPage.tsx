@@ -28,10 +28,10 @@ const PAGE_SIZE = 15;
  */
 export function StudiosPage() {
   const pathname = usePathname();
-  const isReviewer = Boolean(pathname?.startsWith('/reviewer'));
+  const isManager = Boolean(pathname?.startsWith('/manager'));
   const can = useCan();
-  const manage = !isReviewer && can(PERMISSION.STUDIO_MANAGE);
-  const manageAccounts = !isReviewer && can(PERMISSION.USER_MANAGE);
+  const manage = !isManager && can(PERMISSION.STUDIO_MANAGE);
+  const manageAccounts = !isManager && can(PERMISSION.USER_MANAGE);
   const [accountsOf, setAccountsOf] = useState<Studio | null>(null);
   const [profileOf, setProfileOf] = useState<Studio | null>(null);
   const studios = useResource('studios:all', () => studioService.list());

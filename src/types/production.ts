@@ -8,7 +8,7 @@ import type {
   UserRole,
 } from './production-enums';
 import type { CostSummary } from './cost';
-import type { CreatorSeat, Person, Studio, StudioHandoff } from './production-studio';
+import type { Person, Studio, StudioHandoff } from './production-studio';
 
 export * from './production-enums';
 export * from './production-media';
@@ -35,10 +35,8 @@ export interface ProjectSummary {
   status: MovieStatus;
   posterUrl: string | null;
   studio: Studio | null;
-  reviewerId: string;
-  creatorId: string | null;
-  reviewer: Person;
-  creator: Person | null;
+  managerId: string;
+  manager: Person;
   updatedAt: string;
   /** Newest change of the project: its latest content event, else its own update time. */
   lastActivityAt: string;
@@ -57,15 +55,13 @@ export interface Episode {
   id: string;
   movieId: string;
   seasonId: string;
-  assignedCreatorId: string | null;
-  assignedCreator: Person | null;
   episodeNumber: number;
   title: string;
   synopsis: string | null;
   thumbnailUrl: string | null;
   status: EpisodeStatus;
   targetDurationSeconds: number;
-  /** The day the Reviewer wants the studio to deliver; null only on very old episodes. */
+  /** The day the Content Manager wants the studio to deliver; null only on very old episodes. */
   deliveryDeadline: string | null;
   /** The studio's due date, set when the episode is handed off (BR-38). */
   dueDate: string | null;
@@ -75,10 +71,10 @@ export interface Episode {
   coinPrice: number | null;
   isFreeForGuest?: boolean;
   isFreeForMember?: boolean;
-  /** The Reviewer confirmed this version as the Final Film; only then may the Admin publish it. */
+  /** The Content Manager confirmed this version as the Final Film; only then may it be published. */
   finalConfirmedAt: string | null;
   finalConfirmedById: string | null;
-  /** Why the Admin last sent the Final Film back to the Reviewer; cleared on the next confirmation. */
+  /** Why the Final Film confirmation was last withdrawn; cleared on the next confirmation. */
   finalRejectionNote: string | null;
   revisionStartedAt: string | null;
   createdAt: string;
@@ -133,10 +129,8 @@ export interface ProjectDetail {
   posterUrl: string | null;
   /** The poster image the studio sent with its film, or null before it sends one. */
   studioPoster?: StudioPoster | null;
-  reviewerId: string;
-  creatorId: string | null;
-  reviewer: Person;
-  creator: Person | null;
+  managerId: string;
+  manager: Person;
   studio: Studio | null;
   cancelReason: string | null;
   handedOffAt: string | null;
@@ -148,10 +142,8 @@ export interface ProjectDetail {
   seasons: Season[];
   ideaFiles: IdeaFile[];
   studioHandoffs: StudioHandoff[];
-  creatorAssignments: CreatorSeat[];
   /** Budget, committed and left, in VND (BR-46). */
   cost: CostSummary;
-  openChangeRequests: number;
   revision: RevisionSummary;
 }
 
@@ -167,6 +159,8 @@ export interface ProjectEvent {
 
 export interface PlatformSettings extends Partial<ContractPartySettings> {
   freeStarterEpisodeCount: number;
+  /** Movies a Guest watches before the home feed adds similar titles next to trending (1–20). */
+  guestSimilarAfterMovies: number;
   coinRateVnd: number;
   episodeCoinPriceMin: number;
   episodeCoinPriceMax: number;

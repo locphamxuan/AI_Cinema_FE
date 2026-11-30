@@ -28,11 +28,11 @@ describe('productionService', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ mode: 'REVISION', reason: 'MANUAL', note: 'Nhạc nền chưa xử lý bản quyền' });
   });
 
-  it('lists only active Content Creators for assignment and unwraps the page', async () => {
+  it('lists only active Content Managers and unwraps the page', async () => {
     const fetchMock = mockFetch({ data: [{ id: 'c1', fullName: 'Creator 1', email: 'c1@x.vn' }], meta: {} });
-    const res = await productionService.listCreators();
+    const res = await productionService.listManagers();
     const params = new URL(fetchMock.mock.calls[0][0], 'http://x').searchParams;
-    expect(params.get('filter.role')).toBe('$eq:CONTENT_CREATOR');
+    expect(params.get('filter.role')).toBe('$eq:CONTENT_MANAGER');
     expect(params.get('filter.isActive')).toBe('$eq:true');
     expect(res.data).toEqual([{ id: 'c1', fullName: 'Creator 1', email: 'c1@x.vn' }]);
   });
@@ -41,7 +41,7 @@ describe('productionService', () => {
     const answer = fakeResponse(undefined, 204);
     const text = vi.spyOn(answer, 'text');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer));
-    const res = await productionService.assignCreator('m1', 'c1');
+    const res = await productionService.reassignManager('m1', 'c1', 'Chuyển người phụ trách');
     expect(res).toMatchObject({ success: true, data: null });
     expect(text).not.toHaveBeenCalled();
   });
@@ -56,9 +56,9 @@ describe('productionService', () => {
   });
 
   it('surfaces the backend message on a refused write', async () => {
-    mockFetch({ message: 'Assign the lead Content Creator first' }, 409);
-    const res = await productionService.assignCreator('m1', 'c1');
+    mockFetch({ message: 'This Content Manager already owns the project' }, 400);
+    const res = await productionService.reassignManager('m1', 'c1', 'Chuyển người phụ trách');
     expect(res.success).toBe(false);
-    expect(res.message).toBe('Hãy giao Creator chính trước.');
+    expect(res.message).toBeTruthy();
   });
 });

@@ -1,4 +1,4 @@
-/** What the Admin has to act on in MF-1, read from the real API for the executive portal. */
+/** What the Content Managers have waiting in MF-1, read from the real API for the Admin's oversight portal. */
 import type { ApiResponse } from '@/services/apiClient';
 import { loadPipelines, type PipelineEpisode, type ProjectPipeline } from '@/services/pipelineService';
 import { productionService } from '@/services/productionService';
@@ -19,11 +19,11 @@ export interface AdminPipeline {
   totalProjects: number;
   completedProjects: number;
   producingProjects: number;
-  /** Scripts the Reviewer approved, waiting for the Admin's Final Script decision. */
+  /** Scripts checked by their Content Manager, waiting to be made final. */
   finalScripts: ProjectPipeline[];
-  /** Rounds the studio signed, waiting for the Admin to sign or counter. */
+  /** Rounds the studio signed, waiting for the Content Manager in charge to sign or counter. */
   contractsToSign: ContractToSign[];
-  /** Episodes the Reviewer confirmed as Final Films, waiting for the Admin to publish. */
+  /** Episodes confirmed as Final Films, waiting for their Content Manager to publish. */
   readyFilms: ReadyFilm[];
 }
 
@@ -46,7 +46,7 @@ export function readyFilmsOf(rows: ProjectPipeline[]): ReadyFilm[] {
 }
 
 /**
- * Rounds the studio signed and the Admin has to answer: the first contract of an ASSIGNED project, or the new
+ * Rounds the studio signed and the Content Manager has to answer: the first contract of a DRAFT project, or the new
  * studio's contract after a studio change in production. The row carries only the open round, so an older
  * SIGNED contract of the same project never hides it.
  */
@@ -65,7 +65,7 @@ export async function loadAdminPipeline(): Promise<ApiResponse<AdminPipeline>> {
     countOf(),
     countOf(['COMPLETED']),
     countOf(['IN_PRODUCTION', 'UNDER_REVISION']),
-    loadPipelines(['ASSIGNED', 'IN_PRODUCTION', 'UNDER_REVISION']),
+    loadPipelines(['DRAFT', 'IN_PRODUCTION', 'UNDER_REVISION']),
   ]);
   const failed = [total, completed, producing, rows].find((res) => !res.success);
   if (failed) return { ...failed, data: EMPTY };

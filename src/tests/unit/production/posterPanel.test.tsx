@@ -26,8 +26,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('PosterPanel – poster sent by the studio', () => {
-  it('lets the Reviewer in charge download the poster the studio sent, next to the upload button', async () => {
-    signInAs('reviewer');
+  it('lets the Content Manager in charge download the poster the studio sent, next to the upload button', async () => {
+    signInAs('manager');
     const calls = routeFetch({});
     render(panel(STUDIO_POSTER));
 
@@ -46,19 +46,19 @@ describe('PosterPanel – poster sent by the studio', () => {
     expect(screen.getByRole('button', { name: 'Tải poster của Studio' })).toBeInTheDocument();
   });
 
-  it('shows nothing before the studio sends a poster, nor to a Creator', () => {
-    signInAs('reviewer');
+  it('shows nothing before the studio sends a poster, nor to a Content Manager who does not own the project', () => {
+    signInAs('manager');
     routeFetch({});
     const { unmount } = render(panel(null));
     expect(screen.queryByText(/Poster Studio đã nộp/)).not.toBeInTheDocument();
     unmount();
-    signInAs('creator');
-    render(panel(STUDIO_POSTER, false));
+    const other = assignedProject({ managerId: 'other-manager', studioPoster: STUDIO_POSTER, posterUrl: null });
+    render(withProject(other, <PosterPanel canManage={false} />));
     expect(screen.queryByRole('button', { name: 'Tải poster của Studio' })).not.toBeInTheDocument();
   });
 
   it('says so when the poster cannot be downloaded', async () => {
-    signInAs('reviewer');
+    signInAs('manager');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(panel(STUDIO_POSTER));
     await userEvent.click(screen.getByRole('button', { name: 'Tải poster của Studio' }));
@@ -75,7 +75,7 @@ describe('PosterPanel – poster sent by the studio', () => {
 
 describe('PosterPanel – upload', () => {
   it('refuses a poster above 20 MB before sending it', async () => {
-    signInAs('reviewer');
+    signInAs('manager');
     const calls = routeFetch({});
     const { container } = render(panel(null));
     const big = new File(['x'], 'bia.png', { type: 'image/png' });

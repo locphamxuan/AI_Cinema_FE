@@ -9,7 +9,7 @@ import { studioService } from '@/services/studioService';
 import { formatVnd } from '@/lib/format';
 import { swapPreview } from '../../lib/studioSwap';
 import { useAction } from '@/hooks/useAction';
-import { parseVnd } from '../shared/CostRequestCard';
+import { parseVnd } from '@/lib/vnd';
 import { useProject } from './ProjectContext';
 
 
@@ -46,6 +46,7 @@ function HandoffFields(props: {
         </div>
         <FormField label="Số điện thoại (không bắt buộc)">
           <input value={props.studioPhone} onChange={(e) => props.onChange({ studioPhone: e.target.value })} maxLength={30} className={fieldInputClass} aria-label="Số điện thoại Studio" />
+          {!phoneValid(props.studioPhone) && <span className="block mt-1 text-[11px] text-rose-600">Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -</span>}
         </FormField>
       </fieldset>
       <FormField label="Phạm vi giao việc">
@@ -62,6 +63,10 @@ function HandoffFields(props: {
   );
 }
 
+/** StudioChoiceDto.studioPhone: optional, else 6–30 digits, spaces and + ( ) . - */
+const STUDIO_PHONE = /^[0-9+().\s-]{6,30}$/;
+const phoneValid = (phone: string) => !phone.trim() || STUDIO_PHONE.test(phone.trim());
+
 const EMPTY: HandoffForm = { studioName: '', studioEmail: '', studioPhone: '', seasonId: '', fee: '' };
 
 /** The fee the brief offers: whole thousands of VND, above 0 and within what the budget allows. */
@@ -73,7 +78,7 @@ function FeeField({ value, maxVnd, onChange }: { value: string; maxVnd: number; 
       <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} required className={fieldInputClass} aria-label="Phí đề xuất" />
       <span className={`block mt-1 text-[11px] ${over ? 'text-rose-600' : 'text-muted-foreground'}`}>
         Mức đề xuất ghi trong brief, trọn gói, không chia doanh thu; phí chính thức là giá ký trong hợp đồng. Tối đa {formatVnd(maxVnd)} (ngân sách còn lại).
-        {over && ' Vượt ngân sách: Reviewer cần gửi Admin yêu cầu thêm chi phí sản xuất.'}
+        {over && ' Vượt ngân sách: điều chỉnh ngân sách sản xuất ở tab Chi phí sản xuất trước.'}
       </span>
     </FormField>
   );
@@ -90,7 +95,8 @@ function typedStudio(form: HandoffForm) {
   return email ? { studioEmail: email, studioName: form.studioName.trim(), studioPhone: form.studioPhone.trim() } : {};
 }
 
-const studioTyped = (form: HandoffForm) => form.studioEmail.trim() !== '' && form.studioName.trim().length >= 2;
+const studioTyped = (form: HandoffForm) =>
+  form.studioEmail.trim() !== '' && form.studioName.trim().length >= 2 && phoneValid(form.studioPhone);
 
 
 export function ChangeStudioModal({ onClose }: { onClose: () => void }) {
@@ -133,7 +139,7 @@ export function ChangeStudioModal({ onClose }: { onClose: () => void }) {
           </span>
         </FormField>
         <FeeField value={form.fee} maxVnd={preview.maxOfferVnd} onChange={(fee) => setForm({ ...form, fee })} />
-        <FormField label="Lý do đổi Studio (Reviewer sẽ nhận được)" required>
+        <FormField label="Lý do đổi Studio" required>
           <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={2000} required className={fieldTextareaClass} />
         </FormField>
         <div className="flex justify-end gap-2 pt-2 border-t border-border">

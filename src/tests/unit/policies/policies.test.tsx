@@ -13,7 +13,7 @@ import { toast } from '@/components/ui/Toast';
 
 vi.mock('@/components/ui/Toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/reviewer/policies',
+  usePathname: () => '/manager/policies',
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
@@ -60,7 +60,7 @@ describe('Policies', () => {
     expect(within(row).getByText('Gắn nhãn AI')).toBeInTheDocument();
     expect(within(row).getByText('Đang áp dụng')).toBeInTheDocument();
     expect(within(row).getByText('20/11/2026')).toBeInTheDocument();
-    expect(screen.getByText(/Reviewer đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
+    expect(screen.getByText(/Content Manager đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Bản quyền' })).not.toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText('Lọc theo loại'), 'LEGAL');
@@ -105,7 +105,7 @@ describe('Policies', () => {
     const submit = within(dialog).getByRole('button', { name: 'Thêm chính sách' });
     await userEvent.type(within(dialog).getByLabelText('Tiêu đề'), ' Quy định an toàn ');
     await userEvent.selectOptions(within(dialog).getByLabelText('Loại chính sách'), 'CONTENT_POLICY');
-    expect(within(dialog).getByText(/Reviewer đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Content Manager đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
     expect(submit).toBeDisabled();
     await userEvent.type(within(dialog).getByLabelText('Nội dung'), 'Không bạo lực.{enter}- Không khiêu dâm. ');
     await userEvent.click(submit);
@@ -130,8 +130,8 @@ describe('Policies', () => {
   });
 
   it('puts "Chính sách" in the Reviewer and Admin menus by permission', () => {
-    signInAs('reviewer');
-    const { unmount } = render(<AppShell area="reviewer"><div /></AppShell>);
+    signInAs('manager');
+    const { unmount } = render(<AppShell area="manager"><div /></AppShell>);
     expect(screen.getByRole('link', { name: 'Chính sách' })).toHaveAttribute('aria-current', 'page');
     unmount();
 

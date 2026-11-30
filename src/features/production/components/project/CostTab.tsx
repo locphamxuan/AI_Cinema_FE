@@ -11,10 +11,9 @@ import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { COST_ENTRY } from '../../lib/labels';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import { MAX_CONTRACT_VND } from '@/services/contractService';
+import { parseVnd } from '@/lib/vnd';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
-import { parseVnd } from '../shared/CostRequestCard';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
-import { CostRequestPanel } from './CostRequestPanel';
 import { useProject } from './ProjectContext';
 
 /**
@@ -34,7 +33,7 @@ export function CostTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-5">
-        <Panel title="Ngân sách sản xuất" description="Admin đặt khi lên ý tưởng. Studio nhận mức phí trọn gói đã thoả thuận, không chia doanh thu.">
+        <Panel title="Ngân sách sản xuất" description="Content Manager đặt khi lên ý tưởng. Studio nhận mức phí trọn gói đã thoả thuận, không chia doanh thu.">
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Figure label="Tổng ngân sách" value={summary.budgetVnd} tone="sky" />
             <Figure label="Đã cam kết với Studio" value={summary.committedVnd} tone="slate" />
@@ -48,7 +47,6 @@ export function CostTab() {
           {ledger.data && <LedgerTable ledger={ledger.data} />}
         </Panel>
 
-        <CostRequestPanel canAsk={caps.costRequest && open} onGranted={refresh} />
       </div>
 
       {caps.costAdjust && open && <BudgetForm funded={summary.budgetVnd > 0} committedVnd={summary.committedVnd} budgetVnd={summary.budgetVnd} onSaved={refresh} />}
@@ -72,7 +70,7 @@ function Figure({ label, value, tone }: { label: string; value: number; tone: ke
 }
 
 function LedgerTable({ ledger }: { ledger: CostLedger }) {
-  if (ledger.entries.length === 0) return <Empty>Admin chưa đặt ngân sách. Dự án chỉ được giao cho Creator sau khi có ngân sách.</Empty>;
+  if (ledger.entries.length === 0) return <Empty>Content Manager chưa đặt ngân sách cho dự án.</Empty>;
   return (
     <table className="w-full text-xs">
       <thead className="text-muted-foreground text-left">
@@ -159,7 +157,7 @@ function BudgetForm({
   return (
     <Panel
       title={funded ? 'Điều chỉnh ngân sách' : 'Đặt ngân sách sản xuất'}
-      description={funded ? 'Số âm để giảm. Ngân sách không được thấp hơn phần đã cam kết với Studio.' : 'Bội số 1.000 ₫. Reviewer được báo ngay.'}
+      description={funded ? 'Số âm để giảm. Ngân sách không được thấp hơn phần đã cam kết với Studio.' : 'Bội số 1.000 ₫.'}
     >
       <form onSubmit={submit} className="space-y-3">
         <FormField label={funded ? 'Số tiền điều chỉnh (₫)' : 'Ngân sách (₫)'} error={amountProblem} required>

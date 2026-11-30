@@ -14,8 +14,8 @@ const MAX_CONTENT = 500_000;
 const MAX_NOTE = 2000;
 
 /**
- * The lead Creator writes the script as text and submits it to the Reviewer: the first version, or a new one
- * once the Reviewer or the Admin asked for changes (it starts from the latest version).
+ * The Content Manager in charge writes the script as text and saves it for checking: the first version, or a new one
+ * once changes were asked for (it starts from the latest version).
  */
 export function ScriptEditor({ latest, onSubmitted }: { latest: ScriptVersion | null; onSubmitted: (script: ProjectScript) => void }) {
   const { project, reload } = useProject();
@@ -26,7 +26,7 @@ export function ScriptEditor({ latest, onSubmitted }: { latest: ScriptVersion | 
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next = await run(() => scriptService.submit(project.id, content, note), 'Đã nộp kịch bản cho Reviewer');
+    const next = await run(() => scriptService.submit(project.id, content, note), 'Đã lưu bản kịch bản');
     if (next) {
       setNote('');
       onSubmitted(next);
@@ -36,7 +36,7 @@ export function ScriptEditor({ latest, onSubmitted }: { latest: ScriptVersion | 
   return (
     <Panel
       title={latest ? `Soạn bản ${latest.version + 1}` : 'Soạn kịch bản'}
-      description="Viết toàn bộ kịch bản (cảnh, thoại, ghi chú dựng). Nộp xong, Reviewer phụ trách sẽ duyệt hoặc góp ý."
+      description="Viết toàn bộ kịch bản (cảnh, thoại, ghi chú dựng). Lưu xong, bạn kiểm tra rồi chốt Kịch bản bản cuối."
     >
       <form onSubmit={submit} className="space-y-3">
         <FormField label="Nội dung kịch bản" required>
@@ -58,10 +58,10 @@ export function ScriptEditor({ latest, onSubmitted }: { latest: ScriptVersion | 
         <div className="flex items-center justify-between gap-3">
           <p className="text-[11px] text-muted-foreground tabular-nums">{content.length.toLocaleString('vi-VN')} ký tự</p>
           <Button type="submit" disabled={busy || !content.trim() || unchanged}>
-            Nộp cho Reviewer
+            Lưu bản kịch bản
           </Button>
         </div>
-        {unchanged && <p className="text-[11px] text-amber-600">Sửa kịch bản theo góp ý trước khi nộp lại.</p>}
+        {unchanged && <p className="text-[11px] text-amber-600">Sửa kịch bản theo góp ý trước khi lưu lại.</p>}
       </form>
     </Panel>
   );

@@ -6,7 +6,7 @@ import { signInAs } from '@/tests/support/signIn';
 import { useAppStore } from '@/store/useAppStore';
 import { fakeResponse } from '@/tests/support/fakeResponse';
 
-const nav = vi.hoisted(() => ({ pathname: '/reviewer/projects', params: {} as Record<string, string>, search: '' }));
+const nav = vi.hoisted(() => ({ pathname: '/manager/projects', params: {} as Record<string, string>, search: '' }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -33,10 +33,8 @@ const page = {
       title: 'Mưa Sài Gòn',
       status: 'IN_PRODUCTION',
       studio,
-      reviewerId: 'reviewer-id',
-      creatorId: 'creator-id',
-      reviewer: person('reviewer-id', 'Reviewer Một'),
-      creator: person('creator-id', 'Creator Một'),
+      managerId: 'manager-id',
+      manager: person('manager-id', 'Manager Một'),
       createdAt: '2026-10-01T00:00:00.000Z',
       updatedAt: '2026-10-01T00:00:00.000Z',
       lastActivityAt: '2026-10-14T08:30:00.000Z',
@@ -78,7 +76,8 @@ describe('ProjectListPage', () => {
     expect(screen.getByRole('tab', { name: 'Hoàn tất' })).toHaveAttribute('aria-selected', 'true');
     await screen.findAllByText('Mưa Sài Gòn');
     expect(calls.find((call) => call.path === '/projects')!.search.get('filter.status')).toBe('$eq:COMPLETED');
-    expect(screen.getByRole('button', { name: /Tạo dự án/ })).toBeInTheDocument();
+    // The Admin oversees the projects; only a Content Manager creates one.
+    expect(screen.queryByRole('button', { name: /Tạo dự án/ })).not.toBeInTheDocument();
   });
 
   it('lets the user switch from the default completed filter to production', async () => {
@@ -98,8 +97,8 @@ describe('ProjectListPage', () => {
   });
 
   it('shows the latest project activity in table view', async () => {
-    nav.pathname = '/reviewer/projects';
-    signInAs('reviewer');
+    nav.pathname = '/manager/projects';
+    signInAs('manager');
     routeFetch({ '/projects': page });
     render(<ProjectListPage />);
 
@@ -112,16 +111,14 @@ describe('ProjectListPage', () => {
     expect(screen.queryByRole('columnheader', { name: 'Cập nhật' })).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['/creator/projects', 'creator'],
-    ['/reviewer/projects', 'reviewer'],
-  ] as const)('does not show project creation to %s', async (path, role) => {
-    nav.pathname = path;
-    signInAs(role);
+  it('shows project creation to a Content Manager', async () => {
+    nav.pathname = '/manager/projects';
+    signInAs('manager');
     routeFetch({ '/projects': page });
     render(<ProjectListPage />);
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
-    expect(screen.queryByRole('button', { name: /Tạo dự án/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tạo dự án/ })).toBeInTheDocument();
   });
+
 });

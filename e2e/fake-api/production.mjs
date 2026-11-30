@@ -2,7 +2,7 @@
 // API answers with (project detail, episode, contract, hand-off). Every route module of the production flow uses it.
 import { now, person, refuse, store, userById } from './core.mjs';
 
-export const OPEN_PROJECT = ['DRAFT', 'ASSIGNED', 'IN_PRODUCTION'];
+export const OPEN_PROJECT = ['DRAFT', 'IN_PRODUCTION'];
 export const DELIVERY_PROJECT = ['IN_PRODUCTION', 'UNDER_REVISION'];
 export const OPEN_CONTRACT = ['SENT', 'STUDIO_SIGNED', 'ADMIN_COUNTERED'];
 
@@ -17,21 +17,26 @@ export function findEpisode(db, episodeId) {
   return episode;
 }
 
+/** Whether the role of `user` holds `permission` today (the Admin may edit the role map). */
+export const can = (db, user, permission) => (db.roles[user.role] ?? []).includes(permission);
+
 /**
- * The project if `user` may act on it as `need` asks: read (Admin, its Reviewer, a Creator of the team), reviewer
- * (the Reviewer in charge), lead (the lead Creator) or creator (any Creator of the team).
+ * The project if `user` may act on it as `need` asks (project-access.service, 2026-11-28): read (its Content
+ * Manager, or anyone holding project:read.all) or manager (only the Content Manager who owns it). Someone who may
+ * not read it gets 404.
  */
 export function projectFor(db, projectId, user, need = 'read') {
   const project = findProject(db, projectId);
-  const reviewer = project.reviewerId === user.id;
-  const lead = project.creatorId === user.id;
-  const creator = lead || db.seats.some((s) => s.movieId === project.id && s.creatorId === user.id && s.isActive);
-  const reads = user.role === 'ADMIN' || reviewer || creator;
-  if (!reads) throw refuse(404, 'Movie project not found');
-  if (need === 'reviewer' && !reviewer) throw refuse(403, 'Only the Content Reviewer in charge of this project can do that');
-  if (need === 'lead' && !lead) throw refuse(403, 'Only the lead Creator of this project can do that');
-  if (need === 'creator' && !creator) throw refuse(403, 'You do not have permission to do this');
+  const owner = project.managerId === user.id;
+  if (!owner && !can(db, user, 'project:read.all')) throw refuse(404, 'Movie project not found');
+  if (need === 'manager' && !owner) throw refuse(403, 'Only the Content Manager in charge of this project can do that');
   return project;
+}
+
+/** The episode and its project, checked as projectFor. */
+export function episodeFor(db, episodeId, user, need = 'read') {
+  const episode = findEpisode(db, episodeId);
+  return { episode, project: projectFor(db, episode.movieId, user, need) };
 }
 
 export function assertStatus(status, allowed, action) {
@@ -54,10 +59,8 @@ export function costOf(db, projectId) {
 
 export function episodeView(db, e) {
   const versions = db.media.filter((m) => m.episodeId === e.id).sort((a, b) => b.version - a.version);
-  const creator = e.assignedCreatorId ? userById(e.assignedCreatorId) : null;
   return {
     ...e,
-    assignedCreator: person(creator),
     mediaAssets: versions.slice(0, 1).map(({ id, version, ingestStatus, durationSeconds }) => ({ id, version, ingestStatus, durationSeconds })),
   };
 }
@@ -78,25 +81,13 @@ function seasonsOf(db, projectId) {
     });
 }
 
-export function seatView(db, seat) {
-  return {
-    ...seat,
-    creator: person(userById(seat.creatorId)),
-    assignedBy: person(userById(seat.assignedById)),
-    delegatedFrom: person(seat.delegatedFromId ? userById(seat.delegatedFromId) : null),
-    episodes: db.episodes
-      .filter((e) => e.movieId === seat.movieId && e.assignedCreatorId === seat.creatorId)
-      .map(({ id, episodeNumber, title, assignedCreatorId }) => ({ id, episodeNumber, title, assignedCreatorId })),
-  };
-}
-
 export function contractView(db, c) {
   const project = findProject(db, c.projectId);
   const studio = db.studios.find((s) => s.id === c.studioId);
   const handoff = c.handoffId ? db.handoffs.find((h) => h.id === c.handoffId) : null;
   return {
     ...c,
-    project: { id: project.id, reviewerId: project.reviewerId, creatorId: project.creatorId, movie: { title: project.title } },
+    project: { id: project.id, managerId: project.managerId, movie: { title: project.title } },
     studio: { id: studio.id, name: studio.name },
     handoff: handoff ? { id: handoff.id, milestoneStatus: handoff.milestoneStatus } : null,
     createdBy: person(userById(c.createdById)),
@@ -137,15 +128,12 @@ export function projectDetail(db, p) {
     completedAt: null,
     cancelledAt: p.cancelledAt ?? null,
     studio: p.studioId ? db.studios.find((s) => s.id === p.studioId) : null,
-    reviewer: person(userById(p.reviewerId)),
-    creator: person(p.creatorId ? userById(p.creatorId) : null),
+    manager: person(userById(p.managerId)),
     genres: p.genres ?? [],
     seasons,
     ideaFiles: db.ideaFiles.filter((f) => f.movieId === p.id),
     studioHandoffs: db.handoffs.filter((h) => h.movieId === p.id).map((h) => handoffView(db, h)),
-    creatorAssignments: db.seats.filter((s) => s.movieId === p.id && s.isActive).map((s) => seatView(db, s)),
     cost: costOf(db, p.id),
-    openChangeRequests: db.changeRequests.filter((r) => r.projectId === p.id && r.status === 'OPEN').length,
     revision: { episodeCount: bySeason.reduce((n, s) => n + s.episodeNumbers.length, 0), bySeason },
     _count: { episodes: seasons.reduce((n, s) => n + s.episodes.length, 0) },
   };
@@ -160,10 +148,8 @@ export function projectSummary(db, p) {
     status: p.status,
     posterUrl: p.posterUrl ?? null,
     studio: detail.studio,
-    reviewerId: p.reviewerId,
-    creatorId: p.creatorId,
-    reviewer: detail.reviewer,
-    creator: detail.creator,
+    managerId: p.managerId,
+    manager: detail.manager,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
     lastActivityAt: p.lastActivityAt,
@@ -171,5 +157,11 @@ export function projectSummary(db, p) {
   };
 }
 
-/** The Admins, whom most steps of the flow tell. */
+/** The Admins, who follow releases, take-downs, signed contracts and cancels as oversight. */
 export const adminIds = () => store.db.users.filter((u) => u.role === 'ADMIN').map((u) => u.id);
+
+/** The STUDIO login of the studio a project works with, if it has one. */
+export function studioLoginOf(db, studioId) {
+  const studio = db.studios.find((s) => s.id === studioId);
+  return studio ? db.users.find((u) => u.role === 'STUDIO' && u.email === studio.email) ?? null : null;
+}

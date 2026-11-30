@@ -11,7 +11,6 @@ import { StatusPill } from '@/components/data/ui';
 
 const STATUS_GRADIENTS: Record<MovieStatus, string> = {
   DRAFT: 'from-slate-600 via-slate-700 to-slate-800',
-  ASSIGNED: 'from-blue-600 via-sky-600 to-slate-900',
   IN_PRODUCTION: 'from-sky-700 via-cyan-600 to-sky-900',
   UNDER_REVISION: 'from-amber-600 via-orange-600 to-slate-900',
   COMPLETED: 'from-emerald-600 via-teal-600 to-slate-900',
@@ -47,13 +46,12 @@ function ProjectPoster({ title, posterUrl, status }: { title: string; posterUrl:
   );
 }
 
-/** Poster cards of the projects; a Creator sees who reviews each one, the others who creates it. */
+/** Poster cards of the projects, each with the Content Manager in charge. */
 export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; base: ProductionBase }) {
-  const isCreator = base === '/creator';
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {projects.map((p) => {
-        const inCharge = (isCreator ? p.reviewer : p.creator)?.fullName ?? null;
+        const inCharge = p.manager?.fullName ?? null;
         return (
           <li key={p.id}>
             <Link
@@ -96,7 +94,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
                       {inCharge?.charAt(0) ?? '?'}
                     </span>
                     <span className="truncate">
-                      {isCreator ? 'Reviewer: ' : 'Creator: '}
+                      {'Content Manager: '}
                       <b className="font-semibold">{inCharge ?? 'Chưa giao'}</b>
                     </span>
                   </p>

@@ -9,7 +9,6 @@ import type { SupportAiHealth } from '@/types/support';
 
 const MODE: Record<SupportAiHealth['mode'], { label: string; tone: 'emerald' | 'amber' | 'rose' }> = {
   live: { label: 'Đang trả lời Member', tone: 'emerald' },
-  mock: { label: 'Đang chạy thử, chưa dùng AI thật', tone: 'amber' },
   disabled: { label: 'Đang tắt', tone: 'rose' },
 };
 

@@ -17,7 +17,7 @@ export function ScriptHistory({ script }: { script: ProjectScript | null }) {
 
   return (
     <div className="space-y-5">
-      <Panel title="Góp ý của Reviewer và Admin">
+      <Panel title="Lịch sử kiểm tra kịch bản">
         {script.reviews.length === 0 ? (
           <Empty>Chưa có góp ý.</Empty>
         ) : (

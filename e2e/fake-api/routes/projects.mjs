@@ -1,17 +1,13 @@
-// Movie projects (MF-1): the Admin lists them all, a Reviewer its own, a Creator the ones assigned to it.
-import { id, now, on, paged, refuse } from '../core.mjs';
-import { projectDetail, projectFor, projectSummary } from '../production.mjs';
+// Movie projects (MF-1, 2026-11-28): a Content Manager creates a project and owns it; the Admin reads every project,
+// reassigns its Content Manager and may cancel it as oversight.
+import { id, notify, now, on, paged, refuse } from '../core.mjs';
+import { OPEN_CONTRACT, can, contractView, findProject, projectDetail, projectFor, projectSummary, touch } from '../production.mjs';
 
 const SORT = { 'updatedAt:DESC': (a, b) => b.updatedAt.localeCompare(a.updatedAt) };
 
-on('GET', '/projects', ({ db, user, query }) => {
-  let items = db.projects;
-  if (user.role === 'CONTENT_REVIEWER') items = items.filter((p) => p.reviewerId === user.id);
-  else if (user.role === 'CONTENT_CREATOR') {
-    const seated = (p) => db.seats.some((s) => s.movieId === p.id && s.creatorId === user.id && s.isActive);
-    items = items.filter((p) => p.creatorId === user.id || seated(p));
-  }
-
+/** The projects `user` may list, filtered and sorted as the query asks. */
+function listed(db, user, query) {
+  let items = can(db, user, 'project:read.all') ? db.projects : db.projects.filter((p) => p.managerId === user.id);
   const status = query.get('filter.status');
   if (status) {
     const want = status.replace(/^\$(eq|in):/, '').split(',');
@@ -19,25 +15,42 @@ on('GET', '/projects', ({ db, user, query }) => {
   }
   const search = query.get('search');
   if (search) items = items.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
+  return [...items].sort(SORT[query.get('sortBy')] ?? SORT['updatedAt:DESC']);
+}
 
-  const sorted = [...items].sort(SORT[query.get('sortBy')] ?? SORT['updatedAt:DESC']);
-  return paged(sorted.map((p) => projectSummary(db, p)), query);
-});
+on('GET', '/projects', ({ db, user, query }) => paged(listed(db, user, query).map((p) => projectSummary(db, p)), query));
+
+/** Each project with its script, episodes and open contract round, for the dashboards (GET /projects/pipeline). */
+on('GET', '/projects/pipeline', ({ db, user, query }) =>
+  paged(
+    listed(db, user, query).map((p) => {
+      const script = db.scripts.find((s) => s.projectId === p.id);
+      const open = db.contracts.filter((c) => c.projectId === p.id && OPEN_CONTRACT.includes(c.status)).at(-1);
+      return {
+        ...projectSummary(db, p),
+        genres: p.genres ?? [],
+        script: script ? { status: script.status, currentVersion: script.currentVersion, latestVersionAt: script.versions.at(-1)?.createdAt ?? null } : null,
+        episodes: db.episodes
+          .filter((e) => e.movieId === p.id)
+          .sort((a, b) => a.episodeNumber - b.episodeNumber)
+          .map(({ id: eid, episodeNumber, title, status, finalConfirmedAt, coinPrice, updatedAt }) => ({ id: eid, episodeNumber, title, status, finalConfirmedAt, coinPrice, updatedAt })),
+        contract: open ? contractView(db, open) : null,
+      };
+    }),
+    query,
+  ),
+);
 
 on('POST', '/projects', ({ db, user, body }) => {
   const title = String(body.title ?? '').trim();
   if (!title) throw refuse(400, 'The project needs a title');
-  const reviewer = db.users.find((u) => u.id === body.reviewerId);
-  if (!reviewer) throw refuse(400, 'Pick an active Content Reviewer account');
-  const creator = body.creatorId ? db.users.find((u) => u.id === body.creatorId) ?? null : null;
   const project = {
     id: id(),
     title,
-    status: creator ? 'ASSIGNED' : 'DRAFT',
+    status: 'DRAFT',
     posterUrl: null,
     studioId: body.studioId ?? null,
-    reviewerId: reviewer.id,
-    creatorId: creator?.id ?? null,
+    managerId: user.id,
     ideaDescription: body.ideaDescription ?? '',
     synopsis: body.synopsis ?? null,
     defaultLanguage: body.defaultLanguage ?? 'vi',
@@ -53,9 +66,25 @@ on('POST', '/projects', ({ db, user, body }) => {
   }
   db.projects.unshift(project);
   return projectDetail(db, project);
-}, ['ADMIN']);
+}, ['CONTENT_MANAGER']);
 
 on('GET', '/projects/:id', ({ db, user, params }) => projectDetail(db, projectFor(db, params.id, user)));
+
+/** Oversight: the Admin hands the project to another active Content Manager, with a reason both of them read. */
+on('POST', '/projects/:id/manager', ({ db, user, params, body }) => {
+  if (!can(db, user, 'project:oversee')) throw refuse(403, 'You do not have permission to do this');
+  const project = findProject(db, params.id);
+  const reason = String(body.reason ?? '').trim();
+  if (!reason) throw refuse(400, 'Give the reason for the change');
+  if (project.managerId === body.managerId) throw refuse(400, 'This Content Manager already owns the project');
+  const next = db.users.find((u) => u.id === body.managerId && u.role === 'CONTENT_MANAGER' && u.isActive);
+  if (!next) throw refuse(400, 'Pick an active Content Manager account');
+  const previous = project.managerId;
+  project.managerId = next.id;
+  notify(next.id, `Bạn được giao phụ trách dự án phim "${project.title}"`, `/projects/${project.id}`, 'PROJECT_ASSIGNED');
+  notify(previous, `Dự án phim "${project.title}" đã được giao cho người khác phụ trách`, `/projects/${project.id}`, 'PROJECT_ASSIGNED');
+  touch(project);
+}, ['ADMIN']);
 
 on('GET', '/genres', ({ db, query }) => paged(db.genres, query));
 on('POST', '/genres', ({ db, body }) => {

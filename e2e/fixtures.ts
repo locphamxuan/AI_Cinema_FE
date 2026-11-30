@@ -6,9 +6,8 @@ import { FAKE_API_URL } from './env';
 export const PASSWORD = 'Aicinema@123';
 export const ACCOUNTS = {
   admin: 'admin@aicinema.vn',
-  reviewer: 'reviewer@aicinema.vn',
-  creator: 'creator@aicinema.vn',
-  creator2: 'creator2@aicinema.vn',
+  manager: 'manager@aicinema.vn',
+  manager2: 'manager2@aicinema.vn',
   staff: 'staff@aicinema.vn',
   member: 'member@aicinema.vn',
   studio: 'studio@aicinema.vn',
@@ -16,11 +15,11 @@ export const ACCOUNTS = {
 } as const;
 export type Account = keyof typeof ACCOUNTS;
 
-/** Where each role lands after signing in. */
-export const HOME: Record<'admin' | 'reviewer' | 'creator' | 'staff', RegExp> = {
+/** Where each account lands after signing in: a Content Manager (either one) on /manager. */
+export const HOME: Record<'admin' | 'manager' | 'manager2' | 'staff', RegExp> = {
   admin: /\/admin$/,
-  reviewer: /\/reviewer$/,
-  creator: /\/creator\/projects$/,
+  manager: /\/manager$/,
+  manager2: /\/manager$/,
   staff: /\/staff$/,
 };
 

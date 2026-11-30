@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AdminLayout from '@/app/(dashboard)/admin/layout';
-import CreatorLayout from '@/app/(dashboard)/creator/layout';
-import ReviewerLayout from '@/app/(dashboard)/reviewer/layout';
+import ManagerLayout from '@/app/(dashboard)/manager/layout';
 import StaffLayout from '@/app/(dashboard)/staff/layout';
 import DashboardLayout from '@/app/(dashboard)/layout';
 import StaffLookupPage from '@/app/(dashboard)/staff/lookup/page';
@@ -33,8 +32,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('area layouts', () => {
   it.each([
     ['admin', AdminLayout, 'Menu Quản trị'],
-    ['creator', CreatorLayout, /Menu/],
-    ['reviewer', ReviewerLayout, /Menu/],
+    ['manager', ManagerLayout, /Menu/],
     ['staff', StaffLayout, /Menu/],
   ] as const)('puts the %s area inside its guard and the sidebar shell', (role, Layout, menu) => {
     routeFetch({});

@@ -25,6 +25,8 @@ export interface ReleaseWindowDraft {
 }
 
 export const MAX_EPISODE_MINUTES = 12 * 60;
+/** NewSeasonDto.episodes: a season holds 1 to 100 episodes (BR-37). */
+export const MAX_EPISODES_PER_SEASON = 100;
 
 export function emptyEpisode(n: number, deadline = ''): EpisodeDraft {
   return { title: `Tập ${n}`, minutes: 20, deadline, releaseDate: '' };
@@ -156,9 +158,10 @@ export function EpisodeRowsEditor({
         </div>
       ))}
       <p className="text-[11px] text-muted-foreground pl-10">Hạn giao Studio: ngày Studio phải giao tập (bắt buộc). Dự kiến phát hành: ngày tập dự kiến phát hành, nằm trong khoảng phát hành của mùa, không trước hạn giao (không bắt buộc).</p>
-      <Button type="button" size="sm" variant="secondary" onClick={addEpisode}>
+      <Button type="button" size="sm" variant="secondary" onClick={addEpisode} disabled={episodes.length >= MAX_EPISODES_PER_SEASON}>
         Thêm tập
       </Button>
+      {episodes.length >= MAX_EPISODES_PER_SEASON && <p className="text-[11px] text-muted-foreground">Một mùa có tối đa {MAX_EPISODES_PER_SEASON} tập.</p>}
     </div>
   );
 }

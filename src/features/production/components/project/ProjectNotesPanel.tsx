@@ -37,7 +37,7 @@ export function ProjectNotesPanel() {
   return (
     <Panel
       title="Trao đổi ý tưởng"
-      description="Admin và Creator chính thống nhất ý tưởng, hướng phim trước khi viết kịch bản; Reviewer phụ trách cùng theo dõi."
+      description="Content Manager phụ trách và Admin trao đổi ý tưởng, hướng phim trước khi viết kịch bản."
     >
       {notes.error && <ErrorNote message={notes.error} onRetry={notes.reload} />}
       {notes.loading && !notes.data && <Loading />}

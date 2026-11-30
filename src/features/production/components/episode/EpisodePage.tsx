@@ -14,7 +14,6 @@ import { EPISODE_STATUS } from '../../lib/labels';
 import { formatDay, formatDuration, formatNumber } from '@/lib/format';
 import { baseFromPath, productionPaths } from '../../lib/routes';
 import { ErrorNote, Facts, Loading, Panel, StatusPill } from '@/components/data/ui';
-import { EpisodeNotesPanel } from './EpisodeNotesPanel';
 import { FinalFilmPanel } from './FinalFilmPanel';
 import { HlsPreview } from './HlsPreview';
 import { MediaVersions } from './MediaVersions';
@@ -73,8 +72,6 @@ export function EpisodePage() {
 
   const caps = projectCapabilities(project.data, userId, can);
   const delivering = isIn(project.data.status, DELIVERY_PROJECT);
-  // BR-67: an episode given to a co-Creator carries the notes between them and the lead.
-  const heldByCoCreator = !!episode.assignedCreatorId && episode.assignedCreatorId !== project.data.creatorId;
   const refreshAll = async () => {
     await Promise.all([project.reload(), media.reload(), sheet.reload()]);
   };
@@ -140,7 +137,6 @@ export function EpisodePage() {
                 ['Thời lượng mục tiêu', formatDuration(episode.targetDurationSeconds)],
                 ['Hạn giao Studio', formatDay(episode.deliveryDeadline)],
                 ['Ngày dự kiến phát hành', formatDay(episode.expectedReleaseDate)],
-                ['Creator phụ trách', episode.assignedCreator?.fullName ?? 'Cả nhóm'],
                 ['Giá Coin', formatNumber(episode.coinPrice)],
                 ['Studio', project.data.studio?.name ?? '-'],
               ]}
@@ -148,18 +144,9 @@ export function EpisodePage() {
             {episode.synopsis && <p className="mt-3 text-xs text-muted-foreground whitespace-pre-line">{episode.synopsis}</p>}
           </Panel>
 
-          {heldByCoCreator && (
-            <EpisodeNotesPanel
-              episodeId={episode.id}
-              canWrite={caps.ingest && (caps.lead || episode.assignedCreatorId === userId)}
-              isLead={caps.lead}
-              leadName={project.data.creator?.fullName ?? ''}
-            />
-          )}
-
           <Panel
             title="Các bản Studio đã nộp"
-            description={processing ? 'Đang xử lý video…' : 'Studio nộp từng tập trên Studio Web; Reviewer duyệt bản ở đây.'}
+            description={processing ? 'Đang xử lý video…' : 'Studio nộp từng tập trên Studio Web; Content Manager duyệt bản ở đây.'}
           >
             <MediaVersions
               versions={versions ?? []}

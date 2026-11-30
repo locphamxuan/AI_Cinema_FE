@@ -17,15 +17,15 @@ import type { Studio } from '@/types/production';
 /** What still blocks the Final Script on the backend: episodes planned with a delivery deadline (BE script.service). */
 export function finalScriptBlockers(project: Pick<ProjectDetail, 'seasons'>): string[] {
   const episodes = project.seasons.flatMap((s) => s.episodes);
-  if (episodes.length === 0) return ['Reviewer chưa tạo tập nào cho dự án'];
+  if (episodes.length === 0) return ['Dự án chưa có tập nào'];
   const undated = episodes.filter((e) => !e.deliveryDeadline).map((e) => e.episodeNumber);
   return undated.length ? [`tập ${undated.join(', ')} chưa có hạn giao Studio`] : [];
 }
 
 /**
- * The Admin reads the script the Reviewer approved and either approves it as the Final Script - picking the
- * studio if the project has none yet, with optional contract terms; the system then sends that studio its
- * template contract - or sends it straight back to the Creator with a reason.
+ * The Content Manager in charge makes the checked script final - picking the studio if the project has none yet,
+ * with optional contract terms; the system then sends that studio its template contract - or sends it back for
+ * changes with a reason.
  */
 export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectScript) => void }) {
   const { project, reload } = useProject();
@@ -51,7 +51,7 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
     if (next) onDecided(next);
   };
   const sendBack = async (comment: string) => {
-    const next = await run(() => scriptService.finalReview(project.id, { approve: false, comment }), 'Đã yêu cầu Creator sửa kịch bản');
+    const next = await run(() => scriptService.finalReview(project.id, { approve: false, comment }), 'Đã trả kịch bản về để sửa');
     if (next) {
       setSendingBack(false);
       onDecided(next);
@@ -61,7 +61,7 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
   return (
     <Panel
       title="Duyệt kịch bản bản cuối"
-      description="Đồng ý: kịch bản khoá lại và hệ thống tự gửi Studio hợp đồng mẫu in sẵn ngân sách tối đa. Không đồng ý: Creator sửa rồi nộp lại cho Reviewer."
+      description="Đồng ý: kịch bản khoá lại và hệ thống tự gửi Studio hợp đồng mẫu in sẵn ngân sách tối đa. Yêu cầu sửa: kịch bản mở lại để lưu bản mới rồi kiểm tra lại."
     >
       <form onSubmit={approve} className="space-y-3 text-xs">
         {project.studio ? (
@@ -114,14 +114,14 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
         </FormField>
         {episodes.length > 0 && (
           <div className="space-y-1.5">
-            <p className="font-semibold text-secondary-foreground">Hạn giao Studio của các tập (Reviewer đặt)</p>
+            <p className="font-semibold text-secondary-foreground">Hạn giao Studio của các tập</p>
             <DeadlineList episodes={episodes} />
           </div>
         )}
         {target && login.ready === false && <StudioLoginWarning studio={target} onCreated={() => void login.reload()} />}
         {blockers.length > 0 && (
           <p role="status" className="text-amber-600 dark:text-amber-400">
-            Chưa duyệt được: {blockers.join('; ')}. Nhắc Reviewer hoàn tất mùa/tập trước.
+            Chưa duyệt được: {blockers.join('; ')}. Hoàn tất mùa/tập trước.
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
@@ -135,11 +135,12 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
       </form>
       <TextPromptModal
         open={sendingBack}
-        title="Yêu cầu Creator sửa kịch bản"
+        title="Trả kịch bản về để sửa"
         subtitle={project.title}
-        label="Lý do / góp ý cho Creator"
+        label="Lý do / ghi chú cần sửa"
         confirmLabel="Gửi yêu cầu sửa"
         minLength={1}
+        maxLength={5000}
         busy={busy}
         onClose={() => setSendingBack(false)}
         onConfirm={sendBack}
