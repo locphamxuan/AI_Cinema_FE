@@ -7,7 +7,7 @@ import { useResource } from '@/hooks/useResource';
 import { addDays, formatNumber } from '@/lib/format';
 import { billingAdminService } from '@/services/billingAdminService';
 import { productionService } from '@/services/productionService';
-import { adminService } from '@/services/adminService';
+import { loadOverviewCounts } from '../overviewCounts';
 import { ErrorNote, Loading } from '@/components/data/ui';
 import type { RevenueReport } from '@/types/billing';
 import type { ProjectSummary } from '@/types/production';
@@ -53,20 +53,18 @@ export function AdminOverviewDashboard() {
     billingAdminService.revenue({ from: prevFrom, to: endOfDay(prevTo) }),
   );
   const projectsRes = useResource('admin:overview:projects', () => productionService.listProjects({ limit: 100 }));
-  const accountsRes = useResource('admin:overview:accounts', () => adminService.listAccounts({ limit: 100 }));
+  // Counts come from the API totals, so they stay right past the first page of projects or accounts.
+  const countsRes = useResource('admin:overview:counts', loadOverviewCounts);
 
   const revenue = revenueRes.data;
   const projects = projectsRes.data?.data ?? [];
-  const accounts = accountsRes.data?.data ?? [];
-  const countProjects = (...statuses: ProjectSummary['status'][]) => projects.filter((p) => statuses.includes(p.status)).length;
-  const countRole = (...roles: string[]) => accounts.filter((a) => roles.includes(a.role)).length;
-  const doneProjects = countProjects('COMPLETED');
+  const counts = countsRes.data;
 
   const projectDonutData = [
-    { label: 'Đang sản xuất', value: countProjects('IN_PRODUCTION', 'UNDER_REVISION'), color: HUE.main },
-    { label: 'Lên kế hoạch', value: countProjects('DRAFT'), color: HUE.bonus },
-    { label: 'Hoàn tất', value: doneProjects, color: HUE.done },
-    { label: 'Đã huỷ / dừng', value: countProjects('CANCELLED', 'STOPPED'), color: HUE.cancelled },
+    { label: 'Đang sản xuất', value: counts?.projects.producing ?? 0, color: HUE.main },
+    { label: 'Lên kế hoạch', value: counts?.projects.planning ?? 0, color: HUE.bonus },
+    { label: 'Hoàn tất', value: counts?.projects.completed ?? 0, color: HUE.done },
+    { label: 'Đã huỷ / dừng', value: counts?.projects.closed ?? 0, color: HUE.cancelled },
   ];
 
   const withEpisodes = projects.filter((p) => (p._count?.episodes ?? 0) > 0 || p.status === 'IN_PRODUCTION').slice(0, 6);
@@ -82,9 +80,9 @@ export function AdminOverviewDashboard() {
   ];
 
   const roleDonutData = [
-    { label: 'Thành viên (Khán giả)', value: countRole('MEMBER'), color: HUE.member },
-    { label: 'Content Manager', value: countRole('CONTENT_MANAGER'), color: HUE.main },
-    { label: 'Quản trị & nhân viên', value: countRole('STAFF', 'ADMIN'), color: HUE.bonus },
+    { label: 'Thành viên (Khán giả)', value: counts?.accounts.members ?? 0, color: HUE.member },
+    { label: 'Content Manager', value: counts?.accounts.managers ?? 0, color: HUE.main },
+    { label: 'Quản trị & nhân viên', value: counts?.accounts.office ?? 0, color: HUE.bonus },
   ];
 
   return (
@@ -109,9 +107,9 @@ export function AdminOverviewDashboard() {
         revenue={revenue}
         previous={previousRes.data}
         periodLabel={range.period}
-        projectCount={projects.length}
-        completedProjects={doneProjects}
-        accountCount={accountsRes.data?.meta.totalItems ?? accounts.length}
+        projectCount={counts?.projects.total ?? 0}
+        completedProjects={counts?.projects.completed ?? 0}
+        accountCount={counts?.accounts.total ?? 0}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -162,7 +160,7 @@ export function AdminOverviewDashboard() {
           description="Tỉ lệ dự án đang sản xuất, lên kế hoạch, hoàn tất và đã huỷ"
           link={{ href: '/admin/projects', label: 'Xem danh sách' }}
         >
-          <DonutChart data={projectDonutData} centerLabel="dự án" centerValue={projects.length} valueUnit="phim" size={180} />
+          <DonutChart data={projectDonutData} centerLabel="dự án" centerValue={counts?.projects.total ?? 0} valueUnit="phim" size={180} />
         </OverviewChartCard>
 
         <OverviewChartCard
@@ -170,8 +168,8 @@ export function AdminOverviewDashboard() {
           description="Khán giả, đội ngũ sáng tạo và quản trị trên nền tảng"
           link={{ href: '/admin/permissions?tab=accounts', label: 'Quản lý tài khoản' }}
         >
-          {accountsRes.error && <ErrorNote message={accountsRes.error} onRetry={accountsRes.reload} />}
-          <DonutChart data={roleDonutData} centerLabel="tài khoản" centerValue={accounts.length} valueUnit="tài khoản" size={180} />
+          {countsRes.error && <ErrorNote message={countsRes.error} onRetry={countsRes.reload} />}
+          <DonutChart data={roleDonutData} centerLabel="tài khoản" centerValue={counts?.accounts.total ?? 0} valueUnit="tài khoản" size={180} />
         </OverviewChartCard>
       </div>
     </div>
