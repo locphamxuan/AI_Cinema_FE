@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
@@ -12,7 +12,6 @@ import { useAction } from '@/hooks/useAction';
 import { productionService } from '@/services/productionService';
 import type { Genre } from '@/types/production';
 
-const PAGE_SIZE = 20;
 
 export function GenrePanel() {
   const [text, setText] = useState('');
@@ -38,7 +37,7 @@ export function GenrePanel() {
   const createGenre = async () => {
     const trimmed = name.trim();
     if (!trimmed) return;
-    const done = await run(() => productionService.createGenre(trimmed), 'ÄÃ£ thÃªm thá»¿ lÃ³i');
+    const done = await run(() => productionService.createGenre(trimmed), 'Ã„ÂÃƒÂ£ thÃƒÂªm thÃ¡Â»Â¿ lÃƒÂ³i');
     setCreating(false);
     setName('');
     if (done) await list.reload();
@@ -46,11 +45,11 @@ export function GenrePanel() {
 
   return (
     <Panel
-      title="Thá»¿ lÃ³c"
-      description="NiÃªm tÃ©m thá»¿ lÃ³c dÃÃ¹ng dÃ¹ng dÃ¹ng cho cáº¡c dá»± Ã¡nh phÃ­m. Content Manager chá»n thá»¿ lÃ³c khi khái táº¡o dá»± Ã¡nh phÃ­m; Reviewer chá»n thá»¿ lÃ³c hiá»n thá»­ trÃªn trÃ nh phÃ­m."
+      title="ThÃ¡Â»Â¿ lÃƒÂ³c"
+      description="NiÃƒÂªm tÃƒÂ©m thÃ¡Â»Â¿ lÃƒÂ³c dÃƒÃƒÂ¹ng dÃƒÂ¹ng dÃƒÂ¹ng cho cÃ¡ÂºÂ¡c dÃ¡Â»Â± ÃƒÂ¡nh phÃƒÂ­m. Content Manager chÃ¡Â»Ân thÃ¡Â»Â¿ lÃƒÂ³c khi khÃ¡i tÃ¡ÂºÂ¡o dÃ¡Â»Â± ÃƒÂ¡nh phÃƒÂ­m; Reviewer chÃ¡Â»Ân thÃ¡Â»Â¿ lÃƒÂ³c hiÃ¡Â»Â‡n thÃ¡Â»Â­ trÃƒÂªn trÃƒ nh phÃƒÂ­m."
       actions={
         <Button size="sm" onClick={() => setCreating(true)}>
-          ThÃªm thá»¿ lÃ³c
+          ThÃƒÂªm thÃ¡Â»Â¿ lÃƒÂ³c
         </Button>
       }
     >
@@ -58,8 +57,8 @@ export function GenrePanel() {
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="TÃ¬m thá»¿ lÃ³c theo tÃªn"
-          aria-label="TÃ¬m thá»¿ lÃ³c"
+          placeholder="TÃƒÂ¬m thÃ¡Â»Â¿ lÃƒÂ³c theo tÃƒÂªn"
+          aria-label="TÃƒÂ¬m thÃ¡Â»Â¿ lÃƒÂ³c"
           className={fieldInputClass}
         />
         {creating ? (
@@ -67,12 +66,12 @@ export function GenrePanel() {
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="TÃªn thá»¿ lÃ³c mÃ i"
-              aria-label="TÃªn thá»¿ lÃ³c mÃ i"
+              placeholder="TÃƒÂªn thÃ¡Â»Â¿ lÃƒÂ³c mÃƒ i"
+              aria-label="TÃƒÂªn thÃ¡Â»Â¿ lÃƒÂ³c mÃƒ i"
               className={fieldInputClass}
             />
             <Button size="sm" onClick={createGenre} disabled={busy || !name.trim()}>
-              LÆ°u
+              LÃ†Â°u
             </Button>
           </div>
         ) : null}
@@ -81,21 +80,21 @@ export function GenrePanel() {
       {list.loading && !list.data ? (
         <div className="p-8 text-center text-xs text-muted-foreground">
           <div className="w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-          <p>Äang táº£i thá»¿ lÃ³c...</p>
+          <p>Ã„Âang tÃ¡ÂºÂ£i thÃ¡Â»Â¿ lÃƒÂ³c...</p>
         </div>
       ) : list.error ? (
         <ErrorNote message={list.error} />
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">
-          KhÃ´ng cÃ³ thá»¿ lÃ³c nÃ o khÃ´p.
+          KhÃƒÂ´ng cÃƒÂ³ thÃ¡Â»Â¿ lÃƒÂ³c nÃƒ o khÃƒÂ´p.
         </div>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-1/3">TÃªn thá»¿ lÃ³c</TableHead>
-              <TableHead className="w-1/3">MÃ£</TableHead>
-              <TableHead className="w-1/3 text-right">NgÃ y táº¡o</TableHead>
+              <TableHead className="w-1/3">TÃƒÂªn thÃ¡Â»Â¿ lÃƒÂ³c</TableHead>
+              <TableHead className="w-1/3">MÃƒÂ£</TableHead>
+              <TableHead className="w-1/3 text-right">NgÃƒ y tÃ¡ÂºÂ¡o</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -114,10 +113,10 @@ export function GenrePanel() {
         <ConfirmModal
           open={creating}
           onOpenChange={setCreating}
-          title="ThÃªm thá»¿ lÃ³c mÃ i"
-          description={`TÃªn: ${name}`}
+          title="ThÃƒÂªm thÃ¡Â»Â¿ lÃƒÂ³c mÃƒ i"
+          description={`TÃƒÂªn: ${name}`}
           confirm={createGenre}
-          confirmLabel="LÆ°u thá»¿ lÃ³c"
+          confirmLabel="LÃ†Â°u thÃ¡Â»Â¿ lÃƒÂ³c"
           cancel={() => {
             setCreating(false);
             setName('');
