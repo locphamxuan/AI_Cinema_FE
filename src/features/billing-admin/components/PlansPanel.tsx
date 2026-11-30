@@ -128,7 +128,7 @@ function PriceModal({ plan, onClose, onDone }: ModalProps & { plan: AdminPlan })
       open
       onClose={onClose}
       title={`Đặt giá gói ${plan.name}`}
-      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Coin mỗi kỳ` : 'Gói chưa có giá nên Member chưa mua được.'}
+      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Coin mỗi kỳ` : 'Gói chưa có giá nên thành viên chưa mua được.'}
     >
       <form onSubmit={submit} className="space-y-3">
         <FormField label="Giá mới (Coin / kỳ)" error={error} hint={`Từ 1 đến ${formatNumber(MAX_PLAN_PRICE_COINS)} Coin.`} required>

@@ -59,7 +59,7 @@ describe('AI health card', () => {
     });
     const { container } = render(<AiHealthCard />);
     expect(await screen.findByRole('alert')).toHaveTextContent('2 bài AI chưa đọc được');
-    expect(screen.getByText('Đang trả lời Member')).toBeInTheDocument();
+    expect(screen.getByText('Đang trả lời thành viên')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('gemini-x');
     expect(container).not.toHaveTextContent('embed-y');
   });

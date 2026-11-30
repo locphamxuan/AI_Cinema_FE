@@ -82,9 +82,9 @@ export function AdminOverviewDashboard() {
   ];
 
   const roleDonutData = [
-    { label: 'Khán giả (Member)', value: countRole('MEMBER'), color: HUE.member },
+    { label: 'Thành viên (Khán giả)', value: countRole('MEMBER'), color: HUE.member },
     { label: 'Content Manager', value: countRole('CONTENT_MANAGER'), color: HUE.main },
-    { label: 'Quản trị & Staff', value: countRole('STAFF', 'ADMIN'), color: HUE.bonus },
+    { label: 'Quản trị & nhân viên', value: countRole('STAFF', 'ADMIN'), color: HUE.bonus },
   ];
 
   return (

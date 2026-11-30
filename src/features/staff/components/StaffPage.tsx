@@ -17,7 +17,7 @@ export function StaffPage() {
       <GreetingCard
         label="Hỗ trợ khách hàng"
         name={user?.name ?? 'Nhân viên'}
-        summary="Yêu cầu hỗ trợ do Trợ lý AI chuyển sang: nhận yêu cầu, trả lời Member, báo đã giải quyết để Member xác nhận."
+        summary="Yêu cầu hỗ trợ do Trợ lý AI chuyển sang: nhận yêu cầu, trả lời thành viên, báo đã giải quyết để thành viên xác nhận."
         className="sm:p-7"
       />
       {can(PERMISSION.SUPPORT_CASE_READ) ? (

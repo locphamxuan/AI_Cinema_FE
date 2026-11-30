@@ -31,7 +31,7 @@ export function StaffSubscriptionsLookup() {
   return (
     <Panel
       title="Đăng ký gói"
-      description={`Gói của từng Member (${meta.totalItems}). Email của Member được ẩn với Staff (dữ liệu nhạy cảm).`}
+      description={`Gói của từng thành viên (${meta.totalItems}). Email được ẩn để bảo vệ thông tin thành viên.`}
       actions={
         <select
           aria-label="Lọc theo trạng thái"

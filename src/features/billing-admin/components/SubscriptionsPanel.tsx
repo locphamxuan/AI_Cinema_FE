@@ -25,7 +25,7 @@ const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, { label: string; tone: Ton
 };
 
 const END_REASON: Record<SubscriptionEndReason, string> = {
-  CANCELLED_BY_MEMBER: 'Member huỷ',
+  CANCELLED_BY_MEMBER: 'Thành viên huỷ',
   CANCELLED_BY_ADMIN: 'Admin huỷ',
   PAYMENT_FAILED: 'Hết hạn vì gia hạn thiếu Coin',
   NOT_RENEWED: 'Hết kỳ, không gia hạn',
@@ -45,7 +45,7 @@ export function SubscriptionsPanel() {
   return (
     <Panel
       title="Đăng ký gói"
-      description="Gói của từng Member: kỳ hiện tại, tự gia hạn, các lần thu Coin."
+      description="Gói của từng thành viên: kỳ hiện tại, tự gia hạn, các lần thu Coin."
       actions={
         <select
           aria-label="Lọc theo trạng thái"
@@ -142,7 +142,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
           )}
           {confirming && (
             <div className="space-y-2 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
-              <p className="text-rose-700 dark:text-rose-300">Member mất ngay quyền xem của gói; Coin đã thu không được hoàn.</p>
+              <p className="text-rose-700 dark:text-rose-300">Thành viên mất ngay quyền xem của gói; Coin đã thu không được hoàn.</p>
               <FormField label="Lý do (ghi vào nhật ký)">
                 <textarea rows={2} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} className={fieldTextareaClass} />
               </FormField>
@@ -164,7 +164,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
 
 function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
   const facts: [string, string][] = [
-    ['Member', `${sub.user.fullName} · ${sub.user.email}`],
+    ['Thành viên', `${sub.user.fullName} · ${sub.user.email}`],
     ['Gói', `${sub.plan.name}${sub.source === 'REWARD' ? ' (tặng từ vòng quay)' : ''}`],
     ['Trạng thái', SUBSCRIPTION_STATUS[sub.status].label + (sub.endReason ? ` - ${END_REASON[sub.endReason]}` : '')],
     ['Bắt đầu', formatDateTime(sub.startedAt)],
@@ -186,7 +186,7 @@ function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
 
 function cycleResult(c: SubscriptionCycle): string {
   if (c.status === 'PAID') return 'Đã thu';
-  if (c.status === 'REFUNDED') return 'Đã hoàn Coin cho Member';
+  if (c.status === 'REFUNDED') return 'Đã hoàn Coin cho thành viên';
   return c.failureReason ? inVietnamese(c.failureReason, 'Không thu được') : 'Không thu được';
 }
 

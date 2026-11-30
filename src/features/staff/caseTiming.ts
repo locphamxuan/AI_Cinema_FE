@@ -4,10 +4,10 @@ import type { SupportCase, SupportCloseReason } from '@/types/support';
 export const AUTO_CLOSE_HOURS = 24;
 
 export const CLOSE_REASON: Record<SupportCloseReason, string> = {
-  AI_RESOLVED: 'Member xác nhận AI đã giải quyết',
-  STAFF_RESOLVED: 'Member xác nhận nhân viên đã giải quyết',
-  INACTIVITY: 'Tự đóng vì Member không phản hồi',
-  MEMBER_CLOSED: 'Member tự kết thúc',
+  AI_RESOLVED: 'Thành viên xác nhận AI đã giải quyết',
+  STAFF_RESOLVED: 'Thành viên xác nhận nhân viên đã giải quyết',
+  INACTIVITY: 'Tự đóng vì thành viên không phản hồi',
+  MEMBER_CLOSED: 'Thành viên tự kết thúc',
 };
 
 const MINUTE = 60_000;
@@ -39,16 +39,16 @@ export function autoCloseAt(c: SupportCase): Date | null {
 export function queueTiming(c: SupportCase, now = Date.now()): { text: string; urgent: boolean } {
   switch (c.status) {
     case 'AI_HANDLING':
-      return { text: 'AI đang trả lời Member', urgent: false };
+      return { text: 'AI đang trả lời thành viên', urgent: false };
     case 'WAITING_FOR_STAFF':
       return { text: `Chờ người nhận ${since(c.escalatedAt ?? c.createdAt, now)}`, urgent: c.priority === 'HIGH' || c.priority === 'URGENT' };
     case 'STAFF_HANDLING':
       return awaitsStaffReply(c)
-        ? { text: `Member chờ trả lời ${since(c.lastMemberMessageAt, now)}`, urgent: true }
-        : { text: `Đã trả lời, chờ Member · ${since(c.lastMessageAt ?? c.claimedAt, now)} trước`, urgent: false };
+        ? { text: `Thành viên chờ trả lời ${since(c.lastMemberMessageAt, now)}`, urgent: true }
+        : { text: `Đã trả lời, chờ thành viên · ${since(c.lastMessageAt ?? c.claimedAt, now)} trước`, urgent: false };
     case 'RESOLVED': {
       const at = autoCloseAt(c);
-      return { text: at ? `Tự đóng sau ${formatSpan(at.getTime() - now)} nếu Member không phản hồi` : 'Chờ Member xác nhận', urgent: false };
+      return { text: at ? `Tự đóng sau ${formatSpan(at.getTime() - now)} nếu thành viên không phản hồi` : 'Chờ thành viên xác nhận', urgent: false };
     }
     case 'CLOSED':
       return { text: c.closeReason ? CLOSE_REASON[c.closeReason] : 'Đã kết thúc', urgent: false };

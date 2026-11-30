@@ -8,7 +8,7 @@ import { aiConsoleService } from '@/services/aiConsoleService';
 import type { SupportAiHealth } from '@/types/support';
 
 const MODE: Record<SupportAiHealth['mode'], { label: string; tone: 'emerald' | 'amber' | 'rose' }> = {
-  live: { label: 'Đang trả lời Member', tone: 'emerald' },
+  live: { label: 'Đang trả lời thành viên', tone: 'emerald' },
   disabled: { label: 'Đang tắt', tone: 'rose' },
 };
 
@@ -21,7 +21,7 @@ export function AiHealthCard() {
 
   const warning =
     h.mode === 'disabled'
-      ? 'Trợ lý AI đang tắt: Member được chuyển thẳng cho nhân viên.'
+      ? 'Trợ lý AI đang tắt: thành viên được chuyển thẳng cho nhân viên.'
       : h.failedArticles > 0
         ? `${formatNumber(h.failedArticles)} bài AI chưa đọc được. Chọn tình trạng "AI chưa đọc được" ở danh sách bài rồi bấm Thử lại.`
         : null;

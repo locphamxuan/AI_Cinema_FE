@@ -82,7 +82,7 @@ describe('Admin refund of a Coin payment', () => {
       renewalsCompleted: 0,
       createdAt: '2026-11-01T00:00:00.000Z',
       plan: { id: 'plan-m', code: 'MONTHLY', name: 'Gói Tháng' },
-      user: { id: 'u1', fullName: 'Member Một', email: 'm1@test.vn' },
+      user: { id: 'u1', fullName: 'Thành viên Một', email: 'm1@test.vn' },
     };
     const cycle = {
       id: 'c1',
@@ -102,7 +102,7 @@ describe('Admin refund of a Coin payment', () => {
       'GET /admin/membership-plans': [],
     });
     render(<SubscriptionsPanel />);
-    await userEvent.click(await screen.findByText('Member Một'));
-    expect(await screen.findByText('Đã hoàn Coin cho Member')).toBeInTheDocument();
+    await userEvent.click(await screen.findByText('Thành viên Một'));
+    expect(await screen.findByText('Đã hoàn Coin cho thành viên')).toBeInTheDocument();
   });
 });

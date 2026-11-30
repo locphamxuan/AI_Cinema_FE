@@ -136,7 +136,7 @@ function ChurnSection({ rangeKey, query }: { rangeKey: string; query: ReportRang
               <h3 className="mb-4 text-sm font-semibold">Lý do rời gói</h3>
               <DonutChart
                 data={[
-                  { label: 'Member tự huỷ', value: c.cancelledByMember, color: 'var(--chart-1)' },
+                  { label: 'Thành viên tự huỷ', value: c.cancelledByMember, color: 'var(--chart-1)' },
                   { label: 'Admin huỷ', value: c.cancelledByAdmin, color: 'var(--chart-4)' },
                   { label: 'Không đủ Coin để gia hạn', value: c.expiredForPayment, color: 'var(--chart-2)' },
                   { label: 'Hết hạn, không gia hạn', value: c.expiredUnused, color: 'var(--chart-3)' },

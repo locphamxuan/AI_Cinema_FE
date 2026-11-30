@@ -21,7 +21,7 @@ const FILTERS: { key: AnswerFilter; label: string }[] = [
 
 /** A weak answer becomes the start of an article: the question as title, the note as what to write. */
 function draftFrom(answer: AiAnswerLog): ArticleDraft {
-  const question = answer.question?.trim() || 'Câu hỏi của Member';
+  const question = answer.question?.trim() || 'Câu hỏi của thành viên';
   return {
     title: question.slice(0, 200),
     contentMarkdown: `## ${question}\n\n${answer.feedbackNote ? `Cần bổ sung (xoá dòng này trước khi lưu): ${answer.feedbackNote}\n\n` : ''}`,

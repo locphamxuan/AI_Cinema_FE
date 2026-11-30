@@ -57,7 +57,7 @@ export function StaffCaseChat({
     after(await run(() => staffSupportService[call](c.id), call === 'claim' ? 'Đã nhận yêu cầu' : 'Đã trả yêu cầu về hàng chờ'));
   const resolve = async (note: string) => {
     setResolving(false);
-    await after(await run(() => staffSupportService.resolve(c.id, note), 'Đã báo Member: chờ Member xác nhận'));
+    await after(await run(() => staffSupportService.resolve(c.id, note), 'Đã báo thành viên: chờ thành viên xác nhận'));
   };
 
   return (
@@ -86,7 +86,7 @@ export function StaffCaseChat({
           <div role="tablist" aria-label="Nội dung yêu cầu" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
             {(['chat', 'member'] as View[]).map((v) => (
               <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`cursor-pointer rounded-md px-3 py-1 ${view === v ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'}`}>
-                {v === 'chat' ? 'Hội thoại' : 'Bối cảnh Member'}
+                {v === 'chat' ? 'Hội thoại' : 'Bối cảnh thành viên'}
               </button>
             ))}
           </div>
@@ -113,8 +113,8 @@ export function StaffCaseChat({
       <TextPromptModal
         open={resolving}
         title="Đã giải quyết xong yêu cầu?"
-        subtitle="Member nhận thông báo và chọn Đã giải quyết (yêu cầu đóng) hoặc Vẫn cần hỗ trợ (yêu cầu quay lại hàng chờ). Không phản hồi thì yêu cầu tự đóng."
-        label="Ghi chú cách xử lý gửi Member (tuỳ chọn)"
+        subtitle="Thành viên nhận thông báo và chọn Đã giải quyết (yêu cầu đóng) hoặc Vẫn cần hỗ trợ (yêu cầu quay lại hàng chờ). Không phản hồi thì yêu cầu tự đóng."
+        label="Ghi chú cách xử lý gửi thành viên (tuỳ chọn)"
         confirmLabel="Đã giải quyết xong"
         tone="success"
         required={false}
@@ -125,8 +125,8 @@ export function StaffCaseChat({
         <Facts
           stacked
           items={[
-            ['Member', c.memberFullName],
-            ['Vấn đề', c.escalationReason ? ESCALATION[c.escalationReason] : 'Member cần hỗ trợ'],
+            ['Thành viên', c.memberFullName],
+            ['Vấn đề', c.escalationReason ? ESCALATION[c.escalationReason] : 'Thành viên cần hỗ trợ'],
             ['Tự đóng nếu im lặng', `sau ${AUTO_CLOSE_HOURS} giờ`],
           ]}
         />

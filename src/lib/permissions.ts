@@ -67,12 +67,12 @@ export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[]
 };
 
 export const ROLE_LABEL: Record<WebRole, string> = {
-  user: 'Member',
-  vip: 'Member',
+  user: 'Thành viên',
+  vip: 'Thành viên',
   manager: 'Content Manager',
   studio: 'Studio',
-  staff: 'Staff',
-  admin: 'Admin',
+  staff: 'Nhân viên vận hành',
+  admin: 'Quản trị viên',
 };
 
 /** Where an account lands after signing in; members stay on the viewer site. */

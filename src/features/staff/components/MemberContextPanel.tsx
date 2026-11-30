@@ -67,7 +67,7 @@ function body(key: MemberContextSectionKey, data: unknown): ReactNode {
     }
     case 'Wallet': {
       const w = data as Wallet;
-      if (!w) return 'Member chưa có ví.';
+      if (!w) return 'Thành viên chưa có ví.';
       return <Facts stacked items={[['Coin chính', formatNumber(w.mainBalance)], ['Coin thưởng', formatNumber(w.bonusBalance)], ['Tổng có thể dùng', formatNumber(w.mainBalance + w.bonusBalance)], ['Thứ tự trừ', 'Coin chính trước, Coin thưởng bù phần thiếu (không hết hạn)']]} />;
     }
     case 'Transactions':

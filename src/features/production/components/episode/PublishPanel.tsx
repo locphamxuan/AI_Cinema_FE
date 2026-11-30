@@ -137,7 +137,7 @@ export function PublishPanel({
                   onChange={(e) => saveFlags(isFreeForGuest, e.target.checked)}
                   className="rounded border-input text-sky-600 focus:ring-sky-500"
                 />
-                <span className="text-secondary-foreground">Miễn phí cho thành viên (Member)</span>
+                <span className="text-secondary-foreground">Miễn phí cho thành viên</span>
               </label>
             </div>
           </div>
@@ -146,7 +146,7 @@ export function PublishPanel({
             <p>Giá Coin: {formatNumber(episode.coinPrice)}</p>
             {(episode.isFreeForGuest || episode.isFreeForMember) && (
               <p className="text-muted-foreground">
-                Miễn phí: {episode.isFreeForGuest ? 'Khách chưa đăng nhập' : ''}{episode.isFreeForGuest && episode.isFreeForMember ? ', ' : ''}{episode.isFreeForMember ? 'Thành viên (Member)' : ''}
+                Miễn phí: {episode.isFreeForGuest ? 'Khách chưa đăng nhập' : ''}{episode.isFreeForGuest && episode.isFreeForMember ? ', ' : ''}{episode.isFreeForMember ? 'Thành viên' : ''}
               </p>
             )}
           </div>

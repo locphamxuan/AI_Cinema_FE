@@ -20,7 +20,7 @@ export function StaffCoinLedgerLookup() {
   return (
     <Panel
       title="Giao dịch Coin"
-      description="Lịch sử giao dịch Coin (không sửa, không xoá): mỗi dòng là một lần Coin vào hoặc ra ví. ID ví/thành viên được ẩn với Staff (dữ liệu nhạy cảm)."
+      description="Lịch sử giao dịch Coin (không sửa, không xoá): mỗi dòng là một lần Coin vào hoặc ra ví. Mã ví và mã tài khoản được ẩn để bảo vệ thông tin thành viên."
       actions={
         <select
           aria-label="Lọc theo loại giao dịch"

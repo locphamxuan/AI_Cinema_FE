@@ -20,7 +20,7 @@ export const isRefundablePayment = (line: LedgerLine) =>
 /** What the toast says the refund took back, in plain words. */
 export function refundSummary(refund: PaymentRefund): string {
   const coins = `${formatNumber(refund.mainCoins)} Coin chính và ${formatNumber(refund.bonusCoins)} Coin thưởng đã về lại ví.`;
-  if (refund.episodeAccessId) return `${coins} Member không còn quyền xem tập đã mua.`;
+  if (refund.episodeAccessId) return `${coins} thành viên không còn quyền xem tập đã mua.`;
   if (refund.subscriptionCycleId) {
     return refund.subscriptionEnded
       ? `${coins} Kỳ gói được ghi Đã hoàn Coin và gói đang chạy đã kết thúc.`
@@ -60,7 +60,7 @@ export function RefundPaymentButton({ line, onRefunded }: { line: LedgerLine; on
         ]}
         consequence={
           isEpisode
-            ? 'Member mất quyền xem tập đã mua bằng khoản này. Mỗi khoản chỉ hoàn được một lần.'
+            ? 'Thành viên mất quyền xem tập đã mua bằng khoản này. Mỗi khoản chỉ hoàn được một lần.'
             : 'Kỳ gói được ghi Đã hoàn Coin; nếu gói đang chạy bằng kỳ này thì gói kết thúc ngay. Mỗi khoản chỉ hoàn được một lần.'
         }
         confirmLabel="Hoàn toàn bộ"

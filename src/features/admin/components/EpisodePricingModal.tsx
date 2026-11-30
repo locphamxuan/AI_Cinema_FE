@@ -113,7 +113,7 @@ export function EpisodePricingModal({
               className="rounded border-input text-sky-600 focus:ring-sky-500"
             />
             <span className="text-secondary-foreground">
-              Miễn phí cho Member{isFreeForGuest && ' (tự bật vì tập đã miễn phí cho khách)'}
+              Miễn phí cho thành viên{isFreeForGuest && ' (tự bật vì tập đã miễn phí cho khách)'}
             </span>
           </label>
         </div>

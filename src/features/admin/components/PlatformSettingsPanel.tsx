@@ -37,10 +37,10 @@ const PRODUCTION_FIELDS: SettingField[] = [
 ];
 
 const STREAMING_FIELDS: SettingField[] = [
-  { key: 'freeStarterEpisodeCount', label: 'Số tập xem miễn phí', unit: 'tập', hint: 'Số tập đầu mà khách chưa đăng nhập và Member gói Thường được xem miễn phí.', min: 0, max: 20 },
+  { key: 'freeStarterEpisodeCount', label: 'Số tập xem miễn phí', unit: 'tập', hint: 'Số tập đầu mà khách chưa đăng nhập và thành viên gói Thường được xem miễn phí.', min: 0, max: 20 },
   { key: 'guestSimilarAfterMovies', label: 'Số phim Guest cần xem trước khi hiện phim tương tự', unit: 'phim', hint: 'Khách chưa đăng nhập xem đủ số phim này thì trang chủ hiện thêm mục phim tương tự bên cạnh phim thịnh hành.', min: 1, max: 20 },
   { key: 'playbackHeartbeatTimeoutSeconds', label: 'Tự ngắt khi mất tín hiệu', unit: 'giây', hint: 'Trình phát không gửi tín hiệu quá số giây này thì lượt xem bị ngắt.', min: 10, max: 3_600 },
-  { key: 'subscriptionCancelWindowHours', label: 'Hạn tắt gia hạn', unit: 'giờ', hint: 'Member tắt tự gia hạn trước ngày gia hạn ít nhất ngần này giờ.', min: 0, max: 720 },
+  { key: 'subscriptionCancelWindowHours', label: 'Hạn tắt gia hạn', unit: 'giờ', hint: 'Thành viên tắt tự gia hạn trước ngày gia hạn ít nhất ngần này giờ.', min: 0, max: 720 },
   { key: 'planRenewalGraceHours', label: 'Thời gian thử gia hạn lại', unit: 'giờ', hint: 'Gia hạn thiếu Coin được thử lại trong ngần này giờ, không có quyền xem; 0 = gói hết hạn ngay.', min: 0, max: 720 },
 ];
 

@@ -82,7 +82,7 @@ export function KnowledgeTab({ focus }: { focus: KnowledgeFocus | null }) {
   return (
     <Panel
       title="Bài kiến thức"
-      description="AI chỉ trả lời Member dựa trên các bài Đang dùng. Bản nháp và bài tạm ẩn không được dùng."
+      description="AI chỉ trả lời thành viên dựa trên các bài Đang dùng. Bản nháp và bài tạm ẩn không được dùng."
       actions={
         <>
           <Button size="sm" variant="secondary" onClick={() => setConfirmingAll(true)}>

@@ -99,7 +99,7 @@ export function RewardWheelPanel() {
           className={cn('border-b border-border px-6 py-3 text-sm', problem || activeCount === 0 ? 'bg-destructive/5 text-destructive' : 'text-muted-foreground')}
         >
           {activeCount === 0
-            ? 'Tất cả giải đang tắt: Member chỉ xem được vòng quay, chưa quay được.'
+            ? 'Tất cả giải đang tắt: thành viên chỉ xem được vòng quay, chưa quay được.'
             : `${activeCount}/${list.length} giải đang bật · Tổng tỉ lệ ${formatChance(total)}${problem ? ` · ${problem}` : ''}`}
         </p>
       )}
@@ -116,7 +116,7 @@ export function RewardWheelPanel() {
       )}
       {prizes.data?.length === 0 && (
         <div className="p-12">
-          <Empty>Vòng quay chưa có giải nào. Member có lượt quay sẽ chưa quay được cho tới khi có giải.</Empty>
+          <Empty>Vòng quay chưa có giải nào. Thành viên có lượt quay sẽ chưa quay được cho tới khi có giải.</Empty>
         </div>
       )}
 
@@ -201,7 +201,7 @@ export function RewardWheelPanel() {
           </>
         }
         details={deleting ? [['Phần thưởng', prizeReward(deleting)]] : undefined}
-        consequence="Member đã trúng giải này vẫn giữ phần thưởng và lịch sử."
+        consequence="Thành viên đã trúng giải này vẫn giữ phần thưởng và lịch sử."
         confirmLabel="Xoá vĩnh viễn"
         busy={busy}
         onClose={() => setDeleting(null)}

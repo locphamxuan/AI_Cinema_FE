@@ -66,7 +66,7 @@ export function AccountFormModal({
       onClose={onClose}
       maxWidth="max-w-md"
       title={creating ? 'Tạo tài khoản' : 'Sửa tài khoản'}
-      subtitle={creating ? 'Tài khoản nội bộ: Content Manager, Staff hoặc Admin.' : account.email}
+      subtitle={creating ? 'Tài khoản nội bộ: Content Manager, nhân viên vận hành hoặc quản trị viên.' : account.email}
     >
       <form onSubmit={submit} className="space-y-4">
         <FormField label="Họ tên" required>
