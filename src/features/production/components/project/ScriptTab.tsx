@@ -18,20 +18,20 @@ import { useProject } from './ProjectContext';
 
 /** What happens next, in words, for whoever opens the tab. */
 function nextStep(script: ProjectScript | null): string {
-  if (!script) return 'Creator chính chưa nộp kịch bản.';
+  if (!script) return 'Chưa có bản kịch bản nào.';
   switch (script.status) {
     case 'SUBMITTED':
-      return `Bản ${script.currentVersion} đang chờ Reviewer phụ trách duyệt.`;
+      return `Bản ${script.currentVersion} đang chờ kiểm tra.`;
     case 'REVIEWER_APPROVED':
-      return `Reviewer đã duyệt bản ${script.currentVersion}; chờ Admin duyệt Kịch bản bản cuối.`;
+      return `Bản ${script.currentVersion} đã kiểm tra; chờ chốt Kịch bản bản cuối.`;
     case 'REVISION_REQUESTED':
-      return 'Kịch bản cần sửa theo góp ý bên dưới; Creator chính nộp bản mới cho Reviewer.';
+      return 'Kịch bản cần sửa theo góp ý bên dưới; lưu bản mới để kiểm tra lại.';
     case 'FINAL':
       return `Kịch bản bản cuối (bản ${script.currentVersion}) đã khoá; hệ thống đã gửi hợp đồng mẫu cho Studio.`;
   }
 }
 
-/** The Reviewer in charge passes the submitted version on to the Admin, or sends it back with a comment. */
+/** The Content Manager in charge checks the saved version, or sends it back with a comment. */
 function ReviewerActions({ onChanged }: { onChanged: (script: ProjectScript) => void }) {
   const { project, reload } = useProject();
   const [sendingBack, setSendingBack] = useState(false);
@@ -40,7 +40,7 @@ function ReviewerActions({ onChanged }: { onChanged: (script: ProjectScript) => 
   const decide = async (approve: boolean, comment?: string) => {
     const next = await run(
       () => scriptService.review(project.id, approve, comment),
-      approve ? 'Đã duyệt, chuyển Admin xem Kịch bản bản cuối' : 'Đã gửi yêu cầu sửa cho Creator',
+      approve ? 'Đã duyệt, chuyển sang chốt Kịch bản bản cuối' : 'Đã trả kịch bản về để sửa',
     );
     if (next) {
       setSendingBack(false);
@@ -60,7 +60,7 @@ function ReviewerActions({ onChanged }: { onChanged: (script: ProjectScript) => 
         open={sendingBack}
         title="Yêu cầu sửa kịch bản"
         subtitle={project.title}
-        label="Góp ý cho Creator"
+        label="Ghi chú cần sửa"
         confirmLabel="Gửi yêu cầu sửa"
         minLength={1}
         busy={busy}
@@ -72,9 +72,9 @@ function ReviewerActions({ onChanged }: { onChanged: (script: ProjectScript) => 
 }
 
 /**
- * MF-1 §2: the lead Creator writes the script and submits it; the Reviewer in charge approves it or asks for
- * changes (loop); the Admin then approves the Final Script - which sends the studio its template contract - or
- * sends it straight back to the Creator. The Final Script is locked.
+ * MF-1 §2 (2026-11-28): the Content Manager in charge writes the script, checks it (or sends it back to itself for
+ * changes) and then makes it the Final Script - which sends the studio its template contract. The Final Script is
+ * locked.
  */
 export function ScriptTab() {
   const { project, caps, reload } = useProject();
@@ -106,7 +106,7 @@ export function ScriptTab() {
             </p>
           )}
           {!working && data?.status !== 'FINAL' && (
-            <p className="text-xs text-muted-foreground">Kịch bản chỉ được viết và duyệt khi dự án đã giao Creator (trạng thái “Đã giao”).</p>
+            <p className="text-xs text-muted-foreground">Kịch bản chỉ được viết và duyệt khi dự án ở trạng thái “Nháp”.</p>
           )}
           {working && caps.review && status === 'SUBMITTED' && <ReviewerActions onChanged={changed} />}
         </Panel>

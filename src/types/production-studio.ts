@@ -1,8 +1,6 @@
-/** Studio catalog, hand-offs, the Creator team and change requests of a project, as the API returns them. */
+/** Studio catalog and hand-offs of a project, as the API returns them. */
 import type { ContractStatus } from './contract';
 import type {
-  ChangeRequestStatus,
-  ChangeRequestType,
   HandoffMaterialKind,
   MediaIngestStatus,
   StudioMilestoneStatus,
@@ -44,8 +42,7 @@ export interface Person {
 /** The project a production row belongs to, as lists show it: who owns it and the movie title. */
 export interface ProjectRef {
   id: string;
-  reviewerId: string;
-  creatorId: string | null;
+  managerId: string;
   movie: { title: string };
 }
 
@@ -127,37 +124,3 @@ export interface StudioHandoff {
   contracts: HandoffContract[];
 }
 
-/** A seat of a Creator on a project (BR-13). */
-export interface CreatorSeat {
-  id: string;
-  creatorId: string;
-  isActive: boolean;
-  isLead: boolean;
-  note: string | null;
-  assignedAt: string;
-  unassignedAt: string | null;
-  delegatedFromId: string | null;
-  creator: Person;
-  assignedBy: Person;
-  delegatedFrom: Person | null;
-  episodes: { id: string; episodeNumber: number; title: string; assignedCreatorId: string | null }[];
-}
-
-export interface ChangeRequest {
-  id: string;
-  projectId: string;
-  requestType: ChangeRequestType;
-  content: string;
-  reason: string;
-  attachmentName: string | null;
-  status: ChangeRequestStatus;
-  adminResponse: string | null;
-  createdAt: string;
-  resolvedAt: string | null;
-  requestedBy: Person;
-  resolvedBy: Person | null;
-  season: { id: string; seasonNumber: number; title: string | null } | null;
-  episode: { id: string; episodeNumber: number; title: string } | null;
-  /** Only in the Admin's inbox. */
-  project?: ProjectRef;
-}

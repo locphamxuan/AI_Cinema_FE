@@ -6,11 +6,9 @@ import { ChevronDown, ChevronRight, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { seasonLabel, seasonName } from '@/lib/seasonLabel';
-import { teamService } from '@/services/teamService';
-import type { CreatorSeat, Episode, Season } from '@/types/production';
-import { useAction } from '@/hooks/useAction';
+import type { Episode, Season } from '@/types/production';
 import { useResource } from '@/hooks/useResource';
-import { BEFORE_APPROVAL_EPISODE, OPEN_PROJECT, TEAM_EDITABLE_PROJECT, isIn } from '../../lib/capabilities';
+import { BEFORE_APPROVAL_EPISODE, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDay, formatDuration, formatNumber } from '@/lib/format';
 import { EPISODE_STATUS, INGEST_STATUS, SEASON_STATUS } from '../../lib/labels';
 import { productionPaths } from '../../lib/routes';
@@ -18,7 +16,7 @@ import { CARD, Empty, StatusPill } from '@/components/data/ui';
 import { useProject } from './ProjectContext';
 import { productionService } from '@/services/productionService';
 
-/** Submissions of one episode: every version of media the Creator uploaded from the studio's deliveries. */
+/** Submissions of one episode: every version of media the studio delivered. */
 function Submissions({ episode }: { episode: Episode }) {
   const versions = useResource(`media:${episode.id}`, () => productionService.listMedia(episode.id));
   if (versions.loading && !versions.data) return <p className="text-muted-foreground">Đang tải bản phim…</p>;
@@ -38,52 +36,14 @@ function Submissions({ episode }: { episode: Episode }) {
   );
 }
 
-/** Who holds an episode: a Reviewer or the lead picks from the team; everyone else sees the name. */
-function Assignee({ episode, seats, editable }: { episode: Episode; seats: CreatorSeat[]; editable: boolean }) {
-  const { reload } = useProject();
-  const { busy, run } = useAction({ onStale: reload });
-  const active = seats.filter((seat) => seat.isActive);
-  const held = (creatorId: string) => active.find((seat) => seat.creatorId === creatorId)?.episodes.length ?? 0;
-  if (!editable) {
-    return episode.assignedCreator ? (
-      <span>
-        {episode.assignedCreator.fullName} <span className="text-muted-foreground">({held(episode.assignedCreator.id)} tập)</span>
-      </span>
-    ) : (
-      <span className="text-muted-foreground">Cả nhóm</span>
-    );
-  }
-  const change = async (creatorId: string) => {
-    if (await run(() => teamService.assignEpisode(episode.id, creatorId || null), 'Đã giao tập')) await reload();
-  };
-  return (
-    <select
-      value={episode.assignedCreatorId ?? ''}
-      disabled={busy}
-      onChange={(e) => change(e.target.value)}
-      aria-label={`Creator phụ trách tập ${episode.episodeNumber}`}
-      className="rounded-lg border border-border bg-transparent px-1.5 py-1 text-xs max-w-40"
-    >
-      <option value="">Cả nhóm</option>
-      {active.map((seat) => (
-        <option key={seat.creatorId} value={seat.creatorId}>
-          {seat.creator.fullName} ({seat.episodes.length} tập)
-        </option>
-      ))}
-    </select>
-  );
-}
-
 /** One season: status and release window, then its episodes (Mentor 14/10, §4.1.10). */
 export function SeasonSection({
   season,
-  seats,
   onAddEpisode,
   onEditSeason,
   onEditEpisode,
 }: {
   season: Season;
-  seats: CreatorSeat[];
   onAddEpisode: () => void;
   onEditSeason: () => void;
   onEditEpisode: (episode: Episode) => void;
@@ -91,7 +51,6 @@ export function SeasonSection({
   const { project, caps, base } = useProject();
   const [open, setOpen] = useState<string | null>(null);
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT);
-  const assign = (caps.manage || caps.lead) && isIn(project.status, TEAM_EDITABLE_PROJECT);
   const today = getTodayDateString();
 
   return (
@@ -129,7 +88,6 @@ export function SeasonSection({
                 <th className="px-3 py-2 font-medium w-10">#</th>
                 <th className="px-3 py-2 font-medium">Tập</th>
                 <th className="px-3 py-2 font-medium">Trạng thái</th>
-                <th className="px-3 py-2 font-medium hidden md:table-cell">Creator phụ trách</th>
                 <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Coin</th>
                 <th className="px-3 py-2 font-medium hidden md:table-cell">Ngày dự kiến phát hành</th>
                 <th className="px-3 py-2 font-medium hidden lg:table-cell">Hạn giao Studio</th>
@@ -153,11 +111,8 @@ export function SeasonSection({
                       <td className="px-3 py-2.5">
                         <StatusPill {...EPISODE_STATUS[ep.status]} />
                         {ep.status === 'COMPLIANCE_PASSED' && ep.finalConfirmedAt && (
-                          <span className="block mt-0.5 text-[11px] text-emerald-600">Phim bản cuối, chờ Admin phát hành</span>
+                          <span className="block mt-0.5 text-[11px] text-emerald-600">Phim bản cuối, sẵn sàng phát hành</span>
                         )}
-                      </td>
-                      <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">
-                        <Assignee episode={ep} seats={seats} editable={assign && ep.status !== 'PUBLISHED'} />
                       </td>
                       <td className="px-3 py-2.5 hidden sm:table-cell text-right text-muted-foreground">{formatNumber(ep.coinPrice)}</td>
                       <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">{formatDay(ep.expectedReleaseDate)}</td>

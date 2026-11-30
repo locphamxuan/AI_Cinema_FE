@@ -11,7 +11,7 @@ import { useResource } from '@/hooks/useResource';
 import { GenrePicker } from '../shared/GenrePicker';
 import { useProject } from './ProjectContext';
 
-/** The Reviewer edits what viewers and the studio read about the film. */
+/** The Content Manager edits what viewers and the studio read about the film. */
 export function EditProjectModal({ onClose }: { onClose: () => void }) {
   const { project, reload } = useProject();
   const [title, setTitle] = useState(project.title);
@@ -81,39 +81,49 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** The Admin gives the project to its lead Content Creator, or changes them (MF-1 step 1). */
-export function AssignCreatorModal({ current, onClose }: { current: Person | null; onClose: () => void }) {
+/** Oversight: the Admin hands the project to another active Content Manager, saying why. */
+export function ReassignManagerModal({ current, onClose }: { current: Person; onClose: () => void }) {
   const { project, reload } = useProject();
-  const creators = useResource('people:creators', () => productionService.listCreators());
-  const [creatorId, setCreatorId] = useState(current?.id ?? '');
+  const managers = useResource('people:managers', () => productionService.listManagers());
+  const [managerId, setManagerId] = useState('');
+  const [reason, setReason] = useState('');
   const { busy, run } = useAction({ onStale: reload });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (await run(() => productionService.assignCreator(project.id, creatorId), 'Đã giao cho Creator')) {
+    const done = await run(
+      () => productionService.reassignManager(project.id, managerId, reason.trim()),
+      'Đã đổi Content Manager phụ trách',
+    );
+    if (done) {
       await reload();
       onClose();
     }
   };
 
   return (
-    <Modal open onClose={onClose} title="Giao cho Creator" subtitle="Creator chính trao đổi ý tưởng và viết kịch bản cho dự án.">
+    <Modal open onClose={onClose} title="Đổi Content Manager" subtitle={`Đang phụ trách: ${current.fullName}`}>
       <form onSubmit={submit} className="space-y-4">
-        <FormField label="Creator" required>
-          <select value={creatorId} onChange={(e) => setCreatorId(e.target.value)} required className={fieldInputClass}>
+        <FormField label="Content Manager mới" required>
+          <select value={managerId} onChange={(e) => setManagerId(e.target.value)} required className={fieldInputClass}>
             <option value="" disabled>
-              {creators.loading ? 'Đang tải…' : 'Chọn Creator'}
+              {managers.loading ? 'Đang tải…' : 'Chọn Content Manager'}
             </option>
-            {creators.data?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.fullName} ({c.email})
-              </option>
-            ))}
+            {managers.data
+              ?.filter((m) => m.id !== current.id)
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.fullName} ({m.email})
+                </option>
+              ))}
           </select>
+        </FormField>
+        <FormField label="Lý do" required>
+          <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={2000} required className={fieldTextareaClass} />
         </FormField>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>Huỷ</Button>
-          <Button type="submit" disabled={!creatorId || creatorId === current?.id || busy}>Giao</Button>
+          <Button type="submit" disabled={!managerId || reason.trim().length < 5 || busy}>Đổi</Button>
         </div>
       </form>
     </Modal>

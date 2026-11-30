@@ -10,65 +10,32 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { formatVnd } from '@/lib/format';
 import { MAX_CONTRACT_VND } from '@/services/contractService';
-import { parseVnd } from '../shared/CostRequestCard';
+import { parseVnd } from '@/lib/vnd';
 import { GenrePicker } from '../shared/GenrePicker';
 import { emptyProjectInfo, ProjectInfoFields, releaseYearValid, type ProjectInfoDraft } from '../shared/ProjectInfoFields';
 
 const MIN_IDEA_LENGTH = 20;
 
-/** Who works on the project: the Reviewer in charge (required), the lead Creator and the studio (optional). */
-interface PeopleDraft {
-  reviewerId: string;
-  creatorId: string;
-  studioId: string;
-}
-
-function PeopleFields({ value, onChange }: { value: PeopleDraft; onChange: (next: PeopleDraft) => void }) {
-  const reviewers = useResource('people:reviewers', () => productionService.listReviewers());
-  const creators = useResource('people:creators', () => productionService.listCreators());
+/** The studio of the project, optional at creation: it can also be picked when the Final Script is approved. */
+function StudioField({ value, onChange }: { value: string; onChange: (studioId: string) => void }) {
   const studios = useResource('studios:active', () => studioService.list(true));
-  const patch = (changes: Partial<PeopleDraft>) => onChange({ ...value, ...changes });
-  const loading = (list: { loading: boolean; data: unknown[] | null }) => list.loading && !list.data;
-
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <FormField label="Reviewer phụ trách" required>
-        <select value={value.reviewerId} onChange={(e) => patch({ reviewerId: e.target.value })} required className={fieldInputClass}>
-          <option value="">{loading(reviewers) ? 'Đang tải…' : 'Chọn Reviewer'}</option>
-          {reviewers.data?.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.fullName}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      <FormField label="Creator chính">
-        <select value={value.creatorId} onChange={(e) => patch({ creatorId: e.target.value })} className={fieldInputClass}>
-          <option value="">{loading(creators) ? 'Đang tải…' : 'Giao sau'}</option>
-          {creators.data?.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.fullName}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      <FormField label="Studio (tuỳ chọn)">
-        <select value={value.studioId} onChange={(e) => patch({ studioId: e.target.value })} className={fieldInputClass}>
-          <option value="">{loading(studios) ? 'Đang tải…' : 'Chọn khi duyệt Kịch bản bản cuối'}</option>
-          {studios.data?.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </FormField>
-    </div>
+    <FormField label="Studio (tuỳ chọn)">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldInputClass}>
+        <option value="">{studios.loading && !studios.data ? 'Đang tải…' : 'Chọn khi chốt Kịch bản bản cuối'}</option>
+        {studios.data?.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </select>
+    </FormField>
   );
 }
 
 /**
- * MF-1 step 1 (07/11/2026): the Admin opens a project with its idea and genres, puts a Reviewer in charge and
- * assigns the lead Creator (optionally the studio). The Reviewer adds seasons and episodes afterwards.
+ * MF-1 step 1 (2026-11-28): a Content Manager opens a project with its idea and genres (optionally the studio) and
+ * owns it from then on; seasons and episodes come afterwards.
  */
 export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated: (movieId: string) => void }) {
   const [title, setTitle] = useState('');
@@ -76,7 +43,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
   const [genreIds, setGenreIds] = useState<string[]>([]);
   const [language, setLanguage] = useState('vi');
   const [info, setInfo] = useState<ProjectInfoDraft>(emptyProjectInfo);
-  const [people, setPeople] = useState<PeopleDraft>({ reviewerId: '', creatorId: '', studioId: '' });
+  const [studioId, setStudioId] = useState('');
   const [budget, setBudget] = useState('');
   const budgetVnd = parseVnd(budget);
   const { busy, run } = useAction();
@@ -85,7 +52,6 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
     !title.trim() ? 'nhập tên phim' : null,
     idea.trim().length < MIN_IDEA_LENGTH ? `mô tả ý tưởng có ít nhất ${MIN_IDEA_LENGTH} ký tự` : null,
     genreIds.length === 0 ? 'chọn ít nhất một thể loại' : null,
-    !people.reviewerId ? 'chọn Reviewer phụ trách' : null,
     !(budgetVnd >= 1000 && budgetVnd <= MAX_CONTRACT_VND) ? `nhập ngân sách sản xuất (bội số 1.000 ₫, tối đa ${formatVnd(MAX_CONTRACT_VND)})` : null,
     !releaseYearValid(info.releaseYear) ? 'năm phát hành từ 2000 đến 2100' : null,
   ].filter((issue): issue is string => issue !== null);
@@ -101,15 +67,13 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           ideaDescription: idea.trim(),
           genreIds,
           defaultLanguage: language,
-          reviewerId: people.reviewerId,
           budgetVnd,
-          ...(people.creatorId ? { creatorId: people.creatorId } : {}),
-          ...(people.studioId ? { studioId: people.studioId } : {}),
+          ...(studioId ? { studioId } : {}),
           ...(info.synopsis.trim() ? { synopsis: info.synopsis.trim() } : {}),
           ...(info.ageRating ? { ageRating: info.ageRating } : {}),
           ...(info.releaseYear ? { releaseYear: Number(info.releaseYear) } : {}),
         }),
-      people.creatorId ? 'Đã tạo dự án và giao cho Creator' : 'Đã tạo dự án',
+      'Đã tạo dự án',
     );
     if (created) onCreated(created.id);
   };
@@ -119,7 +83,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
       open
       onClose={onClose}
       title="Tạo dự án phim"
-      subtitle="Ý tưởng, thể loại, ngân sách, Reviewer phụ trách và Creator chính; Reviewer tạo mùa và tập sau"
+      subtitle="Ý tưởng, thể loại, ngân sách và Studio (tuỳ chọn); bạn phụ trách dự án và tạo mùa, tập sau"
       maxWidth="max-w-3xl"
     >
       <form onSubmit={submit} className="space-y-4">
@@ -133,7 +97,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại (1–5)</span>
           <GenrePicker value={genreIds} onChange={setGenreIds} />
         </div>
-        <PeopleFields value={people} onChange={setPeople} />
+        <StudioField value={studioId} onChange={setStudioId} />
         <FormField
           label="Ngân sách sản xuất (₫)"
           hint={budgetVnd >= 1000 ? `= ${formatVnd(budgetVnd)}, là ngân sách tối đa và giá trị hợp đồng gửi Studio.` : 'Là ngân sách tối đa và giá trị hợp đồng hệ thống gửi Studio sau khi duyệt Kịch bản bản cuối.'}
@@ -157,8 +121,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           </select>
         </FormField>
         <p className="text-[11px] text-muted-foreground">
-          Creator chính trao đổi ý tưởng với Admin ở mục “Trao đổi ý tưởng” rồi viết kịch bản; Reviewer lên mùa, tập và hạn giao trước khi
-          Admin duyệt Kịch bản bản cuối.
+          Bạn phụ trách dự án từ đầu đến cuối: viết kịch bản, lên mùa, tập và hạn giao rồi chốt Kịch bản bản cuối.
         </p>
 
         <div className="space-y-2 pt-2">

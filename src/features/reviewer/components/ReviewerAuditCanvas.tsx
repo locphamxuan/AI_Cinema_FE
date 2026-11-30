@@ -39,7 +39,7 @@ export function ReviewerAuditCanvas({
     <div className="flex-1 min-w-0 h-full bg-background p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto">
       <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="min-w-0">
-          <Link href={`/reviewer/projects/${project.id}`} className="text-xs text-muted-foreground hover:text-foreground">
+          <Link href={`/manager/projects/${project.id}`} className="text-xs text-muted-foreground hover:text-foreground">
             {project.title}
           </Link>
           <h1 className="text-xl font-extrabold text-foreground tracking-tight flex flex-wrap items-center gap-2">

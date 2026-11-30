@@ -1,10 +1,10 @@
 /** Request bodies of the MF-1 API (the backend DTOs). */
-import type { AgeRating, ChangeRequestType } from './production-enums';
+import type { AgeRating } from './production-enums';
 
 export interface NewEpisodeInput {
   title: string;
   targetDurationSeconds: number;
-  /** YYYY-MM-DD: the day the studio must deliver, set by the Reviewer. */
+  /** YYYY-MM-DD: the day the studio must deliver, set by the Content Manager. */
   deliveryDeadline: string;
   /** YYYY-MM-DD: inside the season's release window and not before the deadline (BR-60). */
   expectedReleaseDate?: string;
@@ -45,15 +45,11 @@ export interface CreateProjectInput {
   ageRating?: AgeRating;
   releaseYear?: number;
   defaultLanguage?: string;
-  /** Active studio of the catalog (BR-59); the Admin may also pick it on the Final Script. */
+  /** Active studio of the catalog (BR-59); it may also be picked on the Final Script. */
   studioId?: string;
-  /** Content Reviewer in charge of the project. */
-  reviewerId: string;
   /** Production budget (VND, whole thousands): the ceiling of the contract the studio receives. */
   budgetVnd?: number;
-  /** Lead Content Creator; with one the project starts ASSIGNED. */
-  creatorId?: string;
-  /** Seasons and episodes; usually the Reviewer adds them later. */
+  /** Seasons and episodes; usually added later. */
   seasons?: NewSeasonInput[];
 }
 
@@ -91,15 +87,6 @@ export interface ChangeStudioInput {
   reason: string;
   /** VND the replaced studio keeps; the rest of its fee returns to the budget. */
   forfeitedVnd?: number;
-}
-
-export interface ChangeRequestInput {
-  requestType: ChangeRequestType;
-  content: string;
-  reason: string;
-  seasonId?: string;
-  episodeId?: string;
-  proof?: File;
 }
 
 export interface ComplianceInput {

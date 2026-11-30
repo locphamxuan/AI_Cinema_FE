@@ -34,7 +34,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
         <thead>
           <tr className="border-b border-border bg-muted/60 text-muted-foreground font-bold text-[11px]">
             <th className="py-3.5 px-4">Dự án & tập phim</th>
-            <th className="py-3.5 px-4">Biên kịch</th>
+            <th className="py-3.5 px-4">Content Manager</th>
             <th className="py-3.5 px-4">Studio</th>
             <th className="py-3.5 px-4">Trạng thái</th>
             <th className="py-3.5 px-4 text-right">Hành động</th>
@@ -47,7 +47,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
                 <p className="font-extrabold text-foreground line-clamp-1">{item.title}</p>
                 <p className="text-[11px] text-muted-foreground tabular-nums">{episodeText(item)}</p>
               </td>
-              <td className="py-3.5 px-4 font-medium text-foreground">{item.creatorName}</td>
+              <td className="py-3.5 px-4 font-medium text-foreground">{item.managerName}</td>
               <td className="py-3.5 px-4 font-medium text-foreground">{item.studioName}</td>
               <td className="py-3.5 px-4">
                 <span className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${STAGE_STYLE[item.stage].badge}`}>{item.stageLabel}</span>
@@ -108,7 +108,7 @@ export function ReviewerProjectQueuePage() {
               : undefined
           }
           action={
-            <Link href="/reviewer" className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <Link href="/manager" className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               Mở trang duyệt phim
             </Link>
           }
@@ -144,7 +144,7 @@ export function ReviewerProjectQueuePage() {
               <div className="flex items-center gap-2">
                 <div className="relative w-full sm:w-64">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
-                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Studio, Creator…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
+                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Studio, Content Manager…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
                 </div>
                 <div className="flex items-center rounded-2xl bg-card border border-border p-1">
                   {([['grid', LayoutGrid, 'Xem dạng thẻ'], ['table', List, 'Xem dạng bảng']] as const).map(([mode, Icon, label]) => (

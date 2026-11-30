@@ -8,7 +8,6 @@ import type {
   ComplianceInput,
   CreateProjectInput,
   Episode,
-  EpisodeNote,
   CostLedger,
   Genre,
   MediaAsset,
@@ -40,7 +39,7 @@ import type {
 const R = API_ROUTES.PRODUCTION;
 
 /** Active accounts of one role, read from the user list. */
-async function listActive(role: 'CONTENT_CREATOR' | 'CONTENT_REVIEWER', search?: string): Promise<ApiResponse<Person[]>> {
+async function listActive(role: 'CONTENT_MANAGER', search?: string): Promise<ApiResponse<Person[]>> {
   const params = new URLSearchParams({ limit: '50', 'filter.role': `$eq:${role}`, 'filter.isActive': '$eq:true' });
   if (search?.trim()) params.set('search', search.trim());
   const res = await apiClient.get<Page<Person>>(`${API_ROUTES.ADMIN.USERS}?${params.toString()}`);
@@ -62,12 +61,14 @@ export function projectsUrl({ page = 1, limit = 12, search, status }: ProjectQue
 }
 
 export const productionService = {
-  // ---- Projects (MF-1 step 1: the Admin creates them and assigns the lead Creator) ----
+  // ---- Projects (MF-1 step 1: a Content Manager creates and owns them; the Admin oversees) ----
   listProjects: (query?: ProjectQuery) => apiClient.get<Page<ProjectSummary>>(projectsUrl(query)),
   getProject: (movieId: string) => apiClient.get<ProjectDetail>(R.PROJECT(movieId)),
   createProject: (input: CreateProjectInput) => apiClient.post<ProjectDetail>(R.PROJECTS, input),
   updateProject: (movieId: string, input: UpdateProjectInput) => apiClient.patch<ProjectDetail>(R.PROJECT(movieId), input),
-  assignCreator: (movieId: string, creatorId: string) => apiClient.post<null>(R.ASSIGN(movieId), { creatorId }),
+  /** Oversight (2026-11-28): the Admin hands the project to another Content Manager, with a reason. */
+  reassignManager: (movieId: string, managerId: string, reason: string) =>
+    apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
   cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
@@ -107,9 +108,6 @@ export const productionService = {
   listMedia: (episodeId: string) => apiClient.get<MediaAsset[]>(R.EPISODE_MEDIA(episodeId)),
 
   // ---- Notes between the Creator holding an episode and the lead (BR-67) ----
-  listEpisodeNotes: (episodeId: string) => apiClient.get<EpisodeNote[]>(R.EPISODE_NOTES(episodeId)),
-  sendEpisodeNote: (episodeId: string, message: string) =>
-    apiClient.post<EpisodeNote[]>(R.EPISODE_NOTES(episodeId), { message }),
 
   // ---- Review, AI label, compliance (steps 8–11) ----
   getReviewSheet: (mediaAssetId: string) => apiClient.get<ReviewSheet>(R.REVIEW_SHEET(mediaAssetId)),
@@ -150,10 +148,8 @@ export const productionService = {
   },
   /** An existing name (ignoring case) answers with that genre instead of a duplicate. */
   createGenre: (name: string) => apiClient.post<Genre>(API_ROUTES.GENRES.LIST, { name }),
-  /** Active Content Creators the Admin can assign as lead (needs user:read). */
-  listCreators: (search?: string) => listActive('CONTENT_CREATOR', search),
-  /** Active Content Reviewers the Admin can put in charge of a project (needs user:read). */
-  listReviewers: (search?: string) => listActive('CONTENT_REVIEWER', search),
+  /** Active Content Managers the Admin can put in charge of a project (needs user:read). */
+  listManagers: (search?: string) => listActive('CONTENT_MANAGER', search),
   getPlatformSettings: () => apiClient.get<PlatformSettings>(API_ROUTES.PLATFORM_SETTINGS),
   updatePlatformSettings: (input: Partial<PlatformSettings>) =>
     apiClient.patch<PlatformSettings>(API_ROUTES.PLATFORM_SETTINGS, input),

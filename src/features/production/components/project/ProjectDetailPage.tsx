@@ -19,19 +19,15 @@ import { StudioTab } from './StudioTab';
 import { CostTab } from './CostTab';
 import { ContractTab } from './ContractTab';
 import { ScriptTab } from './ScriptTab';
-import { TeamTab } from './TeamTab';
-import { ChangeRequestsTab } from './ChangeRequestsTab';
 import { ActivityTab } from './ActivityTab';
 
 const TABS: readonly { key: ProjectTabKey; label: string }[] = [
   { key: 'overview', label: 'Tổng quan & Ý tưởng' },
   { key: 'script', label: 'Kịch bản' },
   { key: 'episodes', label: 'Mùa & tập phim' },
-  { key: 'team', label: 'Nhóm Creator' },
   { key: 'studio', label: 'Studio' },
   { key: 'fee', label: 'Chi phí sản xuất' },
   { key: 'contract', label: 'Hợp đồng' },
-  { key: 'changes', label: 'Đề xuất chỉnh sửa' },
   { key: 'activity', label: 'Lịch sử' },
 ];
 
@@ -45,7 +41,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** One movie project, for its Reviewer, its Creator and the Admin; actions follow role, ownership and status. */
+/** One movie project, for its Content Manager and the Admin; actions follow permissions, ownership and status. */
 export function ProjectDetailPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const pathname = usePathname();
@@ -120,8 +116,7 @@ export function ProjectDetailPage() {
 
               {/* Facts strip */}
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/60 border border-border">
-                <Fact label="Reviewer phụ trách" value={data.reviewer.fullName} />
-                <Fact label="Creator chính" value={data.creator?.fullName ?? 'Chưa giao'} />
+                <Fact label="Content Manager phụ trách" value={data.manager.fullName} />
                 <Fact label="Studio đối tác" value={data.studio?.name ?? 'Chưa chọn'} />
                 <Fact label="Cấu trúc" value={`${data.seasons.length} mùa · ${totalEpisodes} tập`} />
               </dl>
@@ -176,11 +171,9 @@ export function ProjectDetailPage() {
           {tab === 'overview' && <OverviewTab />}
           {tab === 'script' && <ScriptTab />}
           {tab === 'episodes' && <EpisodesTab />}
-          {tab === 'team' && <TeamTab />}
           {tab === 'studio' && <StudioTab />}
           {tab === 'fee' && <CostTab />}
           {tab === 'contract' && <ContractTab />}
-          {tab === 'changes' && <ChangeRequestsTab />}
           {tab === 'activity' && <ActivityTab />}
         </div>
       </main>
