@@ -92,15 +92,7 @@ export function RewardPrizeModal({
   return (
     <Modal open onClose={onClose} title={prize ? `Sửa giải: ${prize.name}` : 'Thêm giải vào vòng quay'}>
       <form onSubmit={submit} className="space-y-4 pt-1">
-        {!prize && (
-          <FormField label="Loại giải">
-            <select value={form.type} onChange={(e) => set({ type: e.target.value as RewardPrizeType, amount: '' })} className={fieldInputClass}>
-              <option value="BONUS_COIN">Coin thưởng</option>
-              <option value="PLAN_DAYS">Ngày dùng gói Tháng</option>
-            </select>
-          </FormField>
-        )}
-
+        {/* The wheel gives bonus Coins only: a plan-days prize can no longer be added, only an old one edited. */}
         <FormField
           label={plan ? `Số ngày gói Tháng (1–${MAX_PLAN_DAYS})` : `Số Coin thưởng (1–${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')})`}
           error={form.amount && !amountOk ? 'Nhập số nguyên trong khoảng cho phép.' : null}
