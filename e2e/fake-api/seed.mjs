@@ -86,6 +86,7 @@ export function seed() {
     ],
     settings: {
       freeStarterEpisodeCount: 1,
+      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 100,
@@ -113,7 +114,6 @@ export function seed() {
       riskFlag('rf-1', 'LARGE_TOP_UP', 'Nạp 6000000 VND trong một lần', 'TOP_UP', 6000),
       { ...riskFlag('rf-2', 'RAPID_UNLOCKS', '15 lượt mở khóa trong 10 phút', 'EPISODE_PURCHASE', -10), pendingScan: true },
     ],
-    ads: [{ id: 'ad-1', title: 'Nước cam', mediaUrl: 'https://cdn.example/ads/cam.mp4', durationSeconds: 30, status: 'ACTIVE' }],
     knowledge: [
       {
         id: 'kb-1',

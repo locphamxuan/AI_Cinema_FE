@@ -10,6 +10,9 @@ import { AddEpisodeModal, AddSeasonModal, EditEpisodeModal, EditSeasonModal } fr
 import { useProject } from './ProjectContext';
 import { SeasonSection } from './SeasonSection';
 
+/** BR-37: a movie holds at most 20 seasons (project-structure.service). */
+const MAX_SEASONS = 20;
+
 /** Seasons with their release window, price and status, and the episodes of each with their prices and dates. */
 export function EpisodesTab() {
   const { project, caps } = useProject();
@@ -24,7 +27,13 @@ export function EpisodesTab() {
     <div className="space-y-4">
       {plan && (
         <div className="flex justify-end">
-          <Button size="sm" variant="secondary" onClick={() => setAddingSeason(true)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setAddingSeason(true)}
+            disabled={project.seasons.length >= MAX_SEASONS}
+            title={project.seasons.length >= MAX_SEASONS ? `Một phim có tối đa ${MAX_SEASONS} mùa` : undefined}
+          >
             Thêm mùa
           </Button>
         </div>

@@ -140,6 +140,7 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
         label="Lý do / ghi chú cần sửa"
         confirmLabel="Gửi yêu cầu sửa"
         minLength={1}
+        maxLength={5000}
         busy={busy}
         onClose={() => setSendingBack(false)}
         onConfirm={sendBack}

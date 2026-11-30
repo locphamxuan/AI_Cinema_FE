@@ -43,7 +43,6 @@ export const PERMISSION_AREA_LABEL: Record<string, string> = {
   'episode-access': 'Quyền xem tập & ví Member',
   billing: 'Gói thành viên & Doanh thu',
   coin: 'Coin & thưởng điểm danh',
-  advertising: 'Quảng cáo & lần chèn',
   administration: 'Hệ thống & Quản trị',
   operations: 'Vận hành & Hỗ trợ',
   admin: 'Quản trị hệ thống',
@@ -185,12 +184,6 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   'reward.rule.manage': {
     title: 'Cấu hình thang thưởng điểm danh',
     desc: 'Thiết lập mức Coin thưởng mỗi ngày trong tuần và tỷ lệ trúng thưởng vòng quay.',
-  },
-
-  // Advertising
-  'ad.manage': {
-    title: 'Quản trị chiến dịch quảng cáo',
-    desc: 'Tạo quảng cáo, tải video lên, đặt vị trí chèn và bật / tắt quảng cáo.',
   },
 
   // Administration

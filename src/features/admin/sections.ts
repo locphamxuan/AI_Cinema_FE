@@ -13,7 +13,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { href: '/admin/projects', label: 'Dự án phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
   { href: '/admin/studios', label: 'Studio đối tác', permissions: [PERMISSION.STUDIO_MANAGE] },
   { href: '/admin/movies', label: 'Quản lý phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
-  { href: '/admin/ads', label: 'Quảng cáo', permissions: [PERMISSION.AD_MANAGE] },
   {
     href: '/admin/membership-plans',
     label: 'Gói thành viên & Doanh thu',

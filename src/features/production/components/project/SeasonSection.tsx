@@ -13,6 +13,7 @@ import { formatDay, formatDuration, formatNumber } from '@/lib/format';
 import { EPISODE_STATUS, INGEST_STATUS, SEASON_STATUS } from '../../lib/labels';
 import { productionPaths } from '../../lib/routes';
 import { CARD, Empty, StatusPill } from '@/components/data/ui';
+import { MAX_EPISODES_PER_SEASON } from '../shared/EpisodeRowsEditor';
 import { useProject } from './ProjectContext';
 import { productionService } from '@/services/productionService';
 
@@ -71,7 +72,13 @@ export function SeasonSection({
               <Button size="sm" variant="ghost" onClick={onEditSeason} aria-label={`Sửa mùa ${season.seasonNumber}`}>
                 <Pencil className="w-3.5 h-3.5" />
               </Button>
-              <Button size="sm" variant="ghost" onClick={onAddEpisode}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onAddEpisode}
+                disabled={season.episodes.length >= MAX_EPISODES_PER_SEASON}
+                title={season.episodes.length >= MAX_EPISODES_PER_SEASON ? `Một mùa có tối đa ${MAX_EPISODES_PER_SEASON} tập` : undefined}
+              >
                 Thêm tập
               </Button>
             </>

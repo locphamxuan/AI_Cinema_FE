@@ -63,6 +63,7 @@ function ReviewerActions({ onChanged }: { onChanged: (script: ProjectScript) => 
         label="Ghi chú cần sửa"
         confirmLabel="Gửi yêu cầu sửa"
         minLength={1}
+        maxLength={5000}
         busy={busy}
         onClose={() => setSendingBack(false)}
         onConfirm={(comment) => decide(false, comment)}
