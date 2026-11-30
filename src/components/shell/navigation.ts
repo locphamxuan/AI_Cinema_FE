@@ -1,4 +1,4 @@
-import {
+﻿import {
   Bell,
   BookOpenCheck,
   Bot,
@@ -41,71 +41,72 @@ export interface NavGroup {
 export const NAVIGATION: Record<Area, NavGroup[]> = {
   admin: [
     {
-      label: 'Dự án & sản xuất',
+      label: 'Dá»± Ã¡n & sáº£n xuáº¥t',
       items: [
-        { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
-        { href: '/admin/projects', label: 'Dự án phim', icon: FolderKanban },
-        { href: '/admin/requests', label: 'Duyệt yêu cầu', icon: Inbox },
-        { href: '/admin/studios', label: 'Studio đối tác', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
-        { href: '/admin/movies', label: 'Quản lý phim', icon: MonitorPlay },
+        { href: '/admin', label: 'Tá»•ng quan', icon: LayoutDashboard },
+        { href: '/admin/projects', label: 'Dá»± Ã¡n phim', icon: FolderKanban },
+        { href: '/admin/requests', label: 'Duyá»‡t yÃªu cáº§u', icon: Inbox },
+        { href: '/admin/studios', label: 'Studio Ä‘á»‘i tÃ¡c', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
+        { href: '/admin/movies', label: 'Quáº£n lÃ½ phim', icon: MonitorPlay },
+        { href: '/admin/genres', label: 'Thá»» lÃ³i', icon: Clapperboard, permission: PERMISSION.GENRE_MANAGE },
       ],
     },
     {
-      label: 'Tài chính & người dùng',
+      label: 'TÃ i chÃ­nh & ngÆ°á»i dÃ¹ng',
       items: [
-        { href: '/admin/finance', label: 'Tài chính', icon: Wallet, permission: PERMISSION.FINANCE_REPORT_READ },
-        { href: '/admin/membership-plans', label: 'Gói thành viên & Doanh thu', icon: ScrollText },
-        { href: '/admin/coin-transactions', label: 'Giao dịch Coin', icon: Coins },
-        { href: '/admin/rewards', label: 'Điểm danh & vòng quay', icon: Gift },
-        { href: '/admin/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
-        { href: '/admin/permissions', label: 'Tài khoản & Phân quyền', icon: Users },
+        { href: '/admin/finance', label: 'TÃ i chÃ­nh', icon: Wallet, permission: PERMISSION.FINANCE_REPORT_READ },
+        { href: '/admin/membership-plans', label: 'GÃ³i thÃ nh viÃªn & Doanh thu', icon: ScrollText },
+        { href: '/admin/coin-transactions', label: 'Giao dá»‹ch Coin', icon: Coins },
+        { href: '/admin/rewards', label: 'Äiá»ƒm danh & vÃ²ng quay', icon: Gift },
+        { href: '/admin/profile', label: 'Há»“ sÆ¡ cÃ¡ nhÃ¢n', icon: UserRound },
+        { href: '/admin/permissions', label: 'TÃ i khoáº£n & PhÃ¢n quyá»n', icon: Users },
       ],
     },
     {
-      label: 'Vận hành',
+      label: 'Váº­n hÃ nh',
       items: [
-        { href: '/admin/support', label: 'Hỗ trợ khách hàng', icon: Headset, permission: PERMISSION.SUPPORT_CASE_READ },
-        { href: '/admin/support/ai', label: 'Trợ lý AI', icon: Bot, permission: PERMISSION.SUPPORT_KNOWLEDGE_MANAGE },
-        { href: '/admin/policies', label: 'Chính sách', icon: ShieldCheck, permission: PERMISSION.PLATFORM_SETTINGS_MANAGE },
-        { href: '/admin/notifications', label: 'Thông báo', icon: Bell },
-        { href: '/admin/settings', label: 'Cài đặt nền tảng', icon: Settings },
+        { href: '/admin/support', label: 'Há»— trá»£ khÃ¡ch hÃ ng', icon: Headset, permission: PERMISSION.SUPPORT_CASE_READ },
+        { href: '/admin/support/ai', label: 'Trá»£ lÃ½ AI', icon: Bot, permission: PERMISSION.SUPPORT_KNOWLEDGE_MANAGE },
+        { href: '/admin/policies', label: 'ChÃ­nh sÃ¡ch', icon: ShieldCheck, permission: PERMISSION.PLATFORM_SETTINGS_MANAGE },
+        { href: '/admin/notifications', label: 'ThÃ´ng bÃ¡o', icon: Bell },
+        { href: '/admin/settings', label: 'CÃ i Ä‘áº·t ná»n táº£ng', icon: Settings },
       ],
     },
   ],
   manager: [
     {
-      label: 'Dự án phim',
+      label: 'Dá»± Ã¡n phim',
       items: [
-        { href: '/manager/projects', label: 'Dự án của tôi', icon: FolderKanban },
-        { href: '/manager', label: 'Duyệt phim Studio giao', icon: Clapperboard },
-        { href: '/manager/projects?filter=approved', label: 'Phim bản cuối', icon: FileCheck2 },
-        { href: '/manager/projects?filter=revising', label: 'Yêu cầu chỉnh sửa', icon: FilePenLine },
+        { href: '/manager/projects', label: 'Dá»± Ã¡n cá»§a tÃ´i', icon: FolderKanban },
+        { href: '/manager', label: 'Duyá»‡t phim Studio giao', icon: Clapperboard },
+        { href: '/manager/projects?filter=approved', label: 'Phim báº£n cuá»‘i', icon: FileCheck2 },
+        { href: '/manager/projects?filter=revising', label: 'YÃªu cáº§u chá»‰nh sá»­a', icon: FilePenLine },
       ],
     },
     {
-      label: 'Đối tác & quy định',
+      label: 'Äá»‘i tÃ¡c & quy Ä‘á»‹nh',
       items: [
-        { href: '/manager/studios', label: 'Studio đối tác', icon: Building2 },
-        { href: '/manager/policies', label: 'Chính sách', icon: BookOpenCheck, permission: PERMISSION.CONTENT_REVIEW },
+        { href: '/manager/studios', label: 'Studio Ä‘á»‘i tÃ¡c', icon: Building2 },
+        { href: '/manager/policies', label: 'ChÃ­nh sÃ¡ch', icon: BookOpenCheck, permission: PERMISSION.CONTENT_REVIEW },
       ],
     },
-    { label: 'Tài khoản', items: [{ href: '/manager/notifications', label: 'Thông báo', icon: Bell }, { href: '/manager/profile', label: 'Hồ sơ', icon: UserRound }] },
+    { label: 'TÃ i khoáº£n', items: [{ href: '/manager/notifications', label: 'ThÃ´ng bÃ¡o', icon: Bell }, { href: '/manager/profile', label: 'Há»“ sÆ¡', icon: UserRound }] },
   ],
   staff: [
     {
-      label: 'Vận hành',
+      label: 'Váº­n hÃ nh',
       items: [
-        { href: '/staff', label: 'Hỗ trợ khách hàng', icon: Headset, permission: PERMISSION.SUPPORT_CASE_READ },
-        { href: '/staff/lookup', label: 'Tra cứu (chỉ đọc)', icon: Search },
+        { href: '/staff', label: 'Há»— trá»£ khÃ¡ch hÃ ng', icon: Headset, permission: PERMISSION.SUPPORT_CASE_READ },
+        { href: '/staff/lookup', label: 'Tra cá»©u (chá»‰ Ä‘á»c)', icon: Search },
       ],
     },
-    { label: 'Tài khoản', items: [{ href: '/staff/notifications', label: 'Thông báo', icon: Bell }, { href: '/staff/profile', label: 'Hồ sơ', icon: UserRound }] },
+    { label: 'TÃ i khoáº£n', items: [{ href: '/staff/notifications', label: 'ThÃ´ng bÃ¡o', icon: Bell }, { href: '/staff/profile', label: 'Há»“ sÆ¡', icon: UserRound }] },
   ],
 };
 
 /**
  * The menu entry a location is under: the longest href matching the path (and its query, when the href has one),
- * so /admin/support/ai lights "Trợ lý AI" and /reviewer/projects?filter=approved lights "Phim Final".
+ * so /admin/support/ai lights "Trá»£ lÃ½ AI" and /reviewer/projects?filter=approved lights "Phim Final".
  */
 export function activeNavHref(groups: NavGroup[], pathname: string, search = ''): string | null {
   const here = new URLSearchParams(search);
@@ -119,3 +120,5 @@ export function activeNavHref(groups: NavGroup[], pathname: string, search = '')
   });
   return matches.sort((a, b) => b.length - a.length)[0] ?? null;
 }
+
+
