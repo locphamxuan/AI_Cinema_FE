@@ -4,7 +4,7 @@
 const PERMISSIONS = {
   CONTENT_MANAGER: ['project:create', 'project:manage', 'script:write', 'script:approve', 'content:review', 'media:ingest', 'contract:manage', 'contract:document.read', 'cost:adjust', 'episode:price', 'episode:publish', 'genre:manage'],
   STAFF: ['member:ops.read', 'access.episode.read', 'wallet.read', 'coin.wallet.read', 'coin.transaction.read', 'billing.subscription.read', 'support:case.read', 'support:case.manage'],
-  ADMIN: ['project:read.all', 'project:oversee', 'studio:manage', 'contract:document.read', 'user:read', 'user:manage', 'role:manage', 'platform:settings.manage', 'access.episode.read', 'wallet.read', 'billing.plan.manage', 'billing.price.manage', 'billing.subscription.read', 'billing.subscription.cancel', 'coin.wallet.read', 'coin.refund', 'coin.transaction.read', 'reward.rule.manage', 'analytics.revenue.read', 'analytics.churn.read', 'finance:report.read', 'risk:flag.manage', 'support:case.read', 'support:knowledge.manage'],
+  ADMIN: ['project:read.all', 'project:oversee', 'studio:manage', 'contract:document.read', 'user:read', 'user:manage', 'role:manage', 'platform:settings.manage', 'access.episode.read', 'wallet.read', 'billing.plan.manage', 'billing.price.manage', 'billing.subscription.read', 'billing.subscription.cancel', 'coin.wallet.read', 'coin.refund', 'coin.transaction.read', 'reward.rule.manage', 'analytics.revenue.read', 'analytics.churn.read', 'finance:report.read', 'support:case.read', 'support:knowledge.manage'],
   MEMBER: ['access.episode.read', 'wallet.read', 'wallet.topup', 'reward.checkin', 'subscription.self.manage', 'support:chat', 'watch-party:use'],
   STUDIO: ['studio:portal'],
 };
