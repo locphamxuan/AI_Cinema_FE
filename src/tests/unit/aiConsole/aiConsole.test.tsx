@@ -101,6 +101,18 @@ describe('Knowledge tab', () => {
     expect(calls.some((c) => c.path === '/admin/support/knowledge/a2/reindex' && c.method === 'POST')).toBe(true);
   });
 
+  it('queues every published article for the AI to read again, after confirming', async () => {
+    const calls = routeFetch({ '/admin/support/knowledge': page([ARTICLE]), '/admin/support/knowledge/reindex-all': { total: 1, queued: 1 } });
+    render(<KnowledgeTab focus={null} />);
+    await screen.findByText('Huỷ gói Tháng');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cho AI đọc lại tất cả' }));
+    expect(calls.some((c) => c.path.endsWith('/reindex-all'))).toBe(false);
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đọc lại tất cả' }));
+
+    await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/knowledge/reindex-all' && c.method === 'POST')).toBe(true));
+  });
+
   it('puts a hidden article back in use', async () => {
     const calls = routeFetch({ '/admin/support/knowledge': page([{ ...ARTICLE, status: 'ARCHIVED', indexStatus: 'PENDING' }]) });
     render(<KnowledgeTab focus={null} />);
