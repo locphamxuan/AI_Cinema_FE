@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { PERMISSION } from '@/lib/permissions';
 import { AdminExecutivePortal } from '@/features/admin/components/AdminExecutivePortal';
 import { ReviewerAuditWorkspace } from '@/features/reviewer/components/ReviewerAuditWorkspace';
 import { ReviewerProjectQueuePage } from '@/features/reviewer/components/ReviewerProjectQueuePage';
@@ -78,6 +80,20 @@ describe('review queue', () => {
     render(<ReviewerProjectQueuePage />);
 
     expect(await screen.findByText('Không có mục nào khớp bộ lọc.')).toBeInTheDocument();
+  });
+
+  it('lets a Content Manager create a project from the queue, and only one who may create', async () => {
+    signInAs('manager');
+    routeFetch({ '/projects/pipeline': pageOf([]) });
+    const { unmount } = render(<ReviewerProjectQueuePage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Tạo dự án' }));
+    expect(await screen.findByRole('dialog', { name: /Tạo dự án phim/ })).toBeInTheDocument();
+    unmount();
+
+    signInAs('manager', [PERMISSION.PROJECT_MANAGE]);
+    render(<ReviewerProjectQueuePage />);
+    expect(await screen.findByRole('heading', { name: /Xin chào/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tạo dự án' })).not.toBeInTheDocument();
   });
 });
 

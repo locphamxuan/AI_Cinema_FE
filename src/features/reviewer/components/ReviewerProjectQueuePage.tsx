@@ -4,12 +4,15 @@ import { GreetingCard } from '@/components/data/GreetingCard';
 import { StageBar } from '@/components/data/StageBar';
 import { useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { LayoutGrid, List, Search } from 'lucide-react';
 import { Pager, pageOf } from '@/components/data/Pager';
 import { ErrorNote, Loading } from '@/components/data/ui';
+import { useCan } from '@/hooks/useCan';
 import { useResource } from '@/hooks/useResource';
+import { PERMISSION } from '@/lib/permissions';
 import { loadPipelines } from '@/services/pipelineService';
+import { CreateProjectModal } from '@/features/production/components/list/CreateProjectModal';
 import { useAppStore } from '@/store/useAppStore';
 import { FILTER_STAGE, filterQueue, toQueueItems, type QueueFilter, type QueueItem } from '../reviewQueue';
 import { ReviewerQueueCard, STAGE_STYLE, episodeText } from './ReviewerQueueCard';
@@ -65,10 +68,13 @@ function QueueTable({ items }: { items: QueueItem[] }) {
   );
 }
 
-/** The Reviewer's queue of real projects: scripts and films to check, with a way into each. */
+/** The Content Manager's queue of own projects: scripts and films to check, with a way into each and a new project. */
 export function ReviewerProjectQueuePage() {
   const params = useSearchParams();
+  const router = useRouter();
+  const can = useCan();
   const user = useAppStore((s) => s.user);
+  const [creating, setCreating] = useState(false);
   const requested = params.get('filter');
   const [filter, setFilter] = useState<QueueFilter>(isFilter(requested) ? requested : 'all');
   const [search, setSearch] = useState(params.get('q') ?? '');
@@ -95,8 +101,8 @@ export function ReviewerProjectQueuePage() {
     <div className="min-h-screen w-full bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <GreetingCard
-          label="Hồ sơ Reviewer"
-          name={user?.name ?? 'Reviewer'}
+          label="Hồ sơ Content Manager"
+          name={user?.name ?? 'Content Manager'}
           summary="Dự án bạn phụ trách: kịch bản chờ duyệt, bản phim Studio vừa nộp và những tập cần sửa."
           figures={
             pipelines.data
@@ -108,9 +114,16 @@ export function ReviewerProjectQueuePage() {
               : undefined
           }
           action={
-            <Link href="/manager" className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Mở trang duyệt phim
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              {can(PERMISSION.PROJECT_CREATE) && (
+                <button type="button" onClick={() => setCreating(true)} className="inline-flex h-10 items-center rounded-lg bg-[#F5B83D] px-5 text-sm font-semibold text-[#1C1830] shadow-sm shadow-black/30 transition-colors hover:bg-[#FCD98A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  Tạo dự án
+                </button>
+              )}
+              <Link href="/manager" className="inline-flex h-10 items-center rounded-lg border border-white/40 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Mở trang duyệt phim
+              </Link>
+            </div>
           }
         />
 
@@ -184,6 +197,7 @@ export function ReviewerProjectQueuePage() {
           </>
         )}
       </div>
+      {creating && <CreateProjectModal onClose={() => setCreating(false)} onCreated={(id) => router.push(`/manager/projects/${id}`)} />}
     </div>
   );
 }
