@@ -112,7 +112,7 @@ export function RewardRuleModal({
           />
         </FormField>
         {dayTaken && (
-          <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+          <p className="text-xs text-destructive font-medium">
             Ngày {day} đã có thưởng đang dùng; hãy sửa hoặc tắt thưởng đó trước.
           </p>
         )}

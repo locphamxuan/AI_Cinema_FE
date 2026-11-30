@@ -102,7 +102,7 @@ export function ScriptTab() {
           actions={data && <StatusPill {...SCRIPT_STATUS[data.status]} />}
         >
           {data?.status === 'FINAL' && (
-            <p className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-300">
+            <p className="flex items-center gap-2 text-xs text-success">
               <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Khoá lúc {formatDateTime(data.finalizedAt)} - không sửa được nữa.
             </p>
           )}

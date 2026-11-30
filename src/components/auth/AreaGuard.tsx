@@ -53,7 +53,7 @@ export function AreaGuard({ area, children }: AreaGuardProps) {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-card border border-amber-200 dark:border-amber-500/30 rounded-2xl p-8 shadow-xl text-center space-y-6">
+      <div className="max-w-md w-full bg-card border border-warning/25 rounded-2xl p-8 shadow-xl text-center space-y-6">
         <div>
           <h2 className="text-lg font-bold text-foreground mb-2">
             {account ? 'Bạn không có quyền vào trang này' : 'Bạn cần đăng nhập'}

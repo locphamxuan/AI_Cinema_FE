@@ -158,7 +158,7 @@ export function TextPromptModal({
           />
         </FormField>
         {required && text.trim().length > 0 && blocked && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">Viết ít nhất {minLength} ký tự.</p>
+          <p className="text-xs text-warning">Viết ít nhất {minLength} ký tự.</p>
         )}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>

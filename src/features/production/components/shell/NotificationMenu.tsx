@@ -83,7 +83,7 @@ export function NotificationMenu() {
       >
         <Bell className="w-4 h-4" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-destructive text-white text-xs font-bold flex items-center justify-center">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -99,19 +99,19 @@ export function NotificationMenu() {
                 setOpen(false);
                 router.push(`/${homeAreaOf(role) ?? 'reviewer'}/notifications`);
               }}
-              className="text-[11px] font-medium text-muted-foreground hover:text-sky-700 hover:underline cursor-pointer"
+              className="text-[11px] font-medium text-muted-foreground hover:text-primary hover:underline cursor-pointer"
             >
               Xem tất cả theo mục
             </button>
             {unread > 0 && (
-              <button type="button" onClick={readAll} className="text-[11px] font-medium text-sky-700 dark:text-sky-500 hover:underline cursor-pointer">
+              <button type="button" onClick={readAll} className="text-[11px] font-medium text-primary hover:underline cursor-pointer">
                 Đánh dấu đã đọc hết
               </button>
             )}
           </div>
           {items === null && <p className="px-4 py-6 text-xs text-muted-foreground text-center">Đang tải…</p>}
           {items?.length === 0 && <p className="px-4 py-6 text-xs text-muted-foreground text-center">Chưa có thông báo.</p>}
-          <ul className="divide-y divide-slate-100 dark:divide-white/5">
+          <ul className="divide-y divide-border">
             {items?.map((item) => (
               <li key={item.id}>
                 <button
@@ -120,7 +120,7 @@ export function NotificationMenu() {
                   className="w-full text-left px-4 py-2.5 hover:bg-muted/60 transition cursor-pointer"
                 >
                   <p className={`text-xs ${item.readAt ? 'text-muted-foreground' : 'font-semibold text-foreground'}`}>
-                    {!item.readAt && <span className="inline-block w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5 align-middle" />}
+                    {!item.readAt && <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary mr-1.5 align-middle" />}
                     {item.title}
                   </p>
                   {item.body && <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{item.body}</p>}

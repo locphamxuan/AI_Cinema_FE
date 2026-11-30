@@ -22,7 +22,7 @@ export function DeadlineList({ episodes }: { episodes: Episode[] }) {
             <span className="min-w-0 truncate text-secondary-foreground">
               #{ep.episodeNumber} {ep.title}
             </span>
-            <span className={`shrink-0 font-semibold ${usable ? 'text-foreground' : 'text-rose-600'}`}>
+            <span className={`shrink-0 font-semibold ${usable ? 'text-foreground' : 'text-destructive'}`}>
               {ep.deliveryDeadline ? formatDay(ep.deliveryDeadline) : 'Chưa đặt'}
               {ep.deliveryDeadline && !usable && ' (đã qua)'}
             </span>

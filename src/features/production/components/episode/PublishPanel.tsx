@@ -124,7 +124,7 @@ export function PublishPanel({
                   checked={isFreeForGuest}
                   disabled={busy}
                   onChange={(e) => saveFlags(e.target.checked, isFreeForMember)}
-                  className="rounded border-input text-sky-600 focus:ring-sky-500"
+                  className="rounded border-input text-primary focus:ring-primary/30"
                 />
                 <span className="text-secondary-foreground">Miễn phí cho khách chưa đăng nhập</span>
               </label>
@@ -135,7 +135,7 @@ export function PublishPanel({
                   disabled={busy || isFreeForGuest}
                   title={isFreeForGuest ? 'Tập miễn phí cho khách thì cũng miễn phí cho thành viên' : undefined}
                   onChange={(e) => saveFlags(isFreeForGuest, e.target.checked)}
-                  className="rounded border-input text-sky-600 focus:ring-sky-500"
+                  className="rounded border-input text-primary focus:ring-primary/30"
                 />
                 <span className="text-secondary-foreground">Miễn phí cho thành viên</span>
               </label>
@@ -153,9 +153,9 @@ export function PublishPanel({
         )}
 
         {canRelease && (
-          <div className="space-y-2 rounded-xl border border-sky-100 dark:border-white/10 p-3">
-            {episode.coinPrice === null && <p className="text-amber-600">Cần đặt giá Coin trước khi phát hành.</p>}
-            {awaitingFinal && <p className="text-amber-600">Cần xác nhận Phim bản cuối trước khi phát hành.</p>}
+          <div className="space-y-2 rounded-xl border border-primary/25 p-3">
+            {episode.coinPrice === null && <p className="text-warning">Cần đặt giá Coin trước khi phát hành.</p>}
+            {awaitingFinal && <p className="text-warning">Cần xác nhận Phim bản cuối trước khi phát hành.</p>}
             <div className="flex flex-wrap items-end gap-2">
               <Button disabled={busy || releaseBlocked} onClick={() => setConfirming('now')}>
                 Phát hành ngay
@@ -190,14 +190,14 @@ export function PublishPanel({
                   · {p.publishedBy.fullName}
                 </p>
                 {p.unpublishedAt && (
-                  <p className="text-rose-600">
+                  <p className="text-destructive">
                     {p.publishedAt ? (p.unpublishMode ? UNPUBLISH_MODE[p.unpublishMode].label : 'Gỡ') : 'Huỷ lịch'} {formatDateTime(p.unpublishedAt)}
                     {p.unpublishReason && ` · ${UNPUBLISH_REASON[p.unpublishReason]}`}
                     {p.unpublishNote && ` - ${p.unpublishNote}`}
                   </p>
                 )}
                 {canPublish && p === active && isIn(episode.status, ['PUBLISHED', 'SCHEDULED']) && (
-                  <Button size="sm" variant="ghost" className="!px-0 text-rose-600" onClick={() => setTakingDown(p)}>
+                  <Button size="sm" variant="ghost" className="!px-0 text-destructive" onClick={() => setTakingDown(p)}>
                     {p.publishedAt ? 'Gỡ tập' : 'Huỷ lịch'}
                   </Button>
                 )}

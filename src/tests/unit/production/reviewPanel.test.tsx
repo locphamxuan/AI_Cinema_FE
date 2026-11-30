@@ -42,7 +42,7 @@ describe('ReviewPanel - the review sheet', () => {
   it('shows the duration warning, the AI parts and the pledges the studio gave', () => {
     routeFetch({});
     renderPanel(sheet('IN_REVIEW'), false);
-    expect(screen.getByText(/mục tiêu/)).toHaveClass('text-amber-600');
+    expect(screen.getByText(/mục tiêu/)).toHaveClass('text-warning');
     expect(screen.getByText('Video, Giọng nói')).toBeInTheDocument();
     expect(screen.getByText('Studio đã cam kết')).toBeInTheDocument();
     expect(screen.getByText('Studio chưa cam kết')).toBeInTheDocument();

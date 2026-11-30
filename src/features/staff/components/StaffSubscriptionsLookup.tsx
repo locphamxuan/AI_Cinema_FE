@@ -67,7 +67,7 @@ export function StaffSubscriptionsLookup() {
                   <th className="py-2 font-medium text-right">Giá</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody className="divide-y divide-border">
                 {rows.map((row) => (
                   <tr key={row.id} className="hover:bg-accent/50">
                     <td className="py-2">
@@ -76,7 +76,7 @@ export function StaffSubscriptionsLookup() {
                     </td>
                     <td className="py-2">
                       {row.plan.name}
-                      {row.source === 'REWARD' && <span className="ml-1 text-xs text-sky-700">(vòng quay)</span>}
+                      {row.source === 'REWARD' && <span className="ml-1 text-xs text-primary">(vòng quay)</span>}
                     </td>
                     <td className="py-2">{SUBSCRIPTION_STATUS[row.status]}</td>
                     <td className="py-2">{formatDay(row.currentPeriodEnd)}</td>

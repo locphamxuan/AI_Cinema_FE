@@ -27,7 +27,7 @@ export function ActivityTab() {
       <ol className="relative border-l border-border ml-2 space-y-4">
         {rows.map((ev) => (
           <li key={ev.id} className="ml-4 text-xs">
-            <span className="absolute -left-1.5 mt-1 w-3 h-3 rounded-full bg-sky-500 border-2 border-white dark:border-card" />
+            <span className="absolute -left-1.5 mt-1 w-3 h-3 rounded-full bg-primary border-2 border-card" />
             <p className="font-semibold text-foreground">{EVENT_LABEL[ev.action] ?? 'Cập nhật dự án'}</p>
             <p className="text-muted-foreground">
               {actorName(ev)} · {formatDateTime(ev.createdAt)}

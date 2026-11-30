@@ -45,7 +45,7 @@ export function HandoffCard({
   const waiting = waitingRound(h);
   const signed = h.contracts?.some((c) => c.status === 'SIGNED');
   return (
-    <li className="rounded-xl border border-sky-100 dark:border-white/10 p-4 text-xs space-y-3">
+    <li className="rounded-xl border border-primary/25 p-4 text-xs space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-foreground">
@@ -63,18 +63,18 @@ export function HandoffCard({
       </div>
 
       {waiting && (
-        <div role="status" className="rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 space-y-1">
-          <p className="font-semibold text-amber-800 dark:text-amber-300">Đang chờ Studio mới ký hợp đồng</p>
-          <p className="text-amber-800/90 dark:text-amber-200/90">
+        <div role="status" className="rounded-lg border border-warning/25 bg-warning/10 p-3 space-y-1">
+          <p className="font-semibold text-warning">Đang chờ Studio mới ký hợp đồng</p>
+          <p className="text-warning">
             Vòng {waiting.round}: {CONTRACT_STATUS[waiting.status].label}
             {waiting.costVnd !== null && ` · ${formatVnd(waiting.costVnd)}`}. Studio bắt đầu sản xuất khi hợp đồng đủ chữ ký hai bên.
           </p>
           {canDecide ? (
-            <Link href={productionPaths.project(base, movieId, 'contract')} className="inline-block font-semibold text-sky-700 dark:text-sky-300 hover:underline">
+            <Link href={productionPaths.project(base, movieId, 'contract')} className="inline-block font-semibold text-primary hover:underline">
               {waiting.status === 'STUDIO_SIGNED' ? 'Xem báo giá và ký hợp đồng' : 'Xem hợp đồng'}
             </Link>
           ) : (
-            <span className="inline-block font-medium text-amber-700 dark:text-amber-300">
+            <span className="inline-block font-medium text-warning">
               Hợp đồng đang chờ Content Manager phụ trách xử lý.
             </span>
           )}
@@ -82,11 +82,11 @@ export function HandoffCard({
       )}
       {h.changeReason && <p className="text-muted-foreground">Lý do đổi Studio: {h.changeReason}</p>}
       {Number(h.forfeitedVnd) > 0 && (
-        <p className="text-rose-600">
+        <p className="text-destructive">
           Đã đổi sang Studio khác: Studio này giữ lại {formatVnd(h.forfeitedVnd)} (đã chi hoặc đền bù); phần còn lại trả về ngân sách.
         </p>
       )}
-      {h.emailMessage?.errorMessage && <p className="text-rose-600">{h.emailMessage.errorMessage}</p>}
+      {h.emailMessage?.errorMessage && <p className="text-destructive">{h.emailMessage.errorMessage}</p>}
 
       <div>
         <p className="font-semibold text-secondary-foreground mb-1">Đã giao những gì</p>
@@ -127,7 +127,7 @@ export function HandoffCard({
               {event.mediaAsset && (
                 <Link
                   href={productionPaths.episode(base, movieId, event.mediaAsset.episodeId)}
-                  className="text-sky-700 dark:text-sky-300 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   Submission v{event.mediaAsset.version}
                 </Link>

@@ -86,7 +86,7 @@ export function EditSeasonModal({ season, onClose }: { season: Season; onClose: 
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={fieldInputClass} />
           </FormField>
           <FormField label="Đến ngày">
-            <input type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} className={`${fieldInputClass} ${windowOk ? '' : 'border-rose-500'}`} />
+            <input type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} className={`${fieldInputClass} ${windowOk ? '' : 'border-destructive/50'}`} />
           </FormField>
         </div>
         <div className="flex justify-end gap-2">
@@ -240,7 +240,7 @@ function EpisodeForm(props: {
           label="Ngày dự kiến phát hành"
           error={releaseOk ? null : 'Phải nằm trong khoảng phát hành của mùa và không trước hạn giao.'}
         >
-          <input type="date" min={values.deadline || undefined} value={values.releaseDate} onChange={(e) => set({ releaseDate: e.target.value })} className={`${fieldInputClass} ${releaseOk ? '' : 'border-rose-500'}`} />
+          <input type="date" min={values.deadline || undefined} value={values.releaseDate} onChange={(e) => set({ releaseDate: e.target.value })} className={`${fieldInputClass} ${releaseOk ? '' : 'border-destructive/50'}`} />
         </FormField>
       </div>
       {(window.start || window.end) && (

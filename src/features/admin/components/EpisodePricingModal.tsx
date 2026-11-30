@@ -100,7 +100,7 @@ export function EpisodePricingModal({
               type="checkbox"
               checked={isFreeForGuest}
               onChange={(e) => setIsFreeForGuest(e.target.checked)}
-              className="rounded border-input text-sky-600 focus:ring-sky-500"
+              className="rounded border-input text-primary focus:ring-primary/30"
             />
             <span className="text-secondary-foreground">Miễn phí cho khách chưa đăng nhập</span>
           </label>
@@ -110,7 +110,7 @@ export function EpisodePricingModal({
               checked={isFreeForGuest || isFreeForMember}
               disabled={isFreeForGuest}
               onChange={(e) => setIsFreeForMember(e.target.checked)}
-              className="rounded border-input text-sky-600 focus:ring-sky-500"
+              className="rounded border-input text-primary focus:ring-primary/30"
             />
             <span className="text-secondary-foreground">
               Miễn phí cho thành viên{isFreeForGuest && ' (tự bật vì tập đã miễn phí cho khách)'}

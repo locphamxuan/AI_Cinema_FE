@@ -43,9 +43,9 @@ function QueueTable({ items }: { items: QueueItem[] }) {
             <th className="py-3.5 px-4 text-right">Hành động</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+        <tbody className="divide-y divide-border">
           {items.map((item) => (
-            <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors">
+            <tr key={item.id} className="hover:bg-muted transition-colors">
               <td className="py-3.5 px-4">
                 <p className="font-extrabold text-foreground line-clamp-1">{item.title}</p>
                 <p className="text-[11px] text-muted-foreground tabular-nums">{episodeText(item)}</p>

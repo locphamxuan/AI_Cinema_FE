@@ -69,23 +69,23 @@ const TOAST_STYLES: Record<
 > = {
   success: {
     icon: CheckCircle2,
-    iconBoxClass: 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
-    borderAccent: 'border-l-4 border-l-emerald-500',
+    iconBoxClass: 'bg-success/10 border border-success/25 text-success',
+    borderAccent: 'border-l-4 border-l-success',
   },
   info: {
     icon: Info,
-    iconBoxClass: 'bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 text-purple-600 dark:text-purple-400',
-    borderAccent: 'border-l-4 border-l-purple-500',
+    iconBoxClass: 'bg-primary/10 border border-primary/25 text-primary',
+    borderAccent: 'border-l-4 border-l-primary',
   },
   warning: {
     icon: AlertTriangle,
-    iconBoxClass: 'bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-amber-600 dark:text-amber-400',
-    borderAccent: 'border-l-4 border-l-amber-500',
+    iconBoxClass: 'bg-warning/10 border border-warning/25 text-warning',
+    borderAccent: 'border-l-4 border-l-warning',
   },
   error: {
     icon: AlertCircle,
-    iconBoxClass: 'bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-600 dark:text-rose-400',
-    borderAccent: 'border-l-4 border-l-rose-500',
+    iconBoxClass: 'bg-destructive/10 border border-destructive/25 text-destructive',
+    borderAccent: 'border-l-4 border-l-destructive',
   },
 };
 
@@ -106,7 +106,7 @@ export function ToastContainer() {
         return (
           <div
             key={t.id}
-            className={`pointer-events-auto bg-card backdrop-blur-md border border-border ${style.borderAccent} rounded-2xl p-4 shadow-xl shadow-slate-900/10 dark:shadow-black/60 flex items-start gap-3 transition-all duration-300 animate-in slide-in-from-top-4 fade-in`}
+            className={`pointer-events-auto bg-card backdrop-blur-md border border-border ${style.borderAccent} rounded-2xl p-4 shadow-xl shadow-muted flex items-start gap-3 transition-all duration-300 animate-in slide-in-from-top-4 fade-in`}
           >
             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${style.iconBoxClass}`}>
               <Icon className="w-5 h-5" />

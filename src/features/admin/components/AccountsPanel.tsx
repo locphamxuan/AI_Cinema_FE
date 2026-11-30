@@ -131,7 +131,7 @@ export function AccountsPanel() {
         </div>
       </div>
 
-      {error && <p className="p-5 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="p-5 text-xs text-destructive">{error}</p>}
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -144,12 +144,12 @@ export function AccountsPanel() {
               <th scope="col" className="py-3 px-5 text-right font-semibold">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+          <tbody className="divide-y divide-border">
             {accounts.map((account) => {
               const isMe = account.id === myId;
               const locked = !canManage || isMe || savingId === account.id;
               return (
-                <tr key={account.id} className={`hover:bg-slate-50/60 dark:hover:bg-white/[0.02] transition-colors ${account.isActive ? '' : 'opacity-60'}`}>
+                <tr key={account.id} className={`hover:bg-muted transition-colors ${account.isActive ? '' : 'opacity-60'}`}>
                   <td className="py-3.5 px-5">
                     <div className="flex items-center gap-3">
                       <InitialsAvatar name={account.fullName} />
@@ -189,8 +189,8 @@ export function AccountsPanel() {
                     <span
                       className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                         account.isActive
-                          ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                          ? 'bg-success/10 text-success'
+                          : 'bg-destructive/10 text-destructive'
                       }`}
                     >
                       {account.isActive ? 'Đang hoạt động' : 'Đã khoá'}
@@ -205,7 +205,7 @@ export function AccountsPanel() {
                     )}
                     {canManage && !isMe && (
                       <Button size="sm" variant="ghost" aria-label={`Xoá ${account.fullName}`} onClick={() => setDeleting(account)} className="rounded-lg">
-                        <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        <Trash2 className="w-3.5 h-3.5 text-destructive" />
                       </Button>
                     )}
                     {canManage && !isMe && (

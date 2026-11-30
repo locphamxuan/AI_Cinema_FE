@@ -34,7 +34,7 @@ export function UnpublishModal({ publication, onClose, onDone }: { publication: 
             {(Object.keys(UNPUBLISH_MODE) as UnpublishMode[]).map((m) => (
               <label
                 key={m}
-                className={`block rounded-xl border p-3 cursor-pointer ${mode === m ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-500/10' : 'border-border'}`}
+                className={`block rounded-xl border p-3 cursor-pointer ${mode === m ? 'border-primary/50 bg-primary/10' : 'border-border'}`}
               >
                 <span className="flex items-center gap-2 font-semibold text-foreground">
                   <input type="radio" name="unpublish-mode" checked={mode === m} onChange={() => setMode(m)} />

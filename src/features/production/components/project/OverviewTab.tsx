@@ -47,7 +47,7 @@ export function OverviewTab() {
       value: project.genres.length > 0 ? (
         <div className="flex flex-wrap gap-1 mt-0.5">
           {project.genres.map((g) => (
-            <span key={g.id} className="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-500 text-xs font-semibold border border-sky-100 dark:border-sky-500/20">
+            <span key={g.id} className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/25">
               {g.name}
             </span>
           ))}
@@ -61,7 +61,7 @@ export function OverviewTab() {
     {
       label: 'Độ tuổi',
       value: project.ageRating ? (
-        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs border border-rose-100 dark:border-rose-500/20">
+        <span className="px-2 py-0.5 rounded-md bg-destructive/10 text-destructive font-bold text-xs border border-destructive/25">
           {project.ageRating}
         </span>
       ) : <span className="text-muted-foreground">—</span>,
@@ -162,12 +162,12 @@ export function OverviewTab() {
         </div>
 
         {canCancel && (
-          <div className="rounded-2xl border border-rose-200/60 dark:border-rose-500/20 bg-rose-50/40 dark:bg-rose-500/[0.04] overflow-hidden">
+          <div className="rounded-2xl border border-destructive/25 bg-destructive/10 overflow-hidden">
             <div className="px-5 py-4">
               <div className="flex items-center gap-2 mb-1.5">
-                <p className="text-sm font-bold text-rose-700 dark:text-rose-400">Huỷ dự án</p>
+                <p className="text-sm font-bold text-destructive">Huỷ dự án</p>
               </div>
-              <p className="text-[11px] text-rose-500/80 dark:text-rose-400/70 mb-3">Rút cả các lịch phát hành đang chờ. Không hoàn tác được.</p>
+              <p className="text-[11px] text-destructive mb-3">Rút cả các lịch phát hành đang chờ. Không hoàn tác được.</p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setCancelling(true)}>
                 Huỷ dự án
               </Button>
@@ -175,10 +175,10 @@ export function OverviewTab() {
           </div>
         )}
         {canStop && (
-          <div className="rounded-2xl border border-amber-200/60 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/[0.04] overflow-hidden">
+          <div className="rounded-2xl border border-warning/25 bg-warning/10 overflow-hidden">
             <div className="px-5 py-4">
-              <p className="mb-1.5 text-sm font-bold text-amber-800 dark:text-amber-400">Dừng dự án</p>
-              <p className="mb-3 text-[11px] text-amber-700/80 dark:text-amber-400/70">
+              <p className="mb-1.5 text-sm font-bold text-warning">Dừng dự án</p>
+              <p className="mb-3 text-[11px] text-warning">
                 Dự án chuyển sang Đã dừng, lý do được lưu và các lịch phát hành đang chờ bị rút. Tập đã phát hành không bị gỡ tự động.
               </p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setStopping(true)}>

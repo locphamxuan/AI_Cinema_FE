@@ -66,7 +66,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
                 <span className="text-muted-foreground"> · theo {c.policy.name}</span>
               </span>
               <span className="flex items-center gap-2">
-                {c.failureReason && <span className="text-rose-600">{c.failureReason}</span>}
+                {c.failureReason && <span className="text-destructive">{c.failureReason}</span>}
                 <StatusPill {...COMPLIANCE_RESULT[c.result]} />
               </span>
             </li>
@@ -94,7 +94,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
               </div>
             </fieldset>
             {!sheet.aiDisclosure.noRealPersonLikeness && (
-              <p className="text-amber-600">Studio chưa cam kết không dùng hình ảnh giống người thật. Mục này chưa thể đạt cho tới khi Studio bổ sung cam kết trong bản giao.</p>
+              <p className="text-warning">Studio chưa cam kết không dùng hình ảnh giống người thật. Mục này chưa thể đạt cho tới khi Studio bổ sung cam kết trong bản giao.</p>
             )}
             {realPerson === true && (
               <textarea

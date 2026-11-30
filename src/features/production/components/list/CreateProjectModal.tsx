@@ -126,7 +126,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
 
         <div className="space-y-2 pt-2">
           {validationIssues.length > 0 && (
-            <p role="status" className="text-xs text-amber-600 dark:text-amber-400">
+            <p role="status" className="text-xs text-warning">
               Cần hoàn tất: {validationIssues.join('; ')}.
             </p>
           )}

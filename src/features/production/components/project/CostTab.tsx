@@ -55,9 +55,9 @@ export function CostTab() {
 }
 
 const TONES = {
-  sky: 'bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300',
+  sky: 'bg-primary/10 text-primary',
   slate: 'bg-muted/60 text-foreground',
-  emerald: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  emerald: 'bg-success/10 text-success',
 } as const;
 
 function Figure({ label, value, tone }: { label: string; value: number; tone: keyof typeof TONES }) {
@@ -81,11 +81,11 @@ function LedgerTable({ ledger }: { ledger: CostLedger }) {
           <th className="py-2 font-medium hidden md:table-cell">Người ghi</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+      <tbody className="divide-y divide-border">
         {ledger.entries.map((e) => (
           <tr key={e.id}>
             <td className="py-2 text-secondary-foreground">{COST_ENTRY[e.entryType]}</td>
-            <td className={`py-2 text-right tabular-nums ${Number(e.amountVnd) < 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+            <td className={`py-2 text-right tabular-nums ${Number(e.amountVnd) < 0 ? 'text-destructive' : 'text-success'}`}>
               {Number(e.amountVnd) > 0 ? '+' : ''}
               {formatVnd(e.amountVnd)}
             </td>

@@ -78,7 +78,7 @@ export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boo
       {files.length === 0 ? (
         <Empty>Chưa có file nào.</Empty>
       ) : (
-        <ul className="divide-y divide-slate-100 dark:divide-white/5 text-xs">
+        <ul className="divide-y divide-border text-xs">
           {files.map((f) => (
             <li key={f.id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0 truncate text-foreground">
@@ -90,7 +90,7 @@ export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boo
                 </Button>
                 {canManage && (
                   <Button size="sm" variant="ghost" onClick={() => setRemoving(f)} aria-label={`Xoá ${f.fileName} v${f.version}`}>
-                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 className="w-3.5 h-3.5 text-destructive" />
                   </Button>
                 )}
               </span>

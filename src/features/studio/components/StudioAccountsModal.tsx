@@ -53,7 +53,7 @@ export function StudioAccountsModal({ studio, onClose }: { studio: Studio; onClo
         {accounts.loading && !accounts.data && <Loading />}
         {accounts.data && accounts.data.length === 0 && <Empty>Studio chưa có tài khoản đăng nhập.</Empty>}
         {accounts.data && accounts.data.length > 0 && (
-          <ul className="divide-y divide-slate-100 dark:divide-white/5 rounded-xl border border-border" aria-label="Tài khoản của Studio">
+          <ul className="divide-y divide-border rounded-xl border border-border" aria-label="Tài khoản của Studio">
             {accounts.data.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <span className="min-w-0">

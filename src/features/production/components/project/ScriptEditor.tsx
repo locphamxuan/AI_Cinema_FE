@@ -61,7 +61,7 @@ export function ScriptEditor({ latest, onSubmitted }: { latest: ScriptVersion | 
             Lưu bản kịch bản
           </Button>
         </div>
-        {unchanged && <p className="text-[11px] text-amber-600">Sửa kịch bản theo góp ý trước khi lưu lại.</p>}
+        {unchanged && <p className="text-[11px] text-warning">Sửa kịch bản theo góp ý trước khi lưu lại.</p>}
       </form>
     </Panel>
   );

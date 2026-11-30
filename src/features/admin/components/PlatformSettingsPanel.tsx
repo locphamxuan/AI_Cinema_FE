@@ -77,7 +77,7 @@ export function PlatformSettingsPanel() {
   if (settings.loading && !settings.data) {
     return (
       <div className="p-8 text-center text-xs text-muted-foreground">
-        <div className="w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+        <div className="w-6 h-6 border-2 border-primary/50 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
         Đang tải tham số cài đặt nền tảng…
       </div>
     );
@@ -109,7 +109,7 @@ export function PlatformSettingsPanel() {
       {fields.map((f) => (
         <label
           key={f.key}
-          className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-1 sm:gap-4 items-center p-3 rounded-2xl bg-muted/60 border border-border hover:border-sky-200 dark:hover:border-sky-500/20 transition-colors"
+          className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-1 sm:gap-4 items-center p-3 rounded-2xl bg-muted/60 border border-border hover:border-primary/25 transition-colors"
         >
           <span>
             <span className="block font-semibold text-foreground">{f.label}</span>
@@ -129,7 +129,7 @@ export function PlatformSettingsPanel() {
             <span className="w-20 text-muted-foreground">{f.unit}</span>
           </span>
           {settingProblem(value(f.key), f) && (
-            <span role="alert" className="sm:col-span-2 text-rose-600">
+            <span role="alert" className="sm:col-span-2 text-destructive">
               {settingProblem(value(f.key), f)}
             </span>
           )}
@@ -139,13 +139,13 @@ export function PlatformSettingsPanel() {
   );
 
   const refundToggle = (
-    <div className="p-3 rounded-2xl bg-sky-50/50 dark:bg-sky-500/5 border border-sky-200/50 dark:border-sky-500/10">
+    <div className="p-3 rounded-2xl bg-primary/10 border border-primary/25">
       <label className="flex items-start gap-2 cursor-pointer">
         <input
           type="checkbox"
           checked={refund ?? current.refundOnRemoval}
           onChange={(e) => setRefund(e.target.checked)}
-          className="mt-0.5 accent-sky-600"
+          className="mt-0.5 accent-primary"
         />
         <span>
           <span className="block font-semibold text-foreground">Hoàn Coin khi gỡ hẳn tập</span>
@@ -156,7 +156,7 @@ export function PlatformSettingsPanel() {
   );
 
   return (
-    <section className="bg-card rounded-3xl border border-sky-100 dark:border-white/10 p-6 sm:p-8 space-y-6 max-w-3xl shadow-sm">
+    <section className="bg-card rounded-3xl border border-primary/25 p-6 sm:p-8 space-y-6 max-w-3xl shadow-sm">
       <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-foreground">Cài đặt nền tảng</h2>
@@ -165,7 +165,7 @@ export function PlatformSettingsPanel() {
           </p>
         </div>
         {changes > 0 && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/10 text-warning border border-warning/20 text-xs font-bold">
             {changes} thay đổi chưa lưu
           </span>
         )}
@@ -180,7 +180,7 @@ export function PlatformSettingsPanel() {
             onClick={() => setActiveTab(key)}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === key
-                ? 'bg-sky-500 text-white shadow-sm'
+                ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:bg-muted'
             }`}
           >
@@ -201,7 +201,7 @@ export function PlatformSettingsPanel() {
         {activeTab === 'all' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xs font-bold text-sky-700 dark:text-sky-400 mb-2.5 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
                 Coin & nạp tiền
               </h3>
               {renderFieldGroup(COIN_FIELDS)}
@@ -209,14 +209,14 @@ export function PlatformSettingsPanel() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-sky-700 dark:text-sky-400 mb-2.5 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
                 Khoảng giá tập
               </h3>
               {renderFieldGroup(PRODUCTION_FIELDS)}
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-sky-700 dark:text-sky-400 mb-2.5 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
                 Trình phát & gia hạn gói
               </h3>
               {renderFieldGroup(STREAMING_FIELDS)}
@@ -246,8 +246,8 @@ export function PlatformSettingsPanel() {
           </div>
         )}
 
-        {rangeInvalid && <p className="text-rose-600">Giá thấp nhất không được lớn hơn giá cao nhất.</p>}
-        {topUpInvalid && <p className="text-rose-600">Mức nạp tối thiểu không được lớn hơn mức tối đa.</p>}
+        {rangeInvalid && <p className="text-destructive">Giá thấp nhất không được lớn hơn giá cao nhất.</p>}
+        {topUpInvalid && <p className="text-destructive">Mức nạp tối thiểu không được lớn hơn mức tối đa.</p>}
 
         {/* Action Controls */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
@@ -267,7 +267,7 @@ export function PlatformSettingsPanel() {
           <Button
             type="submit"
             disabled={busy || changes === 0 || invalid || rangeInvalid || topUpInvalid}
-            className="px-6 py-2.5 text-xs font-bold rounded-xl shadow-md shadow-sky-500/10 cursor-pointer"
+            className="px-6 py-2.5 text-xs font-bold rounded-xl shadow-md shadow-primary/10 cursor-pointer"
           >
             {busy ? 'Đang lưu…' : `Lưu ${changes > 0 ? `(${changes})` : ''}`}
           </Button>

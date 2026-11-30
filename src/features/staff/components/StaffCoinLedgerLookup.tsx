@@ -53,7 +53,7 @@ export function StaffCoinLedgerLookup() {
                 <th className="py-2 font-medium text-right">Coin thưởng</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-border">
               {ledger.data.data.map((line) => (
                 <tr key={line.id}>
                   <td className="py-2 whitespace-nowrap">{formatDateTime(line.createdAt)}</td>

@@ -10,12 +10,12 @@ import { productionPaths, type ProductionBase } from '../../lib/routes';
 import { StatusPill } from '@/components/data/ui';
 
 const STATUS_GRADIENTS: Record<MovieStatus, string> = {
-  DRAFT: 'from-slate-600 via-slate-700 to-slate-800',
-  IN_PRODUCTION: 'from-sky-700 via-cyan-600 to-sky-900',
-  UNDER_REVISION: 'from-amber-600 via-orange-600 to-slate-900',
-  COMPLETED: 'from-emerald-600 via-teal-600 to-slate-900',
-  STOPPED: 'from-zinc-600 via-stone-700 to-zinc-900',
-  CANCELLED: 'from-rose-700 via-red-800 to-slate-950',
+  DRAFT: 'from-muted via-slate-700 to-muted',
+  IN_PRODUCTION: 'from-primary via-cyan-600 to-primary',
+  UNDER_REVISION: 'from-warning via-orange-600 to-muted',
+  COMPLETED: 'from-success via-teal-600 to-muted',
+  STOPPED: 'from-muted via-stone-700 to-muted',
+  CANCELLED: 'from-destructive via-red-800 to-muted',
 };
 
 const STRIPES = 'repeating-linear-gradient(45deg, transparent, transparent 16px, white 16px, white 18px)';
@@ -59,7 +59,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
               href={productionPaths.project(base, p.id)}
               className="group flex flex-col h-full rounded-3xl border border-border bg-card hover:-translate-y-0.5 hover:shadow-md transition-all duration-300 overflow-hidden"
             >
-              <div className="relative w-full aspect-[16/10] overflow-hidden bg-slate-900">
+              <div className="relative w-full aspect-[16/10] overflow-hidden bg-muted-foreground">
                 <ProjectPoster title={p.title} posterUrl={p.posterUrl} status={p.status} />
                 <div className="absolute top-3 left-3 z-10 rounded-full bg-background/90 shadow-sm backdrop-blur-sm">
                   <StatusPill {...MOVIE_STATUS[p.status]} />
@@ -78,7 +78,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
               </div>
 
               <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                <h2 className="text-base font-bold text-foreground line-clamp-1 group-hover:text-sky-700 dark:group-hover:text-sky-500 transition-colors">
+                <h2 className="text-base font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
                   {p.title}
                 </h2>
                 <div className="pt-2 border-t border-border space-y-1.5 text-[11px] text-muted-foreground">
@@ -90,7 +90,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
                   <p className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="w-4 h-4 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-500 font-bold flex items-center justify-center text-xs shrink-0"
+                      className="w-4 h-4 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center text-xs shrink-0"
                     >
                       {inCharge?.charAt(0) ?? '?'}
                     </span>

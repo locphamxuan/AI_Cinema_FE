@@ -123,7 +123,7 @@ export function AccountFormModal({
           />
         </FormField>
         <div className="rounded-xl bg-muted/60 border border-border p-3">
-          <p className={`text-[11px] leading-relaxed ${passwordOk ? 'text-muted-foreground' : 'text-rose-500 font-medium'}`}>
+          <p className={`text-[11px] leading-relaxed ${passwordOk ? 'text-muted-foreground' : 'text-destructive font-medium'}`}>
             {PASSWORD_HINT}
             {!creating && ' Đặt mật khẩu mới sẽ đăng xuất tài khoản khỏi mọi thiết bị.'}
           </p>

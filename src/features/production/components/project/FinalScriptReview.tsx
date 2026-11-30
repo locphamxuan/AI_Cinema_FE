@@ -120,7 +120,7 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
         )}
         {target && login.ready === false && <StudioLoginWarning studio={target} onCreated={() => void login.reload()} />}
         {blockers.length > 0 && (
-          <p role="status" className="text-amber-600 dark:text-amber-400">
+          <p role="status" className="text-warning">
             Chưa duyệt được: {blockers.join('; ')}. Hoàn tất mùa/tập trước.
           </p>
         )}

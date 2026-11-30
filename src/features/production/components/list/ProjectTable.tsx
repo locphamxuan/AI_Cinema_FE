@@ -29,7 +29,7 @@ export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; b
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+        <tbody className="divide-y divide-border">
           {projects.map((p) => {
             const href = productionPaths.project(base, p.id);
             return (
@@ -37,7 +37,7 @@ export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; b
                 <td className="px-4 py-3">
                   <Link
                     href={href}
-                    className="font-semibold text-foreground hover:underline hover:text-sky-700"
+                    className="font-semibold text-foreground hover:underline hover:text-primary"
                     onClick={(e) => e.stopPropagation()}
                   >
                     {p.title}

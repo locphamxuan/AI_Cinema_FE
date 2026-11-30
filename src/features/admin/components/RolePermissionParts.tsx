@@ -8,11 +8,11 @@ export type Matrix = Record<UserRole, Set<string>>;
 
 /** A thin colour mark per role, so each summary card reads at a glance. */
 const ROLE_MARK: Record<UserRole, string> = {
-  MEMBER: 'bg-slate-500',
-  CONTENT_MANAGER: 'bg-emerald-500',
-  STUDIO: 'bg-rose-500',
-  STAFF: 'bg-amber-500',
-  ADMIN: 'bg-purple-500',
+  MEMBER: 'bg-muted-foreground',
+  CONTENT_MANAGER: 'bg-success',
+  STUDIO: 'bg-highlight',
+  STAFF: 'bg-warning',
+  ADMIN: 'bg-primary',
 };
 
 /** One card per role with how many permissions it holds in the draft; edited roles are flagged. */
@@ -28,14 +28,14 @@ export function RoleSummaryCards({ draft, changedRoles }: { draft: Matrix; chang
             key={role}
             className={`p-4 rounded-2xl border transition-all ${
               isChanged
-                ? 'border-amber-400 bg-amber-50/40 dark:bg-amber-500/10 shadow-sm'
+                ? 'border-warning/50 bg-warning/10 shadow-sm'
                 : 'border-border bg-card'
             }`}
           >
             <div className="flex items-center justify-between mb-2 min-h-5">
               <span className={`h-1.5 w-6 rounded-full ${ROLE_MARK[role]}`} aria-hidden="true" />
               {isChanged && (
-                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/20 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
                   Đã sửa
                 </span>
               )}
@@ -105,7 +105,7 @@ function PermissionCell({ role, permission, title, isLocked, isGranted, onToggle
           role="note"
           aria-label={`${testRolePrefix} luôn giữ quyền này`}
           title="Quyền cốt lõi bắt buộc của hệ thống, không thể thu hồi"
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25 select-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-warning/10 text-warning border border-warning/25 select-none"
         >
           <span>Cố định</span>
         </span>
@@ -123,8 +123,8 @@ function PermissionCell({ role, permission, title, isLocked, isGranted, onToggle
         onClick={onToggle}
         className={`group inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-all duration-200 cursor-pointer select-none border active:scale-95 ${
           isGranted
-            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 shadow-xs font-bold'
-            : 'bg-muted/60 text-muted-foreground/70 border-border hover:border-sky-300 dark:hover:border-sky-500/30 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-sky-50/50 font-medium'
+            ? 'bg-success/10 text-success border-success/30 hover:bg-success/10 shadow-xs font-bold'
+            : 'bg-muted/60 text-muted-foreground/70 border-border hover:border-primary/25 hover:text-primary hover:bg-primary/10 font-medium'
         }`}
       >
         {isGranted ? (
@@ -133,7 +133,7 @@ function PermissionCell({ role, permission, title, isLocked, isGranted, onToggle
           </>
         ) : (
           <>
-            <span className="text-[11px] text-muted-foreground/70 group-hover:text-sky-600 dark:group-hover:text-sky-300">
+            <span className="text-[11px] text-muted-foreground/70 group-hover:text-primary">
               Chưa cấp
             </span>
           </>
@@ -157,7 +157,7 @@ export function PermissionRowView({
 }) {
   const meta = getPermissionMeta(permission.key, permission.description);
   return (
-    <tr className="hover:bg-slate-50/80 dark:hover:bg-white/[0.025] transition-colors">
+    <tr className="hover:bg-muted transition-colors">
       <th scope="row" className="py-3.5 px-6 text-left font-normal align-middle">
         <p className="font-bold text-foreground text-xs sm:text-sm">{meta.title}</p>
         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{meta.desc}</p>

@@ -54,7 +54,7 @@ export function ProjectInfoFields({ value, onChange }: { value: ProjectInfoDraft
             max={2100}
             value={value.releaseYear}
             onChange={(e) => patch({ releaseYear: e.target.value })}
-            className={`${fieldInputClass} ${releaseYearValid(value.releaseYear) ? '' : 'border-rose-500'}`}
+            className={`${fieldInputClass} ${releaseYearValid(value.releaseYear) ? '' : 'border-destructive/50'}`}
           />
         </FormField>
       </div>
