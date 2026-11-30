@@ -66,7 +66,7 @@ export function AdminOverviewDashboard() {
     { label: 'Đang sản xuất', value: countProjects('IN_PRODUCTION', 'UNDER_REVISION'), color: HUE.main },
     { label: 'Lên kế hoạch', value: countProjects('DRAFT'), color: HUE.bonus },
     { label: 'Hoàn tất', value: doneProjects, color: HUE.done },
-    { label: 'Đã huỷ', value: countProjects('CANCELLED'), color: HUE.cancelled },
+    { label: 'Đã huỷ / dừng', value: countProjects('CANCELLED', 'STOPPED'), color: HUE.cancelled },
   ];
 
   const withEpisodes = projects.filter((p) => (p._count?.episodes ?? 0) > 0 || p.status === 'IN_PRODUCTION').slice(0, 6);

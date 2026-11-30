@@ -20,6 +20,7 @@ const VALUES: Record<string, string> = {
   IN_PRODUCTION: 'Đang sản xuất',
   COMPLETED: 'Hoàn tất',
   UNDER_REVISION: 'Đang sửa tập',
+  STOPPED: 'Đã dừng',
   CANCELLED: 'Đã huỷ',
   AWAITING_MEDIA: 'Chờ Studio giao',
   PROCESSING: 'Đang xử lý video',

@@ -23,6 +23,7 @@ const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
   { key: 'plan', label: 'Đang lên kế hoạch', status: ['DRAFT'] },
   { key: 'production', label: 'Đang sản xuất', status: ['IN_PRODUCTION', 'UNDER_REVISION'] },
   { key: 'done', label: 'Hoàn tất', status: ['COMPLETED'] },
+  { key: 'stopped', label: 'Đã dừng', status: ['STOPPED'] },
   { key: 'cancelled', label: 'Đã huỷ', status: ['CANCELLED'] },
 ];
 

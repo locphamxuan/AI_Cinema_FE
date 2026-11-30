@@ -19,8 +19,6 @@ import type {
   Page,
   PlatformSettings,
   Person,
-  PriceAlert,
-  PriceAlertStatus,
   ProjectDetail,
   ProjectEvent,
   ProjectSummary,
@@ -70,6 +68,7 @@ export const productionService = {
   reassignManager: (movieId: string, managerId: string, reason: string) =>
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
   cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
+  stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
   addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),
@@ -131,15 +130,6 @@ export const productionService = {
     apiClient.post<Publication>(R.PUBLICATIONS(episodeId), scheduledAt ? { scheduledAt } : {}),
   unpublish: (publicationId: string, input: { mode?: UnpublishMode; reason: UnpublishReason; note: string }) =>
     apiClient.post<Publication>(R.UNPUBLISH(publicationId), input),
-
-  // ---- Admin price alerts (BR-47) ----
-  listPriceAlerts(page = 1, status?: PriceAlertStatus) {
-    const params = new URLSearchParams({ page: String(page), limit: '20' });
-    if (status) params.set('filter.status', `$eq:${status}`);
-    return apiClient.get<Page<PriceAlert>>(`${R.PRICE_ALERTS}?${params.toString()}`);
-  },
-  requestPriceChange: (alertId: string, note: string) => apiClient.post<PriceAlert>(R.PRICE_ALERT_REQUEST_CHANGE(alertId), { note }),
-  resolvePriceAlert: (alertId: string) => apiClient.post<PriceAlert>(R.PRICE_ALERT_RESOLVE(alertId)),
 
   // ---- Lookups ----
   async listGenres(): Promise<ApiResponse<Genre[]>> {

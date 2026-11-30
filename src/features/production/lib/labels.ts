@@ -29,6 +29,7 @@ export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   IN_PRODUCTION: { label: 'Studio đang sản xuất', tone: 'purple' },
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
+  STOPPED: { label: 'Đã dừng', tone: 'neutral' },
   CANCELLED: { label: 'Đã huỷ', tone: 'rose' },
 };
 
@@ -208,6 +209,7 @@ export const EVENT_LABEL: Record<string, string> = {
   EPISODE_DELEGATED: 'Creator uỷ quyền tập',
   EPISODE_NOTE_SENT: 'Ghi chú về tập',
   PROJECT_CANCELLED: 'Huỷ dự án',
+  PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',
   PROJECT_UNDER_REVISION: 'Dự án có tập đang sửa',
   MEDIA_SUBMITTED: 'Studio nộp bản phim',

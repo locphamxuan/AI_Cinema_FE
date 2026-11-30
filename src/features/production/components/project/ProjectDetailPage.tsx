@@ -155,6 +155,16 @@ export function ProjectDetailPage() {
             </div>
           )}
 
+          {/* Banner: project was stopped after its contract was signed */}
+          {data.status === 'STOPPED' && (
+            <div role="status" className="flex items-start gap-2 bg-zinc-100 dark:bg-zinc-500/10 border-t border-zinc-200 dark:border-zinc-500/20 px-6 py-3 text-xs text-zinc-700 dark:text-zinc-300">
+              <span>
+                <b>Dự án đã dừng</b>
+                {data.stopReason && `: ${data.stopReason}`}
+              </span>
+            </div>
+          )}
+
           {/* Banner: episodes under revision (the API always sends the summary, empty when none is) */}
           {data.revision.episodeCount > 0 && (
             <div role="status" className="flex items-start gap-2 bg-amber-50 dark:bg-amber-500/10 border-t border-amber-200 dark:border-amber-500/20 px-6 py-3 text-xs text-amber-800 dark:text-amber-400">

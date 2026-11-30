@@ -14,6 +14,7 @@ const STATUS_GRADIENTS: Record<MovieStatus, string> = {
   IN_PRODUCTION: 'from-sky-700 via-cyan-600 to-sky-900',
   UNDER_REVISION: 'from-amber-600 via-orange-600 to-slate-900',
   COMPLETED: 'from-emerald-600 via-teal-600 to-slate-900',
+  STOPPED: 'from-zinc-600 via-stone-700 to-zinc-900',
   CANCELLED: 'from-rose-700 via-red-800 to-slate-950',
 };
 
