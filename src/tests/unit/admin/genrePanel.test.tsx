@@ -21,7 +21,8 @@ describe('GenrePanel', () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       const path = new URL(url, 'http://x').pathname.replace(/^\/api/, '');
       if (init?.method === 'POST' && path === '/genres') return fakeResponse({ id: 'g3', name: 'Kinh dị' }, 201);
-      return fakeResponse(page(genres), 200);
+      const search = new URL(url, 'http://x').searchParams.get('search')?.toLowerCase() ?? '';
+      return fakeResponse(page(genres.filter((g) => g.name.toLowerCase().includes(search))), 200);
     });
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
@@ -31,7 +32,11 @@ describe('GenrePanel', () => {
     expect(screen.getByText('Tình cảm')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Tìm thể loại'), 'tình');
-    expect(screen.queryByText('Hành động')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Hành động')).not.toBeInTheDocument());
+    // The search goes to the API, which pages the catalog.
+    const searched = fetchMock.mock.calls.map(([url]) => new URL(url, 'http://x').searchParams).find((q) => q.get('search') === 'tình');
+    expect(searched?.get('page')).toBe('1');
+    expect(searched?.get('limit')).toBe('20');
     expect(screen.getByText('Tình cảm')).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'Thêm' })).toBeDisabled();

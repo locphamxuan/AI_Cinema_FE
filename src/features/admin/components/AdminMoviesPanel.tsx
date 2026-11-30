@@ -51,7 +51,7 @@ export function AdminMoviesPanel() {
               type="button"
               role="tab"
               aria-selected={g.id === genreId}
-              onClick={() => { setChosen(g.id); setOpen(null); }}
+              onClick={() => { setChosen(g.id); setOpen(null); setPage(1); }}
               className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                 g.id === genreId ? 'bg-white dark:bg-sky-600 text-sky-800 dark:text-white shadow-xs' : 'text-muted-foreground'
               }`}

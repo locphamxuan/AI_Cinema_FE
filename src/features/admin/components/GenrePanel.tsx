@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MetaPager } from '@/components/data/MetaPager';
 import { ErrorNote, Panel } from '@/components/data/ui';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
 import { Button } from '@/components/ui/Button';
@@ -9,15 +10,17 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { productionService } from '@/services/productionService';
 
+const PAGE_SIZE = 20;
+
 /** The genre catalog: the list every project picks from, and a form to add a genre it does not have yet. */
 export function GenrePanel() {
   const [search, setSearch] = useState('');
   const [name, setName] = useState('');
-  const genres = useResource('admin:genres', productionService.listGenres);
+  const [page, setPage] = useState(1);
+  const needle = search.trim();
+  const genres = useResource(`admin:genres:${page}:${needle}`, () => productionService.pageGenres(page, PAGE_SIZE, needle));
   const { busy, run } = useAction({ onStale: () => genres.reload() });
-
-  const needle = search.trim().toLowerCase();
-  const shown = (genres.data ?? []).filter((genre) => genre.name.toLowerCase().includes(needle));
+  const shown = genres.data?.data ?? [];
 
   const add = async () => {
     const created = await run(() => productionService.createGenre(name.trim()), 'Đã thêm thể loại');
@@ -34,7 +37,10 @@ export function GenrePanel() {
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <input
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
           placeholder="Tìm thể loại theo tên"
           aria-label="Tìm thể loại"
           className={fieldInputClass}
@@ -64,7 +70,7 @@ export function GenrePanel() {
       {genres.loading && !genres.data && <p className="text-sm text-muted-foreground">Đang tải thể loại…</p>}
       {genres.data && shown.length === 0 && (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {genres.data.length === 0 ? 'Chưa có thể loại nào.' : 'Không có thể loại nào khớp.'}
+          {needle ? 'Không có thể loại nào khớp.' : 'Chưa có thể loại nào.'}
         </p>
       )}
       {shown.length > 0 && (
@@ -85,6 +91,7 @@ export function GenrePanel() {
           </TableBody>
         </Table>
       )}
+      {genres.data && <MetaPager meta={genres.data.meta} onPage={setPage} />}
     </Panel>
   );
 }
