@@ -91,6 +91,7 @@ export function seed() {
     ],
     settings: {
       freeStarterEpisodeCount: 1,
+      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 100,
