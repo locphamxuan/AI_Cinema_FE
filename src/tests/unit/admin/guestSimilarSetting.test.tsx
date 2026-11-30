@@ -56,4 +56,22 @@ describe('PlatformSettingsPanel guestSimilarAfterMovies', () => {
     await userEvent.type(input, '21');
     expect(screen.getByText('Nhập số nguyên từ 1 đến 20.')).toBeInTheDocument();
   });
+
+  it('applies the API ceilings of the other settings too', async () => {
+    signInAs('admin');
+    mockApi({ 'GET /platform-settings': settings });
+    render(<PlatformSettingsPanel />);
+
+    const heartbeat = await screen.findByLabelText('Tự ngắt khi mất tín hiệu');
+    await userEvent.clear(heartbeat);
+    await userEvent.type(heartbeat, '3601');
+    expect(screen.getByText('Nhập số nguyên từ 10 đến 3.600.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Lưu/ })).toBeDisabled();
+
+    const rate = screen.getByLabelText('Tỷ giá Coin');
+    await userEvent.clear(rate);
+    await userEvent.type(rate, '1000001');
+    expect(screen.getByText('Nhập số nguyên từ 1 đến 1.000.000.')).toBeInTheDocument();
+  });
 });
+
