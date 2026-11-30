@@ -68,7 +68,7 @@ export function PoliciesPanel() {
   return (
     <Panel
       title="Chính sách"
-      description="Các quy định mà Reviewer phải tuân theo khi gắn nhãn AI và kiểm tra pháp lý của từng tập phim. Reviewer thấy các chính sách đang áp dụng ngay cạnh phần kiểm tra tuân thủ."
+      description="Các quy định mà Content Manager phải tuân theo khi gắn nhãn AI và kiểm tra pháp lý của từng tập phim. Content Manager thấy các chính sách đang áp dụng ngay cạnh phần kiểm tra tuân thủ."
       actions={
         <Button size="sm" onClick={() => setEditing('new')}>
           Thêm chính sách
@@ -181,8 +181,8 @@ export function PoliciesPanel() {
           pending?.kind === 'delete'
             ? 'chính sách bị xoá hẳn. Chính sách đã được dùng khi gắn nhãn hoặc kiểm tra tuân thủ thì không xoá được, chỉ tắt được.'
             : pending?.policy.isActive
-              ? 'Reviewer không còn thấy chính sách này khi kiểm tra. Mỗi loại phải còn ít nhất một chính sách đang áp dụng.'
-              : 'Reviewer phải tuân theo chính sách này khi gắn nhãn và kiểm tra tuân thủ.'
+              ? 'Content Manager không còn thấy chính sách này khi kiểm tra. Mỗi loại phải còn ít nhất một chính sách đang áp dụng.'
+              : 'Content Manager phải tuân theo chính sách này khi gắn nhãn và kiểm tra tuân thủ.'
         }
         confirmLabel={pending?.kind === 'delete' ? 'Xoá' : pending?.policy.isActive ? 'Tắt' : 'Bật'}
         busy={busy}

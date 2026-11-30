@@ -9,8 +9,7 @@ export type Matrix = Record<UserRole, Set<string>>;
 /** A thin colour mark per role, so each summary card reads at a glance. */
 const ROLE_MARK: Record<UserRole, string> = {
   MEMBER: 'bg-slate-500',
-  CONTENT_CREATOR: 'bg-sky-500',
-  CONTENT_REVIEWER: 'bg-emerald-500',
+  CONTENT_MANAGER: 'bg-emerald-500',
   STUDIO: 'bg-rose-500',
   STAFF: 'bg-amber-500',
   ADMIN: 'bg-purple-500',

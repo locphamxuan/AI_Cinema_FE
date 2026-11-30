@@ -7,17 +7,17 @@ export const POLICY_TYPES: Record<PolicyType, { label: string; purpose: string; 
   AI_LABELING: {
     label: 'Gắn nhãn AI',
     purpose: 'Quy định về nhãn "nội dung do AI tạo" hiện trên video (Điều 44 Luật 134/2025/QH15).',
-    usedFor: 'Reviewer làm theo khi gắn nhãn AI cho tập; hệ thống dùng cho mục "Có nhãn AI".',
+    usedFor: 'Content Manager làm theo khi gắn nhãn AI cho tập; hệ thống dùng cho mục "Có nhãn AI".',
   },
   CONTENT_POLICY: {
     label: 'An toàn nội dung',
     purpose: 'Những gì tập phim không được chứa: bạo lực cực đoan, khiêu dâm, kích động thù hận, vi phạm pháp luật.',
-    usedFor: 'Reviewer đối chiếu khi chấm mục "An toàn nội dung".',
+    usedFor: 'Content Manager đối chiếu khi chấm mục "An toàn nội dung".',
   },
   LEGAL: {
     label: 'Thông báo và người, sự kiện thật',
     purpose: 'Quy định theo Nghị định 142/2026/NĐ-CP: báo rõ khi nội dung dễ gây nhầm lẫn, không mô phỏng người thật.',
-    usedFor: 'Reviewer đối chiếu khi chấm mục "Thông báo theo Nghị định 142" và "Không giả mạo người/sự kiện thật".',
+    usedFor: 'Content Manager đối chiếu khi chấm mục "Thông báo theo Nghị định 142" và "Không giả mạo người/sự kiện thật".',
   },
 };
 

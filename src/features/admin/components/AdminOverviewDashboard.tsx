@@ -64,7 +64,7 @@ export function AdminOverviewDashboard() {
 
   const projectDonutData = [
     { label: 'Đang sản xuất', value: countProjects('IN_PRODUCTION', 'UNDER_REVISION'), color: HUE.main },
-    { label: 'Lên kế hoạch', value: countProjects('DRAFT', 'ASSIGNED'), color: HUE.bonus },
+    { label: 'Lên kế hoạch', value: countProjects('DRAFT'), color: HUE.bonus },
     { label: 'Hoàn tất', value: doneProjects, color: HUE.done },
     { label: 'Đã huỷ', value: countProjects('CANCELLED'), color: HUE.cancelled },
   ];
@@ -83,8 +83,7 @@ export function AdminOverviewDashboard() {
 
   const roleDonutData = [
     { label: 'Khán giả (Member)', value: countRole('MEMBER'), color: HUE.member },
-    { label: 'Creator', value: countRole('CONTENT_CREATOR'), color: HUE.main },
-    { label: 'Reviewer', value: countRole('CONTENT_REVIEWER'), color: HUE.done },
+    { label: 'Content Manager', value: countRole('CONTENT_MANAGER'), color: HUE.main },
     { label: 'Quản trị & Staff', value: countRole('STAFF', 'ADMIN'), color: HUE.bonus },
   ];
 
