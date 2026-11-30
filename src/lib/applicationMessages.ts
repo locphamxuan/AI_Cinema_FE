@@ -93,13 +93,13 @@ export const APPLICATION_MESSAGES = {
   },
 } as const;
 
-/** BR-19: what the backend still misses before a release, named in Vietnamese so the Admin knows who to ask. */
+/** BR-19: what the backend still misses before a release, named in Vietnamese for the Content Manager in charge. */
 const RELEASE_BLOCKERS: Record<string, string> = {
-  'an approved media version': 'bản phim được Reviewer duyệt',
-  'the Final Film confirmation of the Reviewer': 'xác nhận Phim bản cuối của Reviewer',
-  'a Coin price (BR-29)': 'giá Coin do Reviewer đặt',
-  'the movie synopsis': 'tóm tắt phim (Reviewer điền ở tab Tổng quan)',
-  'the movie age rating': 'độ tuổi phim (Reviewer điền ở tab Tổng quan)',
+  'an approved media version': 'bản phim đã được duyệt',
+  'the Final Film confirmation of the Reviewer': 'xác nhận Phim bản cuối',
+  'a Coin price (BR-29)': 'giá Coin của tập',
+  'the movie synopsis': 'tóm tắt phim (điền ở tab Tổng quan)',
+  'the movie age rating': 'độ tuổi phim (điền ở tab Tổng quan)',
   'an AI label (BR-40)': 'nhãn AI của bản phim',
   'a passed compliance check (BR-42)': 'kết quả kiểm tra tuân thủ pháp lý',
 };
