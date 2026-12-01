@@ -51,7 +51,7 @@ export function ContractTab() {
           title={`Hợp đồng với Studio ${studio.name}`}
           description={
             caps.contractManage
-              ? `Studio tải hợp đồng (giá trị bằng ngân sách tối đa), ký và tải lên trên Studio Web; bạn ký Bên A để hoàn tất hoặc đề xuất giá khác. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
+              ? `Studio tải hợp đồng (giá trị bằng ngân sách sản xuất), ký đúng giá đó hoặc đề xuất giá khác trên Studio Web; bạn ký Bên A để hoàn tất hoặc đề xuất lại. Ký ở giá cao hơn thì ngân sách tự tăng theo. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
               : 'Studio tải hợp đồng và ký trên Studio Web; Content Manager phụ trách ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
           }
         >

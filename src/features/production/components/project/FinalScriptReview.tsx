@@ -61,7 +61,7 @@ export function FinalScriptReview({ onDecided }: { onDecided: (script: ProjectSc
   return (
     <Panel
       title="Duyệt kịch bản bản cuối"
-      description="Đồng ý: kịch bản khoá lại và hệ thống tự gửi Studio hợp đồng mẫu in sẵn ngân sách tối đa. Yêu cầu sửa: kịch bản mở lại để lưu bản mới rồi kiểm tra lại."
+      description="Đồng ý: kịch bản khoá lại và hệ thống tự gửi Studio hợp đồng mẫu in sẵn ngân sách sản xuất. Yêu cầu sửa: kịch bản mở lại để lưu bản mới rồi kiểm tra lại."
     >
       <form onSubmit={approve} className="space-y-3 text-xs">
         {project.studio ? (

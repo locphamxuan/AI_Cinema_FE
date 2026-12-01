@@ -100,7 +100,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         <StudioField value={studioId} onChange={setStudioId} />
         <FormField
           label="Ngân sách sản xuất (₫)"
-          hint={budgetVnd >= 1000 ? `= ${formatVnd(budgetVnd)}, là ngân sách tối đa và giá trị hợp đồng gửi Studio.` : 'Là ngân sách tối đa và giá trị hợp đồng hệ thống gửi Studio sau khi duyệt Kịch bản bản cuối.'}
+          hint={budgetVnd >= 1000 ? `= ${formatVnd(budgetVnd)}, là giá trị hợp đồng gửi Studio; Studio được đề xuất giá khác.` : 'Là giá trị hợp đồng hệ thống gửi Studio khi hoàn tất kịch bản; Studio được đề xuất giá khác.'}
           error={budget && !(budgetVnd >= 1000 && budgetVnd <= MAX_CONTRACT_VND) ? `Số tiền là bội số 1.000 ₫, tối đa ${formatVnd(MAX_CONTRACT_VND)}.` : null}
           required
         >

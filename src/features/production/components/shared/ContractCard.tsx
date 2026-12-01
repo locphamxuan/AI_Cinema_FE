@@ -99,7 +99,7 @@ export function ContractCard({
       <p className="text-muted-foreground">
         {c.studioSignedAt && `Studio ký lúc ${formatDateTime(c.studioSignedAt)}. `}
         {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Admin) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
-        {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Studio ký trên Studio Web (giá in sẵn là ngân sách tối đa).'}
+        {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Studio ký trên Studio Web (giá in sẵn là ngân sách sản xuất, Studio được đề xuất giá khác).'}
       </p>
       {c.status === 'SIGNED' && c.handoff && (
         <p className="text-success">Đã tự động giao việc cho Studio: dự án vào sản xuất, các tập chờ Studio nộp phim.</p>
