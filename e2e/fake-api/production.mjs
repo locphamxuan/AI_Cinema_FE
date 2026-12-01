@@ -144,6 +144,7 @@ export function projectSummary(db, p) {
   return {
     id: p.id,
     title: p.title,
+    projectType: p.projectType ?? null,
     status: p.status,
     posterUrl: p.posterUrl ?? null,
     studio: detail.studio,

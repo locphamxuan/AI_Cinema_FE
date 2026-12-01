@@ -13,6 +13,8 @@ function listed(db, user, query) {
     const want = status.replace(/^\$(eq|in):/, '').split(',');
     items = items.filter((p) => want.includes(p.status));
   }
+  const projectType = query.get('filter.projectType');
+  if (projectType) items = items.filter((p) => p.projectType === projectType.replace(/^\$eq:/, ''));
   const search = query.get('search');
   if (search) items = items.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
   return [...items].sort(SORT[query.get('sortBy')] ?? SORT['updatedAt:DESC']);
