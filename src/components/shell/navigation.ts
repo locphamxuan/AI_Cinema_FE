@@ -5,8 +5,6 @@ import {
   Building2,
   Clapperboard,
   Coins,
-  FileCheck2,
-  FilePenLine,
   FolderKanban,
   Gift,
   Headset,
@@ -78,8 +76,6 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       items: [
         { href: '/manager/projects', label: 'Dự án của tôi', icon: FolderKanban },
         { href: '/manager', label: 'Duyệt phim Studio giao', icon: Clapperboard },
-        { href: '/manager/projects?filter=approved', label: 'Phim bản cuối', icon: FileCheck2 },
-        { href: '/manager/projects?filter=revising', label: 'Yêu cầu chỉnh sửa', icon: FilePenLine },
       ],
     },
     {
