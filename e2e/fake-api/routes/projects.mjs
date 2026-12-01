@@ -44,16 +44,17 @@ on('GET', '/projects/pipeline', ({ db, user, query }) =>
 on('POST', '/projects', ({ db, user, body }) => {
   const title = String(body.title ?? '').trim();
   if (!title) throw refuse(400, 'The project needs a title');
+  if (!['FEATURE_FILM', 'EPISODIC_SERIES', 'MULTI_SEASON'].includes(body.projectType)) throw refuse(400, 'projectType must be one of the movie formats');
   const project = {
     id: id(),
     title,
+    projectType: body.projectType,
     status: 'DRAFT',
     posterUrl: null,
     studioId: body.studioId ?? null,
     managerId: user.id,
     ideaDescription: body.ideaDescription ?? '',
     synopsis: body.synopsis ?? null,
-    defaultLanguage: body.defaultLanguage ?? 'vi',
     ageRating: body.ageRating ?? null,
     releaseYear: body.releaseYear ?? null,
     genres: db.genres.filter((g) => (body.genreIds ?? []).includes(g.id)),

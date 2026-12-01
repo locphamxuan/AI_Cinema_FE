@@ -120,7 +120,6 @@ export function projectDetail(db, p) {
     ...p,
     ideaDescription: p.ideaDescription ?? 'Một câu chuyện điện ảnh về những người trẻ ở thành phố.',
     synopsis: p.synopsis ?? null,
-    defaultLanguage: p.defaultLanguage ?? 'vi',
     ageRating: p.ageRating ?? null,
     releaseYear: p.releaseYear ?? null,
     cancelReason: p.cancelReason ?? null,

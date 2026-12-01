@@ -4,8 +4,6 @@ import { now, on, refuse } from '../core.mjs';
 on('GET', '/platform-settings', ({ db }) => db.settings);
 on('PATCH', '/platform-settings', ({ db, body }) => {
   const numeric = [
-    'freeStarterEpisodeCount',
-    'guestSimilarAfterMovies',
     'coinRateVnd',
     'episodeCoinPriceMin',
     'episodeCoinPriceMax',
@@ -20,7 +18,6 @@ on('PATCH', '/platform-settings', ({ db, body }) => {
     if (body[key] !== undefined) {
       const n = Number(body[key]);
       if (!Number.isInteger(n) || n < 0) throw refuse(400, `${key} must be a non-negative integer`);
-      if (key === 'guestSimilarAfterMovies' && (n < 1 || n > 20)) throw refuse(400, `${key} must be between 1 and 20`);
       db.settings[key] = n;
     }
   }

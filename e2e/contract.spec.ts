@@ -3,14 +3,15 @@ import { apiAs, callApi, expect, signIn, SIGNATURE_PNG_PATH, test, writes } from
 
 const ALLEY = '/projects/11111111-1111-4111-8111-000000000005';
 const LIGHT = '/projects/11111111-1111-4111-8111-000000000001';
+const alleyEpisode = (n: number) => `44444444-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
-/** "Hẻm nhỏ" up to the Final Script: its Content Manager sets the budget, saves, checks and finalises the script. */
+/** "Hẻm nhỏ" up to the template contract: its Content Manager sets the budget and completes both episode scripts. */
 async function finalScriptApproved(request: APIRequestContext) {
   const manager = await apiAs(request, 'manager');
   await manager('POST', `${ALLEY}/costs/entries`, { entryType: 'BUDGET', amountVnd: 200_000_000 });
-  await manager('POST', `${ALLEY}/script/versions`, { content: 'CẢNH 1 - NGOẠI. HẺM - ĐÊM' });
-  await manager('POST', `${ALLEY}/script/review`, { approve: true });
-  await manager('POST', `${ALLEY}/script/final-review`, { approve: true });
+  await manager('PATCH', `/episodes/${alleyEpisode(10)}`, { script: 'CẢNH 1 - NGOẠI. HẺM - ĐÊM' });
+  await manager('PATCH', `/episodes/${alleyEpisode(11)}`, { script: 'CẢNH 1 - NỘI. NHÀ AN - SÁNG' });
+  await manager('POST', `${ALLEY}/script/complete`);
   const [round] = await manager('GET', `${ALLEY}/contracts`);
   return { studio: await apiAs(request, 'studio'), roundId: round.id as string };
 }

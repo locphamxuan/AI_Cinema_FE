@@ -80,7 +80,7 @@ export async function callApi(page: Page, method: string, path: string, body: Re
 export async function apiAs(request: APIRequestContext, who: Account) {
   const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
   const headers = { Authorization: `Bearer ${(await login.json()).accessToken}` };
-  return async (method: 'GET' | 'POST', path: string, fields: Record<string, unknown> = {}, signed = false) => {
+  return async (method: 'GET' | 'POST' | 'PATCH', path: string, fields: Record<string, unknown> = {}, signed = false) => {
     const multipart = { ...(fields as Record<string, string>), file: { name: 'signature.png', mimeType: 'image/png', buffer: SIGNATURE_PNG } };
     const res = await request.fetch(`${FAKE_API_URL}${path}`, {
       method,

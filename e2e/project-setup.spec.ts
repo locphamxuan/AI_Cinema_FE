@@ -20,9 +20,10 @@ test('ST-WEB-05 the Content Manager adds a season with deadlines and an idea fil
   const [added] = await writes(page, /\/seasons$/);
   expect(added.body).toMatchObject({ releaseStartDate: '2027-01-01', episodes: [{ title: 'Mùa xuân', deliveryDeadline: '2027-02-01' }] });
 
-  // An idea file goes up; an executable is refused by the API and never listed.
+  // An idea file goes up from the edit dialog; an executable is refused by the API and never listed.
   await page.getByRole('tab', { name: 'Tổng quan & Ý tưởng' }).click();
-  const ideas = page.getByRole('region', { name: 'Tệp ý tưởng gửi Studio' });
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
+  const ideas = page.getByRole('dialog').getByRole('region', { name: 'Tệp ý tưởng gửi Studio' });
   const input = ideas.locator('input[type="file"]');
   await input.setInputFiles({ name: 'y-tuong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 idea') });
   await expect(ideas.getByText('y-tuong.pdf')).toBeVisible();
@@ -47,16 +48,14 @@ test('ST-WEB-06 the Admin hands a project to another Content Manager, who then w
   const [reassigned] = await writes(page, /\/manager$/);
   expect(reassigned).toMatchObject({ user: 'admin@aicinema.vn', body: { managerId: '00000000-0000-4000-8000-000000000003', reason: 'Manager Một nghỉ phép dài ngày.' } });
 
-  // The new Content Manager was told, finds the project and writes on it.
+  // The new Content Manager was told, finds the project and may edit it.
   await signIn(page, 'manager2');
   await page.goto('/manager/notifications');
   await expect(page.locator('main').getByText('Bạn được giao phụ trách dự án phim "Mùa đông ấm"')).toBeVisible();
   await page.goto(`/manager${WINTER}`);
-  await page.getByLabel('Nội dung trao đổi').fill('Giữ tông ấm áp, cao trào ở tập cuối.');
-  await page.getByRole('button', { name: 'Gửi trao đổi' }).click();
-  const notes = page.getByRole('region', { name: 'Trao đổi ý tưởng' });
-  await expect(notes.getByText('Giữ tông ấm áp, cao trào ở tập cuối.')).toBeVisible();
-  await expect(notes.getByText('Manager Hai')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mùa đông ấm' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible();
+  expect(await callApi(page, 'GET', WINTER)).toBe(200);
 
   // The previous Content Manager no longer reaches it: the API answers as if it did not exist.
   await signIn(page, 'manager');

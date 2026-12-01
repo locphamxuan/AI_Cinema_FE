@@ -13,9 +13,11 @@ test('ST-WEB-37 the Admin finds the Coin rows of one account and reads its walle
   await expect(ledger.getByRole('row').filter({ hasText: 'member@aicinema.vn' })).toHaveCount(0);
   await expect(ledger.getByRole('row').filter({ hasText: 'ha@test.vn' })).toHaveCount(1);
 
-  await ledger.getByRole('button', { name: 'Xem ví của Trần Thu Hà' }).click();
-  const wallet = page.getByRole('dialog');
-  await expect(wallet).toContainText('Trần Thu Hà · ha@test.vn');
-  await expect(wallet).toContainText('Coin chính50');
-  await expect(wallet.getByRole('button', { name: /Điều chỉnh/ })).toHaveCount(0);
+  // The wallet is read from the account card (eye action), never adjusted there.
+  await page.goto('/admin/permissions?tab=accounts');
+  await page.getByRole('button', { name: 'Xem Thành viên Một' }).click();
+  const card = page.getByRole('dialog');
+  await expect(card).toContainText('Thành viên Một · member@aicinema.vn');
+  await expect(card).toContainText('Coin chính120');
+  await expect(card.getByRole('button', { name: /Điều chỉnh/ })).toHaveCount(0);
 });

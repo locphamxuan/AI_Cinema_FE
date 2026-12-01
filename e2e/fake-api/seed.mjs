@@ -42,6 +42,7 @@ function project(id, title, status, fields) {
     createdAt: AT,
     updatedAt: AT,
     lastActivityAt: AT,
+    scriptCompletedAt: null,
     ...fields,
   };
 }
@@ -73,8 +74,6 @@ export function seed() {
       policy('pol-legal', 'Quy định pháp lý', 'LEGAL'),
     ],
     settings: {
-      freeStarterEpisodeCount: 1,
-      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 100,

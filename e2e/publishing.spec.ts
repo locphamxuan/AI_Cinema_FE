@@ -18,16 +18,16 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, sc
   await price.fill('20');
   await release.getByRole('button', { name: 'Lưu giá' }).click();
   await expect(page.getByText('Đã lưu giá Coin')).toBeVisible();
-  await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên' }).check();
-  await expect(page.getByText('Đã cập nhật quyền xem miễn phí của tập')).toBeVisible();
+  await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên chưa mua gói' }).check();
+  await expect(page.getByText('Tập miễn phí cho thành viên')).toBeVisible();
 
   await release.getByRole('button', { name: 'Phát hành ngay' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Thành viên');
+  await expect(page.getByRole('dialog').getByText('Miễn phí cho thành viên', { exact: true })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Phát hành' }).click();
   await expect(page.getByText('Tập đã phát hành')).toBeVisible();
   await expect(title(page, 'Tập 2: Mưa rào')).toContainText('Đã phát hành');
-  // Only the refused API call carried 500; the screen sent the valid price, the flags and the release.
-  expect((await writes(page, /\/episodes\//)).map((c) => c.body)).toEqual([{ coinPrice: 500 }, { coinPrice: 20 }, { isFreeForGuest: false, isFreeForMember: true }, {}]);
+  // Only the refused API call carried 500; the screen sent the valid price, the free tick (which clears it) and the release.
+  expect((await writes(page, /\/episodes\//)).map((c) => c.body)).toEqual([{ coinPrice: 500 }, { coinPrice: 20 }, { isFreeForMember: true }, {}]);
 
   await page.goto(`/manager${MONSOON}/episodes/${episode(9)}`);
   await page.getByLabel('Lên lịch lúc').fill('2027-03-01T20:00');

@@ -1,7 +1,7 @@
 // Work on one project before and around production (MF-1 §1): seasons and episodes, idea files, notes on the idea
 // and cancelling. The Content Manager in charge does all of it; the Admin writes notes and cancels as oversight.
 import { id, notify, now, on, refuse, userById } from '../core.mjs';
-import { OPEN_PROJECT, adminIds, assertStatus, can, episodeView, projectFor, studioLoginOf, touch } from '../production.mjs';
+import { OPEN_PROJECT, adminIds, assertStatus, can, episodeFor, episodeView, projectFor, studioLoginOf, touch } from '../production.mjs';
 
 /** The extensions the API takes for idea and synopsis files (idea-file.service IDEA_FILE_KINDS). */
 const IDEA_EXTENSIONS = ['.pdf', '.doc', '.docx', '.rtf', '.txt', '.xlsx', '.pptx', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.avif', '.mp4', '.m4v', '.mov', '.webm', '.mkv', '.avi'];
@@ -10,10 +10,10 @@ function newEpisode(db, movieId, seasonId, input, episodeNumber) {
   if (!String(input.title ?? '').trim()) throw refuse(400, 'Give the episode a title');
   if (!input.deliveryDeadline) throw refuse(400, 'Set the delivery deadline of the episode');
   const episode = {
-    id: id(), movieId, seasonId, episodeNumber, title: input.title.trim(), synopsis: input.synopsis ?? null,
+    id: id(), movieId, seasonId, episodeNumber, title: input.title.trim(), synopsis: input.synopsis ?? null, script: input.script ?? null,
     thumbnailUrl: null, status: 'DRAFT', targetDurationSeconds: input.targetDurationSeconds, deliveryDeadline: input.deliveryDeadline,
     dueDate: null, expectedReleaseDate: input.expectedReleaseDate ?? null, approvedMediaAssetId: null, coinPrice: null,
-    isFreeForGuest: false, isFreeForMember: false, finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
+    isFreeForMember: false, finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
     revisionStartedAt: null, createdAt: now(), updatedAt: now(),
   };
   db.episodes.push(episode);
@@ -83,19 +83,48 @@ on('POST', '/seasons/:id/episodes', ({ db, user, params, body }) => {
   return episodeView(db, episode);
 }, ['CONTENT_MANAGER']);
 
+on('PATCH', '/episodes/:id', ({ db, user, params, body }) => {
+  const { episode, project } = episodeFor(db, params.id, user, 'manager');
+  assertStatus(project.status, OPEN_PROJECT, 'edit an episode');
+  if (project.scriptCompletedAt) throw refuse(409, 'The scripts were already completed');
+  if (body.title !== undefined && !String(body.title).trim()) throw refuse(400, 'Give the episode a title');
+  if (body.script !== undefined && body.script !== null && typeof body.script !== 'string') {
+    throw refuse(400, 'The episode script must be text');
+  }
+  if (typeof body.script === 'string' && body.script.length > 200_000) throw refuse(400, 'The episode script is too long');
+
+  for (const field of ['title', 'synopsis', 'targetDurationSeconds', 'deliveryDeadline', 'expectedReleaseDate', 'script']) {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      episode[field] = field === 'title' ? String(body[field]).trim() : body[field];
+    }
+  }
+  episode.updatedAt = now();
+  touch(project);
+  return episodeView(db, episode);
+}, ['CONTENT_MANAGER']);
+
 // ---- Idea and synopsis files ----
 on('POST', '/projects/:id/idea-files', ({ db, user, params, body, query }) => {
   const file = body.files?.find((f) => f.field === 'file');
   if (!file?.size) throw refuse(400, 'Attach a file in the "file" field');
   const project = projectFor(db, params.id, user, 'manager');
   assertStatus(project.status, OPEN_PROJECT, 'add idea files');
+  const purpose = query.get('purpose') ?? 'IDEA';
+  const episodeId = query.get('episodeId');
+  if ((purpose === 'SCRIPT') !== Boolean(episodeId)) {
+    throw refuse(400, 'A SCRIPT file needs its episodeId, and only a SCRIPT file takes one');
+  }
+  if (purpose === 'SCRIPT' && project.scriptCompletedAt) throw refuse(409, 'The scripts were already completed');
+  if (episodeId && !db.episodes.some((episode) => episode.id === episodeId && episode.movieId === project.id)) {
+    throw refuse(404, 'Episode not found in this project');
+  }
   const extension = file.fileName.slice(file.fileName.lastIndexOf('.')).toLowerCase();
   if (!IDEA_EXTENSIONS.includes(extension)) {
     throw refuse(400, `The file must be one of ${IDEA_EXTENSIONS.join(', ')}, and its content must match its extension`);
   }
   const versions = db.ideaFiles.filter((f) => f.movieId === project.id && f.fileName === file.fileName);
   const saved = {
-    id: id(), movieId: project.id, fileName: file.fileName, purpose: query.get('purpose') ?? 'IDEA', version: versions.length + 1,
+    id: id(), movieId: project.id, episodeId: episodeId ?? null, fileName: file.fileName, purpose, version: versions.length + 1,
     mimeType: file.contentType, sizeBytes: file.size, createdAt: now(),
   };
   db.ideaFiles.push(saved);
