@@ -8,10 +8,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { productionPaths } from '@/features/production/lib/routes';
 import { filmReportService } from '@/services/filmReportService';
-import { useCan } from '@/hooks/useCan';
-import { PERMISSION } from '@/lib/permissions';
 import type { FilmFigures } from '@/types/film-report';
-import { EpisodePricingModal, type EpisodePricingTarget } from './EpisodePricingModal';
 import { Pager, pageOf } from '@/components/data/Pager';
 
 const STAT = 'inline-flex items-center gap-1 tabular-nums';
@@ -26,8 +23,6 @@ export function AdminMoviesPanel() {
   const genreId = chosen ?? genres.data?.[0]?.id ?? null;
   const films = useResource(genreId ? `admin:films:${genreId}` : null, () => filmReportService.movies(genreId!));
   const [open, setOpen] = useState<string | null>(null);
-  const [pricingOf, setPricingOf] = useState<EpisodePricingTarget | null>(null);
-  const can = useCan();
   const rows = films.data ?? [];
   const [page, setPage] = useState(1);
   const paged = pageOf(rows ?? [], page, 10);
@@ -89,7 +84,6 @@ export function AdminMoviesPanel() {
                       film={film}
                       expanded={open === film.id}
                       onToggle={() => setOpen(open === film.id ? null : film.id)}
-                      onPricing={can(PERMISSION.EPISODE_PRICE) ? setPricingOf : undefined}
                     />
                   ))}
                 </tbody>
@@ -99,15 +93,6 @@ export function AdminMoviesPanel() {
           )}
         </Panel>
       )}
-      {pricingOf && (
-        <EpisodePricingModal
-          episode={pricingOf}
-          onClose={() => setPricingOf(null)}
-          onChanged={async () => {
-            await films.reload();
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -116,11 +101,9 @@ interface FilmRowProps {
   film: FilmFigures;
   expanded: boolean;
   onToggle: () => void;
-  /** Present for an account allowed to set episode Coin price and access flags (Admin). */
-  onPricing?: (target: EpisodePricingTarget) => void;
 }
 
-function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
+function FilmRow({ film, expanded, onToggle }: FilmRowProps) {
   const many = film.episodes.length > 1;
   return (
     <Fragment>
@@ -172,7 +155,6 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
                   <th className="py-1.5 text-right">Lượt xem</th>
                   <th className="py-1.5 text-right">Lượt mua</th>
                   <th className="py-1.5 pr-0 text-right">Coin nhận được</th>
-                  {onPricing && <th className="py-1.5 pl-3 text-right">Quyền xem & Giá</th>}
                 </tr>
               </thead>
               <tbody>
@@ -186,17 +168,6 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
                       {formatNumber(e.coinsEarned)}
                       {e.refundedCoins > 0 && <span className="text-destructive"> (hoàn {formatNumber(e.refundedCoins)})</span>}
                     </td>
-                    {onPricing && (
-                      <td className="py-1.5 pl-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onPricing({ id: e.id, label: `${film.title} - Tập ${e.episodeNumber}`, coinPrice: e.coinPrice })}
-                          className="inline-flex items-center gap-1 text-warning hover:text-warning font-semibold cursor-pointer"
-                        >
-                          Đặt giá
-                        </button>
-                      </td>
-                    )}
                   </tr>
                 ))}
               </tbody>
