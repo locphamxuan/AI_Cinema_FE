@@ -96,6 +96,7 @@ export function EpisodePage() {
         </p>
       )}
 
+      {/* Top row: the film on the left, what it is and what the studio sent on the right. */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <div className="lg:col-span-3 space-y-5">
           {selected?.streamUrl && selected.ingestStatus === 'READY' && (
@@ -103,7 +104,6 @@ export function EpisodePage() {
               <HlsPreview src={selected.streamUrl} />
             </section>
           )}
-          {sheet.data && <ReviewPanel sheet={sheet.data} canAct={caps.review && delivering} onChanged={refreshAll} />}
           {selected && selected.ingestStatus !== 'READY' && (
             <Panel title={`Bản ${selected.version}`}>
               <p className="text-xs text-muted-foreground">
@@ -113,20 +113,11 @@ export function EpisodePage() {
               </p>
             </Panel>
           )}
-          <FinalFilmPanel
-            episode={episode}
-            canConfirm={caps.review && delivering}
-            canSendBack={caps.publish}
-            poster={{ set: !!project.data.posterUrl, fromStudio: !!project.data.studioPoster }}
-            onChanged={refreshAll}
-          />
-          <PublishPanel
-            episode={episode}
-            projectStatus={project.data.status}
-            canPrice={caps.price}
-            canPublish={caps.publish}
-            onChanged={refreshAll}
-          />
+          {!selected && (
+            <Panel title="Chưa có bản phim">
+              <p className="text-xs text-muted-foreground">Studio chưa nộp bản nào cho tập này.</p>
+            </Panel>
+          )}
         </div>
 
         <div className="lg:col-span-2 space-y-5">
@@ -137,7 +128,7 @@ export function EpisodePage() {
                 ['Thời lượng mục tiêu', formatDuration(episode.targetDurationSeconds)],
                 ['Hạn giao Studio', formatDay(episode.deliveryDeadline)],
                 ['Ngày dự kiến phát hành', formatDay(episode.expectedReleaseDate)],
-                ['Giá Coin', formatNumber(episode.coinPrice)],
+                ['Giá Coin', episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)],
                 ['Studio', project.data.studio?.name ?? '-'],
               ]}
             />
@@ -156,6 +147,25 @@ export function EpisodePage() {
             />
           </Panel>
         </div>
+      </div>
+
+      {/* Everything else, full width below: review sheet, final film, price and release. */}
+      <div className="space-y-5">
+        {sheet.data && <ReviewPanel sheet={sheet.data} canAct={caps.review && delivering} onChanged={refreshAll} />}
+        <FinalFilmPanel
+          episode={episode}
+          canConfirm={caps.review && delivering}
+          canSendBack={caps.publish}
+          poster={{ set: !!project.data.posterUrl, fromStudio: !!project.data.studioPoster }}
+          onChanged={refreshAll}
+        />
+        <PublishPanel
+          episode={episode}
+          projectStatus={project.data.status}
+          canPrice={caps.price}
+          canPublish={caps.publish}
+          onChanged={refreshAll}
+        />
       </div>
     </main>
   );
