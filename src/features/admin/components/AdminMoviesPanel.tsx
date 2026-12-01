@@ -33,7 +33,7 @@ export function AdminMoviesPanel() {
       <div>
         <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Quản lý phim</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Phim đang có trên nền tảng theo từng thể loại: số tim, lượt xem, lượt mua và Coin thành viên đã trả, chi tiết tới từng tập.
+          Phim đang có trên nền tảng theo từng thể loại: số tim, lượt xem, lượt mua và Xu thành viên đã trả, chi tiết tới từng tập.
         </p>
       </div>
       {genres.error && <ErrorNote message={genres.error} onRetry={genres.reload} />}
@@ -60,7 +60,7 @@ export function AdminMoviesPanel() {
       {genreId && (
         <Panel
           title={genres.data?.find((g) => g.id === genreId)?.name ?? 'Thể loại'}
-          description={`${rows.length} phim · ${formatNumber(total('likeCount'))} tim · ${formatNumber(total('viewCount'))} lượt xem · ${formatNumber(total('purchases'))} lượt mua · ${formatNumber(total('coinsEarned'))} Coin`}
+          description={`${rows.length} phim · ${formatNumber(total('likeCount'))} tim · ${formatNumber(total('viewCount'))} lượt xem · ${formatNumber(total('purchases'))} lượt mua · ${formatNumber(total('coinsEarned'))} Xu`}
         >
           {films.error && <ErrorNote message={films.error} onRetry={films.reload} />}
           {films.loading && !films.data && <Loading />}
@@ -74,7 +74,7 @@ export function AdminMoviesPanel() {
                     <th className="py-2.5 px-3 font-semibold text-right">Tim</th>
                     <th className="py-2.5 px-3 font-semibold text-right">Lượt xem</th>
                     <th className="py-2.5 px-3 font-semibold text-right">Lượt mua</th>
-                    <th className="py-2.5 px-4 font-semibold text-right">Coin nhận được</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Xu nhận được</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -154,7 +154,7 @@ function FilmRow({ film, expanded, onToggle }: FilmRowProps) {
                   <th className="py-1.5 text-right">Giá</th>
                   <th className="py-1.5 text-right">Lượt xem</th>
                   <th className="py-1.5 text-right">Lượt mua</th>
-                  <th className="py-1.5 pr-0 text-right">Coin nhận được</th>
+                  <th className="py-1.5 pr-0 text-right">Xu nhận được</th>
                 </tr>
               </thead>
               <tbody>

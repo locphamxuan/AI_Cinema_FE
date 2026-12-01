@@ -29,7 +29,7 @@ const MIN_IDEA_LENGTH = 20;
 function StudioField({ value, onChange }: { value: string; onChange: (studioId: string) => void }) {
   const studios = useResource('studios:active', () => studioService.list(true));
   return (
-    <FormField label="Studio (tuỳ chọn)">
+    <FormField label="Hãng phim (tuỳ chọn)">
       <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldInputClass}>
         <option value="">{studios.loading && !studios.data ? 'Đang tải…' : 'Chọn khi chốt Kịch bản bản cuối'}</option>
         {studios.data?.map((s) => (
@@ -107,7 +107,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
       open
       onClose={onClose}
       title="Tạo dự án phim"
-      subtitle="Ý tưởng, thể loại, ngân sách và Studio (tuỳ chọn); bạn phụ trách dự án và tạo mùa, tập sau"
+      subtitle="Ý tưởng, thể loại, ngân sách và Hãng phim (tuỳ chọn); bạn phụ trách dự án và tạo mùa, tập sau"
       maxWidth="max-w-3xl"
     >
       <form onSubmit={submit} className="space-y-4">
@@ -130,7 +130,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         <FormField label={`Ý tưởng phim (tối thiểu ${MIN_IDEA_LENGTH} ký tự)`} required>
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={20000} required className={fieldTextareaClass} />
         </FormField>
-        <AttachmentPicker label="Tải tệp ý tưởng gửi Studio" files={ideaFiles} onChange={setIdeaFiles} />
+        <AttachmentPicker label="Tải tệp ý tưởng gửi Hãng phim" files={ideaFiles} onChange={setIdeaFiles} />
         <div>
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại (1–5)</span>
           <GenrePicker value={genreIds} onChange={setGenreIds} />
@@ -138,7 +138,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         <StudioField value={studioId} onChange={setStudioId} />
         <FormField
           label="Ngân sách sản xuất (₫)"
-          hint={budgetVnd >= 1000 ? `= ${formatVnd(budgetVnd)}, là giá trị hợp đồng gửi Studio; Studio được đề xuất giá khác.` : 'Là giá trị hợp đồng hệ thống gửi Studio khi hoàn tất kịch bản; Studio được đề xuất giá khác.'}
+          hint={budgetVnd >= 1000 ? `= ${formatVnd(budgetVnd)}, là giá trị hợp đồng gửi Hãng phim; Hãng phim được đề xuất giá khác.` : 'Là giá trị hợp đồng hệ thống gửi Hãng phim khi hoàn tất kịch bản; Hãng phim được đề xuất giá khác.'}
           error={budget && !(budgetVnd >= 1000 && budgetVnd <= MAX_CONTRACT_VND) ? `Số tiền là bội số 1.000 ₫, tối đa ${formatVnd(MAX_CONTRACT_VND)}.` : null}
           required
         >

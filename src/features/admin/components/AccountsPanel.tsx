@@ -165,7 +165,7 @@ export function AccountsPanel() {
                   </td>
                   <td className="py-3 px-4">
                     {account.role === 'STUDIO' ? (
-                      <span title="Tài khoản Studio được mở và quản lý ở trang Studio đối tác; chỉ đăng nhập Studio Web.">
+                      <span title="Tài khoản Hãng phim được mở và quản lý ở trang Hãng phim đối tác; chỉ đăng nhập Cổng hãng phim.">
                         <Badge tone={ROLE_TONE.STUDIO}>{BACKEND_ROLE_LABEL.STUDIO}</Badge>
                       </span>
                     ) : (

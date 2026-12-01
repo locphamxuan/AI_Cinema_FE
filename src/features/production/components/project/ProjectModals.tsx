@@ -52,7 +52,7 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <FormField label="Tên phim" required>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required className={fieldInputClass} />
         </FormField>
-        <FormField label="Ý tưởng gửi Studio (tối thiểu 20 ký tự)">
+        <FormField label="Ý tưởng gửi Hãng phim (tối thiểu 20 ký tự)">
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} minLength={20} maxLength={20000} className={fieldTextareaClass} />
         </FormField>
         <FormField label="Tóm tắt cho người xem">
@@ -101,7 +101,7 @@ export function ReassignManagerModal({ current, onClose }: { current: Person; on
     e.preventDefault();
     const done = await run(
       () => productionService.reassignManager(project.id, managerId, reason.trim()),
-      'Đã đổi Content Manager phụ trách',
+      'Đã đổi Quản lý nội dung phụ trách',
     );
     if (done) {
       await reload();
@@ -110,12 +110,12 @@ export function ReassignManagerModal({ current, onClose }: { current: Person; on
   };
 
   return (
-    <Modal open onClose={onClose} title="Đổi Content Manager" subtitle={`Đang phụ trách: ${current.fullName}`}>
+    <Modal open onClose={onClose} title="Đổi Quản lý nội dung" subtitle={`Đang phụ trách: ${current.fullName}`}>
       <form onSubmit={submit} className="space-y-4">
-        <FormField label="Content Manager mới" required>
+        <FormField label="Quản lý nội dung mới" required>
           <select value={managerId} onChange={(e) => setManagerId(e.target.value)} required className={fieldInputClass}>
             <option value="" disabled>
-              {managers.loading ? 'Đang tải…' : 'Chọn Content Manager'}
+              {managers.loading ? 'Đang tải…' : 'Chọn Quản lý nội dung'}
             </option>
             {managers.data
               ?.filter((m) => m.id !== current.id)

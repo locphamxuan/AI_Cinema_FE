@@ -24,13 +24,13 @@ describe('MediaVersions', () => {
   it('shows who delivered a version and offers no reprocessing: only the studio retries, on Studio Web', () => {
     render(<MediaVersions versions={[failed]} selectedId={null} approvedId={null} onSelect={vi.fn()} />);
     expect(screen.getByText(/Nộp bởi Studio Ánh Trăng \(tài khoản\)/)).toBeTruthy();
-    expect(screen.getByText(/Studio Ánh Trăng · /)).toBeTruthy();
+    expect(screen.getByText(/· Hãng phim Ánh Trăng · /)).toBeTruthy();
     expect(screen.getByText('Tệp không có hình video.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Xử lý lại' })).toBeNull();
   });
 
   it('says the studio has not delivered yet', () => {
     render(<MediaVersions versions={[]} selectedId={null} approvedId={null} onSelect={vi.fn()} />);
-    expect(screen.getByText('Studio chưa giao bản nào.')).toBeTruthy();
+    expect(screen.getByText('Hãng phim chưa giao bản nào.')).toBeTruthy();
   });
 });

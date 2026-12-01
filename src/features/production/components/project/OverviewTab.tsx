@@ -84,7 +84,7 @@ export function OverviewTab() {
       value: project.releaseYear ?? <span className="text-muted-foreground">—</span>,
     },
     {
-      label: 'Studio',
+      label: 'Hãng phim',
       value: project.studio?.name ?? <span className="text-muted-foreground">—</span>,
     },
     {
@@ -92,7 +92,7 @@ export function OverviewTab() {
       value: formatDateTime(project.createdAt),
     },
     {
-      label: 'Giao cho Studio',
+      label: 'Giao cho Hãng phim',
       value: formatDateTime(project.handedOffAt) ?? <span className="text-muted-foreground">—</span>,
     },
     {
@@ -158,14 +158,14 @@ export function OverviewTab() {
                 {project.manager.fullName.charAt(0)}
               </div>
               <div>
-                <p className="text-xs font-medium text-muted-foreground">Content Manager phụ trách</p>
+                <p className="text-xs font-medium text-muted-foreground">Quản lý nội dung phụ trách</p>
                 <p className="text-xs font-bold text-foreground">{project.manager.fullName}</p>
               </div>
             </div>
 
             {caps.oversee && project.status !== 'CANCELLED' && project.status !== 'STOPPED' && (
               <Button size="sm" className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={() => setAssigning(true)}>
-                Đổi Content Manager
+                Đổi Quản lý nội dung
               </Button>
             )}
           </div>
@@ -202,7 +202,7 @@ export function OverviewTab() {
             <div className="px-5 py-4">
               <p className="mb-1.5 text-sm font-bold text-destructive">Xoá vĩnh viễn</p>
               <p className="mb-3 text-[11px] text-destructive">
-                Ẩn phim khỏi mọi trang của nền tảng, hoàn Coin cho người còn giữ tập đã mua. Sổ giao dịch, hợp đồng và lịch
+                Ẩn phim khỏi mọi trang của nền tảng, hoàn Xu cho người còn giữ tập đã mua. Sổ giao dịch, hợp đồng và lịch
                 sử vẫn được giữ. Không khôi phục được.
               </p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setDeleting(true)}>
@@ -247,7 +247,7 @@ export function OverviewTab() {
             tảng, không khôi phục được.
           </>
         }
-        consequence="Người còn giữ tập đã mua được hoàn Coin; sổ giao dịch, hợp đồng và lịch sử vẫn được giữ."
+        consequence="Người còn giữ tập đã mua được hoàn Xu; sổ giao dịch, hợp đồng và lịch sử vẫn được giữ."
         confirmLabel="Xoá vĩnh viễn"
         busy={busy}
         onClose={() => setDeleting(false)}

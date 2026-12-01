@@ -68,8 +68,8 @@ export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[]
 export const ROLE_LABEL: Record<WebRole, string> = {
   user: 'Thành viên',
   vip: 'Thành viên',
-  manager: 'Content Manager',
-  studio: 'Studio',
+  manager: 'Quản lý nội dung',
+  studio: 'Hãng phim',
   staff: 'Nhân viên vận hành',
   admin: 'Quản trị viên',
 };

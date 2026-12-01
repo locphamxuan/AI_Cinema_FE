@@ -68,7 +68,7 @@ describe('Admin MF-2 sections', () => {
     signInAs('admin');
     render(<AppShell area="admin"><div /></AppShell>);
     const nav = screen.getByRole('navigation', { name: 'Menu Quản trị' });
-    for (const label of ['Gói thành viên & Doanh thu', 'Giao dịch Coin', 'Điểm danh & vòng quay']) {
+    for (const label of ['Gói thành viên & Doanh thu', 'Giao dịch Xu', 'Điểm danh & vòng quay']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
   });
@@ -83,7 +83,7 @@ describe('PlansPanel', () => {
     const priceButton = await screen.findByRole('button', { name: 'Đặt giá Gói Tháng' });
     expect(priceButton.querySelector('svg')).not.toBeNull();
     await userEvent.click(priceButton);
-    const input = screen.getByLabelText('Giá mới (Coin / kỳ)');
+    const input = screen.getByLabelText('Giá mới (Xu / kỳ)');
     await userEvent.clear(input);
     await userEvent.type(input, '1200');
     await userEvent.click(screen.getByRole('button', { name: 'Đặt giá' }));
@@ -116,7 +116,7 @@ describe('SubscriptionsPanel', () => {
     render(<SubscriptionsPanel />);
 
     await userEvent.click(await screen.findByRole('button', { name: /Trần Thu Hà/ }));
-    expect(await screen.findByText('Chưa thu Coin kỳ nào.')).toBeInTheDocument();
+    expect(await screen.findByText('Chưa thu Xu kỳ nào.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kết thúc gói ngay' })).not.toBeInTheDocument();
   });
 });
@@ -162,7 +162,7 @@ describe('CoinLedgerPanel', () => {
     mockApi({ 'GET /admin/coin-transactions': page([]) });
     render(<CoinLedgerPanel />);
     expect(await screen.findByText('Chưa có giao dịch nào.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Điều chỉnh|Hoàn Coin/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Điều chỉnh|Hoàn Xu/ })).not.toBeInTheDocument();
   });
 });
 
@@ -189,7 +189,7 @@ describe('Rewards', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Thêm ngày/ }));
     await userEvent.selectOptions(screen.getByLabelText('Ngày thứ mấy trong chuỗi'), '2');
-    await userEvent.type(screen.getByLabelText(/Số Coin thưởng/), '5');
+    await userEvent.type(screen.getByLabelText(/Số Xu thưởng/), '5');
     await userEvent.click(screen.getByRole('switch', { name: /Tặng lượt quay/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Lưu$/ }));
 

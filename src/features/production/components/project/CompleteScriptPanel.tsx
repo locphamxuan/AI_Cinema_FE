@@ -23,7 +23,7 @@ export function completeScriptBlockers(project: Pick<ProjectDetail, 'seasons' | 
   if (episodes.length === 0) return ['Dự án chưa có tập nào'];
   const blockers: string[] = [];
   const undated = episodes.filter((e) => !e.deliveryDeadline).map((e) => e.episodeNumber);
-  if (undated.length) blockers.push(`tập ${undated.join(', ')} chưa có hạn Studio giao`);
+  if (undated.length) blockers.push(`tập ${undated.join(', ')} chưa có hạn Hãng phim giao`);
   const unwritten = episodes.filter((e) => !hasScript(project, e)).map((e) => e.episodeNumber);
   if (unwritten.length) blockers.push(`tập ${unwritten.join(', ')} chưa có kịch bản`);
   return blockers;

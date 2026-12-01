@@ -23,7 +23,7 @@ import { ActivityTab } from './ActivityTab';
 const TABS: readonly { key: ProjectTabKey; label: string }[] = [
   { key: 'overview', label: 'Tổng quan & Ý tưởng' },
   { key: 'episodes', label: 'Mùa & tập phim' },
-  { key: 'studio', label: 'Studio' },
+  { key: 'studio', label: 'Hãng phim' },
   { key: 'fee', label: 'Chi phí sản xuất' },
   { key: 'contract', label: 'Hợp đồng' },
   { key: 'activity', label: 'Lịch sử' },
@@ -114,8 +114,8 @@ export function ProjectDetailPage() {
 
               {/* Facts strip */}
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/60 border border-border">
-                <Fact label="Content Manager phụ trách" value={data.manager.fullName} />
-                <Fact label="Studio đối tác" value={data.studio?.name ?? 'Chưa chọn'} />
+                <Fact label="Quản lý nội dung phụ trách" value={data.manager.fullName} />
+                <Fact label="Hãng phim đối tác" value={data.studio?.name ?? 'Chưa chọn'} />
                 <Fact label="Cấu trúc" value={`${data.seasons.length} mùa · ${totalEpisodes} tập`} />
               </dl>
             </div>

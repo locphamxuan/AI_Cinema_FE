@@ -3,7 +3,7 @@ import { expect, signIn, test } from './fixtures';
 test('ST-WEB-37 the Admin finds the Coin rows of one account and reads its wallet, without changing any balance', async ({ page }) => {
   await signIn(page, 'admin');
   await page.goto('/admin/coin-transactions');
-  const ledger = page.getByRole('region', { name: 'Giao dịch Coin' });
+  const ledger = page.getByRole('region', { name: 'Giao dịch Xu' });
 
   // Every row names the account it belongs to.
   await expect(ledger.getByRole('row').filter({ hasText: 'member@aicinema.vn' })).toContainText('Thành viên Một');
@@ -18,6 +18,6 @@ test('ST-WEB-37 the Admin finds the Coin rows of one account and reads its walle
   await page.getByRole('button', { name: 'Xem Thành viên Một' }).click();
   const card = page.getByRole('dialog');
   await expect(card).toContainText('Thành viên Một · member@aicinema.vn');
-  await expect(card).toContainText('Coin chính120');
+  await expect(card).toContainText('Xu chính120');
   await expect(card.getByRole('button', { name: /Điều chỉnh/ })).toHaveCount(0);
 });

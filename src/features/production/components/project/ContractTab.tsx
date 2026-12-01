@@ -47,11 +47,11 @@ export function ContractTab() {
       {groups.map(({ studio, rounds }) => (
         <Panel
           key={studio.id}
-          title={`Hợp đồng với Studio ${studio.name}`}
+          title={`Hợp đồng với Hãng phim ${studio.name}`}
           description={
             caps.contractManage
-              ? `Studio tải hợp đồng (giá trị bằng ngân sách sản xuất), ký đúng giá đó hoặc đề xuất giá khác trên Studio Web; bạn ký Bên A để hoàn tất hoặc đề xuất lại. Ký ở giá cao hơn thì ngân sách tự tăng theo. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
-              : 'Studio tải hợp đồng và ký trên Studio Web; Content Manager phụ trách ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
+              ? `Hãng phim tải hợp đồng (giá trị bằng ngân sách sản xuất), ký đúng giá đó hoặc đề xuất giá khác trên Cổng hãng phim; bạn ký Bên A để hoàn tất hoặc đề xuất lại. Ký ở giá cao hơn thì ngân sách tự tăng theo. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
+              : 'Hãng phim tải hợp đồng và ký trên Cổng hãng phim; Quản lý nội dung phụ trách ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
           }
         >
           <ul className="space-y-3">
@@ -82,16 +82,16 @@ function ResendTemplate({ canSend, onSent }: { canSend: boolean; onSent: () => P
   const ready = project.status === 'DRAFT' && !!project.studio && !!project.scriptCompletedAt;
 
   const send = async () => {
-    if (await run(() => contractService.create(project.id), 'Đã gửi hợp đồng mẫu cho Studio')) await onSent();
+    if (await run(() => contractService.create(project.id), 'Đã gửi hợp đồng mẫu cho Hãng phim')) await onSent();
   };
 
   return (
     <Panel title="Hợp đồng sản xuất">
-      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu khi Content Manager hoàn tất kịch bản trong tab Mùa &amp; tập phim.</Empty>
+      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu khi Quản lý nội dung hoàn tất kịch bản trong tab Mùa &amp; tập phim.</Empty>
       {canSend && ready && (
         <div className="mt-3">
           <Button type="button" onClick={send} disabled={busy}>
-            Gửi lại hợp đồng mẫu cho Studio {project.studio?.name}
+            Gửi lại hợp đồng mẫu cho Hãng phim {project.studio?.name}
           </Button>
         </div>
       )}

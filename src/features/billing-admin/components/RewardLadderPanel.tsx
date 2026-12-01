@@ -38,11 +38,11 @@ export function RewardLadderPanel() {
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-foreground">Điểm danh hằng ngày</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Mỗi ngày thành viên điểm danh một lần để nhận Coin thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
+            Mỗi ngày thành viên điểm danh một lần để nhận Xu thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
             tiếp theo; bỏ một ngày thì quay lại Ngày 1; xong ngày cuối thì bắt đầu lại từ Ngày 1. Thêm hay xoá ngày tuỳ ý; xoá một ngày thì các ngày sau dồn lên.
           </p>
           <p className="text-sm text-foreground">
-            Đủ {length} ngày liên tục: tổng <strong className="tabular-nums">{weekCoins} Coin thưởng</strong>
+            Đủ {length} ngày liên tục: tổng <strong className="tabular-nums">{weekCoins} Xu thưởng</strong>
             {spinDays.length > 0 && <> và 1 lượt quay (vào Ngày {spinDays.join(', ')})</>}.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function RewardLadderPanel() {
 
       {rules.error && <ErrorNote message={rules.error} onRetry={rules.reload} />}
       {rules.loading && !rules.data && <Loading />}
-      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: thành viên điểm danh sẽ chưa nhận được Coin thưởng.</Empty>}
+      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: thành viên điểm danh sẽ chưa nhận được Xu thưởng.</Empty>}
 
       {rules.data && (
         <ol className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-4 lg:grid-cols-7">
@@ -77,7 +77,7 @@ export function RewardLadderPanel() {
                 {rule ? (
                   <>
                     <p className="text-lg font-bold tabular-nums text-foreground">+{rule.bonusCoins}</p>
-                    <p className="text-xs text-muted-foreground">Coin thưởng</p>
+                    <p className="text-xs text-muted-foreground">Xu thưởng</p>
                     {rule.grantsSpin && <p className="text-xs font-semibold text-primary">+1 lượt quay</p>}
                     <div className="mt-auto flex gap-1.5">
                       <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${day}`} onClick={() => setEditing({ rule })} className="flex-1 rounded-xl">
@@ -115,7 +115,7 @@ export function RewardLadderPanel() {
             {off.map((rule) => (
               <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-muted-foreground">
                 <span>
-                  Ngày {rule.streakDay}: +{rule.bonusCoins} Coin thưởng{rule.grantsSpin ? ', +1 lượt quay' : ''}
+                  Ngày {rule.streakDay}: +{rule.bonusCoins} Xu thưởng{rule.grantsSpin ? ', +1 lượt quay' : ''}
                 </span>
                 <span className="flex gap-1.5">
                   <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${rule.streakDay}`} onClick={() => setEditing({ rule })} className="rounded-xl">
@@ -152,7 +152,7 @@ export function RewardLadderPanel() {
             được; các ngày sau dồn lên một ngày. Muốn tạm ngừng thì tắt thưởng.
           </>
         }
-        details={deleting ? [['Coin thưởng', `+${deleting.bonusCoins}`]] : undefined}
+        details={deleting ? [['Xu thưởng', `+${deleting.bonusCoins}`]] : undefined}
         consequence="Thành viên đã điểm danh và nhận thưởng trước đó không bị ảnh hưởng."
         confirmLabel="Xoá vĩnh viễn"
         busy={busy}

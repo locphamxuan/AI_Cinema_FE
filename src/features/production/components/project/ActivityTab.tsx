@@ -45,6 +45,6 @@ export function ActivityTab() {
 /** A user, the outside studio (through its portal link) or the system itself. */
 function actorName(ev: ProjectEvent): string {
   if (ev.actor) return ev.actor.fullName;
-  if (ev.actorType === 'STUDIO') return typeof ev.payload?.studioName === 'string' ? `Studio ${ev.payload.studioName}` : 'Studio';
+  if (ev.actorType === 'STUDIO') return typeof ev.payload?.studioName === 'string' ? `Studio ${ev.payload.studioName}` : 'Hãng phim';
   return 'Hệ thống';
 }

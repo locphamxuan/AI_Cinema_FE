@@ -23,13 +23,13 @@ const page = <T,>(data: T[]) => ({ data, meta: { totalItems: data.length, curren
 
 const CASE: SupportCase = {
   id: 'c1', status: 'WAITING_FOR_STAFF', priority: 'HIGH', escalationReason: 'ACCOUNT_VERIFICATION', escalationNote: null,
-  aiSummary: 'Thành viên bị trừ 10 Coin hai lần.', memberId: 'u1', memberFullName: 'Nguyễn An', assignedAgentId: null, assignedAgentName: null,
+  aiSummary: 'Thành viên bị trừ 10 Xu hai lần.', memberId: 'u1', memberFullName: 'Nguyễn An', assignedAgentId: null, assignedAgentName: null,
   lastMessageAt: '2026-11-14T00:00:00Z', escalatedAt: '2026-11-14T00:00:00Z', claimedAt: null, resolvedAt: null, closedAt: null,
   resolutionNote: null, satisfactionRating: null, satisfactionComment: null, aiTurns: 3, createdAt: '2026-11-14T00:00:00Z', updatedAt: '2026-11-14T00:00:00Z',
 };
 const STATS = { byStatus: { WAITING_FOR_STAFF: 1, STAFF_HANDLING: 4 }, waiting: 1, oldestWaiting: { conversationId: 'c1', priority: 'HIGH', waitingMinutes: 12 }, escalatedToday: 3, resolvedToday: 2, aiResolvedRate: 0.625 };
 const MESSAGES = [
-  { id: 'm1', senderType: 'MEMBER', content: 'Tôi bị trừ Coin hai lần', isInternal: false, aiMetadata: null, createdAt: '2026-11-14T00:00:00Z' },
+  { id: 'm1', senderType: 'MEMBER', content: 'Tôi bị trừ Xu hai lần', isInternal: false, aiMetadata: null, createdAt: '2026-11-14T00:00:00Z' },
   { id: 'm2', senderType: 'AI_CHATBOT', content: 'Mình chuyển bạn cho nhân viên.', isInternal: false, aiMetadata: null, createdAt: '2026-11-14T00:01:00Z' },
 ];
 
@@ -48,7 +48,7 @@ describe('Support queue', () => {
       '/admin/support/conversations': page([CASE]),
       '/admin/support/conversations/c1': { conversation: CASE, messages: MESSAGES },
       '/admin/support/conversations/c1/claim': { ...CASE, status: 'STAFF_HANDLING' },
-      '/admin/support/conversations/c1/ai-suggestion': { draft: 'Chúng tôi đã hoàn 10 Coin cho bạn.', confidence: 0.8, grounded: true, sources: [{ articleId: 'a1', title: 'Hoàn Coin', heading: null }] },
+      '/admin/support/conversations/c1/ai-suggestion': { draft: 'Chúng tôi đã hoàn 10 Xu cho bạn.', confidence: 0.8, grounded: true, sources: [{ articleId: 'a1', title: 'Hoàn Xu', heading: null }] },
       '/admin/support/conversations/c1/messages': { conversation: CASE, message: MESSAGES[0] },
     });
     render(<StaffSupportWorkspace />);
@@ -59,21 +59,21 @@ describe('Support queue', () => {
     await userEvent.click(await within(queue).findByText('Nguyễn An'));
 
     const detail = screen.getByRole('region', { name: 'Chi tiết yêu cầu' });
-    expect(await within(detail).findByText('Tôi bị trừ Coin hai lần')).toBeInTheDocument();
-    expect(within(detail).getByText(/Thành viên bị trừ 10 Coin hai lần/)).toBeInTheDocument();
+    expect(await within(detail).findByText('Tôi bị trừ Xu hai lần')).toBeInTheDocument();
+    expect(within(detail).getByText(/Thành viên bị trừ 10 Xu hai lần/)).toBeInTheDocument();
 
     await userEvent.click(within(detail).getByRole('button', { name: 'Nhận yêu cầu' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/conversations/c1/claim' && c.method === 'POST')).toBe(true));
 
     await userEvent.click(within(detail).getByRole('button', { name: /Gợi ý bằng AI/ }));
     const box = within(detail).getByLabelText('Trả lời thành viên');
-    await waitFor(() => expect(box).toHaveValue('Chúng tôi đã hoàn 10 Coin cho bạn.'));
+    await waitFor(() => expect(box).toHaveValue('Chúng tôi đã hoàn 10 Xu cho bạn.'));
     expect(calls.some((c) => c.path === '/admin/support/conversations/c1/messages')).toBe(false);
 
     await userEvent.click(within(detail).getByRole('button', { name: /^Gửi$/ }));
     await waitFor(() => {
       const sent = calls.find((c) => c.path === '/admin/support/conversations/c1/messages')!;
-      expect(JSON.parse(sent.body as string)).toEqual({ content: 'Chúng tôi đã hoàn 10 Coin cho bạn.', isInternal: false });
+      expect(JSON.parse(sent.body as string)).toEqual({ content: 'Chúng tôi đã hoàn 10 Xu cho bạn.', isInternal: false });
     });
   });
 
@@ -136,7 +136,7 @@ describe('Support queue', () => {
     render(<StaffSupportWorkspace isAdmin />);
 
     const detail = screen.getByRole('region', { name: 'Chi tiết yêu cầu' });
-    expect(await within(detail).findByText('Tôi bị trừ Coin hai lần')).toBeInTheDocument();
+    expect(await within(detail).findByText('Tôi bị trừ Xu hai lần')).toBeInTheDocument();
     expect(
       within(detail).queryByRole('button', { name: /Nhận yêu cầu|Đã giải quyết xong|Giao cho người khác|Trả về hàng chờ|Gợi ý bằng AI/ }),
     ).not.toBeInTheDocument();

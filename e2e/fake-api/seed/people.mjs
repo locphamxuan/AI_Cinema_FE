@@ -22,7 +22,7 @@ export const U = {
   admin: account(1, 'ADMIN', 'admin@aicinema.vn', 'Quản trị Một'),
   manager: account(2, 'CONTENT_MANAGER', 'manager@aicinema.vn', 'Manager Một'),
   manager2: account(3, 'CONTENT_MANAGER', 'manager2@aicinema.vn', 'Manager Hai'),
-  staff: account(6, 'STAFF', 'staff@aicinema.vn', 'Staff Một'),
+  staff: account(6, 'STAFF', 'staff@aicinema.vn', 'Nhân viên hỗ trợ Một'),
   member: account(7, 'MEMBER', 'member@aicinema.vn', 'Thành viên Một'),
   studio: account(8, 'STUDIO', 'studio@aicinema.vn', 'Lumen Studio'),
   locked: account(9, 'CONTENT_MANAGER', 'locked@aicinema.vn', 'Manager Bị Khoá', { isActive: false }),

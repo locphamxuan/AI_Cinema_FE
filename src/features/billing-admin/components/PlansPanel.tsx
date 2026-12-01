@@ -33,7 +33,7 @@ export function PlansPanel() {
   return (
     <Panel
       title="Gói thành viên"
-      description="Gói Thường miễn phí, tài khoản nào cũng có. Gói Tháng trả bằng Coin, mở mọi tập đã phát hành trong thời hạn gói và tự gia hạn mỗi kỳ."
+      description="Gói Thường miễn phí, tài khoản nào cũng có. Gói Tháng trả bằng Xu, mở mọi tập đã phát hành trong thời hạn gói và tự gia hạn mỗi kỳ."
       actions={
         <Button size="sm" onClick={() => setDialog({ mode: 'create' })}>
           Thêm gói Tháng
@@ -128,10 +128,10 @@ function PriceModal({ plan, onClose, onDone }: ModalProps & { plan: AdminPlan })
       open
       onClose={onClose}
       title={`Đặt giá gói ${plan.name}`}
-      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Coin mỗi kỳ` : 'Gói chưa có giá nên thành viên chưa mua được.'}
+      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Xu mỗi kỳ` : 'Gói chưa có giá nên thành viên chưa mua được.'}
     >
       <form onSubmit={submit} className="space-y-3">
-        <FormField label="Giá mới (Coin / kỳ)" error={error} hint={`Từ 1 đến ${formatNumber(MAX_PLAN_PRICE_COINS)} Coin.`} required>
+        <FormField label="Giá mới (Xu / kỳ)" error={error} hint={`Từ 1 đến ${formatNumber(MAX_PLAN_PRICE_COINS)} Xu.`} required>
           <input type="number" min={1} max={MAX_PLAN_PRICE_COINS} step={1} value={price} onChange={(e) => setPrice(e.target.value)} required className={fieldInputClass} />
         </FormField>
         <FormField label="Bắt đầu áp dụng" hint="Để trống để áp dụng ngay.">

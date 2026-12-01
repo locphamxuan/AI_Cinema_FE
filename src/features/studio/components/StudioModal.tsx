@@ -45,7 +45,7 @@ export function StudioModal({ studio, onClose, onSaved }: { studio: Studio | nul
     };
     const done = await run(
       () => (studio ? studioService.update(studio.id, input) : studioService.create(input)),
-      studio ? 'Đã lưu Studio' : 'Đã thêm Studio',
+      studio ? 'Đã lưu Hãng phim' : 'Đã thêm Hãng phim',
     );
     if (done) {
       await onSaved();
@@ -54,17 +54,17 @@ export function StudioModal({ studio, onClose, onSaved }: { studio: Studio | nul
   };
 
   return (
-    <Modal open onClose={onClose} title={studio ? 'Sửa Studio' : 'Thêm Studio'} subtitle="Studio đối tác đăng nhập Studio Web bằng tài khoản Admin mở cho Studio.">
+    <Modal open onClose={onClose} title={studio ? 'Sửa Hãng phim' : 'Thêm Hãng phim'} subtitle="Hãng phim đối tác đăng nhập Cổng hãng phim bằng tài khoản Quản trị viên mở cho Hãng phim.">
       <form onSubmit={submit} className="space-y-4">
         <FormField
-          label="Tên Studio (tên pháp lý in trên hợp đồng)"
-          error={draft.name && draft.name.trim().length < 2 ? 'Tên Studio cần ít nhất 2 ký tự.' : null}
+          label="Tên Hãng phim (tên pháp lý in trên hợp đồng)"
+          error={draft.name && draft.name.trim().length < 2 ? 'Tên Hãng phim cần ít nhất 2 ký tự.' : null}
           required
         >
           <input value={draft.name} onChange={set('name')} minLength={2} maxLength={255} required className={fieldInputClass} />
         </FormField>
         <FormField
-          label="Email nhận hợp đồng (không trùng Studio khác)"
+          label="Email nhận hợp đồng (không trùng Hãng phim khác)"
           error={draft.email.trim() && !EMAIL.test(draft.email.trim()) ? 'Email chưa đúng định dạng.' : null}
           required
         >
@@ -79,7 +79,7 @@ export function StudioModal({ studio, onClose, onSaved }: { studio: Studio | nul
           </FormField>
         </div>
         <p className="text-xs text-muted-foreground">
-          Hồ sơ pháp lý (địa chỉ trụ sở, mã số thuế, tài khoản ngân hàng, chức vụ người đại diện) do Studio tự điền trên Studio Web trước khi ký hợp đồng.
+          Hồ sơ pháp lý (địa chỉ trụ sở, mã số thuế, tài khoản ngân hàng, chức vụ người đại diện) do Hãng phim tự điền trên Cổng hãng phim trước khi ký hợp đồng.
         </p>
         <FormField label="Ghi chú">
           <textarea rows={3} value={draft.note} onChange={set('note')} maxLength={2000} className={fieldTextareaClass} />

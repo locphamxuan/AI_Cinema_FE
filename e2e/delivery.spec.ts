@@ -9,7 +9,7 @@ test('ST-WEB-14 a delivered episode lists its versions and processing state, wit
     await signIn(page, who);
     await page.goto(`/${who}${LIGHT}/episodes/${episode(4)}`);
     await expect(page.getByRole('heading', { name: 'Tập 4: Lối về' })).toBeVisible();
-    const versions = page.getByRole('region', { name: 'Các bản Studio đã nộp' });
+    const versions = page.getByRole('region', { name: 'Các bản Hãng phim đã nộp' });
     await expect(versions.getByRole('button', { name: /Bản 2/ })).toContainText('Đang xử lý video');
     await expect(versions.getByRole('button', { name: /Bản 2/ })).toContainText('Xử lý video 40%');
     await expect(versions.getByRole('button', { name: /Bản 1/ })).toContainText('Lỗi');
@@ -25,10 +25,10 @@ test('ST-WEB-15 the Content Manager requests changes, then approves the new vers
   await page.goto(`/manager${LIGHT}/episodes/${episode(3)}`);
   await page.getByRole('region', { name: 'Phiếu duyệt - bản 1' }).getByRole('button', { name: 'Yêu cầu sửa' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Tài khoản Studio nhận thông báo kèm nhận xét này');
+  await expect(dialog).toContainText('Tài khoản Hãng phim nhận thông báo kèm nhận xét này');
   await dialog.getByLabel(/Nhận xét/).fill('Phút 03:10 nhân vật bị méo mặt.');
   await dialog.getByRole('button', { name: 'Gửi yêu cầu sửa' }).click();
-  await expect(page.getByText('Đã gửi yêu cầu sửa cho Studio')).toBeVisible();
+  await expect(page.getByText('Đã gửi yêu cầu sửa cho Hãng phim')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tập 3: Ánh sáng' }).locator('..')).toContainText('Yêu cầu sửa');
   const [sent] = await writes(page, /\/reviews$/);
   expect(sent).toMatchObject({ user: 'manager@aicinema.vn', body: { decision: 'CHANGES_REQUESTED', comments: 'Phút 03:10 nhân vật bị méo mặt.' } });
@@ -70,7 +70,7 @@ test('ST-WEB-16 the Content Manager confirms the Final Film after a confirmation
   const final = page.getByRole('region', { name: 'Phim bản cuối' });
   await final.getByRole('button', { name: 'Xác nhận Phim bản cuối' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('tập chuyển sang đặt giá Coin');
+  await expect(dialog).toContainText('tập chuyển sang đặt giá Xu');
   await dialog.getByRole('button', { name: 'Xác nhận Phim bản cuối' }).click();
   await expect(page.getByText('Đã xác nhận Phim bản cuối', { exact: true })).toBeVisible();
   await expect(final).toContainText('Đã xác nhận Phim bản cuối lúc');

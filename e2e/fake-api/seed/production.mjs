@@ -87,7 +87,7 @@ function signedDeal(movieId, n, costVnd) {
       ceilingVnd: costVnd,
       proposedBy: 'STUDIO',
       status: 'SIGNED',
-      terms: 'Studio sản xuất đúng Kịch bản Final.',
+      terms: 'Hãng phim sản xuất đúng Kịch bản Final.',
       adminSignedAt: AT,
       adminSignedById: U.manager.id,
       studioSignedAt: AT,

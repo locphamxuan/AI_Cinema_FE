@@ -19,15 +19,15 @@ const producing = () =>
     studioHandoffs: [{ id: 'h1', seasonId: null, milestoneStatus: 'IN_PRODUCTION', offeredFeeVnd: 100_000_000 }] as never,
   } as Partial<ProjectDetail>);
 
-async function fill({ email = 'moi@studio.vn', name = 'Studio Mới', fee = '120000000', kept = '', reason = 'Studio cũ trễ hạn' } = {}) {
-  if (name) await userEvent.type(screen.getByLabelText('Tên Studio'), name);
-  if (email) await userEvent.type(screen.getByLabelText('Email Studio'), email);
-  if (kept) await userEvent.type(screen.getByLabelText('Studio cũ giữ lại'), kept);
+async function fill({ email = 'moi@studio.vn', name = 'Studio Mới', fee = '120000000', kept = '', reason = 'Hãng phim cũ trễ hạn' } = {}) {
+  if (name) await userEvent.type(screen.getByLabelText('Tên Hãng phim'), name);
+  if (email) await userEvent.type(screen.getByLabelText('Email Hãng phim'), email);
+  if (kept) await userEvent.type(screen.getByLabelText('Hãng phim cũ giữ lại'), kept);
   if (fee) await userEvent.type(screen.getByLabelText('Phí đề xuất'), fee);
-  if (reason) await userEvent.type(screen.getByLabelText(/Lý do đổi Studio/), reason);
+  if (reason) await userEvent.type(screen.getByLabelText(/Lý do đổi Hãng phim/), reason);
 }
 
-const submitButton = () => screen.getByRole('button', { name: 'Đổi Studio' });
+const submitButton = () => screen.getByRole('button', { name: 'Đổi Hãng phim' });
 
 beforeEach(() => {
   localStorage.clear();
@@ -43,7 +43,7 @@ describe('ChangeStudioModal', () => {
     const onClose = vi.fn();
     render(withProject(producing(), <ChangeStudioModal onClose={onClose} />, reload));
 
-    expect(screen.getByText(/Phí đã đề xuất cho Studio cũ: 100\.000\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Phí đã đề xuất cho Hãng phim cũ: 100\.000\.000/)).toBeInTheDocument();
     await fill({ kept: '20000000' });
     // 50 M left + 100 M freed - 20 M kept.
     expect(screen.getByText(/Tối đa 130\.000\.000/)).toBeInTheDocument();
@@ -55,12 +55,12 @@ describe('ChangeStudioModal', () => {
     expect(Object.fromEntries((sent.body as FormData).entries())).toEqual({
       studioEmail: 'moi@studio.vn',
       studioName: 'Studio Mới',
-      reason: 'Studio cũ trễ hạn',
+      reason: 'Hãng phim cũ trễ hạn',
       offeredFeeVnd: '120000000',
       forfeitedVnd: '20000000',
     });
     expect(reload).toHaveBeenCalled();
-    expect(toast.success).toHaveBeenCalledWith('Đã đổi Studio, gửi bản yêu cầu và hợp đồng mẫu cho Studio mới');
+    expect(toast.success).toHaveBeenCalledWith('Đã đổi Hãng phim, gửi bản yêu cầu và hợp đồng mẫu cho Hãng phim mới');
   });
 
   it('calls the fee a proposal and says the new studio gets a contract to quote and sign', () => {
@@ -68,9 +68,9 @@ describe('ChangeStudioModal', () => {
     render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
 
     expect(screen.getByLabelText('Phí đề xuất')).toBeInTheDocument();
-    expect(screen.getByText('Phí sản xuất đề xuất cho Studio mới (₫)')).toBeInTheDocument();
+    expect(screen.getByText('Phí sản xuất đề xuất cho Hãng phim mới (₫)')).toBeInTheDocument();
     expect(screen.getByText(/phí chính thức là giá ký trong hợp đồng/)).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toHaveTextContent('Studio mới nhận bản yêu cầu kèm hợp đồng mẫu để ký (có thể đề xuất giá khác) trên Studio Web');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Hãng phim mới nhận bản yêu cầu kèm hợp đồng mẫu để ký (có thể đề xuất giá khác) trên Cổng hãng phim');
   });
 
   it('blocks a fee above what the budget allows and says the Reviewer must ask for more', async () => {
@@ -96,10 +96,10 @@ describe('ChangeStudioModal', () => {
 
     await fill({ email: '' });
     expect(submitButton()).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Email Studio'), 'moi@studio.vn');
+    await userEvent.type(screen.getByLabelText('Email Hãng phim'), 'moi@studio.vn');
     expect(submitButton()).toBeEnabled();
-    await userEvent.clear(screen.getByLabelText(/Lý do đổi Studio/));
-    await userEvent.type(screen.getByLabelText(/Lý do đổi Studio/), 'trễ');
+    await userEvent.clear(screen.getByLabelText(/Lý do đổi Hãng phim/));
+    await userEvent.type(screen.getByLabelText(/Lý do đổi Hãng phim/), 'trễ');
     expect(submitButton()).toBeDisabled();
   });
 
@@ -109,7 +109,7 @@ describe('ChangeStudioModal', () => {
     routeFetch({});
 
     await userEvent.selectOptions(screen.getByLabelText('Phạm vi giao việc'), 's1');
-    expect(screen.getByText(/Phí đã đề xuất cho Studio cũ: 0/)).toBeInTheDocument();
+    expect(screen.getByText(/Phí đã đề xuất cho Hãng phim cũ: 0/)).toBeInTheDocument();
     expect(screen.getByText(/Tối đa 50\.000\.000/)).toBeInTheDocument();
   });
 
@@ -122,11 +122,11 @@ describe('ChangeStudioModal', () => {
     await fill();
     await userEvent.click(submitButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Đợt giao việc này đã được chuyển cho Studio khác. Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Đợt giao việc này đã được chuyển cho Hãng phim khác. Màn hình đã được tải lại.'));
     expect(onClose).not.toHaveBeenCalled();
     // 409: the project changed meanwhile, so it is loaded again.
     expect(reload).toHaveBeenCalled();
-    expect(screen.getByLabelText('Email Studio')).toHaveValue('moi@studio.vn');
+    expect(screen.getByLabelText('Email Hãng phim')).toHaveValue('moi@studio.vn');
   });
 
   it('blocks a phone number the API would refuse', async () => {
@@ -134,11 +134,11 @@ describe('ChangeStudioModal', () => {
     render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
 
     await fill();
-    await userEvent.type(screen.getByLabelText('Số điện thoại Studio'), '12ab');
+    await userEvent.type(screen.getByLabelText('Số điện thoại Hãng phim'), '12ab');
     expect(screen.getByText('Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -')).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
-    await userEvent.clear(screen.getByLabelText('Số điện thoại Studio'));
-    await userEvent.type(screen.getByLabelText('Số điện thoại Studio'), '028 3888 0000');
+    await userEvent.clear(screen.getByLabelText('Số điện thoại Hãng phim'));
+    await userEvent.type(screen.getByLabelText('Số điện thoại Hãng phim'), '028 3888 0000');
     expect(submitButton()).toBeEnabled();
   });
 });

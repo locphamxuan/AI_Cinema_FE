@@ -18,12 +18,12 @@ export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; b
           <tr>
             <th className="px-4 py-3 font-semibold">Phim</th>
             <th className="px-4 py-3 font-semibold">Trạng thái</th>
-            <th className="px-4 py-3 font-semibold hidden md:table-cell">Studio</th>
-            <th className="px-4 py-3 font-semibold hidden md:table-cell">Content Manager</th>
+            <th className="px-4 py-3 font-semibold hidden md:table-cell">Hãng phim</th>
+            <th className="px-4 py-3 font-semibold hidden md:table-cell">Quản lý nội dung</th>
             <th className="px-4 py-3 font-semibold hidden sm:table-cell text-right">Số tập</th>
             <th
               className="px-4 py-3 font-semibold hidden lg:table-cell"
-              title="Thời điểm thay đổi gần nhất của dự án: sửa thông tin, mùa/tập, giao cho Studio, duyệt, phát hành…"
+              title="Thời điểm thay đổi gần nhất của dự án: sửa thông tin, mùa/tập, giao cho Hãng phim, duyệt, phát hành…"
             >
               Cập nhật lần cuối
             </th>

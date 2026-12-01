@@ -132,7 +132,7 @@ describe('AdminExecutivePortal (oversight)', () => {
     portal([awaitingSignature]);
     render(<AdminExecutivePortal />);
 
-    expect(await screen.findByText(/chờ Content Manager phụ trách ký hoặc đề xuất giá khác/)).toBeInTheDocument();
+    expect(await screen.findByText(/chờ Quản lý nội dung phụ trách ký hoặc đề xuất giá khác/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Xem hợp đồng' })).toHaveAttribute('href', '/admin/projects/m1?tab=contract');
     expect(screen.queryByRole('button', { name: /Xem báo giá/ })).not.toBeInTheDocument();
   });
@@ -156,7 +156,7 @@ describe('AdminExecutivePortal (oversight)', () => {
     portal([row({ scriptCompletedAt: '2026-12-01T00:00:00.000Z', contract: { ...round, status: 'SENT' } as never })]);
     render(<AdminExecutivePortal />);
 
-    expect(await screen.findByText('Không có hợp đồng nào chờ Content Manager ký.')).toBeInTheDocument();
+    expect(await screen.findByText('Không có hợp đồng nào chờ Quản lý nội dung ký.')).toBeInTheDocument();
   });
 
   it('shows why the portal could not load', async () => {
@@ -166,6 +166,6 @@ describe('AdminExecutivePortal (oversight)', () => {
     render(<AdminExecutivePortal />);
 
     expect(await screen.findByRole('button', { name: /Thử lại/ })).toBeInTheDocument();
-    expect(screen.queryByText('Không có hợp đồng nào chờ Content Manager ký.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Không có hợp đồng nào chờ Quản lý nội dung ký.')).not.toBeInTheDocument();
   });
 });

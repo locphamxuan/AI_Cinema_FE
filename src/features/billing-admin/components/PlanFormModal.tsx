@@ -58,7 +58,7 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
       open
       onClose={onClose}
       title={plan ? `Sửa gói ${plan.name}` : 'Thêm gói Tháng'}
-      subtitle={isFree ? 'Gói Thường miễn phí: tài khoản nào cũng có, không cần đặt giá.' : 'Gói trả bằng Coin, tự gia hạn mỗi kỳ.'}
+      subtitle={isFree ? 'Gói Thường miễn phí: tài khoản nào cũng có, không cần đặt giá.' : 'Gói trả bằng Xu, tự gia hạn mỗi kỳ.'}
     >
       <form onSubmit={submit} noValidate className="space-y-3">
         {!plan && (

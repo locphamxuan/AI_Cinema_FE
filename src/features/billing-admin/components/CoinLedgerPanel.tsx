@@ -38,8 +38,8 @@ export function CoinLedgerPanel() {
 
   return (
     <Panel
-      title="Giao dịch Coin"
-      description="Mỗi dòng là một lần Coin vào hoặc ra ví của một tài khoản. Lịch sử không sửa, không xoá được."
+      title="Giao dịch Xu"
+      description="Mỗi dòng là một lần Xu vào hoặc ra ví của một tài khoản. Lịch sử không sửa, không xoá được."
       actions={
         <>
           <label className="relative">
@@ -84,8 +84,8 @@ export function CoinLedgerPanel() {
                 <th className="py-2 font-medium">Tài khoản</th>
                 <th className="py-2 font-medium">Loại</th>
                 <th className="py-2 font-medium hidden md:table-cell">Mô tả</th>
-                <th className="py-2 font-medium text-right">Coin chính</th>
-                <th className="py-2 font-medium text-right">Coin thưởng</th>
+                <th className="py-2 font-medium text-right">Xu chính</th>
+                <th className="py-2 font-medium text-right">Xu thưởng</th>
                 <th className="py-2">
                   <span className="sr-only">Thao tác</span>
                 </th>

@@ -70,12 +70,12 @@ on('POST', '/projects/:id/studio-change', ({ db, user, params, body }) => {
   db.handoffs.push(handoff);
   db.contracts.push({
     id: id(), projectId: project.id, studioId: studio.id, handoffId: handoff.id, round: 1, previousId: null, costVnd: null, ceilingVnd: offeredFeeVnd,
-    proposedBy: null, status: 'SENT', terms: 'Studio sản xuất đúng Kịch bản Final.', adminSignedAt: null, adminSignedById: null,
+    proposedBy: null, status: 'SENT', terms: 'Hãng phim sản xuất đúng Kịch bản Final.', adminSignedAt: null, adminSignedById: null,
     studioSignedAt: null, createdAt: now(), createdById: user.id, documents: [],
   });
   project.studioId = studio.id;
   const login = studioLoginOf(db, studio.id);
-  if (login) notify(login.id, `Bản yêu cầu và hợp đồng mẫu của phim "${project.title}" đang chờ Studio.`, '/contracts');
+  if (login) notify(login.id, `Bản yêu cầu và hợp đồng mẫu của phim "${project.title}" đang chờ Hãng phim.`, '/contracts');
   touch(project);
   return handoffView(db, handoff);
 }, ['CONTENT_MANAGER']);

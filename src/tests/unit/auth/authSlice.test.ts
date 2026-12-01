@@ -15,7 +15,7 @@ describe('refusalOf', () => {
     expect(refusalOf('admin')).toBeNull();
     expect(refusalOf('user')).toContain('ứng dụng di động');
     expect(refusalOf('vip')).toContain('ứng dụng di động');
-    expect(refusalOf('studio')).toContain('Studio Web');
+    expect(refusalOf('studio')).toContain('Cổng hãng phim');
   });
 });
 

@@ -19,8 +19,8 @@ export function StaffCoinLedgerLookup() {
 
   return (
     <Panel
-      title="Giao dịch Coin"
-      description="Lịch sử giao dịch Coin (không sửa, không xoá): mỗi dòng là một lần Coin vào hoặc ra ví của một tài khoản."
+      title="Giao dịch Xu"
+      description="Lịch sử giao dịch Xu (không sửa, không xoá): mỗi dòng là một lần Xu vào hoặc ra ví của một tài khoản."
       actions={
         <select
           aria-label="Lọc theo loại giao dịch"
@@ -39,7 +39,7 @@ export function StaffCoinLedgerLookup() {
       }
     >
       {ledger.error && <ErrorNote message={ledger.error} onRetry={ledger.reload} />}
-      {ledger.loading && !ledger.data && <Loading label="Đang tải lịch sử giao dịch Coin…" />}
+      {ledger.loading && !ledger.data && <Loading label="Đang tải lịch sử giao dịch Xu…" />}
       {ledger.data?.data.length === 0 && <Empty>Chưa có giao dịch nào.</Empty>}
       {ledger.data && ledger.data.data.length > 0 && (
         <div className="overflow-x-auto">
@@ -50,8 +50,8 @@ export function StaffCoinLedgerLookup() {
                 <th className="py-2 font-medium">Tài khoản</th>
                 <th className="py-2 font-medium">Loại</th>
                 <th className="py-2 font-medium hidden md:table-cell">Mô tả</th>
-                <th className="py-2 font-medium text-right">Coin chính</th>
-                <th className="py-2 font-medium text-right">Coin thưởng</th>
+                <th className="py-2 font-medium text-right">Xu chính</th>
+                <th className="py-2 font-medium text-right">Xu thưởng</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

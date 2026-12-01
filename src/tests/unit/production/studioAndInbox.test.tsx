@@ -46,15 +46,15 @@ describe('StudiosPage (BR-59)', () => {
     expect(screen.getByRole('button', { name: 'Xoá Studio Ánh Trăng' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Xoá Studio Đã Dùng' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /Thêm Studio/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Thêm Hãng phim/ }));
     const dialog = await screen.findByRole('dialog');
     const save = within(dialog).getByRole('button', { name: 'Lưu' });
     expect(save).toBeDisabled();
-    await userEvent.type(within(dialog).getByLabelText(/Tên Studio/), 'Studio Mới');
+    await userEvent.type(within(dialog).getByLabelText(/Tên Hãng phim/), 'Studio Mới');
     await userEvent.type(within(dialog).getByLabelText(/Email nhận hợp đồng/), 'moi@studio.vn');
     // The Admin never types the partner's tax or bank data: the studio fills its legal profile on Studio Web.
     expect(within(dialog).queryByLabelText('Mã số thuế')).not.toBeInTheDocument();
-    expect(within(dialog).getByText(/do Studio tự điền trên Studio Web/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/do Hãng phim tự điền trên Cổng hãng phim/)).toBeInTheDocument();
     expect(save).toBeEnabled();
     await userEvent.click(save);
     const created = calls.find((c) => c.method === 'POST' && c.path === '/studios');
@@ -71,7 +71,7 @@ describe('StudiosPage (BR-59)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hồ sơ pháp lý của Studio Ánh Trăng' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('0319876543');
-    expect(dialog).toHaveTextContent('Còn thiếu, Studio chưa ký được');
+    expect(dialog).toHaveTextContent('Còn thiếu, Hãng phim chưa ký được');
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -114,7 +114,7 @@ describe('StudiosPage (BR-59)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Xoá Studio 00' }));
     const dialog = await screen.findByRole('dialog');
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá Studio' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá Hãng phim' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.path === '/studios/s0')).toBe(true));
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Ngừng dùng' })[0]);
@@ -137,7 +137,7 @@ describe('StudiosPage (BR-59)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Trang 2' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Xoá Studio 15' }));
     routes['/studios'] = many.slice(0, 15);
-    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xoá Studio' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xoá Hãng phim' }));
 
     expect(await screen.findByText('Studio 00')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Trang 2' })).not.toBeInTheDocument();
@@ -177,8 +177,8 @@ describe('StudiosPage (BR-59)', () => {
     render(<StudiosPage />);
 
     expect(await screen.findByText('Studio Ánh Trăng')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Thêm Studio/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Xoá Studio/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Thêm Hãng phim/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Xoá Hãng phim/ })).not.toBeInTheDocument();
   });
 });
 

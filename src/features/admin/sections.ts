@@ -11,7 +11,7 @@ export interface AdminSection {
 export const ADMIN_SECTIONS: AdminSection[] = [
   { href: '/admin', label: 'Tổng quan', permissions: [PERMISSION.PROJECT_READ_ALL] },
   { href: '/admin/projects', label: 'Dự án phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
-  { href: '/admin/studios', label: 'Studio đối tác', permissions: [PERMISSION.STUDIO_MANAGE] },
+  { href: '/admin/studios', label: 'Hãng phim đối tác', permissions: [PERMISSION.STUDIO_MANAGE] },
   { href: '/admin/movies', label: 'Quản lý phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
   {
     href: '/admin/membership-plans',
@@ -22,7 +22,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       PERMISSION.ANALYTICS_REVENUE_READ,
     ],
   },
-  { href: '/admin/coin-transactions', label: 'Giao dịch Coin', permissions: [PERMISSION.COIN_TRANSACTION_READ] },
+  { href: '/admin/coin-transactions', label: 'Giao dịch Xu', permissions: [PERMISSION.COIN_TRANSACTION_READ] },
   { href: '/admin/rewards', label: 'Điểm danh & vòng quay', permissions: [PERMISSION.REWARD_RULE_MANAGE] },
   {
     href: '/admin/permissions',

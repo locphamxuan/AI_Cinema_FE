@@ -19,12 +19,12 @@ export const isRefundablePayment = (line: LedgerLine) =>
 
 /** What the toast says the refund took back, in plain words. */
 export function refundSummary(refund: PaymentRefund): string {
-  const coins = `${formatNumber(refund.mainCoins)} Coin chính và ${formatNumber(refund.bonusCoins)} Coin thưởng đã về lại ví.`;
+  const coins = `${formatNumber(refund.mainCoins)} Xu chính và ${formatNumber(refund.bonusCoins)} Xu thưởng đã về lại ví.`;
   if (refund.episodeAccessId) return `${coins} thành viên không còn quyền xem tập đã mua.`;
   if (refund.subscriptionCycleId) {
     return refund.subscriptionEnded
-      ? `${coins} Kỳ gói được ghi Đã hoàn Coin và gói đang chạy đã kết thúc.`
-      : `${coins} Kỳ gói được ghi Đã hoàn Coin.`;
+      ? `${coins} Kỳ gói được ghi Đã hoàn Xu và gói đang chạy đã kết thúc.`
+      : `${coins} Kỳ gói được ghi Đã hoàn Xu.`;
   }
   return coins;
 }
@@ -46,13 +46,13 @@ export function RefundPaymentButton({ line, onRefunded }: { line: LedgerLine; on
   return (
     <>
       <Button size="sm" variant="ghost" onClick={() => setAsking(true)}>
-        Hoàn Coin
+        Hoàn Xu
       </Button>
       <ConfirmModal
         open={asking}
         tone="warning"
         title="Hoàn toàn bộ khoản thanh toán?"
-        description="Mọi Coin của khoản thanh toán này được trả lại một lần: Coin chính về Coin chính, Coin thưởng về Coin thưởng."
+        description="Mọi Xu của khoản thanh toán này được trả lại một lần: Xu chính về Xu chính, Xu thưởng về Xu thưởng."
         details={[
           ['Tài khoản', `${line.account.fullName} · ${line.account.email}`],
           ['Loại', COIN_ENTRY_LABEL[line.entryType]],
@@ -61,7 +61,7 @@ export function RefundPaymentButton({ line, onRefunded }: { line: LedgerLine; on
         consequence={
           isEpisode
             ? 'Thành viên mất quyền xem tập đã mua bằng khoản này. Mỗi khoản chỉ hoàn được một lần.'
-            : 'Kỳ gói được ghi Đã hoàn Coin; nếu gói đang chạy bằng kỳ này thì gói kết thúc ngay. Mỗi khoản chỉ hoàn được một lần.'
+            : 'Kỳ gói được ghi Đã hoàn Xu; nếu gói đang chạy bằng kỳ này thì gói kết thúc ngay. Mỗi khoản chỉ hoàn được một lần.'
         }
         confirmLabel="Hoàn toàn bộ"
         busy={busy}

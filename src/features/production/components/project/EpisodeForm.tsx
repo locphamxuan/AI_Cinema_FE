@@ -55,7 +55,7 @@ export function EpisodeForm(props: {
         >
           <input type="number" min={1} max={MAX_EPISODE_MINUTES} value={values.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })} className={fieldInputClass} />
         </FormField>
-        <FormField label="Hạn Studio giao trước" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
+        <FormField label="Hạn Hãng phim giao trước" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
           <input type="date" min={getTodayDateString()} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
         </FormField>
         <FormField label="Phát hành vào ngày" error={releaseOk ? null : 'Phải nằm trong khoảng phát hành của mùa và không trước hạn giao.'}>
@@ -67,7 +67,7 @@ export function EpisodeForm(props: {
           Khoảng phát hành của mùa: {window.start || '…'} → {window.end || '…'}.
         </p>
       )}
-      {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Studio: Studio cũng phải nộp theo hạn mới.</p>}
+      {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
       <FormField label="Kịch bản của tập">
         <textarea
           rows={7}

@@ -119,7 +119,7 @@ describe('ProjectDetailPage', () => {
     render(<ProjectDetailPage />);
 
     await screen.findByRole('tab', { name: 'Mùa & tập phim' });
-    expect(screen.queryByRole('tab', { name: 'Studio' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Hãng phim' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Chi phí sản xuất' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Tổng quan & Ý tưởng' })).toHaveAttribute('aria-selected', 'true');
@@ -131,8 +131,8 @@ describe('ProjectDetailPage', () => {
     routeFetch({ '/projects/m1': project(), '/projects/m1/handoffs': [] });
     render(<ProjectDetailPage />);
 
-    expect(await screen.findByText(/Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Studio/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Bàn giao cho Studio/ })).not.toBeInTheDocument();
+    expect(await screen.findByText(/Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Hãng phim/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Bàn giao cho Hãng phim/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Chi phí sản xuất' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
     const tiers = screen.getByLabelText('Trạng thái dự án, mùa và tập');
@@ -151,7 +151,7 @@ describe('ProjectDetailPage', () => {
     expect(season).toHaveTextContent('01/01/2027 → 31/03/2027');
     expect(season).not.toHaveTextContent('Token');
     expect(within(season).queryByRole('columnheader', { name: 'Creator phụ trách' })).not.toBeInTheDocument();
-    expect(within(season).getByRole('columnheader', { name: 'Giá Coin' })).toBeInTheDocument();
+    expect(within(season).getByRole('columnheader', { name: 'Giá Xu' })).toBeInTheDocument();
     expect(within(season).getByRole('columnheader', { name: 'Ngày dự kiến phát hành' })).toBeInTheDocument();
     expect(within(season).queryByRole('columnheader', { name: 'Thời hạn' })).not.toBeInTheDocument();
     expect(within(season).getByText('15/01/2027')).toBeInTheDocument();
@@ -180,10 +180,10 @@ describe('ProjectDetailPage', () => {
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getAllByText('Manager Một').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Đổi Content Manager' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Đổi Quản lý nội dung' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
 
-    expect(screen.getByRole('tab', { name: 'Studio' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Hãng phim' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Chi phí sản xuất' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Đề xuất/ })).not.toBeInTheDocument();
@@ -198,7 +198,7 @@ describe('ProjectDetailPage', () => {
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getByRole('button', { name: 'Sửa' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 
   it('gives a Content Manager who does not own the project no action on it', async () => {
@@ -210,7 +210,7 @@ describe('ProjectDetailPage', () => {
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 
   it('stops a project that already has a published episode, with the reason', async () => {
@@ -233,25 +233,25 @@ describe('ProjectDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Dừng dự án' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.type(within(dialog).getByLabelText('Lý do dừng'), 'Studio rút lui');
+    await userEvent.type(within(dialog).getByLabelText('Lý do dừng'), 'Hãng phim rút lui');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Dừng dự án' }));
     await waitFor(() => {
       const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
-      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Studio rút lui' });
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Hãng phim rút lui' });
     });
   });
 
   it('shows why a stopped project stopped and offers no action on it', async () => {
     open();
     signInAs('admin');
-    routeFetch({ '/projects/m1': project({ status: 'STOPPED', stopReason: 'Studio rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' }) });
+    routeFetch({ '/projects/m1': project({ status: 'STOPPED', stopReason: 'Hãng phim rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' }) });
     render(<ProjectDetailPage />);
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getByText('Dự án đã dừng')).toBeInTheDocument();
-    expect(screen.getByText(/Studio rút lui/)).toBeInTheDocument();
+    expect(screen.getByText(/Hãng phim rút lui/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Huỷ dự án|Dừng dự án/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 
   it('shows a fully taken-down movie as Đã gỡ and lets the Admin delete it', async () => {
@@ -270,7 +270,7 @@ describe('ProjectDetailPage', () => {
   it('offers no delete while an episode is still on the platform', async () => {
     open();
     signInAs('admin');
-    const live = project({ status: 'STOPPED', stopReason: 'Studio rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' });
+    const live = project({ status: 'STOPPED', stopReason: 'Hãng phim rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' });
     live.seasons[0].episodes[0].status = 'PUBLISHED';
     routeFetch({ '/projects/m1': live });
     render(<ProjectDetailPage />);

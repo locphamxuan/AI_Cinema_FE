@@ -29,7 +29,7 @@ function Submissions({ episode }: { episode: Episode }) {
           <span className="font-medium">v{media.version}</span>
           <span>{INGEST_STATUS[media.ingestStatus].label}</span>
           <span>{media.submittedBy.fullName}</span>
-          {media.studioHandoff && <span>Studio: {media.studioHandoff.studio.name}</span>}
+          {media.studioHandoff && <span>Hãng phim: {media.studioHandoff.studio.name}</span>}
           <span>{formatDuration(media.durationSeconds)}</span>
         </li>
       ))}
@@ -95,9 +95,9 @@ export function SeasonSection({
                 <th className="px-3 py-2 font-medium w-10">#</th>
                 <th className="px-3 py-2 font-medium">Tập</th>
                 <th className="px-3 py-2 font-medium">Trạng thái</th>
-                <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Coin</th>
+                <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Xu</th>
                 <th className="px-3 py-2 font-medium hidden md:table-cell">Ngày dự kiến phát hành</th>
-                <th className="px-3 py-2 font-medium hidden lg:table-cell">Hạn giao Studio</th>
+                <th className="px-3 py-2 font-medium hidden lg:table-cell">Hạn giao Hãng phim</th>
                 <th className="px-2 py-2 w-24" />
               </tr>
             </thead>

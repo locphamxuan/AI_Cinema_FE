@@ -9,15 +9,15 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, sc
   await signIn(page, 'manager');
   await page.goto(`/manager${MONSOON}/episodes/${episode(8)}`);
   const release = page.getByRole('region', { name: 'Định giá & phát hành' });
-  const price = release.getByLabel(/Giá Coin \(khoảng hợp lệ 1–100\)/);
+  const price = release.getByLabel(/Giá Xu \(khoảng hợp lệ 1–100\)/);
   // A price outside the range the Admin set is refused on the screen and by the API (400 PRICE_OUT_OF_RANGE).
   await price.fill('500');
-  await expect(release.getByText('Giá Coin phải trong khoảng Admin cho phép (1–100).')).toBeVisible();
+  await expect(release.getByText('Giá Xu phải trong khoảng Quản trị viên cho phép (1–100).')).toBeVisible();
   await expect(release.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   expect(await callApi(page, 'PATCH', `/episodes/${episode(8)}/coin-price`, { coinPrice: 500 })).toBe(400);
   await price.fill('20');
   await release.getByRole('button', { name: 'Lưu giá' }).click();
-  await expect(page.getByText('Đã lưu giá Coin')).toBeVisible();
+  await expect(page.getByText('Đã lưu giá Xu')).toBeVisible();
   await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên chưa mua gói' }).check();
   await expect(page.getByText('Tập miễn phí cho thành viên')).toBeVisible();
 
@@ -61,7 +61,7 @@ test('ST-WEB-18 a take-down for revision goes back to the studio, a removal refu
   await page.getByRole('button', { name: 'Gỡ tập' }).click();
   let dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Gỡ để sửa' })).toBeChecked();
-  await dialog.getByLabel('Nhận xét gửi Studio').fill('Lỗi âm thanh ở phút 05:00.');
+  await dialog.getByLabel('Nhận xét gửi Hãng phim').fill('Lỗi âm thanh ở phút 05:00.');
   await dialog.getByRole('button', { name: 'Gỡ tập' }).click();
   await expect(page.getByText('Đã gỡ tập để sửa')).toBeVisible();
   await expect(title(page, 'Tập 1: Khởi đầu')).toContainText('Yêu cầu sửa');
@@ -77,7 +77,7 @@ test('ST-WEB-18 a take-down for revision goes back to the studio, a removal refu
   await page.getByRole('button', { name: 'Gỡ tập' }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: 'Gỡ hẳn' }).check();
-  await expect(dialog).toContainText('người đã mua được hoàn Coin');
+  await expect(dialog).toContainText('người đã mua được hoàn Xu');
   await dialog.getByLabel(/Ghi chú/).fill('Vi phạm bản quyền nhạc nền.');
   await dialog.getByRole('button', { name: 'Gỡ tập' }).click();
   await expect(page.getByText('Đã gỡ hẳn tập')).toBeVisible();
@@ -86,7 +86,7 @@ test('ST-WEB-18 a take-down for revision goes back to the studio, a removal refu
   // The member who bought episode 2 got the 10 Coins back, which the Admin reads in the Coin ledger.
   await signIn(page, 'admin');
   await page.goto('/admin/coin-transactions');
-  await expect(page.getByRole('row').filter({ hasText: 'Hoàn Coin' })).toContainText('+10');
+  await expect(page.getByRole('row').filter({ hasText: 'Hoàn Xu' })).toContainText('+10');
 });
 
 test('ST-WEB-19 the Content Manager sends a confirmed Final Film back; the studio is not contacted and the Admin cannot', async ({ page }) => {
@@ -106,5 +106,5 @@ test('ST-WEB-19 the Content Manager sends a confirmed Final Film back; the studi
 
   // The Admin only oversees: the API refuses it the same step.
   await signIn(page, 'admin');
-  expect(await callApi(page, 'POST', `/episodes/${episode(8)}/final-rejection`, { reason: 'Admin thử trả lại.' })).toBe(403);
+  expect(await callApi(page, 'POST', `/episodes/${episode(8)}/final-rejection`, { reason: 'Quản trị viên thử trả lại.' })).toBe(403);
 });

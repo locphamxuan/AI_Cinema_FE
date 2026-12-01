@@ -30,7 +30,7 @@ export function StudioAccountsModal({ studio, onClose }: { studio: Studio; onClo
     e.preventDefault();
     const created = await run(
       () => studioService.createAccount(studio.id, { fullName: fullName.trim(), email: email.trim().toLowerCase(), password }),
-      'Đã tạo tài khoản Studio',
+      'Đã tạo tài khoản Hãng phim',
     );
     if (created) {
       setFullName('');
@@ -45,15 +45,15 @@ export function StudioAccountsModal({ studio, onClose }: { studio: Studio; onClo
       open
       onClose={onClose}
       title={`Tài khoản đăng nhập - ${studio.name}`}
-      subtitle="Studio dùng các tài khoản này để đăng nhập Studio Web: ký hợp đồng và nộp phim từng tập."
+      subtitle="Hãng phim dùng các tài khoản này để đăng nhập Cổng hãng phim: ký hợp đồng và nộp phim từng tập."
       maxWidth="max-w-2xl"
     >
       <div className="space-y-5 text-xs">
         {accounts.error && <ErrorNote message={accounts.error} onRetry={accounts.reload} />}
         {accounts.loading && !accounts.data && <Loading />}
-        {accounts.data && accounts.data.length === 0 && <Empty>Studio chưa có tài khoản đăng nhập.</Empty>}
+        {accounts.data && accounts.data.length === 0 && <Empty>Hãng phim chưa có tài khoản đăng nhập.</Empty>}
         {accounts.data && accounts.data.length > 0 && (
-          <ul className="divide-y divide-border rounded-xl border border-border" aria-label="Tài khoản của Studio">
+          <ul className="divide-y divide-border rounded-xl border border-border" aria-label="Tài khoản của Hãng phim">
             {accounts.data.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <span className="min-w-0">

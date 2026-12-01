@@ -64,10 +64,10 @@ export function HandoffCard({
 
       {waiting && (
         <div role="status" className="rounded-lg border border-warning/25 bg-warning/10 p-3 space-y-1">
-          <p className="font-semibold text-warning">Đang chờ Studio mới ký hợp đồng</p>
+          <p className="font-semibold text-warning">Đang chờ Hãng phim mới ký hợp đồng</p>
           <p className="text-warning">
             Vòng {waiting.round}: {CONTRACT_STATUS[waiting.status].label}
-            {waiting.costVnd !== null && ` · ${formatVnd(waiting.costVnd)}`}. Studio bắt đầu sản xuất khi hợp đồng đủ chữ ký hai bên.
+            {waiting.costVnd !== null && ` · ${formatVnd(waiting.costVnd)}`}. Hãng phim bắt đầu sản xuất khi hợp đồng đủ chữ ký hai bên.
           </p>
           {canDecide ? (
             <Link href={productionPaths.project(base, movieId, 'contract')} className="inline-block font-semibold text-primary hover:underline">
@@ -75,15 +75,15 @@ export function HandoffCard({
             </Link>
           ) : (
             <span className="inline-block font-medium text-warning">
-              Hợp đồng đang chờ Content Manager phụ trách xử lý.
+              Hợp đồng đang chờ Quản lý nội dung phụ trách xử lý.
             </span>
           )}
         </div>
       )}
-      {h.changeReason && <p className="text-muted-foreground">Lý do đổi Studio: {h.changeReason}</p>}
+      {h.changeReason && <p className="text-muted-foreground">Lý do đổi Hãng phim: {h.changeReason}</p>}
       {Number(h.forfeitedVnd) > 0 && (
         <p className="text-destructive">
-          Đã đổi sang Studio khác: Studio này giữ lại {formatVnd(h.forfeitedVnd)} (đã chi hoặc đền bù); phần còn lại trả về ngân sách.
+          Đã đổi sang Hãng phim khác: Hãng phim này giữ lại {formatVnd(h.forfeitedVnd)} (đã chi hoặc đền bù); phần còn lại trả về ngân sách.
         </p>
       )}
       {h.emailMessage?.errorMessage && <p className="text-destructive">{h.emailMessage.errorMessage}</p>}

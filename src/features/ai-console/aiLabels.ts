@@ -24,10 +24,10 @@ export function articleState(a: Pick<KnowledgeArticle, 'status' | 'indexStatus'>
 /** Topics of the seeded articles; an Admin may also type a new one. */
 export const TOPICS = [
   'Gói Tháng',
-  'Coin',
-  'Nạp Coin',
+  'Xu',
+  'Nạp Xu',
   'Mở khóa tập',
-  'Hoàn Coin và khiếu nại',
+  'Hoàn Xu và khiếu nại',
   'Điểm danh và vòng quay',
   'Tài khoản',
   'Thiết bị',

@@ -46,7 +46,7 @@ describe('Admin refund of a Coin payment', () => {
     });
     render(<CoinLedgerPanel />);
 
-    const buttons = await screen.findAllByRole('button', { name: 'Hoàn Coin' });
+    const buttons = await screen.findAllByRole('button', { name: 'Hoàn Xu' });
     expect(buttons).toHaveLength(1);
     await userEvent.click(buttons[0]);
     const dialog = await screen.findByRole('dialog');
@@ -61,8 +61,8 @@ describe('Admin refund of a Coin payment', () => {
 
   it('says a refunded plan cycle and the plan that ended', () => {
     const plan = { ...refund, episodeAccessId: null, subscriptionCycleId: 'c1', subscriptionEnded: true };
-    expect(refundSummary(plan)).toBe('30 Coin chính và 5 Coin thưởng đã về lại ví. Kỳ gói được ghi Đã hoàn Coin và gói đang chạy đã kết thúc.');
-    expect(refundSummary({ ...plan, subscriptionEnded: false })).toMatch(/Kỳ gói được ghi Đã hoàn Coin\.$/);
+    expect(refundSummary(plan)).toBe('30 Xu chính và 5 Xu thưởng đã về lại ví. Kỳ gói được ghi Đã hoàn Xu và gói đang chạy đã kết thúc.');
+    expect(refundSummary({ ...plan, subscriptionEnded: false })).toMatch(/Kỳ gói được ghi Đã hoàn Xu\.$/);
   });
 
   it('shows a refunded plan cycle in plain Vietnamese', async () => {
@@ -103,6 +103,6 @@ describe('Admin refund of a Coin payment', () => {
     });
     render(<SubscriptionsPanel />);
     await userEvent.click(await screen.findByText('Thành viên Một'));
-    expect(await screen.findByText('Đã hoàn Coin cho thành viên')).toBeInTheDocument();
+    expect(await screen.findByText('Đã hoàn Xu cho thành viên')).toBeInTheDocument();
   });
 });

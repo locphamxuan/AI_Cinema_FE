@@ -22,12 +22,12 @@ const SUB_STATUS: Record<string, string> = {
   CANCELLED: 'Đã huỷ',
   EXPIRED: 'Hết hạn',
 };
-const ACCESS_SOURCE: Record<string, string> = { EPISODE_PURCHASE: 'mua bằng Coin', FREE_STARTER: 'miễn phí cho thành viên', ADMIN_GRANT: 'Admin cấp' };
+const ACCESS_SOURCE: Record<string, string> = { EPISODE_PURCHASE: 'mua bằng Xu', FREE_STARTER: 'miễn phí cho thành viên', ADMIN_GRANT: 'Quản trị viên cấp' };
 
 /** The renewal deadline: until it the member may still turn auto-renew off; after it the next period is charged. */
 function cancelWindow(endsAt: string | null): string {
   if (!endsAt) return 'Không tự gia hạn';
-  return new Date(endsAt).getTime() > Date.now() ? `Còn tắt được đến ${formatDateTime(endsAt)}` : 'Đã qua hạn, kỳ sau sẽ bị trừ Coin';
+  return new Date(endsAt).getTime() > Date.now() ? `Còn tắt được đến ${formatDateTime(endsAt)}` : 'Đã qua hạn, kỳ sau sẽ bị trừ Xu';
 }
 
 const amount = (n: number) => (n === 0 ? '0' : signed(n));
@@ -45,8 +45,8 @@ type Devices = { devices: { name: string | null; platform: string; lastSeenAt: s
 const TITLES: Record<MemberContextSectionKey, string> = {
   Account: 'Tài khoản',
   Subscription: 'Gói thành viên',
-  Wallet: 'Ví Coin',
-  Transactions: 'Giao dịch Coin gần đây',
+  Wallet: 'Ví Xu',
+  Transactions: 'Giao dịch Xu gần đây',
   EpisodeAccess: 'Tập đã mở khoá',
   Devices: 'Thiết bị',
   WatchHistory: 'Lịch sử xem',
@@ -68,7 +68,7 @@ function body(key: MemberContextSectionKey, data: unknown): ReactNode {
     case 'Wallet': {
       const w = data as Wallet;
       if (!w) return 'Thành viên chưa có ví.';
-      return <Facts stacked items={[['Coin chính', formatNumber(w.mainBalance)], ['Coin thưởng', formatNumber(w.bonusBalance)], ['Tổng có thể dùng', formatNumber(w.mainBalance + w.bonusBalance)], ['Thứ tự trừ', 'Coin chính trước, Coin thưởng bù phần thiếu (không hết hạn)']]} />;
+      return <Facts stacked items={[['Xu chính', formatNumber(w.mainBalance)], ['Xu thưởng', formatNumber(w.bonusBalance)], ['Tổng có thể dùng', formatNumber(w.mainBalance + w.bonusBalance)], ['Thứ tự trừ', 'Xu chính trước, Xu thưởng bù phần thiếu (không hết hạn)']]} />;
     }
     case 'Transactions':
       return rows((data as Tx[]).map((t) => [`${COIN_ENTRY_LABEL[t.entryType as CoinEntryType] ?? t.entryType}: ${amount(t.mainAmount)} chính · ${amount(t.bonusAmount)} thưởng`, formatDateTime(t.createdAt)]), 'Chưa có giao dịch.');
@@ -115,7 +115,7 @@ export function MemberContextPanel({ caseId }: { caseId: string }) {
           </section>
         );
       })}
-      <p className="text-[11px] text-muted-foreground 2xl:col-span-2">Chỉ đọc. Gói và thiết bị do Admin xử lý ở màn quản trị.</p>
+      <p className="text-[11px] text-muted-foreground 2xl:col-span-2">Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở màn quản trị.</p>
     </div>
   );
 }

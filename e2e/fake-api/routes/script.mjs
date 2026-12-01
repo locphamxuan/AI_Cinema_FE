@@ -11,12 +11,12 @@ export function sendTemplate(db, project, user, terms) {
   const contract = {
     id: id(), projectId: project.id, studioId: project.studioId, handoffId: null, round: 1, previousId: null, costVnd: null,
     ceilingVnd: costOf(db, project.id).remainingVnd, proposedBy: null, status: 'SENT',
-    terms: terms?.trim() || 'Studio sản xuất đúng Kịch bản Final và tiến độ đã thống nhất.', adminSignedAt: null,
+    terms: terms?.trim() || 'Hãng phim sản xuất đúng Kịch bản Final và tiến độ đã thống nhất.', adminSignedAt: null,
     adminSignedById: null, studioSignedAt: null, createdAt: now(), createdById: user.id, documents: [],
   };
   db.contracts.push(contract);
   const login = studioLoginOf(db, project.studioId);
-  if (login) notify(login.id, `Hợp đồng mẫu của phim "${project.title}" đang chờ Studio ký.`, '/contracts');
+  if (login) notify(login.id, `Hợp đồng mẫu của phim "${project.title}" đang chờ Hãng phim ký.`, '/contracts');
   return contract;
 }
 

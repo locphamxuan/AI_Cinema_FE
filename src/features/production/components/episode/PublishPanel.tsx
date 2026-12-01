@@ -55,8 +55,8 @@ export function PublishPanel({
   const outOfRange = priceValid && min !== undefined && max !== undefined && (priceValue < min || priceValue > max);
   const priceProblem =
     price === '' ? null
-    : !priceValid ? `Giá Coin phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`
-    : outOfRange ? `Giá Coin phải trong khoảng Admin cho phép (${min}–${max}).`
+    : !priceValid ? `Giá Xu phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`
+    : outOfRange ? `Giá Xu phải trong khoảng Quản trị viên cho phép (${min}–${max}).`
     : null;
   const canPrice = mayPrice && isIn(projectStatus, EDITABLE_PROJECT);
   const canRelease = canPublish && isIn(projectStatus, RELEASING_PROJECT) && isIn(episode.status, RELEASABLE_EPISODE);
@@ -71,7 +71,7 @@ export function PublishPanel({
     setIsFreeForMember(free);
     const done = await run(
       () => productionService.setAccessFlags(episode.id, { isFreeForMember: free }),
-      free ? 'Tập miễn phí cho thành viên' : 'Tập cần giá Coin trước khi phát hành',
+      free ? 'Tập miễn phí cho thành viên' : 'Tập cần giá Xu trước khi phát hành',
     );
     if (!done) return setIsFreeForMember(before);
     setPrice('');
@@ -82,7 +82,7 @@ export function PublishPanel({
     e.preventDefault();
     const done = await run(
       () => productionService.setCoinPrice(episode.id, priceValue),
-      'Đã lưu giá Coin',
+      'Đã lưu giá Xu',
     );
     if (done) await onChanged();
   };
@@ -102,13 +102,13 @@ export function PublishPanel({
   return (
     <Panel
       title="Định giá & phát hành"
-      description="Content Manager phụ trách đặt giá Coin trong khoảng Admin cho phép và quyền xem miễn phí, rồi phát hành Phim bản cuối đã xác nhận và có giá Coin."
+      description="Quản lý nội dung phụ trách đặt giá Xu trong khoảng Quản trị viên cho phép và quyền xem miễn phí, rồi phát hành Phim bản cuối đã xác nhận và có giá Xu."
     >
       <div className="space-y-5 text-xs">
         {canPrice ? (
           <div className="space-y-3">
             <form onSubmit={savePrice} className="flex flex-wrap items-end gap-2">
-              <FormField label={`Giá Coin${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={isFreeForMember ? null : priceProblem}>
+              <FormField label={`Giá Xu${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={isFreeForMember ? null : priceProblem}>
                 <input
                   type="number"
                   min={0}
@@ -137,20 +137,20 @@ export function PublishPanel({
               <span className="text-secondary-foreground">Miễn phí cho thành viên chưa mua gói</span>
             </label>
             <p className="text-[11px] text-muted-foreground">
-              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Coin. Không tick: phải nhập giá Coin; thành viên mua
-              tập bằng Coin hoặc xem bằng gói tháng.
+              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Xu. Không tick: phải nhập giá Xu; thành viên mua
+              tập bằng Xu hoặc xem bằng gói tháng.
             </p>
           </div>
         ) : (
           <div className="space-y-1 text-muted-foreground">
-            <p>Giá Coin: {episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)}</p>
+            <p>Giá Xu: {episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)}</p>
             {episode.isFreeForMember && <p className="text-muted-foreground">Miễn phí cho thành viên chưa mua gói</p>}
           </div>
         )}
 
         {canRelease && (
           <div className="space-y-2 rounded-xl border border-primary/25 p-3">
-            {episode.coinPrice === null && <p className="text-warning">Cần đặt giá Coin trước khi phát hành.</p>}
+            {episode.coinPrice === null && <p className="text-warning">Cần đặt giá Xu trước khi phát hành.</p>}
             {awaitingFinal && <p className="text-warning">Cần xác nhận Phim bản cuối trước khi phát hành.</p>}
             <div className="flex flex-wrap items-end gap-2">
               <Button disabled={busy || releaseBlocked} onClick={() => setConfirming('now')}>
@@ -208,11 +208,11 @@ export function PublishPanel({
         title={confirming === 'schedule' ? 'Lên lịch phát hành tập' : 'Phát hành tập ngay'}
         description={`Tập ${episode.episodeNumber}${episode.title ? ` - ${episode.title}` : ''} sẽ hiện với khán giả trên ứng dụng.`}
         details={[
-          ['Giá Coin', formatNumber(episode.coinPrice)],
+          ['Giá Xu', formatNumber(episode.coinPrice)],
           ['Miễn phí cho thành viên', episode.isFreeForMember ? 'Có' : 'Không'],
           ...(confirming === 'schedule' && scheduleAt ? [['Thời điểm', formatDateTime(localDateTimeToIso(scheduleAt))] as [string, string]] : []),
         ]}
-        consequence="Khán giả mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Coin nếu gỡ hẳn)."
+        consequence="Khán giả mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Xu nếu gỡ hẳn)."
         confirmLabel={confirming === 'schedule' ? 'Lên lịch' : 'Phát hành'}
         busy={busy}
         onClose={() => setConfirming(null)}

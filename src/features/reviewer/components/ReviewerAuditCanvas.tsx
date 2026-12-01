@@ -64,12 +64,12 @@ export function ReviewerAuditCanvas({
         </section>
       ) : (
         <p className="rounded-2xl border border-dashed border-input p-10 text-center text-sm text-muted-foreground">
-          {selected ? `Bản ${selected.version}: ${INGEST_STATUS[selected.ingestStatus].label}` : 'Studio chưa nộp bản phim nào cho tập này.'}
+          {selected ? `Bản ${selected.version}: ${INGEST_STATUS[selected.ingestStatus].label}` : 'Hãng phim chưa nộp bản phim nào cho tập này.'}
         </p>
       )}
 
       {versions.length > 0 && (
-        <div role="group" aria-label="Các bản Studio đã nộp" className="flex flex-wrap items-center gap-2 text-xs">
+        <div role="group" aria-label="Các bản Hãng phim đã nộp" className="flex flex-wrap items-center gap-2 text-xs">
           {versions.map((v) => (
             <button key={v.id} type="button" aria-pressed={v.id === selected?.id} onClick={() => onPick(v.id)} className={tabClass(v.id === selected?.id)}>
               Bản {v.version}
@@ -103,11 +103,11 @@ export function ReviewerAuditCanvas({
                 <dd>{selected.aiDisclosure.aiGeneratedParts.map((p) => AI_PARTS.find((x) => x.value === p)?.label ?? p).join(', ')}</dd>
               </div>
               <div>
-                <dt className="font-semibold">Nhãn Studio đề xuất</dt>
+                <dt className="font-semibold">Nhãn Hãng phim đề xuất</dt>
                 <dd>{LABEL_TYPE[selected.proposedLabelType]}</dd>
               </div>
               <div>
-                <dt className="font-semibold">Cam kết của Studio</dt>
+                <dt className="font-semibold">Cam kết của Hãng phim</dt>
                 <dd>
                   {selected.aiDisclosure.noRealPersonLikeness ? 'Không mô phỏng người thật' : 'Chưa cam kết về người thật'} ·{' '}
                   {selected.aiDisclosure.noCopyrightedMaterial ? 'Không dùng tác phẩm có bản quyền' : 'Chưa cam kết về bản quyền'}

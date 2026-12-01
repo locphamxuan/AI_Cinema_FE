@@ -13,7 +13,7 @@ type LookupTab = 'films' | 'members' | 'coin';
 const TABS: { key: LookupTab; label: string; icon: React.ElementType }[] = [
   { key: 'films', label: 'Phim', icon: Film },
   { key: 'members', label: 'Thành viên', icon: Users },
-  { key: 'coin', label: 'Giao dịch Coin', icon: Coins },
+  { key: 'coin', label: 'Giao dịch Xu', icon: Coins },
 ];
 
 /** Staff read-only lookups: a slim sub-sidebar on the left, one read-only panel per tab. */

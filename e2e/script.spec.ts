@@ -31,9 +31,9 @@ test('ST-WEB-08 the Content Manager writes each episode script, completes them a
   expect(await callApi(page, 'PATCH', `/episodes/${episode(10)}`, { script: 'Không được sửa sau khi hoàn tất' })).toBe(409);
 
   await page.getByRole('tab', { name: 'Hợp đồng' }).click();
-  const contract = page.getByRole('region', { name: 'Hợp đồng với Studio Lumen Studio' });
-  await expect(contract.getByText(/Vòng 1 · Studio Lumen Studio/)).toBeVisible();
-  await expect(contract.getByText('Đã gửi Studio, chờ Studio ký')).toBeVisible();
+  const contract = page.getByRole('region', { name: 'Hợp đồng với Hãng phim Lumen Studio' });
+  await expect(contract.getByText(/Vòng 1 · Hãng phim Lumen Studio/)).toBeVisible();
+  await expect(contract.getByText('Đã gửi Hãng phim, chờ Hãng phim ký')).toBeVisible();
 });
 
 test('ST-WEB-22 only the Content Manager in charge can complete the episode scripts', async ({ page }) => {

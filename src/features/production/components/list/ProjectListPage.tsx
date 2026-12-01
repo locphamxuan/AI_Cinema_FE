@@ -37,8 +37,8 @@ type ViewMode = (typeof VIEWS)[number]['key'];
 
 /** What each role does with its projects, under the page title. */
 const INTRO: Record<ProductionBase, string> = {
-  '/manager': 'Các dự án bạn phụ trách: tạo dự án, mùa và tập, viết kịch bản, ký hợp đồng với Studio, duyệt phim, gắn nhãn AI, đặt giá và phát hành.',
-  '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Admin có thể đổi Content Manager phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
+  '/manager': 'Các dự án bạn phụ trách: tạo dự án, mùa và tập, viết kịch bản, ký hợp đồng với Hãng phim, duyệt phim, gắn nhãn AI, đặt giá và phát hành.',
+  '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Quản trị viên có thể đổi Quản lý nội dung phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
 };
 
 /** Projects the account may see (own projects of a Reviewer, assigned ones of a Creator, all for the Admin). */
@@ -132,7 +132,7 @@ export function ProjectListPage() {
               type="search"
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
-              placeholder="Tìm phim, Studio…"
+              placeholder="Tìm phim, Hãng phim…"
               aria-label="Tìm dự án"
               className={`${fieldInputClass} pl-9 py-2`}
             />
@@ -169,7 +169,7 @@ export function ProjectListPage() {
             {projects.data.data.length > 0 && (
               <CreatorAnalyticsSection
                 projects={projects.data.data}
-                roleTitle={base === '/manager' ? 'Content Manager' : 'Admin'}
+                roleTitle={base === '/manager' ? 'Quản lý nội dung' : 'Quản trị viên'}
                 defaultCollapsed
               />
             )}

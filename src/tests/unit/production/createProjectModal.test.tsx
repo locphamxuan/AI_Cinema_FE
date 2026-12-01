@@ -35,7 +35,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   // No Reviewer or Creator to pick any more: the Content Manager who creates the project owns it.
   expect(screen.queryByLabelText(/Reviewer/)).toBeNull();
   expect(screen.queryByLabelText(/Creator/)).toBeNull();
-  await userEvent.selectOptions(screen.getByLabelText('Studio (tuỳ chọn)'), await screen.findByRole('option', { name: 'Lumen Studio' }));
+  await userEvent.selectOptions(screen.getByLabelText('Hãng phim (tuỳ chọn)'), await screen.findByRole('option', { name: 'Lumen Studio' }));
   await userEvent.selectOptions(screen.getByLabelText('Độ tuổi'), 'T18');
   // The budget is entered with the project: it is the ceiling of the studio's contract.
   expect(screen.getByRole('button', { name: 'Tạo dự án' })).toBeDisabled();
@@ -47,7 +47,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   expect(screen.getByText(/= 200\.000\.000/)).toBeInTheDocument();
   // Seasons and episodes come afterwards; idea and synopsis files are picked here and go up once it exists.
   expect(screen.queryByText(/Mùa và tập/)).not.toBeInTheDocument();
-  await userEvent.upload(screen.getByLabelText('Tải tệp ý tưởng gửi Studio'), new File(['y'], 'y-tuong.pdf', { type: 'application/pdf' }));
+  await userEvent.upload(screen.getByLabelText('Tải tệp ý tưởng gửi Hãng phim'), new File(['y'], 'y-tuong.pdf', { type: 'application/pdf' }));
   await userEvent.upload(screen.getByLabelText('Tải tệp tóm tắt cho người xem'), new File(['t'], 'tom-tat.txt', { type: 'text/plain' }));
   expect(screen.getByText('y-tuong.pdf')).toBeInTheDocument();
 

@@ -26,8 +26,8 @@ const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, { label: string; tone: Ton
 
 const END_REASON: Record<SubscriptionEndReason, string> = {
   CANCELLED_BY_MEMBER: 'Thành viên huỷ',
-  CANCELLED_BY_ADMIN: 'Admin huỷ',
-  PAYMENT_FAILED: 'Hết hạn vì gia hạn thiếu Coin',
+  CANCELLED_BY_ADMIN: 'Quản trị viên huỷ',
+  PAYMENT_FAILED: 'Hết hạn vì gia hạn thiếu Xu',
   NOT_RENEWED: 'Hết kỳ, không gia hạn',
 };
 
@@ -45,7 +45,7 @@ export function SubscriptionsPanel() {
   return (
     <Panel
       title="Đăng ký gói"
-      description="Gói của từng thành viên: kỳ hiện tại, tự gia hạn, các lần thu Coin."
+      description="Gói của từng thành viên: kỳ hiện tại, tự gia hạn, các lần thu Xu."
       actions={
         <select
           aria-label="Lọc theo trạng thái"
@@ -73,7 +73,7 @@ export function SubscriptionsPanel() {
           <table className="w-full text-xs table-cells">
             <thead className="text-muted-foreground text-left">
               <tr>
-                <th className="py-2 font-medium">Member</th>
+                <th className="py-2 font-medium">Thành viên</th>
                 <th className="py-2 font-medium">Gói</th>
                 <th className="py-2 font-medium">Trạng thái</th>
                 <th className="py-2 font-medium">Hết kỳ</th>
@@ -142,7 +142,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
           )}
           {confirming && (
             <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-              <p className="text-destructive">Thành viên mất ngay quyền xem của gói; Coin đã thu không được hoàn.</p>
+              <p className="text-destructive">Thành viên mất ngay quyền xem của gói; Xu đã thu không được hoàn.</p>
               <FormField label="Lý do (ghi vào nhật ký)">
                 <textarea rows={2} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} className={fieldTextareaClass} />
               </FormField>
@@ -186,12 +186,12 @@ function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
 
 function cycleResult(c: SubscriptionCycle): string {
   if (c.status === 'PAID') return 'Đã thu';
-  if (c.status === 'REFUNDED') return 'Đã hoàn Coin cho thành viên';
+  if (c.status === 'REFUNDED') return 'Đã hoàn Xu cho thành viên';
   return c.failureReason ? inVietnamese(c.failureReason, 'Không thu được') : 'Không thu được';
 }
 
 function CycleTable({ cycles }: { cycles: SubscriptionCycle[] }) {
-  if (cycles.length === 0) return <Empty>Chưa thu Coin kỳ nào.</Empty>;
+  if (cycles.length === 0) return <Empty>Chưa thu Xu kỳ nào.</Empty>;
   return (
     <table className="w-full">
       <thead className="text-muted-foreground text-left">
@@ -199,7 +199,7 @@ function CycleTable({ cycles }: { cycles: SubscriptionCycle[] }) {
           <th className="py-1 font-medium">Kỳ</th>
           <th className="py-1 font-medium">Thời gian</th>
           <th className="py-1 font-medium">Kết quả</th>
-          <th className="py-1 font-medium text-right">Coin chính + thưởng</th>
+          <th className="py-1 font-medium text-right">Xu chính + thưởng</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-border">

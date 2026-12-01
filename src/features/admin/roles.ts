@@ -10,16 +10,16 @@ export const ASSIGNABLE_ROLES: UserRole[] = BACKEND_ROLES.filter((role) => role 
 
 export const BACKEND_ROLE_LABEL: Record<UserRole, string> = {
   MEMBER: 'Thành viên (Khán giả)',
-  CONTENT_MANAGER: 'Quản lý nội dung (Content Manager)',
-  STUDIO: 'Studio đối tác',
+  CONTENT_MANAGER: 'Quản lý nội dung',
+  STUDIO: 'Hãng phim đối tác',
   STAFF: 'Nhân viên vận hành',
   ADMIN: 'Quản trị viên',
 };
 
 export const ROLE_SHORT_LABEL: Record<UserRole, string> = {
   MEMBER: 'Thành viên',
-  CONTENT_MANAGER: 'Content Manager',
-  STUDIO: 'Studio',
+  CONTENT_MANAGER: 'Quản lý nội dung',
+  STUDIO: 'Hãng phim',
   STAFF: 'Vận hành',
   ADMIN: 'Quản trị',
 };
@@ -35,14 +35,14 @@ export const ROLE_TONE: Record<UserRole, 'purple' | 'emerald' | 'blue' | 'amber'
 /** Groups of the permission catalog (AI_Cinema_BE PERMISSION_CATALOG `area`). */
 export const PERMISSION_AREA_LABEL: Record<string, string> = {
   'movie-project': 'Dự án phim',
-  studio: 'Studio & Đơn vị sản xuất',
+  studio: 'Hãng phim & Đơn vị sản xuất',
   media: 'Tập phim & nộp phim',
   review: 'Kiểm duyệt nội dung',
   publishing: 'Phát hành & Bản quyền',
   catalog: 'Danh mục & Thể loại',
   'episode-access': 'Quyền xem tập & ví thành viên',
   billing: 'Gói thành viên & Doanh thu',
-  coin: 'Coin & thưởng điểm danh',
+  coin: 'Xu & thưởng điểm danh',
   administration: 'Hệ thống & Quản trị',
   operations: 'Vận hành & Hỗ trợ',
   admin: 'Quản trị hệ thống',
@@ -55,19 +55,19 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Movie project
   'project:create': {
     title: 'Tạo dự án phim',
-    desc: 'Tạo dự án phim và phụ trách dự án đó từ đầu đến cuối; có thể chọn Studio ngay khi tạo.',
+    desc: 'Tạo dự án phim và phụ trách dự án đó từ đầu đến cuối; có thể chọn Hãng phim ngay khi tạo.',
   },
   'project:manage': {
     title: 'Quản trị dự án phim được giao',
     desc: 'Chỉnh sửa thông tin, mùa, tập phim, hạn giao và huỷ dự án mình phụ trách.',
   },
   'studio:portal': {
-    title: 'Cổng Studio (Studio Web)',
-    desc: 'Tài khoản Studio thương lượng, ký hợp đồng và nộp phim từng tập trên Studio Web.',
+    title: 'Cổng Hãng phim (Cổng hãng phim)',
+    desc: 'Tài khoản Hãng phim thương lượng, ký hợp đồng và nộp phim từng tập trên Cổng hãng phim.',
   },
   'episode:price': {
-    title: 'Đặt giá Coin cho tập phim',
-    desc: 'Content Manager phụ trách đặt giá Coin (trong khoảng Admin cho phép) và quyền xem của tập trước khi phát hành.',
+    title: 'Đặt giá Xu cho tập phim',
+    desc: 'Quản lý nội dung phụ trách đặt giá Xu (trong khoảng Quản trị viên cho phép) và quyền xem của tập trước khi phát hành.',
   },
   'cost:adjust': {
     title: 'Đặt và điều chỉnh ngân sách sản xuất',
@@ -79,23 +79,23 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'project:oversee': {
     title: 'Giám sát dự án phim',
-    desc: 'Đổi Content Manager phụ trách dự án (kèm lý do) hoặc huỷ dự án khi giám sát.',
+    desc: 'Đổi Quản lý nội dung phụ trách dự án (kèm lý do) hoặc huỷ dự án khi giám sát.',
   },
   'movie:delete': {
     title: 'Xoá phim khỏi nền tảng',
-    desc: 'Xoá phim chưa từng phát hành hoặc đã gỡ hẳn mọi tập: ẩn ở mọi nơi, hoàn Coin tập đã mua, giữ sổ giao dịch và lịch sử.',
+    desc: 'Xoá phim chưa từng phát hành hoặc đã gỡ hẳn mọi tập: ẩn ở mọi nơi, hoàn Xu tập đã mua, giữ sổ giao dịch và lịch sử.',
   },
 
   // Studio
   'studio:manage': {
-    title: 'Quản lý danh sách Studio đối tác',
-    desc: 'Thêm, sửa hồ sơ và tạm dừng Studio đối tác.',
+    title: 'Quản lý danh sách Hãng phim đối tác',
+    desc: 'Thêm, sửa hồ sơ và tạm dừng Hãng phim đối tác.',
   },
 
   // Media
   'media:ingest': {
     title: 'Làm việc trên các tập của dự án được giao',
-    desc: 'Theo dõi bản phim Studio nộp trên Studio Web cho các tập của dự án mình phụ trách.',
+    desc: 'Theo dõi bản phim Hãng phim nộp trên Cổng hãng phim cho các tập của dự án mình phụ trách.',
   },
 
   // Review
@@ -122,12 +122,12 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     desc: 'Xem tập thành viên đã mở khoá và quyền xem tập để hỗ trợ khi gặp sự cố.',
   },
   'wallet.read': {
-    title: 'Kiểm tra số dư ví Coin',
-    desc: 'Xem số dư ví Coin cá nhân và xác nhận khả năng thanh toán khi giao dịch.',
+    title: 'Kiểm tra số dư ví Xu',
+    desc: 'Xem số dư ví Xu cá nhân và xác nhận khả năng thanh toán khi giao dịch.',
   },
   'wallet.topup': {
-    title: 'Nạp Coin vào tài khoản',
-    desc: 'Tạo đơn nạp Coin qua cổng thanh toán VNPay.',
+    title: 'Nạp Xu vào tài khoản',
+    desc: 'Tạo đơn nạp Xu qua cổng thanh toán VNPay.',
   },
   'reward.checkin': {
     title: 'Điểm danh hàng ngày nhận thưởng',
@@ -145,11 +145,11 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'billing.price.manage': {
     title: 'Đặt giá gói theo kỳ thanh toán',
-    desc: 'Thiết lập mức giá Coin theo từng chu kỳ thanh toán (tháng, quý, năm) cho các gói.',
+    desc: 'Thiết lập mức giá Xu theo từng chu kỳ thanh toán (tháng, quý, năm) cho các gói.',
   },
   'billing.subscription.read': {
     title: 'Tra cứu danh sách đăng ký gói',
-    desc: 'Xem các thành viên đang có gói, hạn dùng và lịch sử thu Coin định kỳ.',
+    desc: 'Xem các thành viên đang có gói, hạn dùng và lịch sử thu Xu định kỳ.',
   },
   'billing.subscription.cancel': {
     title: 'Huỷ gói thành viên của người dùng',
@@ -166,20 +166,20 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
 
   // Coin & Reward Rules
   'coin.wallet.read': {
-    title: 'Tra cứu ví Coin thành viên',
-    desc: 'Xem số dư ví Coin chính và các khoản Coin thưởng khuyến mãi của bất kỳ người dùng nào.',
+    title: 'Tra cứu ví Xu thành viên',
+    desc: 'Xem số dư ví Xu chính và các khoản Xu thưởng khuyến mãi của bất kỳ người dùng nào.',
   },
   'coin.refund': {
-    title: 'Hoàn Coin một khoản thanh toán',
-    desc: 'Trả lại toàn bộ Coin của một lần mở khoá tập hoặc thanh toán gói, đồng thời thu hồi thứ đã mua.',
+    title: 'Hoàn Xu một khoản thanh toán',
+    desc: 'Trả lại toàn bộ Xu của một lần mở khoá tập hoặc thanh toán gói, đồng thời thu hồi thứ đã mua.',
   },
   'coin.transaction.read': {
-    title: 'Tra cứu lịch sử giao dịch Coin',
-    desc: 'Xem toàn bộ lịch sử nạp, tiêu, thưởng và hoàn trả Coin trên toàn hệ thống.',
+    title: 'Tra cứu lịch sử giao dịch Xu',
+    desc: 'Xem toàn bộ lịch sử nạp, tiêu, thưởng và hoàn trả Xu trên toàn hệ thống.',
   },
   'reward.rule.manage': {
     title: 'Cấu hình thang thưởng điểm danh',
-    desc: 'Thiết lập mức Coin thưởng mỗi ngày trong tuần và tỷ lệ trúng thưởng vòng quay.',
+    desc: 'Thiết lập mức Xu thưởng mỗi ngày trong tuần và tỷ lệ trúng thưởng vòng quay.',
   },
 
   // Administration
@@ -201,7 +201,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'platform:settings.manage': {
     title: 'Cài đặt chính sách nền tảng',
-    desc: 'Điều chỉnh tỷ giá Coin, khoảng giá tập, số tập xem miễn phí và các thông số khác.',
+    desc: 'Điều chỉnh tỷ giá Xu, khoảng giá tập, số tập xem miễn phí và các thông số khác.',
   },
 };
 

@@ -96,7 +96,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
                       {inCharge?.charAt(0) ?? '?'}
                     </span>
                     <span className="truncate">
-                      {'Content Manager: '}
+                      {'Quản lý nội dung: '}
                       <b className="font-semibold">{inCharge ?? 'Chưa giao'}</b>
                     </span>
                   </p>

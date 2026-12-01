@@ -91,7 +91,7 @@ export function RewardRuleModal({
             </select>
           </FormField>
           <FormField
-            label="Số Coin thưởng"
+            label="Số Xu thưởng"
             error={form.bonusCoins && !coinsOk ? `Nhập số nguyên từ 1 đến ${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')}.` : null}
             required
           >
@@ -134,8 +134,8 @@ export function RewardRuleModal({
             <span className="block text-sm font-semibold text-foreground">Tặng lượt quay khi điểm danh ngày này</span>
             <span className="block text-xs text-muted-foreground">
               {form.grantsSpin
-                ? 'Ngày này tặng thêm 1 lượt quay vòng quay may mắn ngoài Coin thưởng.'
-                : 'Ngày này chỉ tặng Coin thưởng.'}
+                ? 'Ngày này tặng thêm 1 lượt quay vòng quay may mắn ngoài Xu thưởng.'
+                : 'Ngày này chỉ tặng Xu thưởng.'}
             </span>
           </span>
         </label>

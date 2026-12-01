@@ -49,7 +49,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('EditProjectModal', () => {
   it('lists the idea and synopsis files under the form, to add or remove them while the project is open', async () => {
     editModal(film({ ideaFiles: [{ id: 'f1', fileName: 'y-tuong.pdf', purpose: 'IDEA', version: 1, sizeBytes: 2048, createdAt: '2026-11-01T00:00:00.000Z' }] as ProjectDetail['ideaFiles'] }));
-    expect(screen.getByText('Tệp ý tưởng gửi Studio')).toBeInTheDocument();
+    expect(screen.getByText('Tệp ý tưởng gửi Hãng phim')).toBeInTheDocument();
     expect(screen.getByText('Tệp tóm tắt cho người xem')).toBeInTheDocument();
     expect(screen.getByText(/y-tuong\.pdf/)).toBeInTheDocument();
   });
@@ -80,10 +80,10 @@ describe('EditProjectModal', () => {
     await screen.findByRole('button', { name: 'Kinh dị' });
     expect(save()).toBeEnabled();
 
-    await userEvent.clear(screen.getByLabelText(/Ý tưởng gửi Studio/));
-    await userEvent.type(screen.getByLabelText(/Ý tưởng gửi Studio/), 'Quá ngắn');
+    await userEvent.clear(screen.getByLabelText(/Ý tưởng gửi Hãng phim/));
+    await userEvent.type(screen.getByLabelText(/Ý tưởng gửi Hãng phim/), 'Quá ngắn');
     expect(save()).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Ý tưởng gửi Studio/), ' để gửi cho studio đâu');
+    await userEvent.type(screen.getByLabelText(/Ý tưởng gửi Hãng phim/), ' để gửi cho hãng phim đâu');
     expect(save()).toBeEnabled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Kinh dị' }));
@@ -128,7 +128,7 @@ describe('ReassignManagerModal (Admin oversight)', () => {
     const confirm = screen.getByRole('button', { name: 'Đổi' });
     expect(confirm).toBeDisabled();
     await screen.findByRole('option', { name: /Manager Hai/ });
-    await userEvent.selectOptions(screen.getByLabelText('Content Manager mới'), 'm2');
+    await userEvent.selectOptions(screen.getByLabelText('Quản lý nội dung mới'), 'm2');
     await userEvent.type(screen.getByLabelText('Lý do'), 'Người cũ nghỉ phép dài ngày');
     await userEvent.click(confirm);
 

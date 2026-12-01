@@ -44,22 +44,22 @@ export function AccountDetailModal({ account, onClose }: { account: AccountRow; 
       </dl>
 
       <div className="mt-4 border-t border-border pt-4">
-        <h3 className="mb-2 text-sm font-semibold">Ví Coin</h3>
+        <h3 className="mb-2 text-sm font-semibold">Ví Xu</h3>
         {wallet.error && <ErrorNote message={wallet.error} onRetry={wallet.reload} />}
         {wallet.loading && !w && <Loading />}
         {w && (
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-lg border border-border p-3">
-              <p className="text-muted-foreground">Coin chính</p>
+              <p className="text-muted-foreground">Xu chính</p>
               <p className="text-lg font-bold tabular-nums">{formatNumber(w.mainBalance)}</p>
             </div>
             <div className="rounded-lg border border-border p-3">
-              <p className="text-muted-foreground">Coin thưởng</p>
+              <p className="text-muted-foreground">Xu thưởng</p>
               <p className="text-lg font-bold tabular-nums">{formatNumber(w.bonusBalance)}</p>
             </div>
           </div>
         )}
-        {!wallet.loading && !w && !wallet.error && <p className="text-xs text-muted-foreground">Tài khoản này không có ví Coin.</p>}
+        {!wallet.loading && !w && !wallet.error && <p className="text-xs text-muted-foreground">Tài khoản này không có ví Xu.</p>}
       </div>
     </Modal>
   );

@@ -73,7 +73,7 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
           value={content}
           onChange={(e) => setContent(e.target.value)}
           aria-label={mode === 'note' ? 'Ghi chú nội bộ' : 'Trả lời thành viên'}
-          placeholder={mode === 'note' ? 'Chỉ nhân viên và Admin đọc được ghi chú này' : 'Nhập câu trả lời cho thành viên'}
+          placeholder={mode === 'note' ? 'Chỉ nhân viên và Quản trị viên đọc được ghi chú này' : 'Nhập câu trả lời cho thành viên'}
           className={`${fieldTextareaClass} ${mode === 'note' ? 'border-warning/50 bg-warning/5' : ''}`}
         />
         <Button type="submit" disabled={busy || !text}>

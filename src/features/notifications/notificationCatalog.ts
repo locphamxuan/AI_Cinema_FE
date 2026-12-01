@@ -34,10 +34,10 @@ const MANAGER_TABS: NotificationTab[] = [
   },
   {
     key: 'studio',
-    label: 'Studio & hợp đồng',
-    description: 'Chọn và đổi Studio, hợp đồng, tập Studio nộp trên Studio Web, trễ hạn và lỗi gửi email.',
+    label: 'Hãng phim & hợp đồng',
+    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim, trễ hạn và lỗi gửi email.',
     sections: [
-      section('contract', 'Studio & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
+      section('contract', 'Hãng phim & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
       section('delivery', 'Nộp tập', 'MEDIA_SUBMITTED', 'MEDIA_READY'),
       section('late', 'Trễ hạn', 'EPISODE_OVERDUE'),
       section('mail', 'Lỗi gửi email', 'BRIEF_EMAIL_FAILED'),
@@ -77,7 +77,7 @@ const ADMIN_TABS: NotificationTab[] = [
   {
     key: 'projects',
     label: 'Giám sát dự án',
-    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Studio bị lỗi.',
+    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Hãng phim bị lỗi.',
     sections: [
       section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),

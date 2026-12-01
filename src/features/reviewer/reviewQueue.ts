@@ -36,7 +36,7 @@ const AUDIT_LABEL: Partial<Record<PipelineEpisode['status'], string>> = {
 };
 
 function episodeStage(episode: PipelineEpisode): { stage: QueueStage; label: string } | null {
-  if (episode.status === 'CHANGES_REQUESTED') return { stage: 'STUDIO_REVISING', label: 'Studio đang sửa' };
+  if (episode.status === 'CHANGES_REQUESTED') return { stage: 'STUDIO_REVISING', label: 'Hãng phim đang sửa' };
   if (episode.status === 'COMPLIANCE_PASSED' && episode.finalConfirmedAt) return { stage: 'FINAL_CONFIRMED', label: 'Phim bản cuối chờ phát hành' };
   const label = AUDIT_LABEL[episode.status];
   return label ? { stage: 'MASTER_AUDIT', label } : null;
@@ -52,7 +52,7 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
       totalEpisodes: episodes.length,
       genre: project.genres.map((g) => g.name).join(' / '),
       managerName: project.manager?.fullName ?? '—',
-      studioName: project.studio?.name ?? 'Chưa có Studio',
+      studioName: project.studio?.name ?? 'Chưa có Hãng phim',
       posterUrl: project.posterUrl,
     };
     const projectHref = `/manager/projects/${project.id}`;

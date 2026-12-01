@@ -43,7 +43,7 @@ export function AdminExecutivePortal() {
               name={user?.name ?? 'Quản trị viên'}
               summary={
                 pipeline.data
-                  ? `${pipeline.data.writingScripts.length} dự án đang chuẩn bị kịch bản, ${pipeline.data.contractsToSign.length} hợp đồng chờ Content Manager ký, ${pipeline.data.readyFilms.length} phim chờ phát hành.`
+                  ? `${pipeline.data.writingScripts.length} dự án đang chuẩn bị kịch bản, ${pipeline.data.contractsToSign.length} hợp đồng chờ Quản lý nội dung ký, ${pipeline.data.readyFilms.length} phim chờ phát hành.`
                   : user?.email
               }
               figures={

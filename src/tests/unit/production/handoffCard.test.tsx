@@ -44,7 +44,7 @@ const waiting = (status: 'SENT' | 'STUDIO_SIGNED' | 'ADMIN_COUNTERED', costVnd: 
     studio: { id: 'st-c', name: 'Studio C', email: 'c@studio.vn' },
     milestoneStatus: 'BRIEF_SENT',
     offeredFeeVnd: '45000000',
-    changeReason: 'Studio cũ trễ hạn',
+    changeReason: 'Hãng phim cũ trễ hạn',
     milestoneEvents: [],
     contracts: [{ id: 'c1', round: 1, status, costVnd }],
   } as Partial<StudioHandoff>);
@@ -59,12 +59,12 @@ describe('HandoffCard (read-only timeline)', () => {
   it('offers no way to move a milestone or import a film by hand', () => {
     renderCard(handoff({ milestoneStatus: 'IN_PROGRESS' }));
     expect(screen.queryByRole('button', { name: /Cập nhật mốc/ })).toBeNull();
-    expect(screen.queryByText(/Studio đã gửi phim/)).toBeNull();
+    expect(screen.queryByText(/Hãng phim đã gửi phim/)).toBeNull();
   });
 
   it('still labels the milestones of older hand-offs the studio accepted or declined', () => {
     renderCard(handoff({ milestoneStatus: 'STUDIO_DECLINED', milestoneEvents: [] }));
-    expect(screen.getByText('Studio từ chối')).toBeTruthy();
+    expect(screen.getByText('Hãng phim từ chối')).toBeTruthy();
   });
 });
 
@@ -72,16 +72,16 @@ describe('HandoffCard - a studio change waiting for its contract', () => {
   it('tells a reader who does not negotiate that the contract waits on the Content Manager, without a link', () => {
     renderCard(waiting('SENT'));
     const note = screen.getByRole('status');
-    expect(note).toHaveTextContent('Đang chờ Studio mới ký hợp đồng');
-    expect(note).toHaveTextContent('Vòng 1: Đã gửi Studio, chờ Studio ký');
-    expect(screen.getByText('Hợp đồng đang chờ Content Manager phụ trách xử lý.')).toBeInTheDocument();
+    expect(note).toHaveTextContent('Đang chờ Hãng phim mới ký hợp đồng');
+    expect(note).toHaveTextContent('Vòng 1: Đã gửi Hãng phim, chờ Hãng phim ký');
+    expect(screen.getByText('Hợp đồng đang chờ Quản lý nội dung phụ trách xử lý.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /hợp đồng/i })).toBeNull();
     expect(screen.getByText(/phí đề xuất trong bản yêu cầu: 45\.000\.000/)).toBeTruthy();
   });
 
   it('sends the Content Manager in charge to sign once the new studio signed its quote', () => {
     renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/manager', true);
-    expect(screen.getByRole('status')).toHaveTextContent('Studio đã ký, chờ Content Manager · 44.000.000');
+    expect(screen.getByRole('status')).toHaveTextContent('Hãng phim đã ký, chờ Quản lý nội dung · 44.000.000');
     expect(screen.getByRole('link', { name: 'Xem báo giá và ký hợp đồng' }).getAttribute('href')).toBe('/manager/projects/m1?tab=contract');
   });
 
@@ -93,7 +93,7 @@ describe('HandoffCard - a studio change waiting for its contract', () => {
   it('offers the overseeing Admin no contract decision link once the studio signs', () => {
     renderCard(waiting('STUDIO_SIGNED', 44_000_000), '/admin', false);
     expect(screen.queryByRole('link', { name: 'Xem báo giá và ký hợp đồng' })).toBeNull();
-    expect(screen.getByText('Hợp đồng đang chờ Content Manager phụ trách xử lý.')).toBeTruthy();
+    expect(screen.getByText('Hợp đồng đang chờ Quản lý nội dung phụ trách xử lý.')).toBeTruthy();
   });
 
   it('shows no waiting note once production started, and calls the fee the signed one', () => {

@@ -25,21 +25,21 @@ interface SettingField {
 }
 
 const COIN_FIELDS: SettingField[] = [
-  { key: 'coinRateVnd', label: 'Tỷ giá Coin', unit: '₫ / Coin', hint: 'Giá trị 1 Coin chính khi nạp tiền.', min: 1, max: 1_000_000 },
+  { key: 'coinRateVnd', label: 'Tỷ giá Xu', unit: '₫ / Xu', hint: 'Giá trị 1 Xu chính khi nạp tiền.', min: 1, max: 1_000_000 },
   { key: 'coinTopUpMinVnd', label: 'Nạp tối thiểu mỗi lần', unit: '₫', hint: '', min: 1000, max: 1_000_000_000 },
   { key: 'coinTopUpMaxVnd', label: 'Nạp tối đa mỗi lần', unit: '₫', hint: '', min: 1000, max: 1_000_000_000 },
-  { key: 'newMemberBonusCoins', label: 'Coin thưởng tài khoản mới', unit: 'Coin', hint: '0 = không tặng.', min: 0, max: 1_000_000 },
+  { key: 'newMemberBonusCoins', label: 'Xu thưởng tài khoản mới', unit: 'Xu', hint: '0 = không tặng.', min: 0, max: 1_000_000 },
 ];
 
 const PRODUCTION_FIELDS: SettingField[] = [
-  { key: 'episodeCoinPriceMin', label: 'Giá tập thấp nhất', unit: 'Coin', hint: 'Giá ngoài khoảng vẫn lưu được nhưng báo Admin.', min: 0, max: 1_000_000 },
-  { key: 'episodeCoinPriceMax', label: 'Giá tập cao nhất', unit: 'Coin', hint: '', min: 0, max: 1_000_000 },
+  { key: 'episodeCoinPriceMin', label: 'Giá tập thấp nhất', unit: 'Xu', hint: 'Giá ngoài khoảng vẫn lưu được nhưng báo Quản trị viên.', min: 0, max: 1_000_000 },
+  { key: 'episodeCoinPriceMax', label: 'Giá tập cao nhất', unit: 'Xu', hint: '', min: 0, max: 1_000_000 },
 ];
 
 const STREAMING_FIELDS: SettingField[] = [
   { key: 'playbackHeartbeatTimeoutSeconds', label: 'Tự ngắt khi mất tín hiệu', unit: 'giây', hint: 'Trình phát không gửi tín hiệu quá số giây này thì lượt xem bị ngắt.', min: 10, max: 3_600 },
   { key: 'subscriptionCancelWindowHours', label: 'Hạn tắt gia hạn', unit: 'giờ', hint: 'Thành viên tắt tự gia hạn trước ngày gia hạn ít nhất ngần này giờ.', min: 0, max: 720 },
-  { key: 'planRenewalGraceHours', label: 'Thời gian thử gia hạn lại', unit: 'giờ', hint: 'Gia hạn thiếu Coin được thử lại trong ngần này giờ, không có quyền xem; 0 = gói hết hạn ngay.', min: 0, max: 720 },
+  { key: 'planRenewalGraceHours', label: 'Thời gian thử gia hạn lại', unit: 'giờ', hint: 'Gia hạn thiếu Xu được thử lại trong ngần này giờ, không có quyền xem; 0 = gói hết hạn ngay.', min: 0, max: 720 },
 ];
 
 const ALL_FIELDS = [...COIN_FIELDS, ...PRODUCTION_FIELDS, ...STREAMING_FIELDS];
@@ -57,7 +57,7 @@ type SettingsTab = 'all' | 'coin' | 'production' | 'streaming' | 'contract';
 
 const TABS: { key: SettingsTab; label: string }[] = [
   { key: 'all', label: 'Tất cả' },
-  { key: 'coin', label: 'Coin & nạp tiền' },
+  { key: 'coin', label: 'Xu & nạp tiền' },
   { key: 'production', label: 'Giá tập' },
   { key: 'streaming', label: 'Trình phát & gói' },
   { key: 'contract', label: 'Hợp đồng (Bên A)' },
@@ -146,8 +146,8 @@ export function PlatformSettingsPanel() {
           className="mt-0.5 accent-primary"
         />
         <span>
-          <span className="block font-semibold text-foreground">Hoàn Coin khi gỡ hẳn tập</span>
-          <span className="block text-muted-foreground">Người đã mua tập bị gỡ hẳn được hoàn đúng Coin đã trả.</span>
+          <span className="block font-semibold text-foreground">Hoàn Xu khi gỡ hẳn tập</span>
+          <span className="block text-muted-foreground">Người đã mua tập bị gỡ hẳn được hoàn đúng Xu đã trả.</span>
         </span>
       </label>
     </div>
@@ -200,7 +200,7 @@ export function PlatformSettingsPanel() {
           <div className="space-y-6">
             <div>
               <h3 className="text-xs font-bold text-primary mb-2.5 flex items-center gap-1.5">
-                Coin & nạp tiền
+                Xu & nạp tiền
               </h3>
               {renderFieldGroup(COIN_FIELDS)}
               <div className="mt-3">{refundToggle}</div>
@@ -278,7 +278,7 @@ export function PlatformSettingsPanel() {
         description="Cài đặt áp dụng ngay cho toàn bộ nền tảng."
         details={[
           ...changed.map((f): [string, string] => [f.label, `${formatNumber(current[f.key])} → ${formatNumber(Number(value(f.key)))} ${f.unit}`]),
-          ...(refundChanged ? [['Hoàn Coin khi gỡ hẳn tập', refund ? 'Bật' : 'Tắt'] as [string, string]] : []),
+          ...(refundChanged ? [['Hoàn Xu khi gỡ hẳn tập', refund ? 'Bật' : 'Tắt'] as [string, string]] : []),
         ]}
         confirmLabel="Lưu cài đặt"
         busy={busy}

@@ -28,7 +28,7 @@ export function EpisodesTab() {
     <div className="space-y-4">
       {project.scriptCompletedAt && (
         <p className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground" role="status">
-          Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Studio. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
+          Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
         </p>
       )}
       {plan && (
@@ -46,7 +46,7 @@ export function EpisodesTab() {
       )}
 
       {project.seasons.length === 0 && (
-        <Empty>{plan ? 'Chưa có mùa nào. Thêm mùa, tập và hạn giao trước khi chốt Kịch bản bản cuối.' : 'Content Manager chưa tạo mùa và tập cho dự án.'}</Empty>
+        <Empty>{plan ? 'Chưa có mùa nào. Thêm mùa, tập và hạn giao trước khi chốt Kịch bản bản cuối.' : 'Quản lý nội dung chưa tạo mùa và tập cho dự án.'}</Empty>
       )}
 
       {project.seasons.map((season) => (
