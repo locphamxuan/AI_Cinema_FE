@@ -45,6 +45,7 @@
 ["Can only befriend active members", "Chỉ kết bạn được với Member đang hoạt động."],
 ["Cannot befriend yourself", "Không thể tự kết bạn với chính mình."],
 ["Cannot block yourself", "Không thể tự chặn chính mình."],
+["Cannot modify a project after its scripts have been completed", "Không thể sửa mùa, tập hoặc kịch bản sau khi đã gửi hợp đồng cho Studio."],
 ["Cannot {} a contract that is {} (expected {})", "Không thể {1} hợp đồng đang ở trạng thái {2} (cần {3})."],
 ["Cannot {} while the episode is {}", "Không thể {1} khi tập đang ở trạng thái {2}."],
 ["Cannot {} while the project is {}", "Không thể {1} khi dự án đang ở trạng thái {2}."],

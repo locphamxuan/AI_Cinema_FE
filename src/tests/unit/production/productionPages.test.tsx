@@ -157,6 +157,20 @@ describe('ProjectDetailPage', () => {
     expect(within(season).getByText('15/01/2027')).toBeInTheDocument();
   });
 
+  it('locks season and episode editing after the script contract has been sent', async () => {
+    open('tab=episodes');
+    signInAs('manager');
+    routeFetch({ '/projects/m1': project({ scriptCompletedAt: '2026-12-01T00:00:00.000Z' }) });
+    render(<ProjectDetailPage />);
+
+    expect(await screen.findByText(/Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi/)).toBeInTheDocument();
+    const season = screen.getByRole('region', { name: 'Phần 1 (trọn bộ)' });
+    expect(screen.queryByRole('button', { name: 'Thêm mùa' })).not.toBeInTheDocument();
+    expect(within(season).queryByRole('button', { name: 'Sửa mùa 1' })).not.toBeInTheDocument();
+    expect(within(season).queryByRole('button', { name: 'Thêm tập' })).not.toBeInTheDocument();
+    expect(within(season).queryByRole('button', { name: 'Sửa tập 1' })).not.toBeInTheDocument();
+  });
+
   it('lets the Admin reassign the Content Manager and cancel before publish, but not edit directly (BR-55)', async () => {
     open();
     signInAs('admin');

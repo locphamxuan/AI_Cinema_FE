@@ -51,7 +51,7 @@ export function SeasonSection({
 }) {
   const { project, caps, base } = useProject();
   const [open, setOpen] = useState<string | null>(null);
-  const plan = caps.manage && isIn(project.status, OPEN_PROJECT);
+  const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const today = getTodayDateString();
 
   return (
