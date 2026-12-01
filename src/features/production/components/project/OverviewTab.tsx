@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { productionService } from '@/services/productionService';
 import { useAction } from '@/hooks/useAction';
-import { EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
+import { DELETABLE_PROJECT, EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDateTime } from '@/lib/format';
 import { TextPromptModal } from '@/components/data/ui';
 import { IdeaFilesPanel } from './IdeaFilesPanel';
@@ -30,8 +30,9 @@ export function OverviewTab() {
   const canCancel = caps.canCancel && open && !hasPublished;
   // Once an episode is out the project can no longer be cancelled (BR-39): it is stopped, with the reason kept.
   const canStop = caps.canCancel && open && hasPublished;
-  // Only the Admin, and only a project that never reached the audience (cancelled/stopped, nothing published).
-  const canDelete = caps.canDelete && (project.status === 'CANCELLED' || project.status === 'STOPPED') && !hasPublished;
+  // Only the Admin, and only a movie nobody can watch any more: never released, or every episode taken down for good.
+  const watchable = project.seasons.some((s) => s.episodes.some((e) => e.status === 'PUBLISHED' || e.revisionStartedAt));
+  const canDelete = caps.canDelete && isIn(project.status, DELETABLE_PROJECT) && !watchable;
 
   const cancel = async (reason: string) => {
     if (await run(() => productionService.cancelProject(project.id, reason), 'Đã huỷ dự án')) {
@@ -48,7 +49,7 @@ export function OverviewTab() {
   };
 
   const remove = async () => {
-    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá vĩnh viễn dự án')) {
+    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá phim khỏi nền tảng')) {
       setDeleting(false);
       router.push('/admin/projects');
     }
@@ -205,7 +206,8 @@ export function OverviewTab() {
             <div className="px-5 py-4">
               <p className="mb-1.5 text-sm font-bold text-destructive">Xoá vĩnh viễn</p>
               <p className="mb-3 text-[11px] text-destructive">
-                Xoá hẳn dự án và phim khỏi hệ thống. Không khôi phục được. Chỉ áp dụng cho dự án chưa từng phát hành tập nào.
+                Ẩn phim khỏi mọi trang của nền tảng, hoàn Coin cho người còn giữ tập đã mua. Sổ giao dịch, hợp đồng và lịch
+                sử vẫn được giữ. Không khôi phục được.
               </p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setDeleting(true)}>
                 Xoá vĩnh viễn
@@ -245,11 +247,11 @@ export function OverviewTab() {
         title="Xoá vĩnh viễn dự án?"
         description={
           <>
-            Dự án <strong className="text-foreground">{project.title}</strong> và toàn bộ phim bị xoá hẳn, không khôi phục
-            được.
+            Phim <strong className="text-foreground">{project.title}</strong> biến mất khỏi bảng điều khiển và khỏi nền
+            tảng, không khôi phục được.
           </>
         }
-        consequence="Mọi dữ liệu, lịch phát hành và lịch sử của dự án đều bị xoá."
+        consequence="Người còn giữ tập đã mua được hoàn Coin; sổ giao dịch, hợp đồng và lịch sử vẫn được giữ."
         confirmLabel="Xoá vĩnh viễn"
         busy={busy}
         onClose={() => setDeleting(false)}

@@ -31,6 +31,7 @@ export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
   STOPPED: { label: 'Đã dừng', tone: 'neutral' },
   CANCELLED: { label: 'Đã huỷ', tone: 'rose' },
+  REMOVED: { label: 'Đã gỡ', tone: 'rose' },
 };
 
 export const SEASON_STATUS: Record<SeasonStatus, Label> = {

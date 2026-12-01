@@ -7,6 +7,8 @@ export const OPEN_PROJECT: MovieStatus[] = ['DRAFT', 'IN_PRODUCTION'];
 export const DELIVERY_PROJECT: MovieStatus[] = ['IN_PRODUCTION', 'UNDER_REVISION'];
 export const EDITABLE_PROJECT: MovieStatus[] = [...OPEN_PROJECT, 'COMPLETED', 'UNDER_REVISION'];
 export const RELEASING_PROJECT: MovieStatus[] = [...DELIVERY_PROJECT, 'COMPLETED'];
+/** What the Admin may delete (BE ProjectDeletionService): never released, or every episode taken down for good. */
+export const DELETABLE_PROJECT: MovieStatus[] = ['DRAFT', 'CANCELLED', 'STOPPED', 'REMOVED'];
 
 export const BEFORE_APPROVAL_EPISODE: EpisodeStatus[] = ['DRAFT', 'AWAITING_MEDIA', 'PROCESSING', 'IN_REVIEW', 'CHANGES_REQUESTED'];
 export const REVIEWED_EPISODE: EpisodeStatus[] = ['APPROVED', 'LABELED', 'COMPLIANCE_PASSED'];

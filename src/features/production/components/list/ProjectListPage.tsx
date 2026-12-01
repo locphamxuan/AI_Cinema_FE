@@ -25,6 +25,7 @@ const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
   { key: 'done', label: 'Hoàn tất', status: ['COMPLETED'] },
   { key: 'stopped', label: 'Đã dừng', status: ['STOPPED'] },
   { key: 'cancelled', label: 'Đã huỷ', status: ['CANCELLED'] },
+  { key: 'removed', label: 'Đã gỡ', status: ['REMOVED'] },
 ];
 
 const VIEWS = [

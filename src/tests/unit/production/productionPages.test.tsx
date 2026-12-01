@@ -239,4 +239,29 @@ describe('ProjectDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Huỷ dự án|Dừng dự án/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
   });
+
+  it('shows a fully taken-down movie as Đã gỡ and lets the Admin delete it', async () => {
+    open();
+    signInAs('admin');
+    const removed = project({ status: 'REMOVED' });
+    removed.seasons[0].episodes[0].status = 'UNPUBLISHED';
+    routeFetch({ '/projects/m1': removed });
+    render(<ProjectDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.getAllByText('Đã gỡ').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Xoá vĩnh viễn' })).toBeInTheDocument();
+  });
+
+  it('offers no delete while an episode is still on the platform', async () => {
+    open();
+    signInAs('admin');
+    const live = project({ status: 'STOPPED', stopReason: 'Studio rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' });
+    live.seasons[0].episodes[0].status = 'PUBLISHED';
+    routeFetch({ '/projects/m1': live });
+    render(<ProjectDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.queryByRole('button', { name: 'Xoá vĩnh viễn' })).not.toBeInTheDocument();
+  });
 });
