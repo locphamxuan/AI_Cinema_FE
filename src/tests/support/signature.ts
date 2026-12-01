@@ -6,7 +6,7 @@ import { vi } from 'vitest';
  * jsdom decodes no image: this fake Image reports the given pixel size once its src is set, as a browser would
  * after loading the signature the Admin picked.
  */
-export function stubImageDecoding(size = { width: 600, height: 200 }) {
+function stubImageDecoding(size = { width: 600, height: 200 }) {
   vi.stubGlobal(
     'Image',
     class {
@@ -25,7 +25,7 @@ export function stubImageDecoding(size = { width: 600, height: 200 }) {
 }
 
 /** A signature image the Admin signs with, or any file with the given type and size. */
-export function signatureFile(name = 'chu-ky.png', type = 'image/png', size = 1024): File {
+function signatureFile(name = 'chu-ky.png', type = 'image/png', size = 1024): File {
   const file = new File(['png'], name, { type });
   Object.defineProperty(file, 'size', { value: size });
   return file;

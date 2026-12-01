@@ -9,9 +9,9 @@ import { PlaygroundTab } from './PlaygroundTab';
 import { AnswersTab } from './AnswersTab';
 
 const TABS = [
-  { key: 'knowledge', label: 'Bài kiến thức', hint: 'Nội dung AI đọc để trả lời Member: thêm, sửa, tạm ẩn hoặc xoá bài.' },
-  { key: 'playground', label: 'Hỏi thử AI', hint: 'Tự hỏi AI một câu để xem AI trả lời ra sao trước khi Member hỏi.' },
-  { key: 'answers', label: 'Câu trả lời của AI', hint: 'Xem AI đã trả lời Member những gì và đánh dấu câu tốt, câu chưa tốt.' },
+  { key: 'knowledge', label: 'Bài kiến thức', hint: 'Nội dung AI đọc để trả lời thành viên: thêm, sửa, tạm ẩn hoặc xoá bài.' },
+  { key: 'playground', label: 'Hỏi thử AI', hint: 'Tự hỏi AI một câu để xem AI trả lời ra sao trước khi thành viên hỏi.' },
+  { key: 'answers', label: 'Câu trả lời của AI', hint: 'Xem AI đã trả lời thành viên những gì và đánh dấu câu tốt, câu chưa tốt.' },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];
@@ -42,7 +42,7 @@ export function AiConsolePage() {
     <main className="mx-auto w-full max-w-7xl space-y-5 px-6 py-6 lg:px-8">
       <PageHeader
         title="Trợ lý AI"
-        description="Trợ lý AI trả lời câu hỏi của Member trong ứng dụng. Tại đây bạn quản lý nội dung AI dùng và kiểm tra cách AI trả lời."
+        description="Trợ lý AI trả lời câu hỏi của thành viên trong ứng dụng. Tại đây bạn quản lý nội dung AI dùng và kiểm tra cách AI trả lời."
       />
       <AiHealthCard />
       <nav aria-label="Trợ lý AI" className="grid max-w-xl grid-cols-3 gap-1 rounded-lg bg-muted p-1">

@@ -26,14 +26,12 @@ describe('production routes', () => {
   it.each([
     ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
     ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
-    ['/projects/m1/change-requests', 'manager', '/manager/projects/m1?tab=changes'],
     ['/projects/m1/studio', 'manager', '/manager/projects/m1?tab=studio'],
     ['/projects/m1', 'admin', '/admin/projects/m1'],
     ['/projects/m1/script', 'manager', '/manager/projects/m1?tab=script'],
     ['/projects/m1/script', 'admin', '/admin/projects/m1?tab=script'],
     ['/projects/m1/contract', 'admin', '/admin/projects/m1?tab=contract'],
     ['/projects/m1/episodes/e1', 'admin', '/admin/projects/m1/episodes/e1'],
-    ['/admin/price-alerts', 'admin', '/admin/settings?tab=price-alerts'],
   ] as const)('opens the notification link %s for a %s at %s', (link, role, href) => {
     expect(notificationHref(link, role)).toBe(href);
   });

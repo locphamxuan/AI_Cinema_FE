@@ -65,7 +65,7 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
           items={[
             [
               'Thời lượng',
-              <span key="d" className={d.warning ? 'text-amber-600 font-semibold' : undefined}>
+              <span key="d" className={d.warning ? 'text-warning font-semibold' : undefined}>
                 {d.warning && 'Lệch mục tiêu: '}
                 {formatDuration(d.actualSeconds)} / mục tiêu {formatDuration(d.targetSeconds)}
                 {d.deviationSeconds !== null && ` (${d.deviationSeconds > 0 ? '+' : ''}${formatDuration(d.deviationSeconds)})`}
@@ -82,7 +82,7 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
             <p className="text-xs font-semibold text-secondary-foreground">Lịch sử duyệt bản này</p>
             {sheet.contentReviews.map((r) => (
               <div key={r.id} className="rounded-lg bg-muted/60 p-2 text-xs">
-                <p className={r.decision === 'APPROVED' ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold'}>
+                <p className={r.decision === 'APPROVED' ? 'text-success font-semibold' : 'text-destructive font-semibold'}>
                   {r.decision === 'APPROVED' ? 'Duyệt' : 'Yêu cầu sửa'} · {r.reviewer.fullName} · {formatDateTime(r.createdAt)}
                 </p>
                 {r.comments && <p className="text-muted-foreground mt-0.5">{r.comments}</p>}
@@ -129,5 +129,5 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
 
 /** Whether the studio signed one of its BR-41 pledges in the delivery. */
 function Pledged({ given }: { given: boolean }) {
-  return given ? <span>Studio đã cam kết</span> : <span className="text-rose-600 font-semibold">Studio chưa cam kết</span>;
+  return given ? <span>Studio đã cam kết</span> : <span className="text-destructive font-semibold">Studio chưa cam kết</span>;
 }

@@ -9,7 +9,6 @@ import type {
   MediaIngestStatus,
   MediaSourceMethod,
   MovieStatus,
-  PriceAlertStatus,
   ReviewDecision,
   UnpublishMode,
   UnpublishReason,
@@ -123,18 +122,4 @@ export interface Publication {
   createdAt: string;
   publishedBy: Person;
   unpublishedBy: Person | null;
-}
-
-export interface PriceAlert {
-  id: string;
-  coinPrice: number;
-  rangeMin: number;
-  rangeMax: number;
-  status: PriceAlertStatus;
-  adminNote: string | null;
-  createdAt: string;
-  handledAt: string | null;
-  episode: { id: string; episodeNumber: number; title: string; coinPrice: number | null; movie: { id: string; title: string } };
-  setBy: Person;
-  handledBy: Person | null;
 }

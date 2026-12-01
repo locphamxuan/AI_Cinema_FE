@@ -104,7 +104,7 @@ const RELEASE_BLOCKERS: Record<string, string> = {
   'a passed compliance check (BR-42)': 'kết quả kiểm tra tuân thủ pháp lý',
 };
 
-export function releaseBlockedMessage(rawDetails: unknown): string {
+function releaseBlockedMessage(rawDetails: unknown): string {
   const missing = Array.isArray(rawDetails)
     ? rawDetails.map((item) => RELEASE_BLOCKERS[String(item)]).filter((label): label is string => !!label)
     : [];

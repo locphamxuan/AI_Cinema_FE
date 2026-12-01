@@ -14,13 +14,13 @@ import { notificationTabsFor, typesOf, type NotificationTab } from './notificati
 import { NotificationCard } from './NotificationCard';
 import { NotificationPager } from './NotificationPager';
 
-// 6 items per page so user has clean paging and doesn't have to scroll/slide through long list
-const PAGE_SIZE = 6;
+/** Notifications per page. */
+const PAGE_SIZE = 10;
 
 const ALL: NotificationTab = {
   key: 'all',
   label: 'Tất cả thông báo',
-  description: 'Toàn bộ sự kiện hệ thống, sắp xếp theo thời gian mới nhất.',
+  description: 'Mọi thông báo gửi cho bạn, mới nhất ở trên.',
   sections: [],
 };
 
@@ -42,10 +42,7 @@ function useUnreadCounts(tabs: NotificationTab[], version: number) {
   return counts;
 }
 
-/**
- * Modern High-Fidelity Notification Center
- * Redesigned into responsive cards with distinct color accents, category tags, action shortcuts, and full numbered pagination.
- */
+/** The notification centre of a back-office area: tabs by kind of work, unread filter and numbered paging. */
 export function NotificationsPage() {
   const router = useRouter();
   const role = useAppStore((s) => s.user?.role);
@@ -95,20 +92,14 @@ export function NotificationsPage() {
   return (
     <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* ── Header Hero Bar ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-bold">
-              <span>Trung tâm thông báo</span>
-              {totalUnreadAll > 0 && (
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-              )}
-            </div>
             <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
-              Thông báo hệ thống
+              Thông báo
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Theo dõi kịp thời mọi biến động về ngân sách và chi phí sản xuất, phê duyệt đề xuất, tiến độ gửi phim từ Studio và cảnh báo nền tảng.
+              {totalUnreadAll > 0 ? `Bạn có ${totalUnreadAll} thông báo chưa đọc.` : 'Bạn đã đọc hết thông báo.'} Bấm vào một thông báo để mở đúng trang cần xử lý.
             </p>
           </div>
 
@@ -118,7 +109,6 @@ export function NotificationsPage() {
               variant="secondary"
               disabled={markingAll || totalUnreadAll === 0}
               onClick={readAll}
-              className="px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer border border-border"
             >
               <span>{markingAll ? 'Đang cập nhật…' : 'Đánh dấu đã đọc hết'}</span>
             </Button>
@@ -146,8 +136,8 @@ export function NotificationsPage() {
                 onClick={() => choose(t.key)}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-white dark:bg-sky-500 text-foreground shadow-sm ring-1 ring-slate-200/50 dark:ring-transparent'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/50 dark:hover:bg-white/5'
+                    ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
                 }`}
               >
                 <span>{t.label}</span>
@@ -155,8 +145,8 @@ export function NotificationsPage() {
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
                       isActive
-                        ? 'bg-rose-500 text-white shadow-xs'
-                        : 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-primary/10 text-primary'
                     }`}
                   >
                     {unreadCount}
@@ -178,8 +168,8 @@ export function NotificationsPage() {
               onClick={() => choose(tab.key, null)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                 sectionKey === null
-                  ? 'bg-sky-500/10 border-sky-500 text-sky-600 dark:text-sky-400'
-                  : 'bg-white dark:bg-white/[0.02] border-border text-muted-foreground hover:border-slate-300'
+                  ? 'bg-primary/10 border-primary/40 text-foreground'
+                  : 'bg-card border-border text-muted-foreground hover:text-foreground'
               }`}
             >
               Tất cả mục
@@ -191,8 +181,8 @@ export function NotificationsPage() {
                 onClick={() => choose(tab.key, s.key)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                   sectionKey === s.key
-                    ? 'bg-sky-500/10 border-sky-500 text-sky-600 dark:text-sky-400'
-                    : 'bg-white dark:bg-white/[0.02] border-border text-muted-foreground hover:border-slate-300'
+                    ? 'bg-primary/10 border-primary/40 text-foreground'
+                    : 'bg-card border-border text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {s.label}
@@ -203,7 +193,7 @@ export function NotificationsPage() {
       </div>
 
       {/* ── Notification Content Container ── */}
-      <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
         {/* Table Top Status Bar */}
         <div className="px-6 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3 bg-muted/60">
           <div>
@@ -215,7 +205,7 @@ export function NotificationsPage() {
             </p>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-bold text-secondary-foreground cursor-pointer select-none bg-white dark:bg-white/5 px-3 py-1.5 rounded-xl border border-border hover:border-slate-300 transition-colors">
+          <label className="inline-flex items-center gap-2 text-xs font-bold text-secondary-foreground cursor-pointer select-none bg-card px-3 py-1.5 rounded-xl border border-border hover:border-input transition-colors">
             <input
               type="checkbox"
               checked={unreadOnly}
@@ -223,7 +213,7 @@ export function NotificationsPage() {
                 setUnreadOnly(e.target.checked);
                 setPage(1);
               }}
-              className="w-4 h-4 rounded border-input accent-sky-500 cursor-pointer"
+              className="w-4 h-4 rounded border-input accent-primary cursor-pointer"
             />
             <span>Chỉ xem chưa đọc</span>
           </label>
@@ -245,7 +235,7 @@ export function NotificationsPage() {
                 Không có thông báo nào ở mục này
               </p>
               <p className="text-xs text-muted-foreground/70 max-w-sm mx-auto">
-                Khi có hoạt động mới phát sinh về dự án hoặc giao dịch, các sự kiện sẽ hiển thị ngay tại đây.
+                Thông báo mới sẽ hiện ở đây.
               </p>
             </div>
           )}
@@ -263,7 +253,7 @@ export function NotificationsPage() {
             </div>
           )}
 
-          {/* ── Discrete Paging Controls (Always visible when items exist) ── */}
+          
           {totalItems > 0 && (
             <NotificationPager page={page} totalPages={totalPages} totalItems={totalItems} pageSize={PAGE_SIZE} onPage={setPage} />
           )}

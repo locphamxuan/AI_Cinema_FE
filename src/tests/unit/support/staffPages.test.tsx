@@ -31,7 +31,7 @@ describe('Staff pages', () => {
     // Default tab: films.
     expect(await screen.findByText('Mưa Trên Phố Cũ')).toBeInTheDocument();
     // Switch to the Member tab (renders only that lookup).
-    await screen.findByRole('button', { name: /Member/ }).then((b) => b.click());
+    await screen.findByRole('button', { name: /Thành viên/ }).then((b) => b.click());
     expect(await screen.findByText('Đã khoá')).toBeInTheDocument();
     // Sensitive data hidden: member ID and email are not shown to Staff.
     expect(screen.queryByText('an@test.vn')).not.toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('Staff pages', () => {
     render(<StaffLookup />);
     expect(await screen.findByRole('button', { name: /Thử lại/ })).toBeInTheDocument();
     expect(screen.queryByText('Chưa có phim nào phát hành.')).not.toBeInTheDocument();
-    await screen.findByRole('button', { name: /Member/ }).then((b) => b.click());
+    await screen.findByRole('button', { name: /Thành viên/ }).then((b) => b.click());
     expect(await screen.findByRole('button', { name: /Thử lại/ })).toBeInTheDocument();
   });
 });

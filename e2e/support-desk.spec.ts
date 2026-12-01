@@ -2,11 +2,11 @@ import { callApi, expect, signIn, test } from './fixtures';
 
 test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with AI, replies and resolves the case once', async ({ page }) => {
   await signIn(page, 'staff');
-  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: /Member Một/ }).click();
+  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: /Thành viên Một/ }).click();
   const detail = page.getByRole('region', { name: 'Chi tiết yêu cầu' });
 
   // The member's data is read only.
-  await detail.getByRole('tab', { name: 'Bối cảnh Member' }).click();
+  await detail.getByRole('tab', { name: 'Bối cảnh thành viên' }).click();
   await expect(detail.getByRole('region', { name: 'Ví Coin' })).toContainText('Coin chính120');
   await expect(detail.getByRole('region', { name: 'Gói thành viên' })).toContainText('Gói Tháng');
   await expect(detail.getByText('Chỉ đọc. Gói và thiết bị do Admin xử lý ở màn quản trị.')).toBeVisible();
@@ -16,18 +16,18 @@ test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with
   await detail.getByRole('button', { name: 'Nhận yêu cầu' }).click();
   await expect(page.getByText('Đã nhận yêu cầu', { exact: true })).toBeVisible();
   await detail.getByRole('button', { name: 'Gợi ý bằng AI' }).click();
-  const reply = detail.getByLabel('Trả lời Member');
+  const reply = detail.getByLabel('Trả lời thành viên');
   await expect(reply).toHaveValue(/50 Coin đã vào ví của bạn/);
   await expect(detail.getByText(/Bản nháp AI · độ tin cậy 82%/)).toBeVisible();
   await reply.fill('Chào bạn, 50 Coin đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.');
   await detail.getByRole('button', { name: 'Gửi', exact: true }).click();
-  await expect(page.getByText('Đã gửi cho Member')).toBeVisible();
+  await expect(page.getByText('Đã gửi cho thành viên')).toBeVisible();
   await expect(detail.getByText('Chào bạn, 50 Coin đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.')).toBeVisible();
 
   await detail.getByRole('button', { name: 'Đã giải quyết xong' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đã giải quyết xong' }).click();
-  await expect(page.getByText('Đã báo Member: chờ Member xác nhận')).toBeVisible();
-  await expect(detail.getByText('Chờ Member xác nhận').first()).toBeVisible();
+  await expect(page.getByText('Đã báo thành viên: chờ thành viên xác nhận')).toBeVisible();
+  await expect(detail.getByText('Chờ thành viên xác nhận').first()).toBeVisible();
   await expect(detail.getByRole('button', { name: 'Đã giải quyết xong' })).toHaveCount(0);
 
   // D-14: resolving the case again is accepted but changes nothing, so the transcript does not grow.
@@ -36,7 +36,7 @@ test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with
   expect(before).toBeGreaterThan(3);
   expect(await callApi(page, 'POST', '/admin/support/conversations/case-0001/resolve', {})).toBe(200);
   await page.reload();
-  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: 'Chờ Member xác nhận' }).click();
-  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: /Member Một/ }).click();
+  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: 'Chờ thành viên xác nhận' }).click();
+  await page.getByRole('region', { name: 'Hàng chờ hỗ trợ' }).getByRole('button', { name: /Thành viên Một/ }).click();
   await expect(transcript).toHaveCount(before);
 });

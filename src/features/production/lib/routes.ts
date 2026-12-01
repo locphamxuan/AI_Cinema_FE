@@ -20,7 +20,7 @@ export const productionPaths = {
 
 /**
  * Turns the link a backend notification carries (`/projects/:id/episodes/:id`, `/projects/:id/studio`,
- * `/admin/price-alerts`, …) into a page of this web app for the signed-in role.
+ * `/admin/support/conversations/:id`, …) into a page of this web app for the signed-in role.
  */
 export function notificationHref(
   link: string | null,
@@ -36,7 +36,6 @@ export function notificationHref(
     }
     return null;
   }
-  if (link.startsWith('/admin/price-alerts')) return '/admin/settings?tab=price-alerts';
   // MF-5: a support case opens in the support desk of the account's own area.
   const supportCase = /^\/admin\/support\/conversations\/([^/?#]+)/.exec(link);
   if (supportCase) return `${role === 'admin' ? '/admin/support' : '/staff'}?case=${supportCase[1]}`;
@@ -47,6 +46,5 @@ export function notificationHref(
   if (!match) return link.startsWith('/') ? link : null;
   const [, movieId, , episodeId, section] = match;
   if (episodeId) return productionPaths.episode(base, movieId, episodeId);
-  const tab = section === 'change-requests' ? 'changes' : section;
-  return productionPaths.project(base, movieId, tab);
+  return productionPaths.project(base, movieId, section);
 }

@@ -40,7 +40,7 @@ export const PERMISSION_AREA_LABEL: Record<string, string> = {
   review: 'Kiểm duyệt nội dung',
   publishing: 'Phát hành & Bản quyền',
   catalog: 'Danh mục & Thể loại',
-  'episode-access': 'Quyền xem tập & ví Member',
+  'episode-access': 'Quyền xem tập & ví thành viên',
   billing: 'Gói thành viên & Doanh thu',
   coin: 'Coin & thưởng điểm danh',
   administration: 'Hệ thống & Quản trị',
@@ -123,7 +123,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Episode Access & Member
   'access.episode.read': {
     title: 'Kiểm tra quyền truy cập tập phim',
-    desc: 'Xem tập Member đã mở khoá và quyền xem tập để hỗ trợ khi gặp sự cố.',
+    desc: 'Xem tập thành viên đã mở khoá và quyền xem tập để hỗ trợ khi gặp sự cố.',
   },
   'wallet.read': {
     title: 'Kiểm tra số dư ví Coin',
@@ -153,7 +153,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'billing.subscription.read': {
     title: 'Tra cứu danh sách đăng ký gói',
-    desc: 'Xem các Member đang có gói, hạn dùng và lịch sử thu Coin định kỳ.',
+    desc: 'Xem các thành viên đang có gói, hạn dùng và lịch sử thu Coin định kỳ.',
   },
   'billing.subscription.cancel': {
     title: 'Huỷ gói thành viên của người dùng',

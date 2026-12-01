@@ -88,4 +88,24 @@ describe('AdminOverviewDashboard', () => {
     // The period before ends the day before the chosen one starts.
     expect(previous.get('to')!.slice(0, 10) < current.get('from')!).toBe(true);
   });
+
+  it('counts projects and accounts from the API totals, not from the first page', async () => {
+    signInAs('admin');
+    const total = (n: number) => ({ data: [], meta: { totalItems: n, currentPage: 1, totalPages: n, itemsPerPage: 1 } });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const parsed = new URL(url, 'http://x');
+        const path = parsed.pathname.replace(/^\/api/, '');
+        const role = parsed.searchParams.get('filter.role');
+        if (path === '/users') return fakeResponse(total(role === '$eq:MEMBER' ? 240 : role ? 3 : 249));
+        if (path === '/projects' && parsed.searchParams.get('limit') === '1') return fakeResponse(total(parsed.searchParams.has('filter.status') ? 30 : 130));
+        if (path === '/admin/reports/revenue') return fakeResponse(report(0, 0));
+        return fakeResponse(page([]));
+      }),
+    );
+    render(<AdminOverviewDashboard />);
+    expect((await screen.findAllByText('249')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('130').length).toBeGreaterThan(0);
+  });
 });

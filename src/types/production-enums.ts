@@ -3,7 +3,7 @@
 /** STUDIO (MF-1, 07/11/2026): a partner studio's login, used on Studio Web only. */
 export type UserRole = 'MEMBER' | 'CONTENT_MANAGER' | 'STUDIO' | 'STAFF' | 'ADMIN';
 
-export type MovieStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'CANCELLED';
+export type MovieStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED';
 
 /** Middle tier Episode → Season → Movie; rolled up by the backend from the episodes. */
 export type SeasonStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION';
@@ -39,5 +39,4 @@ export type StudioMilestoneStatus =
 export type HandoffMaterialKind = 'BRIEF' | 'SCRIPT' | 'REFERENCE' | 'OTHER';
 export type UnpublishMode = 'REVISION' | 'REMOVAL';
 export type UnpublishReason = 'MANUAL' | 'COMPLIANCE_ISSUE' | 'BROKEN_SOURCE';
-export type PriceAlertStatus = 'OPEN' | 'CHANGE_REQUESTED' | 'RESOLVED';
 export type AgeRating = 'T16' | 'T18';

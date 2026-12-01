@@ -43,7 +43,6 @@ export const PERMISSION = {
   SUPPORT_CASE_ASSIGN: 'support:case.assign',
   SUPPORT_KNOWLEDGE_MANAGE: 'support:knowledge.manage',
   FINANCE_REPORT_READ: 'finance:report.read',
-  RISK_FLAG_MANAGE: 'risk:flag.manage',
   // Administration
   MEMBER_OPS_READ: 'member:ops.read',
   USER_READ: 'user:read',
@@ -68,12 +67,12 @@ export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[]
 };
 
 export const ROLE_LABEL: Record<WebRole, string> = {
-  user: 'Member',
-  vip: 'Member',
+  user: 'Thành viên',
+  vip: 'Thành viên',
   manager: 'Content Manager',
   studio: 'Studio',
-  staff: 'Staff',
-  admin: 'Admin',
+  staff: 'Nhân viên vận hành',
+  admin: 'Quản trị viên',
 };
 
 /** Where an account lands after signing in; members stay on the viewer site. */

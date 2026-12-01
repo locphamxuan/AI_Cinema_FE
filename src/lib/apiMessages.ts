@@ -20,6 +20,7 @@ const VALUES: Record<string, string> = {
   IN_PRODUCTION: 'Đang sản xuất',
   COMPLETED: 'Hoàn tất',
   UNDER_REVISION: 'Đang sửa tập',
+  STOPPED: 'Đã dừng',
   CANCELLED: 'Đã huỷ',
   AWAITING_MEDIA: 'Chờ Studio giao',
   PROCESSING: 'Đang xử lý video',
@@ -92,7 +93,7 @@ const valueOf = (value: string) =>
     .join('');
 
 /** The Vietnamese wording of one API message, or undefined when there is none. */
-export function vietnameseApiMessage(message: string): string | undefined {
+function vietnameseApiMessage(message: string): string | undefined {
   const text = message.trim().replace(/\.$/, '');
   const exact = EXACT.get(text);
   if (exact) return exact;

@@ -12,7 +12,7 @@ export interface AccountMenuProps {
 }
 
 const ITEM_CLASS =
-  'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-left text-secondary-foreground hover:bg-muted transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50';
+  'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-left text-secondary-foreground hover:bg-muted transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50';
 
 /** Avatar button that opens the account actions (profile, sign out), keeping the header itself uncluttered. */
 export function AccountMenu({ name, roleLabel, onLogout, profileHref }: AccountMenuProps) {
@@ -43,7 +43,7 @@ export function AccountMenu({ name, roleLabel, onLogout, profileHref }: AccountM
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Tài khoản ${name}`}
-        className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
+        className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-primary/90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
       >
         {name.charAt(0).toUpperCase()}
       </button>
@@ -64,7 +64,7 @@ export function AccountMenu({ name, roleLabel, onLogout, profileHref }: AccountM
               setOpen(false);
               onLogout();
             }}
-            className={`${ITEM_CLASS} hover:!bg-rose-50 dark:hover:!bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400`}
+            className={`${ITEM_CLASS} hover:!bg-destructive/10 dark:hover:!bg-destructive/10 hover:text-destructive`}
           >
             Đăng xuất
           </button>

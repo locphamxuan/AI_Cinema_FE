@@ -23,6 +23,7 @@ const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
   { key: 'plan', label: 'Đang lên kế hoạch', status: ['DRAFT'] },
   { key: 'production', label: 'Đang sản xuất', status: ['IN_PRODUCTION', 'UNDER_REVISION'] },
   { key: 'done', label: 'Hoàn tất', status: ['COMPLETED'] },
+  { key: 'stopped', label: 'Đã dừng', status: ['STOPPED'] },
   { key: 'cancelled', label: 'Đã huỷ', status: ['CANCELLED'] },
 ];
 
@@ -89,7 +90,7 @@ export function ProjectListPage() {
                 setFilter(key);
                 setPage(1);
               }}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border ${
                 filter === key
                   ? 'bg-primary text-primary-foreground font-semibold'
                   : 'text-muted-foreground hover:bg-muted'
@@ -132,7 +133,7 @@ export function ProjectListPage() {
                 title={label}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === key
-                    ? 'bg-white dark:bg-white/15 text-foreground shadow-xs'
+                    ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-secondary-foreground'
                 }`}
               >
@@ -158,7 +159,7 @@ export function ProjectListPage() {
             )}
 
             {projects.data.data.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-border p-12 text-center bg-white dark:bg-white/[0.02]">
+              <div className="rounded-3xl border border-dashed border-border p-12 text-center bg-card">
                 <p className="text-base font-semibold text-foreground">
                   {'Không có dự án nào khớp bộ lọc'}
                 </p>

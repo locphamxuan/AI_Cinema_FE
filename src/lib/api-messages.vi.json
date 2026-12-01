@@ -100,7 +100,6 @@
 ["Only a case being handled by Staff can be released", "Chỉ trả về hàng chờ được yêu cầu hỗ trợ đang do Staff xử lý."],
 ["Only a case waiting for Staff can be claimed", "Chỉ nhận được yêu cầu hỗ trợ đang chờ Staff."],
 ["Only a failed delivery can be processed again", "Chỉ bản phim xử lý lỗi mới xử lý lại được."],
-["Only a member account can be locked from a risk flag", "Chỉ khoá được tài khoản Member từ giao dịch rủi ro."],
 ["Only a month that is over can be allocated", "Chỉ chia doanh thu cho tháng đã kết thúc."],
 ["Only a pending subscription can be activated", "Chỉ kích hoạt được gói đang chờ."],
 ["Only a published article can be indexed", "Chỉ bài viết đã đăng mới cập nhật cho AI được."],

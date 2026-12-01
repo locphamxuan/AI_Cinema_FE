@@ -25,7 +25,7 @@ const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, { label: string; tone: Ton
 };
 
 const END_REASON: Record<SubscriptionEndReason, string> = {
-  CANCELLED_BY_MEMBER: 'Member huỷ',
+  CANCELLED_BY_MEMBER: 'Thành viên huỷ',
   CANCELLED_BY_ADMIN: 'Admin huỷ',
   PAYMENT_FAILED: 'Hết hạn vì gia hạn thiếu Coin',
   NOT_RENEWED: 'Hết kỳ, không gia hạn',
@@ -45,7 +45,7 @@ export function SubscriptionsPanel() {
   return (
     <Panel
       title="Đăng ký gói"
-      description="Gói của từng Member: kỳ hiện tại, tự gia hạn, các lần thu Coin."
+      description="Gói của từng thành viên: kỳ hiện tại, tự gia hạn, các lần thu Coin."
       actions={
         <select
           aria-label="Lọc theo trạng thái"
@@ -80,7 +80,7 @@ export function SubscriptionsPanel() {
                 <th className="py-2 font-medium text-right">Giá</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-border">
               {list.data.data.map((row) => (
                 <tr key={row.id}>
                   <td className="py-2">
@@ -91,7 +91,7 @@ export function SubscriptionsPanel() {
                   </td>
                   <td className="py-2">
                     {row.plan.name}
-                    {row.source === 'REWARD' && <span className="ml-1 text-xs text-sky-700">(vòng quay)</span>}
+                    {row.source === 'REWARD' && <span className="ml-1 text-xs text-primary">(vòng quay)</span>}
                   </td>
                   <td className="py-2">
                     <StatusPill {...SUBSCRIPTION_STATUS[row.status]} />
@@ -141,8 +141,8 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
             </div>
           )}
           {confirming && (
-            <div className="space-y-2 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3">
-              <p className="text-rose-700 dark:text-rose-300">Member mất ngay quyền xem của gói; Coin đã thu không được hoàn.</p>
+            <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+              <p className="text-destructive">Thành viên mất ngay quyền xem của gói; Coin đã thu không được hoàn.</p>
               <FormField label="Lý do (ghi vào nhật ký)">
                 <textarea rows={2} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} className={fieldTextareaClass} />
               </FormField>
@@ -164,7 +164,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
 
 function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
   const facts: [string, string][] = [
-    ['Member', `${sub.user.fullName} · ${sub.user.email}`],
+    ['Thành viên', `${sub.user.fullName} · ${sub.user.email}`],
     ['Gói', `${sub.plan.name}${sub.source === 'REWARD' ? ' (tặng từ vòng quay)' : ''}`],
     ['Trạng thái', SUBSCRIPTION_STATUS[sub.status].label + (sub.endReason ? ` - ${END_REASON[sub.endReason]}` : '')],
     ['Bắt đầu', formatDateTime(sub.startedAt)],
@@ -186,7 +186,7 @@ function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
 
 function cycleResult(c: SubscriptionCycle): string {
   if (c.status === 'PAID') return 'Đã thu';
-  if (c.status === 'REFUNDED') return 'Đã hoàn Coin cho Member';
+  if (c.status === 'REFUNDED') return 'Đã hoàn Coin cho thành viên';
   return c.failureReason ? inVietnamese(c.failureReason, 'Không thu được') : 'Không thu được';
 }
 
@@ -202,7 +202,7 @@ function CycleTable({ cycles }: { cycles: SubscriptionCycle[] }) {
           <th className="py-1 font-medium text-right">Coin chính + thưởng</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+      <tbody className="divide-y divide-border">
         {cycles.map((c) => (
           <tr key={c.id}>
             <td className="py-1">#{c.cycleNumber}</td>

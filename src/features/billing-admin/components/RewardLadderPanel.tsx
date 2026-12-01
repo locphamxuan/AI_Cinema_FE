@@ -33,7 +33,7 @@ export function RewardLadderPanel() {
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-foreground">Điểm danh hằng ngày</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Mỗi ngày Member điểm danh một lần để nhận Coin thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
+            Mỗi ngày thành viên điểm danh một lần để nhận Coin thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
             tiếp theo; bỏ một ngày thì quay lại Ngày 1; xong Ngày {LADDER_LENGTH} thì bắt đầu lại từ Ngày 1.
           </p>
           <p className="text-sm text-foreground">
@@ -53,7 +53,7 @@ export function RewardLadderPanel() {
 
       {rules.error && <ErrorNote message={rules.error} onRetry={rules.reload} />}
       {rules.loading && !rules.data && <Loading />}
-      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: Member điểm danh sẽ chưa nhận được Coin thưởng.</Empty>}
+      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: thành viên điểm danh sẽ chưa nhận được Coin thưởng.</Empty>}
 
       {rules.data && (
         <ol className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-4 lg:grid-cols-7">

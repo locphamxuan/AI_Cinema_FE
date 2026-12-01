@@ -42,14 +42,14 @@ export function MediaVersions({
               }}
               className={`rounded-xl border p-3 text-xs space-y-1.5 cursor-pointer transition ${
                 selected
-                  ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-500/10'
-                  : 'border-border hover:border-sky-300'
+                  ? 'border-primary/50 bg-primary/10'
+                  : 'border-border hover:border-primary/25'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold text-foreground">
                   Bản {v.version}
-                  {v.id === approvedId && <span className="ml-2 text-emerald-600">✓ bản được duyệt</span>}
+                  {v.id === approvedId && <span className="ml-2 text-success">✓ bản được duyệt</span>}
                 </p>
                 <StatusPill {...INGEST_STATUS[v.ingestStatus]} />
               </div>
@@ -58,12 +58,12 @@ export function MediaVersions({
                 {v.qualities.length > 0 && ` · ${v.qualities.join('/')}`} · Nhãn đề xuất: {LABEL_TYPE[v.proposedLabelType]}
               </p>
               {running && (
-                <p className="text-blue-600 dark:text-blue-400">
+                <p className="text-primary">
                   {JOB_LABEL[running.jobType]}
                   {running.progressPercent !== null && ` ${running.progressPercent}%`}…
                 </p>
               )}
-              {v.failureReason && <p className="text-rose-600">{inVietnamese(v.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}
+              {v.failureReason && <p className="text-destructive">{inVietnamese(v.failureReason, 'Xử lý video không thành công. Hãy xử lý lại hoặc nộp bản khác.')}</p>}
               {v.submissionNote && <p className="text-muted-foreground">Ghi chú: {v.submissionNote}</p>}
               <p className="text-muted-foreground">
                 Nộp bởi {v.submittedBy.fullName}

@@ -68,10 +68,10 @@ export function SignatureImageInput({ label, onChange }: { label: string; onChan
           {problem}
         </p>
       ) : preview && file ? (
-        <figure className="rounded-lg border border-dashed border-border bg-white p-2 text-slate-700 dark:bg-white">
+        <figure className="rounded-lg border border-dashed border-border bg-white p-2 text-muted-foreground">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
           <img src={preview} alt="Xem trước chữ ký" className="mx-auto h-16 max-w-full object-contain" />
-          <figcaption className="mt-1 border-t border-slate-300 pt-1 text-center">
+          <figcaption className="mt-1 border-t border-border pt-1 text-center">
             {file.name} ({formatBytes(file.size)})
           </figcaption>
         </figure>

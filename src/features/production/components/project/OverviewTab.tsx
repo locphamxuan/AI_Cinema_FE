@@ -18,15 +18,25 @@ export function OverviewTab() {
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const { busy, run } = useAction({ onStale: reload });
   const canEdit = caps.manage && isIn(project.status, EDITABLE_PROJECT);
   const open = isIn(project.status, OPEN_PROJECT);
   const hasPublished = project.seasons.some((s) => s.episodes.some((e) => e.status === 'PUBLISHED'));
   const canCancel = caps.canCancel && open && !hasPublished;
+  // Once an episode is out the project can no longer be cancelled (BR-39): it is stopped, with the reason kept.
+  const canStop = caps.canCancel && open && hasPublished;
 
   const cancel = async (reason: string) => {
     if (await run(() => productionService.cancelProject(project.id, reason), 'Đã huỷ dự án')) {
       setCancelling(false);
+      await reload();
+    }
+  };
+
+  const stop = async (reason: string) => {
+    if (await run(() => productionService.stopProject(project.id, reason), 'Đã dừng dự án')) {
+      setStopping(false);
       await reload();
     }
   };
@@ -37,7 +47,7 @@ export function OverviewTab() {
       value: project.genres.length > 0 ? (
         <div className="flex flex-wrap gap-1 mt-0.5">
           {project.genres.map((g) => (
-            <span key={g.id} className="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-500 text-xs font-semibold border border-sky-100 dark:border-sky-500/20">
+            <span key={g.id} className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/25">
               {g.name}
             </span>
           ))}
@@ -51,7 +61,7 @@ export function OverviewTab() {
     {
       label: 'Độ tuổi',
       value: project.ageRating ? (
-        <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs border border-rose-100 dark:border-rose-500/20">
+        <span className="px-2 py-0.5 rounded-md bg-destructive/10 text-destructive font-bold text-xs border border-destructive/25">
           {project.ageRating}
         </span>
       ) : <span className="text-muted-foreground">—</span>,
@@ -143,7 +153,7 @@ export function OverviewTab() {
               </div>
             </div>
 
-            {caps.oversee && project.status !== 'CANCELLED' && (
+            {caps.oversee && project.status !== 'CANCELLED' && project.status !== 'STOPPED' && (
               <Button size="sm" className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={() => setAssigning(true)}>
                 Đổi Content Manager
               </Button>
@@ -152,14 +162,27 @@ export function OverviewTab() {
         </div>
 
         {canCancel && (
-          <div className="rounded-2xl border border-rose-200/60 dark:border-rose-500/20 bg-rose-50/40 dark:bg-rose-500/[0.04] overflow-hidden">
+          <div className="rounded-2xl border border-destructive/25 bg-destructive/10 overflow-hidden">
             <div className="px-5 py-4">
               <div className="flex items-center gap-2 mb-1.5">
-                <p className="text-sm font-bold text-rose-700 dark:text-rose-400">Huỷ dự án</p>
+                <p className="text-sm font-bold text-destructive">Huỷ dự án</p>
               </div>
-              <p className="text-[11px] text-rose-500/80 dark:text-rose-400/70 mb-3">Rút cả các lịch phát hành đang chờ. Không hoàn tác được.</p>
+              <p className="text-[11px] text-destructive mb-3">Rút cả các lịch phát hành đang chờ. Không hoàn tác được.</p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setCancelling(true)}>
                 Huỷ dự án
+              </Button>
+            </div>
+          </div>
+        )}
+        {canStop && (
+          <div className="rounded-2xl border border-warning/25 bg-warning/10 overflow-hidden">
+            <div className="px-5 py-4">
+              <p className="mb-1.5 text-sm font-bold text-warning">Dừng dự án</p>
+              <p className="mb-3 text-[11px] text-warning">
+                Dự án chuyển sang Đã dừng, lý do được lưu và các lịch phát hành đang chờ bị rút. Tập đã phát hành không bị gỡ tự động.
+              </p>
+              <Button size="sm" variant="danger" className="w-full" onClick={() => setStopping(true)}>
+                Dừng dự án
               </Button>
             </div>
           </div>
@@ -178,6 +201,17 @@ export function OverviewTab() {
         busy={busy}
         onClose={() => setCancelling(false)}
         onConfirm={cancel}
+      />
+      <TextPromptModal
+        open={stopping}
+        title="Dừng dự án"
+        subtitle={project.title}
+        label="Lý do dừng"
+        confirmLabel="Dừng dự án"
+        danger
+        busy={busy}
+        onClose={() => setStopping(false)}
+        onConfirm={stop}
       />
     </div>
   );

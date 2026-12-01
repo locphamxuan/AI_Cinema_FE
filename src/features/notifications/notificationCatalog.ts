@@ -25,9 +25,9 @@ const MANAGER_TABS: NotificationTab[] = [
   {
     key: 'project',
     label: 'Dự án',
-    description: 'Dự án được giao hoặc chuyển đi, kịch bản, trao đổi với Admin, ngân sách và dự án bị huỷ.',
+    description: 'Dự án được giao hoặc chuyển đi, kịch bản, trao đổi với Admin, ngân sách và dự án bị huỷ hoặc dừng.',
     sections: [
-      section('assign', 'Giao dự án', 'PROJECT_ASSIGNED', 'PROJECT_CANCELLED'),
+      section('assign', 'Giao dự án', 'PROJECT_ASSIGNED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED'),
       section('script', 'Kịch bản', 'SCRIPT_UPDATED'),
       section('notes', 'Trao đổi ý tưởng', 'PROJECT_NOTE'),
       section('budget', 'Ngân sách sản xuất', 'COST_BUDGET_CHANGED'),
@@ -47,9 +47,9 @@ const MANAGER_TABS: NotificationTab[] = [
   {
     key: 'release',
     label: 'Phát hành & hệ thống',
-    description: 'Nhãn AI, kiểm tra tuân thủ, Phim bản cuối bị trả lại, phát hành (cả lần lỗi), lỗi video và link video hỏng.',
+    description: 'Phim bản cuối bị trả lại, phát hành (cả lần lỗi), gỡ tập, lỗi video và link video hỏng.',
     sections: [
-      section('review', 'Duyệt nội dung', 'AI_LABEL_APPLIED', 'COMPLIANCE_PASSED', 'FINAL_FILM_REJECTED'),
+      section('review', 'Phim bản cuối', 'FINAL_FILM_REJECTED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_RELEASE_FAILED'),
       section('media', 'Lỗi video', 'MEDIA_FAILED', 'HLS_LINK_DEAD'),
     ],
@@ -60,27 +60,31 @@ const MANAGER_TABS: NotificationTab[] = [
 const SUPPORT_TAB: NotificationTab = {
   key: 'support',
   label: 'Hỗ trợ khách hàng',
-  description: 'Yêu cầu hỗ trợ AI chuyển cho nhân viên, yêu cầu được giao cho bạn và Member trả lời.',
+  description: 'Yêu cầu hỗ trợ AI chuyển cho nhân viên, yêu cầu được giao cho bạn và thành viên trả lời lại.',
   sections: [
     section('escalated', 'AI chuyển nhân viên', 'SUPPORT_CASE_ESCALATED'),
     section('assigned', 'Được giao', 'SUPPORT_CASE_ASSIGNED'),
-    section('replied', 'Member trả lời', 'SUPPORT_MEMBER_REPLIED'),
+    section('replied', 'Thành viên trả lời', 'SUPPORT_MEMBER_REPLIED'),
   ],
 };
 
 const STAFF_TABS: NotificationTab[] = [SUPPORT_TAB];
 
-/** Admin (oversight): notes on the projects, signed contracts, releases, take-downs, late or dead deliveries, cancels. */
+/**
+ * Admin (oversight): notes on the projects, signed contracts, releases, take-downs, late or dead deliveries, cancelled or
+ * stopped projects, and the studio emails the Admin sent that could not be delivered.
+ */
 const ADMIN_TABS: NotificationTab[] = [
   {
     key: 'projects',
     label: 'Giám sát dự án',
-    description: 'Trao đổi ý tưởng, hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng và dự án bị huỷ.',
+    description: 'Trao đổi ý tưởng, hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Studio bị lỗi.',
     sections: [
       section('notes', 'Trao đổi ý tưởng', 'PROJECT_NOTE'),
       section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),
-      section('status', 'Tiến độ & sự cố', 'PROJECT_CANCELLED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
+      section('status', 'Tiến độ & sự cố', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
+      section('mail', 'Lỗi gửi email', 'BRIEF_EMAIL_FAILED'),
     ],
   },
   SUPPORT_TAB,

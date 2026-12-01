@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { Panel } from '@/components/data/ui';
 import { Button } from '@/components/ui/Button';
+import { toast } from '@/components/ui/Toast';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { aiConsoleService } from '@/services/aiConsoleService';
@@ -60,6 +61,15 @@ export function KnowledgeTab({ focus }: { focus: KnowledgeFocus | null }) {
     await reload();
   };
 
+  const [confirmingAll, setConfirmingAll] = useState(false);
+  const reindexAll = async () => {
+    const queued = await run(() => aiConsoleService.reindexAllKnowledge());
+    setConfirmingAll(false);
+    if (!queued) return;
+    toast.success(`Đã xếp ${queued.queued} bài vào hàng đợi để AI đọc lại`);
+    await reload();
+  };
+
   const retry = async (article: KnowledgeArticle) => {
     if (await run(() => aiConsoleService.reindexKnowledge(article.id), 'AI sẽ đọc lại bài trong ít phút')) await reload();
   };
@@ -72,11 +82,16 @@ export function KnowledgeTab({ focus }: { focus: KnowledgeFocus | null }) {
   return (
     <Panel
       title="Bài kiến thức"
-      description="AI chỉ trả lời Member dựa trên các bài Đang dùng. Bản nháp và bài tạm ẩn không được dùng."
+      description="AI chỉ trả lời thành viên dựa trên các bài Đang dùng. Bản nháp và bài tạm ẩn không được dùng."
       actions={
-        <Button size="sm" onClick={() => setEditor({ id: null })}>
-          Thêm bài
-        </Button>
+        <>
+          <Button size="sm" variant="secondary" onClick={() => setConfirmingAll(true)}>
+            Cho AI đọc lại tất cả
+          </Button>
+          <Button size="sm" onClick={() => setEditor({ id: null })}>
+            Thêm bài
+          </Button>
+        </>
       }
     >
       <KnowledgeFiltersBar value={filters} onChange={changeFilters} />
@@ -103,6 +118,15 @@ export function KnowledgeTab({ focus }: { focus: KnowledgeFocus | null }) {
           }}
         />
       )}
+      <ConfirmModal
+        open={confirmingAll}
+        title="Cho AI đọc lại tất cả bài Đang dùng?"
+        description="Mọi bài Đang dùng được xếp hàng để lập chỉ mục lại. Việc này có thể mất vài phút tuỳ số bài."
+        confirmLabel="Đọc lại tất cả"
+        busy={busy}
+        onClose={() => setConfirmingAll(false)}
+        onConfirm={() => void reindexAll()}
+      />
       <ConfirmModal
         open={!!pending}
         title={pending?.kind === 'delete' ? `Xoá hẳn bài "${title}"?` : `Tạm ẩn bài "${title}"?`}

@@ -42,26 +42,26 @@ function NextStep({ c, now }: { c: SupportCase; now: number }) {
       {extra && <span className="mt-1 block text-muted-foreground">{extra}</span>}
     </p>
   );
-  const note = c.resolutionNote ? `Ghi chú gửi Member: ${c.resolutionNote}` : null;
+  const note = c.resolutionNote ? `Ghi chú gửi thành viên: ${c.resolutionNote}` : null;
   switch (c.status) {
     case 'AI_HANDLING':
-      return line('bg-muted/60', `Trợ lý AI đang trả lời (${c.aiTurns} lượt). Yêu cầu chỉ vào hàng chờ khi AI hoặc Member yêu cầu nhân viên.`);
+      return line('bg-muted/60', `Trợ lý AI đang trả lời (${c.aiTurns} lượt). Yêu cầu chỉ vào hàng chờ khi AI hoặc thành viên yêu cầu nhân viên.`);
     case 'WAITING_FOR_STAFF':
-      return line('bg-warning/10 text-foreground', `Chưa ai nhận, Member đã chờ ${formatSpan(now - new Date(c.escalatedAt ?? c.createdAt).getTime())}. Bấm "Nhận yêu cầu" để trả lời.`);
+      return line('bg-warning/10 text-foreground', `Chưa ai nhận, thành viên đã chờ ${formatSpan(now - new Date(c.escalatedAt ?? c.createdAt).getTime())}. Bấm "Nhận yêu cầu" để trả lời.`);
     case 'STAFF_HANDLING':
       return awaitsStaffReply(c)
-        ? line('bg-warning/10 text-foreground', `Member nhắn lúc ${formatDateTime(c.lastMemberMessageAt)} và đang chờ nhân viên trả lời.`)
-        : line('bg-muted/60', 'Nhân viên đã trả lời tin mới nhất. Xong việc thì bấm "Đã giải quyết xong" để Member xác nhận.');
+        ? line('bg-warning/10 text-foreground', `Thành viên nhắn lúc ${formatDateTime(c.lastMemberMessageAt)} và đang chờ nhân viên trả lời.`)
+        : line('bg-muted/60', 'Nhân viên đã trả lời tin mới nhất. Xong việc thì bấm "Đã giải quyết xong" để thành viên xác nhận.');
     case 'RESOLVED': {
       const at = autoCloseAt(c);
       return line(
         'bg-success/10 text-foreground',
-        `Đang chờ Member xác nhận. Member chọn "Vẫn cần hỗ trợ" thì yêu cầu quay lại hàng chờ; không phản hồi thì tự đóng${at ? ` lúc ${formatDateTime(at.toISOString())}` : ''}.`,
+        `Đang chờ thành viên xác nhận. Thành viên chọn "Vẫn cần hỗ trợ" thì yêu cầu quay lại hàng chờ; không phản hồi thì tự đóng${at ? ` lúc ${formatDateTime(at.toISOString())}` : ''}.`,
         note,
       );
     }
     case 'CLOSED': {
-      const rating = c.satisfactionRating ? `Member đánh giá ${c.satisfactionRating}/5${c.satisfactionComment ? `: "${c.satisfactionComment}"` : ''}` : null;
+      const rating = c.satisfactionRating ? `Thành viên đánh giá ${c.satisfactionRating}/5${c.satisfactionComment ? `: "${c.satisfactionComment}"` : ''}` : null;
       return line('bg-muted/60', `Đã kết thúc: ${c.closeReason ? CLOSE_REASON[c.closeReason] : 'không rõ lý do'}. Không gửi thêm tin được.`, [note, rating].filter(Boolean).join(' · ') || null);
     }
   }

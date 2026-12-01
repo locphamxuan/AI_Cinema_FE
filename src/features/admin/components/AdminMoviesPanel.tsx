@@ -38,7 +38,7 @@ export function AdminMoviesPanel() {
       <div>
         <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Quản lý phim</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Phim đang có trên nền tảng theo từng thể loại: số tim, lượt xem, lượt mua và Coin Member đã trả, chi tiết tới từng tập.
+          Phim đang có trên nền tảng theo từng thể loại: số tim, lượt xem, lượt mua và Coin thành viên đã trả, chi tiết tới từng tập.
         </p>
       </div>
       {genres.error && <ErrorNote message={genres.error} onRetry={genres.reload} />}
@@ -51,9 +51,9 @@ export function AdminMoviesPanel() {
               type="button"
               role="tab"
               aria-selected={g.id === genreId}
-              onClick={() => { setChosen(g.id); setOpen(null); }}
+              onClick={() => { setChosen(g.id); setOpen(null); setPage(1); }}
               className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
-                g.id === genreId ? 'bg-white dark:bg-sky-600 text-sky-800 dark:text-white shadow-xs' : 'text-muted-foreground'
+                g.id === genreId ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground'
               }`}
             >
               {g.name} <span className="opacity-60">({g.movieCount})</span>
@@ -82,7 +82,7 @@ export function AdminMoviesPanel() {
                     <th className="py-2.5 px-4 font-semibold text-right">Coin nhận được</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-border">
                   {paged.rows.map((film) => (
                     <FilmRow
                       key={film.id}
@@ -124,7 +124,7 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
   const many = film.episodes.length > 1;
   return (
     <Fragment>
-      <tr className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02]">
+      <tr className="hover:bg-muted">
         <td className="py-3 px-4">
           <div className="flex items-center gap-3">
             <button
@@ -132,7 +132,7 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
               onClick={onToggle}
               aria-expanded={expanded}
               aria-label={`${expanded ? 'Ẩn' : 'Xem'} từng tập của ${film.title}`}
-              className="text-muted-foreground hover:text-sky-700 cursor-pointer"
+              className="text-muted-foreground hover:text-primary cursor-pointer"
             >
               {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
@@ -143,7 +143,7 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
               <span className="w-9 h-12 rounded-md bg-muted flex items-center justify-center"><Film className="w-4 h-4 text-muted-foreground" /></span>
             )}
             <div className="min-w-0">
-              <Link href={productionPaths.project('/admin', film.id, 'episodes')} className="font-semibold text-foreground hover:text-sky-700">
+              <Link href={productionPaths.project('/admin', film.id, 'episodes')} className="font-semibold text-foreground hover:text-primary">
                 {film.title}
               </Link>
               <p className="text-[11px] text-muted-foreground">
@@ -152,12 +152,12 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
             </div>
           </div>
         </td>
-        <td className="py-3 px-3 text-right"><span className={`${STAT} text-rose-600`}>{formatNumber(film.likeCount)}</span></td>
+        <td className="py-3 px-3 text-right"><span className={`${STAT} text-destructive`}>{formatNumber(film.likeCount)}</span></td>
         <td className="py-3 px-3 text-right"><span className={STAT}>{formatNumber(film.viewCount)}</span></td>
         <td className="py-3 px-3 text-right"><span className={STAT}>{formatNumber(film.purchases)}</span></td>
         <td className="py-3 px-4 text-right">
-          <span className={`${STAT} text-amber-600 font-bold`}>{formatNumber(film.coinsEarned)}</span>
-          {film.refundedCoins > 0 && <span className="block text-xs text-rose-500">đã hoàn {formatNumber(film.refundedCoins)}</span>}
+          <span className={`${STAT} text-warning font-bold`}>{formatNumber(film.coinsEarned)}</span>
+          {film.refundedCoins > 0 && <span className="block text-xs text-destructive">đã hoàn {formatNumber(film.refundedCoins)}</span>}
         </td>
       </tr>
       {expanded && (
@@ -182,16 +182,16 @@ function FilmRow({ film, expanded, onToggle, onPricing }: FilmRowProps) {
                     <td className="py-1.5 text-right tabular-nums">{e.coinPrice ? `${e.coinPrice} Coin` : 'Miễn phí'}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatNumber(e.views)}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatNumber(e.purchases)}</td>
-                    <td className="py-1.5 text-right tabular-nums text-amber-600">
+                    <td className="py-1.5 text-right tabular-nums text-warning">
                       {formatNumber(e.coinsEarned)}
-                      {e.refundedCoins > 0 && <span className="text-rose-500"> (hoàn {formatNumber(e.refundedCoins)})</span>}
+                      {e.refundedCoins > 0 && <span className="text-destructive"> (hoàn {formatNumber(e.refundedCoins)})</span>}
                     </td>
                     {onPricing && (
                       <td className="py-1.5 pl-3 text-right">
                         <button
                           type="button"
                           onClick={() => onPricing({ id: e.id, label: `${film.title} - Tập ${e.episodeNumber}`, coinPrice: e.coinPrice })}
-                          className="inline-flex items-center gap-1 text-amber-600 hover:text-amber-700 font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 text-warning hover:text-warning font-semibold cursor-pointer"
                         >
                           Đặt giá
                         </button>

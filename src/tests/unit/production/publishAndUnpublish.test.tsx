@@ -84,7 +84,7 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     await waitFor(() =>
       expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForGuest: true, isFreeForMember: true }),
     );
-    const member = screen.getByLabelText('Miễn phí cho thành viên (Member)');
+    const member = screen.getByLabelText('Miễn phí cho thành viên');
     expect(member).toBeChecked();
     expect(member).toBeDisabled();
   });

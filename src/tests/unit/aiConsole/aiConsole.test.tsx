@@ -59,7 +59,7 @@ describe('AI health card', () => {
     });
     const { container } = render(<AiHealthCard />);
     expect(await screen.findByRole('alert')).toHaveTextContent('2 bài AI chưa đọc được');
-    expect(screen.getByText('Đang trả lời Member')).toBeInTheDocument();
+    expect(screen.getByText('Đang trả lời thành viên')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('gemini-x');
     expect(container).not.toHaveTextContent('embed-y');
   });
@@ -99,6 +99,18 @@ describe('Knowledge tab', () => {
 
     await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/knowledge/a1/archive' && c.method === 'POST')).toBe(true));
     expect(calls.some((c) => c.path === '/admin/support/knowledge/a2/reindex' && c.method === 'POST')).toBe(true);
+  });
+
+  it('queues every published article for the AI to read again, after confirming', async () => {
+    const calls = routeFetch({ '/admin/support/knowledge': page([ARTICLE]), '/admin/support/knowledge/reindex-all': { total: 1, queued: 1 } });
+    render(<KnowledgeTab focus={null} />);
+    await screen.findByText('Huỷ gói Tháng');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cho AI đọc lại tất cả' }));
+    expect(calls.some((c) => c.path.endsWith('/reindex-all'))).toBe(false);
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đọc lại tất cả' }));
+
+    await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/knowledge/reindex-all' && c.method === 'POST')).toBe(true));
   });
 
   it('puts a hidden article back in use', async () => {

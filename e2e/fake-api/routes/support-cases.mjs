@@ -74,7 +74,7 @@ on('POST', '/admin/support/conversations/:id/resolve', ({ db, user, params, body
   if (c.status === 'RESOLVED' || c.status === 'CLOSED') return c;
   if (c.status !== 'STAFF_HANDLING') throw refuse(409, 'Claim the case before resolving it');
   Object.assign(c, { status: 'RESOLVED', resolvedAt: now(), resolutionNote: body.note ?? null });
-  say(db, c, 'SYSTEM', `${user.fullName} đã báo giải quyết xong, chờ Member xác nhận`);
+  say(db, c, 'SYSTEM', `${user.fullName} đã báo giải quyết xong, chờ thành viên xác nhận`);
   return c;
 }, DESK);
 

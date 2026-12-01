@@ -23,7 +23,7 @@ const SELECT = `${fieldInputClass} py-1.5 text-xs`;
 const QUICK_VIEWS = (meId?: string): { label: string; filters: QueueFilters }[] => [
   { label: 'Cần nhận', filters: { status: 'WAITING_FOR_STAFF' } },
   { label: 'Của tôi', filters: { status: 'STAFF_HANDLING', assignee: meId } },
-  { label: 'Chờ Member xác nhận', filters: { status: 'RESOLVED' } },
+  { label: 'Chờ thành viên xác nhận', filters: { status: 'RESOLVED' } },
 ];
 const PAGE_SIZE = 20;
 
@@ -53,7 +53,7 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={Inbox} accent={1} label="Chờ người nhận" value={s?.waiting ?? '—'} note={s?.oldestWaiting ? `Lâu nhất ${s.oldestWaiting.waitingMinutes} phút` : 'Không có yêu cầu chờ'} noteTone={s?.oldestWaiting ? 'warn' : 'muted'} />
-        <StatCard icon={Headset} accent={3} label="Nhân viên đang xử lý" value={s?.byStatus.STAFF_HANDLING ?? '—'} note={s ? `Chờ Member xác nhận: ${s.byStatus.RESOLVED ?? 0}` : undefined} />
+        <StatCard icon={Headset} accent={3} label="Nhân viên đang xử lý" value={s?.byStatus.STAFF_HANDLING ?? '—'} note={s ? `Chờ thành viên xác nhận: ${s.byStatus.RESOLVED ?? 0}` : undefined} />
         <StatCard icon={Bot} accent={0} label="AI chuyển cho nhân viên hôm nay" value={s?.escalatedToday ?? '—'} note={s ? `Đã giải quyết hôm nay: ${s.resolvedToday}` : undefined} />
         <StatCard icon={Sparkles} accent={2} label="AI tự giải quyết" value={s ? `${Math.round(s.aiResolvedRate * 100)}%` : '—'} note="Tỉ lệ trên các yêu cầu đã kết thúc gần đây" />
       </div>
@@ -165,7 +165,7 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
             <StaffCaseChat key={activeId} caseId={activeId} currentUserId={me?.id} isAdmin={isAdmin} onChanged={refresh} />
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
-              Chọn một yêu cầu ở hàng chờ để xem hội thoại, bối cảnh Member và trả lời.
+              Chọn một yêu cầu ở hàng chờ để xem hội thoại, bối cảnh thành viên và trả lời.
             </div>
           )}
         </section>

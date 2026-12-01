@@ -84,7 +84,7 @@ export function KnowledgeEditorModal({
       onClose={onClose}
       maxWidth="max-w-3xl"
       title={articleId ? 'Sửa bài kiến thức' : 'Thêm bài kiến thức'}
-      subtitle="Viết như đang trả lời Member. Không cần ghi giá gói hay tỷ giá Coin: AI tự lấy số mới nhất từ hệ thống."
+      subtitle="Viết như đang trả lời thành viên. Không cần ghi giá gói hay tỷ giá Coin: AI tự lấy số mới nhất từ hệ thống."
     >
       {loading && <Loading />}
       {loadError && (
@@ -120,7 +120,7 @@ export function KnowledgeEditorModal({
               rows={14}
               value={form.contentMarkdown}
               onChange={(e) => set('contentMarkdown', e.target.value)}
-              placeholder={'## Câu hỏi của Member\nCâu trả lời ngắn gọn, dễ hiểu…'}
+              placeholder={'## Câu hỏi của thành viên\nCâu trả lời ngắn gọn, dễ hiểu…'}
               className={`${fieldTextareaClass} text-sm`}
             />
           </FormField>

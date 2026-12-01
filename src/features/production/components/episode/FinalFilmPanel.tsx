@@ -63,13 +63,13 @@ export function FinalFilmPanel({
     <Panel title="Phim bản cuối" description={stateOf(episode)}>
       <div className="space-y-3 text-xs">
         {episode.finalRejectionNote && !episode.finalConfirmedAt && (
-          <p role="note" className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-2.5 text-rose-700 dark:text-rose-300">
+          <p role="note" className="rounded-lg border border-destructive/25 bg-destructive/10 p-2.5 text-destructive">
             <span className="font-semibold">Phim bản cuối bị trả lại:</span> {episode.finalRejectionNote}
             {canConfirm && ' - yêu cầu Studio sửa ở phiếu duyệt (Yêu cầu sửa), rồi xác nhận lại bản mới.'}
           </p>
         )}
         {confirmable && poster && !poster.set && (
-          <p role="note" className="rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-2.5 text-amber-800 dark:text-amber-300">
+          <p role="note" className="rounded-lg border border-warning/25 bg-warning/10 p-2.5 text-warning">
             Phim chưa có ảnh bìa.{' '}
             {poster.fromStudio
               ? 'Studio đã nộp poster: tải về ở tab Tổng quan, kiểm tra rồi đặt làm ảnh bìa trước khi xác nhận.'

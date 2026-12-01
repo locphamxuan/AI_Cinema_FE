@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -59,7 +59,7 @@ export function SeasonDraftEditor({
   const window = { start: season.windowStart, end: season.windowEnd };
 
   return (
-    <div className="rounded-xl border border-sky-100 dark:border-white/10 p-3 space-y-3">
+    <div className="rounded-xl border border-primary/25 p-3 space-y-3">
       <div className="flex items-center gap-2">
         <input
           value={season.title}
@@ -93,7 +93,7 @@ export function SeasonDraftEditor({
             value={season.windowEnd}
             onChange={(e) => patch({ windowEnd: e.target.value })}
             aria-label={`Mùa ${number} phát hành đến`}
-            className={`${fieldInputClass} ${windowValid(window) ? '' : 'border-rose-500'}`}
+            className={`${fieldInputClass} ${windowValid(window) ? '' : 'border-destructive/50'}`}
           />
         </FormField>
       </div>

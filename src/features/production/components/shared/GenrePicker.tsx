@@ -47,8 +47,8 @@ export function GenrePicker({ value, onChange }: { value: string[]; onChange: (i
               disabled={!on && value.length >= MAX_GENRES}
               className={`px-2.5 py-1 rounded-full text-xs border transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 on
-                  ? 'bg-sky-600 border-sky-600 text-white'
-                  : 'border-border text-muted-foreground hover:border-sky-400'
+                  ? 'bg-primary border-primary/50 text-primary-foreground'
+                  : 'border-border text-muted-foreground hover:border-primary/50'
               }`}
             >
               {g.name}

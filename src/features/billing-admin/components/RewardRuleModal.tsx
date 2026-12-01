@@ -112,14 +112,14 @@ export function RewardRuleModal({
           />
         </FormField>
         {dayTaken && (
-          <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+          <p className="text-xs text-destructive font-medium">
             Ngày {day} đã có thưởng đang dùng; hãy sửa hoặc tắt thưởng đó trước.
           </p>
         )}
         <div className="rounded-xl border border-border bg-muted/50 p-3 text-sm text-foreground">
           <span>
             {day === LADDER_LENGTH
-              ? 'Ngày 7 là ngày cuối chuỗi: ngoài Coin thưởng, Member được tặng thêm 1 lượt quay.'
+              ? 'Ngày 7 là ngày cuối chuỗi: ngoài Coin thưởng, thành viên được tặng thêm 1 lượt quay.'
               : 'Ngày này chỉ tặng Coin thưởng. Lượt quay được tặng vào Ngày 7.'}
           </span>
         </div>
@@ -135,7 +135,7 @@ export function RewardRuleModal({
             <span>
               <span className="block text-sm font-semibold text-foreground">Dùng thưởng này</span>
               <span className="block text-xs text-muted-foreground">
-                {form.isActive ? 'Đang bật: Member điểm danh ngày này được nhận thưởng.' : 'Đang tắt: ngày này không có thưởng.'}
+                {form.isActive ? 'Đang bật: thành viên điểm danh ngày này được nhận thưởng.' : 'Đang tắt: ngày này không có thưởng.'}
               </span>
             </span>
           </label>

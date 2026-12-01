@@ -102,7 +102,7 @@ export function ContractCard({
         {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Studio ký trên Studio Web (giá in sẵn là ngân sách tối đa).'}
       </p>
       {c.status === 'SIGNED' && c.handoff && (
-        <p className="text-emerald-700 dark:text-emerald-300">Đã tự động giao việc cho Studio: dự án vào sản xuất, các tập chờ Studio nộp phim.</p>
+        <p className="text-success">Đã tự động giao việc cho Studio: dự án vào sản xuất, các tập chờ Studio nộp phim.</p>
       )}
 
       {canDownload && (

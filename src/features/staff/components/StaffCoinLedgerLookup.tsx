@@ -20,7 +20,7 @@ export function StaffCoinLedgerLookup() {
   return (
     <Panel
       title="Giao dịch Coin"
-      description="Lịch sử giao dịch Coin (không sửa, không xoá): mỗi dòng là một lần Coin vào hoặc ra ví. ID ví/thành viên được ẩn với Staff (dữ liệu nhạy cảm)."
+      description="Lịch sử giao dịch Coin (không sửa, không xoá): mỗi dòng là một lần Coin vào hoặc ra ví. Mã ví và mã tài khoản được ẩn để bảo vệ thông tin thành viên."
       actions={
         <select
           aria-label="Lọc theo loại giao dịch"
@@ -53,7 +53,7 @@ export function StaffCoinLedgerLookup() {
                 <th className="py-2 font-medium text-right">Coin thưởng</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-border">
               {ledger.data.data.map((line) => (
                 <tr key={line.id}>
                   <td className="py-2 whitespace-nowrap">{formatDateTime(line.createdAt)}</td>

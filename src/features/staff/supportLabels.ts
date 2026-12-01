@@ -7,7 +7,7 @@ export const CASE_STATUS: Record<SupportStatus, Label> = {
   AI_HANDLING: { label: 'AI đang xử lý', tone: 'purple' },
   WAITING_FOR_STAFF: { label: 'Chờ nhân viên', tone: 'amber' },
   STAFF_HANDLING: { label: 'Nhân viên đang xử lý', tone: 'blue' },
-  RESOLVED: { label: 'Chờ Member xác nhận', tone: 'emerald' },
+  RESOLVED: { label: 'Chờ thành viên xác nhận', tone: 'emerald' },
   CLOSED: { label: 'Đã kết thúc', tone: 'neutral' },
 };
 
@@ -23,7 +23,7 @@ export const ESCALATION: Record<SupportEscalationReason, string> = {
   AI_UNAVAILABLE: 'Trợ lý AI tạm thời không phản hồi',
   INSUFFICIENT_INFO: 'Không đủ thông tin để trả lời chắc chắn',
   ACCOUNT_VERIFICATION: 'Cần xác minh tài khoản hoặc giao dịch',
-  MEMBER_REQUEST: 'Member yêu cầu nhân viên',
+  MEMBER_REQUEST: 'Thành viên yêu cầu nhân viên',
   STAFF_NEEDED: 'Vượt quá phạm vi của trợ lý AI',
 };
 

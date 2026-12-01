@@ -98,7 +98,7 @@ export function RolePermissionsPanel() {
       <RoleSummaryCards draft={draft} changedRoles={changedRoles} />
 
       {/* ── Main Panel Card ── */}
-      <section className="bg-card rounded-3xl border border-sky-100 dark:border-white/10 overflow-hidden shadow-sm">
+      <section className="bg-card rounded-3xl border border-primary/25 overflow-hidden shadow-sm">
         {/* Panel Header */}
         <div className="p-6 border-b border-border space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -134,7 +134,7 @@ export function RolePermissionsPanel() {
                 onClick={() => setConfirming(true)}
                 className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   changedRoles.length > 0
-                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/20 hover:shadow-lg'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'opacity-50 cursor-not-allowed'
                 }`}
               >
@@ -156,7 +156,7 @@ export function RolePermissionsPanel() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm quyền theo tên, mô tả hoặc mã quyền…"
-                className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-muted/60 border border-border text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 transition-all"
+                className="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-muted/60 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
               />
               {searchQuery && (
                 <button
@@ -176,7 +176,7 @@ export function RolePermissionsPanel() {
                 aria-label="Lọc theo nhóm danh mục"
                 value={selectedArea}
                 onChange={(e) => setSelectedArea(e.target.value)}
-                className="px-3 py-2 text-xs rounded-xl bg-muted/60 border border-border text-secondary-foreground font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/30 cursor-pointer"
+                className="px-3 py-2 text-xs rounded-xl bg-muted/60 border border-border text-secondary-foreground font-medium focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
               >
                 <option value="all">Tất cả danh mục ({allAreas.length})</option>
                 {allAreas.map((area) => (
@@ -205,16 +205,16 @@ export function RolePermissionsPanel() {
               </tbody>
             ) : (
               activeAreas.map((area) => (
-                <tbody key={area} className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody key={area} className="divide-y divide-border">
                   {/* Category Header Row */}
-                  <tr className="bg-sky-50/60 dark:bg-sky-500/[0.06]">
+                  <tr className="bg-primary/10">
                     <th
                       colSpan={BACKEND_ROLES.length + 1}
                       scope="colgroup"
-                      className="px-6 py-2.5 text-left text-xs font-bold text-sky-800 dark:text-sky-300 flex items-center gap-2"
+                      className="px-6 py-2.5 text-left text-xs font-bold text-primary flex items-center gap-2"
                     >
                       <span>{PERMISSION_AREA_LABEL[area] ?? area}</span>
-                      <span className="text-[10px] font-normal text-sky-600 dark:text-sky-400 bg-sky-100 dark:bg-sky-500/20 px-2 py-0.5 rounded-full ml-1 lowercase">
+                      <span className="text-[10px] font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full ml-1 lowercase">
                         {filteredPermissions.filter((p) => p.area === area).length} quyền
                       </span>
                     </th>

@@ -61,7 +61,7 @@ describe('MemberContextPanel', () => {
     const { unmount } = render(<MemberContextPanel caseId="c2" />);
     expect(await screen.findByText('Đã qua hạn, kỳ sau sẽ bị trừ Coin')).toBeInTheDocument();
     expect(screen.getByText('WEIRD')).toBeInTheDocument();
-    expect(screen.getByText('Member chưa có ví.')).toBeInTheDocument();
+    expect(screen.getByText('Thành viên chưa có ví.')).toBeInTheDocument();
     unmount();
     routeFetch({ '/admin/support/conversations/c3/member-context': context({ status: 'ACTIVE', autoRenew: false, currentPeriodEnd: past, cancelWindowEndsAt: null, priceCoins: 99, plan: { name: 'Gói' } }, null) });
     render(<MemberContextPanel caseId="c3" />);
