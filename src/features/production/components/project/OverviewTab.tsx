@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { productionService } from '@/services/productionService';
 import { useAction } from '@/hooks/useAction';
 import { EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
@@ -15,10 +17,12 @@ import { useProject } from './ProjectContext';
 
 export function OverviewTab() {
   const { project, caps, reload } = useProject();
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { busy, run } = useAction({ onStale: reload });
   const canEdit = caps.manage && isIn(project.status, EDITABLE_PROJECT);
   const open = isIn(project.status, OPEN_PROJECT);
@@ -26,6 +30,8 @@ export function OverviewTab() {
   const canCancel = caps.canCancel && open && !hasPublished;
   // Once an episode is out the project can no longer be cancelled (BR-39): it is stopped, with the reason kept.
   const canStop = caps.canCancel && open && hasPublished;
+  // Only the Admin, and only a project that never reached the audience (cancelled/stopped, nothing published).
+  const canDelete = caps.canDelete && (project.status === 'CANCELLED' || project.status === 'STOPPED') && !hasPublished;
 
   const cancel = async (reason: string) => {
     if (await run(() => productionService.cancelProject(project.id, reason), 'Đã huỷ dự án')) {
@@ -38,6 +44,13 @@ export function OverviewTab() {
     if (await run(() => productionService.stopProject(project.id, reason), 'Đã dừng dự án')) {
       setStopping(false);
       await reload();
+    }
+  };
+
+  const remove = async () => {
+    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá vĩnh viễn dự án')) {
+      setDeleting(false);
+      router.push('/admin/projects');
     }
   };
 
@@ -187,6 +200,19 @@ export function OverviewTab() {
             </div>
           </div>
         )}
+        {canDelete && (
+          <div className="rounded-2xl border border-destructive/25 bg-destructive/10 overflow-hidden">
+            <div className="px-5 py-4">
+              <p className="mb-1.5 text-sm font-bold text-destructive">Xoá vĩnh viễn</p>
+              <p className="mb-3 text-[11px] text-destructive">
+                Xoá hẳn dự án và phim khỏi hệ thống. Không khôi phục được. Chỉ áp dụng cho dự án chưa từng phát hành tập nào.
+              </p>
+              <Button size="sm" variant="danger" className="w-full" onClick={() => setDeleting(true)}>
+                Xoá vĩnh viễn
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {editing && <EditProjectModal onClose={() => setEditing(false)} />}
@@ -212,6 +238,22 @@ export function OverviewTab() {
         busy={busy}
         onClose={() => setStopping(false)}
         onConfirm={stop}
+      />
+      <ConfirmModal
+        open={deleting}
+        tone="danger"
+        title="Xoá vĩnh viễn dự án?"
+        description={
+          <>
+            Dự án <strong className="text-foreground">{project.title}</strong> và toàn bộ phim bị xoá hẳn, không khôi phục
+            được.
+          </>
+        }
+        consequence="Mọi dữ liệu, lịch phát hành và lịch sử của dự án đều bị xoá."
+        confirmLabel="Xoá vĩnh viễn"
+        busy={busy}
+        onClose={() => setDeleting(false)}
+        onConfirm={() => void remove()}
       />
     </div>
   );

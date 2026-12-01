@@ -70,6 +70,8 @@ export const productionService = {
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
   cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
   stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
+  /** Admin (sensitive): permanently delete the project and its catalog movie; the API refuses a published or financially-entangled one. */
+  deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
   addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),

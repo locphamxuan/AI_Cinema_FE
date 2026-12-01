@@ -60,6 +60,8 @@ export interface ProjectCapabilities {
   publish: boolean;
   /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-39). */
   canCancel: boolean;
+  /** Permanently delete the project and its movie (sensitive): the Admin. */
+  canDelete: boolean;
   /** Write in the project notes: the Content Manager in charge and the Admins who read every project. */
   note: boolean;
   status: MovieStatus;
@@ -90,6 +92,7 @@ export function projectCapabilities(
     price: mine(PERMISSION.EPISODE_PRICE),
     publish: mine(PERMISSION.EPISODE_PUBLISH),
     canCancel: mine(PERMISSION.PROJECT_MANAGE) || oversee,
+    canDelete: can(PERMISSION.MOVIE_DELETE),
     note: owner || can(PERMISSION.PROJECT_READ_ALL),
     status: project.status,
   };
