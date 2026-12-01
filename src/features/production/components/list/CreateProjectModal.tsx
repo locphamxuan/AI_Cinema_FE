@@ -13,6 +13,12 @@ import { MAX_CONTRACT_VND } from '@/services/contractService';
 import { parseVnd } from '@/lib/vnd';
 import { toast } from '@/components/ui/Toast';
 import type { IdeaFilePurpose } from '@/types/production';
+import {
+  isMovieProjectType,
+  MOVIE_PROJECT_TYPES,
+  MOVIE_PROJECT_TYPE_LABEL,
+  type MovieProjectType,
+} from '@/types/production-enums';
 import { AttachmentPicker } from '../shared/AttachmentPicker';
 import { GenrePicker } from '../shared/GenrePicker';
 import { emptyProjectInfo, ProjectInfoFields, releaseYearValid, type ProjectInfoDraft } from '../shared/ProjectInfoFields';
@@ -42,6 +48,7 @@ function StudioField({ value, onChange }: { value: string; onChange: (studioId: 
  */
 export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated: (movieId: string) => void }) {
   const [title, setTitle] = useState('');
+  const [projectType, setProjectType] = useState<MovieProjectType | null>(null);
   const [idea, setIdea] = useState('');
   const [genreIds, setGenreIds] = useState<string[]>([]);
   const [info, setInfo] = useState<ProjectInfoDraft>(emptyProjectInfo);
@@ -54,6 +61,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
 
   const validationIssues = [
     !title.trim() ? 'nhập tên phim' : null,
+    !projectType ? 'chọn loại phim' : null,
     idea.trim().length < MIN_IDEA_LENGTH ? `mô tả ý tưởng có ít nhất ${MIN_IDEA_LENGTH} ký tự` : null,
     genreIds.length === 0 ? 'chọn ít nhất một thể loại' : null,
     !(budgetVnd >= 1000 && budgetVnd <= MAX_CONTRACT_VND) ? `nhập ngân sách sản xuất (bội số 1.000 ₫, tối đa ${formatVnd(MAX_CONTRACT_VND)})` : null,
@@ -63,11 +71,12 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid || !projectType) return;
     const created = await run(
       () =>
         productionService.createProject({
           title: title.trim(),
+          projectType,
           ideaDescription: idea.trim(),
           genreIds,
           budgetVnd,
@@ -104,6 +113,19 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
       <form onSubmit={submit} className="space-y-4">
         <FormField label="Tên phim" required>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required className={fieldInputClass} />
+        </FormField>
+        <FormField label="Loại phim" required>
+          <select
+            value={projectType ?? ''}
+            onChange={(e) => setProjectType(isMovieProjectType(e.target.value) ? e.target.value : null)}
+            className={fieldInputClass}
+            required
+          >
+            <option value="">Chọn loại phim</option>
+            {MOVIE_PROJECT_TYPES.map((type) => (
+              <option key={type} value={type}>{MOVIE_PROJECT_TYPE_LABEL[type]}</option>
+            ))}
+          </select>
         </FormField>
         <FormField label={`Ý tưởng phim (tối thiểu ${MIN_IDEA_LENGTH} ký tự)`} required>
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={20000} required className={fieldTextareaClass} />

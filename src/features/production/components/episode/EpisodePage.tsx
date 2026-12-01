@@ -132,7 +132,6 @@ export function EpisodePage() {
                 ['Studio', project.data.studio?.name ?? '-'],
               ]}
             />
-            {episode.synopsis && <p className="mt-3 text-xs text-muted-foreground whitespace-pre-line">{episode.synopsis}</p>}
           </Panel>
 
           <Panel

@@ -3,6 +3,7 @@ import type {
   AgeRating,
   EpisodeStatus,
   MediaIngestStatus,
+  MovieProjectType,
   MovieStatus,
   SeasonStatus,
   UserRole,
@@ -31,6 +32,7 @@ export interface Page<T> {
 
 export interface ProjectSummary {
   id: string;
+  projectType: MovieProjectType | null;
   title: string;
   status: MovieStatus;
   posterUrl: string | null;
@@ -57,7 +59,8 @@ export interface Episode {
   seasonId: string;
   episodeNumber: number;
   title: string;
-  synopsis: string | null;
+  /** The episode script, for the studio only (2026-12-01). */
+  script: string | null;
   thumbnailUrl: string | null;
   status: EpisodeStatus;
   targetDurationSeconds: number;
@@ -92,13 +95,15 @@ export interface Season {
   episodes: Episode[];
 }
 
-/** IDEA travels with the studio brief; SYNOPSIS backs the summary viewers read. */
-export type IdeaFilePurpose = 'IDEA' | 'SYNOPSIS';
+/** IDEA travels with the studio brief; SYNOPSIS backs the summary viewers read; SCRIPT is one episode's script. */
+export type IdeaFilePurpose = 'IDEA' | 'SYNOPSIS' | 'SCRIPT';
 
 export interface IdeaFile {
   id: string;
   fileName: string;
   purpose: IdeaFilePurpose;
+  /** The episode of a SCRIPT file. */
+  episodeId?: string | null;
   version: number;
   mimeType: string;
   sizeBytes: number;
@@ -118,6 +123,7 @@ export interface StudioPoster {
 
 export interface ProjectDetail {
   id: string;
+  projectType: MovieProjectType | null;
   title: string;
   ideaDescription: string;
   synopsis: string | null;
@@ -137,6 +143,8 @@ export interface ProjectDetail {
   handedOffAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
+  /** When "Hoàn tất kịch bản" sent the studio its contract; null before. */
+  scriptCompletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   genres: Genre[];
@@ -159,7 +167,6 @@ export interface ProjectEvent {
 }
 
 export interface PlatformSettings extends Partial<ContractPartySettings> {
-  freeStarterEpisodeCount: number;
   coinRateVnd: number;
   episodeCoinPriceMin: number;
   episodeCoinPriceMax: number;

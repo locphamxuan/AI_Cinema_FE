@@ -15,7 +15,6 @@ import type {
 } from '@/types/production';
 import type { CostEntryType } from '@/types/cost';
 import type { ContractStatus } from '@/types/contract';
-import type { ScriptReviewStage, ScriptStatus } from '@/types/script';
 
 export type Tone = 'neutral' | 'amber' | 'emerald' | 'blue' | 'purple' | 'rose';
 
@@ -118,15 +117,6 @@ export const CONTRACT_STATUS: Record<ContractStatus, Label> = {
   SIGNED: { label: 'Đã ký đủ 2 bên', tone: 'emerald' },
   SUPERSEDED: { label: 'Đã thay bằng vòng mới', tone: 'neutral' },
 };
-
-export const SCRIPT_STATUS: Record<ScriptStatus, Label> = {
-  SUBMITTED: { label: 'Đã lưu, chờ kiểm tra', tone: 'amber' },
-  REVIEWER_APPROVED: { label: 'Đã kiểm tra, chờ chốt bản cuối', tone: 'blue' },
-  REVISION_REQUESTED: { label: 'Cần sửa', tone: 'rose' },
-  FINAL: { label: 'Kịch bản bản cuối', tone: 'emerald' },
-};
-
-export const SCRIPT_STAGE: Record<ScriptReviewStage, string> = { REVIEWER: 'Kiểm tra', ADMIN: 'Chốt bản cuối' };
 
 /** Where a hand-off stands with the studio (BR-58). */
 export const MILESTONE_STATUS: Record<StudioMilestoneStatus, Label> = {

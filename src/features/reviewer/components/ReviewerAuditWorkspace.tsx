@@ -9,7 +9,6 @@ import { useCan } from '@/hooks/useCan';
 import { useResource } from '@/hooks/useResource';
 import { loadPipelines } from '@/services/pipelineService';
 import { productionService } from '@/services/productionService';
-import { scriptService } from '@/services/scriptService';
 import { useAppStore } from '@/store/useAppStore';
 import { toQueueItems, type QueueItem } from '../reviewQueue';
 import { ReviewerAuditCanvas } from './ReviewerAuditCanvas';
@@ -29,7 +28,6 @@ function AuditDesk({ projectId, episodeId, queue }: { projectId: string; episode
   const can = useCan();
   const project = useResource(`project:${projectId}`, () => productionService.getProject(projectId));
   const media = useResource(`media:${episodeId}`, () => productionService.listMedia(episodeId));
-  const script = useResource(`script:${projectId}`, () => scriptService.get(projectId));
   const [picked, setPicked] = useState<string | null>(null);
 
   const episode = project.data?.seasons.flatMap((s) => s.episodes).find((e) => e.id === episodeId) ?? null;
@@ -54,7 +52,6 @@ function AuditDesk({ projectId, episodeId, queue }: { projectId: string; episode
         episode={episode}
         versions={versions}
         selected={selected}
-        script={script.data}
         onPick={setPicked}
         previousHref={position > 0 ? hrefOf(audit[position - 1]) : null}
         nextHref={position >= 0 ? hrefOf(audit[position + 1]) : null}

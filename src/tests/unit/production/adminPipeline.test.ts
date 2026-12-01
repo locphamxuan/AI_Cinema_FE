@@ -16,11 +16,11 @@ const round = (status: string, overrides: Record<string, unknown> = {}) => ({
 });
 
 const row = (overrides: Partial<ProjectPipeline> = {}) =>
-  ({ id: 'm1', title: 'Mưa Sài Gòn', status: 'DRAFT', script: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
+  ({ id: 'm1', title: 'Mưa Sài Gòn', status: 'DRAFT', scriptCompletedAt: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
 
 describe('contractsToSignOf', () => {
   it('lists the first contract of a DRAFT project once the studio signed it', () => {
-    const first = row({ script: { status: 'FINAL', currentVersion: 1, latestVersionAt: null }, contract: round('STUDIO_SIGNED') as never });
+    const first = row({ contract: round('STUDIO_SIGNED') as never });
     expect(contractsToSignOf([first])).toEqual([{ contract: first.contract, project: first }]);
   });
 
@@ -28,7 +28,6 @@ describe('contractsToSignOf', () => {
     const changed = row({
       id: 'm2',
       status: 'IN_PRODUCTION',
-      script: { status: 'FINAL', currentVersion: 1, latestVersionAt: null },
       contract: round('STUDIO_SIGNED', { handoffId: 'h2', handoff: { id: 'h2', milestoneStatus: 'BRIEF_SENT' } }) as never,
     });
     expect(contractsToSignOf([changed]).map((item) => item.project.id)).toEqual(['m2']);
@@ -51,7 +50,6 @@ describe('loadAdminPipeline', () => {
     // GET /projects/pipeline carries only the open round: the first studio's SIGNED contract is history.
     const changed = row({
       status: 'IN_PRODUCTION',
-      script: { status: 'FINAL', currentVersion: 1, latestVersionAt: null },
       contract: round('STUDIO_SIGNED', { round: 1, handoffId: 'h2', handoff: { id: 'h2', milestoneStatus: 'BRIEF_SENT' } }) as never,
     });
     mockApi({ 'GET /projects': pageOf([changed]), 'GET /projects/pipeline': pageOf([changed]) });
@@ -60,7 +58,7 @@ describe('loadAdminPipeline', () => {
 
     expect(res.success).toBe(true);
     expect(res.data.contractsToSign).toEqual([{ contract: changed.contract, project: changed }]);
-    expect(res.data.finalScripts).toEqual([]);
+    expect(res.data.writingScripts).toEqual([]);
   });
 
   it('answers the failure of the pipeline instead of empty work', async () => {

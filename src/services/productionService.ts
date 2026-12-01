@@ -89,11 +89,12 @@ export const productionService = {
     return apiClient.postForm<{ thumbnailUrl: string }>(R.EPISODE_THUMBNAIL(episodeId), form);
   },
 
-  /** IDEA travels with the studio brief; SYNOPSIS backs the summary for viewers. */
-  uploadIdeaFile(movieId: string, file: File, purpose: IdeaFilePurpose = 'IDEA') {
+  /** IDEA travels with the studio brief; SYNOPSIS backs the summary for viewers; SCRIPT is one episode's script. */
+  uploadIdeaFile(movieId: string, file: File, purpose: IdeaFilePurpose = 'IDEA', episodeId?: string) {
     const form = new FormData();
     form.append('file', file);
-    return apiClient.postForm<IdeaFile>(`${R.IDEA_FILES(movieId)}?purpose=${purpose}`, form);
+    const episode = episodeId ? `&episodeId=${episodeId}` : '';
+    return apiClient.postForm<IdeaFile>(`${R.IDEA_FILES(movieId)}?purpose=${purpose}${episode}`, form);
   },
   deleteIdeaFile: (movieId: string, fileId: string) => apiClient.delete<null>(R.IDEA_FILE(movieId, fileId)),
   downloadIdeaFile: (movieId: string, fileId: string) => apiClient.getBlob(R.IDEA_FILE_CONTENT(movieId, fileId)),

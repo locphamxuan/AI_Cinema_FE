@@ -9,6 +9,7 @@ import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { AddEpisodeModal, AddSeasonModal, EditEpisodeModal, EditSeasonModal } from './EpisodeModals';
 import { useProject } from './ProjectContext';
 import { SeasonSection } from './SeasonSection';
+import { CompleteScriptPanel } from './CompleteScriptPanel';
 
 /** BR-37: a movie holds at most 20 seasons (project-structure.service). */
 const MAX_SEASONS = 20;
@@ -53,6 +54,7 @@ export function EpisodesTab() {
         />
       ))}
 
+      {caps.manage && project.status === 'DRAFT' && !project.scriptCompletedAt && <CompleteScriptPanel />}
       {addingSeason && <AddSeasonModal firstNumber={totalEpisodes + 1} nextSeason={project.seasons.length + 1} onClose={() => setAddingSeason(false)} />}
       {editingSeason && <EditSeasonModal season={editingSeason} onClose={() => setEditingSeason(null)} />}
       {addingTo && <AddEpisodeModal season={addingTo} onClose={() => setAddingTo(null)} />}

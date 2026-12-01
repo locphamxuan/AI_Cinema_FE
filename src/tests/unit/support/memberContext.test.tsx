@@ -44,7 +44,7 @@ describe('MemberContextPanel', () => {
     expect(screen.getByText(/Coin chính trước, Coin thưởng bù phần thiếu/)).toBeInTheDocument();
     expect(screen.getByText(/-8 chính · -2 thưởng/)).toBeInTheDocument();
     expect(screen.getByText('10 Coin')).toBeInTheDocument();
-    expect(screen.getByText('tập miễn phí')).toBeInTheDocument();
+    expect(screen.getByText('miễn phí cho thành viên')).toBeInTheDocument();
     expect(screen.getByText('OTHER')).toBeInTheDocument();
     expect(screen.getByText('Thiết bị (Android)')).toBeInTheDocument();
     expect(screen.getByText('Chưa dùng')).toBeInTheDocument();

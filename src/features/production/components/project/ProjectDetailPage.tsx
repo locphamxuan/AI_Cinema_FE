@@ -18,12 +18,10 @@ import { EpisodesTab } from './EpisodesTab';
 import { StudioTab } from './StudioTab';
 import { CostTab } from './CostTab';
 import { ContractTab } from './ContractTab';
-import { ScriptTab } from './ScriptTab';
 import { ActivityTab } from './ActivityTab';
 
 const TABS: readonly { key: ProjectTabKey; label: string }[] = [
   { key: 'overview', label: 'Tổng quan & Ý tưởng' },
-  { key: 'script', label: 'Kịch bản' },
   { key: 'episodes', label: 'Mùa & tập phim' },
   { key: 'studio', label: 'Studio' },
   { key: 'fee', label: 'Chi phí sản xuất' },
@@ -179,7 +177,6 @@ export function ProjectDetailPage() {
         {/* ── Tab panel ── */}
         <div role="tabpanel" className="px-6 lg:px-8 py-6">
           {tab === 'overview' && <OverviewTab />}
-          {tab === 'script' && <ScriptTab />}
           {tab === 'episodes' && <EpisodesTab />}
           {tab === 'studio' && <StudioTab />}
           {tab === 'fee' && <CostTab />}

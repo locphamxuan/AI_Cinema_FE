@@ -1,5 +1,5 @@
 /** Request bodies of the MF-1 API (the backend DTOs). */
-import type { AgeRating } from './production-enums';
+import type { AgeRating, MovieProjectType } from './production-enums';
 
 export interface NewEpisodeInput {
   title: string;
@@ -8,7 +8,8 @@ export interface NewEpisodeInput {
   deliveryDeadline: string;
   /** YYYY-MM-DD: inside the season's release window and not before the deadline (BR-60). */
   expectedReleaseDate?: string;
-  synopsis?: string;
+  /** The episode script, for the studio only. */
+  script?: string;
 }
 
 export interface NewSeasonInput {
@@ -27,7 +28,7 @@ export interface UpdateSeasonInput {
 
 export interface UpdateEpisodeInput {
   title?: string;
-  synopsis?: string;
+  script?: string | null;
   targetDurationSeconds?: number;
   deliveryDeadline?: string;
   /** null clears the date. */
@@ -35,6 +36,7 @@ export interface UpdateEpisodeInput {
 }
 
 export interface CreateProjectInput {
+  projectType: MovieProjectType;
   title: string;
   ideaDescription: string;
   genreIds: string[];

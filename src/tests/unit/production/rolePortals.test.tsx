@@ -9,9 +9,9 @@ import { filterQueue, toQueueItems } from '@/features/reviewer/reviewQueue';
 import { assignedProject, STUDIO } from '@/tests/support/projectContext';
 import { fakeResponse } from '@/tests/support/fakeResponse';
 import { routeFetch } from '@/tests/support/routeFetch';
-import type { PipelineScript, ProjectPipeline } from '@/services/pipelineService';
+import type { ProjectPipeline } from '@/services/pipelineService';
 import { signInAs } from '@/tests/support/signIn';
-import type { Episode, ProjectDetail, ProjectScript } from '@/types/production';
+import type { Episode, ProjectDetail } from '@/types/production';
 
 vi.mock('@/components/ui/Toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -24,16 +24,13 @@ vi.mock('next/navigation', () => ({
 }));
 
 const pageOf = <T,>(data: T[]) => ({ data, meta: { totalItems: data.length, currentPage: 1, totalPages: 1, itemsPerPage: 50 } });
-const script = (status: ProjectScript['status']) => ({ projectId: 'm1', status, currentVersion: 2, finalizedAt: null, versions: [], reviews: [] }) as ProjectScript;
 const episode = (status: Episode['status'], extra: Partial<Episode> = {}) =>
   ({ id: 'e1', episodeNumber: 1, title: 'Tập đầu', status, coinPrice: 5, finalConfirmedAt: null, updatedAt: '2026-11-05T00:00:00.000Z', ...extra }) as Episode;
 const project = (overrides: Partial<ProjectDetail> = {}) => ({ ...assignedProject({ genres: [{ id: 'g1', name: 'Kinh dị' }], posterUrl: null }), ...overrides }) as ProjectDetail;
 const withEpisodes = (...episodes: Episode[]) => project({ status: 'IN_PRODUCTION', seasons: [{ id: 's1', episodes }] as never });
-const VERSION_AT = '2026-11-02T00:00:00.000Z';
-const rowScript = (status: PipelineScript['status']): PipelineScript => ({ status, currentVersion: 2, latestVersionAt: VERSION_AT });
-/** A row of GET /projects/pipeline: a DRAFT project with no script, episode or open contract unless said otherwise. */
-const row = (overrides: Partial<ProjectPipeline> = {}) => ({ ...project(), script: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
-const producing = (...episodes: Episode[]) => row({ status: 'IN_PRODUCTION', script: rowScript('FINAL'), episodes });
+/** A row of GET /projects/pipeline: a DRAFT project with no completed script, episode or open contract unless said otherwise. */
+const row = (overrides: Partial<ProjectPipeline> = {}) => ({ ...project(), scriptCompletedAt: null, episodes: [], contract: null, ...overrides }) as unknown as ProjectPipeline;
+const producing = (...episodes: Episode[]) => row({ status: 'IN_PRODUCTION', episodes });
 /** Makes one path answer 500, leaving the other routes of a stubbed fetch as they are. */
 const failingPath = (path: string, next: typeof fetch): typeof fetch =>
   (async (url: RequestInfo | URL, init?: RequestInit) =>
@@ -47,15 +44,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('review queue', () => {
-  it('turns scripts and films into work items, and keeps an idle project reachable', () => {
+  it('turns films into work items and keeps an idle project reachable', () => {
     const items = toQueueItems([
-      row({ id: 'a', script: rowScript('SUBMITTED') }),
+      row({ id: 'a' }),
       producing(episode('IN_REVIEW'), episode('CHANGES_REQUESTED', { id: 'e2' }), episode('COMPLIANCE_PASSED', { id: 'e3', finalConfirmedAt: '2026-11-05T00:00:00.000Z' })),
       row({ id: 'idle' }),
     ]);
-    expect(items.map((i) => i.stage)).toEqual(['SCRIPT_PENDING', 'MASTER_AUDIT', 'STUDIO_REVISING', 'FINAL_CONFIRMED', 'PROJECT']);
-    expect(items[0].href).toBe('/manager/projects/a?tab=script');
-    expect(items[0].updatedAt).toBe(VERSION_AT);
+    expect(items.map((i) => i.stage)).toEqual(['PROJECT', 'MASTER_AUDIT', 'STUDIO_REVISING', 'FINAL_CONFIRMED', 'PROJECT']);
+    expect(items[0].href).toBe('/manager/projects/a');
     expect(items[1].href).toBe('/manager?project=m1&episode=e1');
     expect(items[4].href).toBe('/manager/projects/idle');
     expect(filterQueue(items, 'revising', '').map((i) => i.id)).toEqual(['e2']);
@@ -63,20 +59,20 @@ describe('review queue', () => {
     expect(filterQueue(items, 'all', 'không có')).toHaveLength(0);
   });
 
-  it('lists the real projects of the Content Manager with links into them', async () => {
+  it('lists projects of the Content Manager without a project-level script review stage', async () => {
     signInAs('manager');
-    routeFetch({ '/projects/pipeline': pageOf([row({ script: rowScript('SUBMITTED') })]) });
+    routeFetch({ '/projects/pipeline': pageOf([row()]) });
     render(<ReviewerProjectQueuePage />);
 
-    const link = await screen.findByRole('link', { name: /Duyệt kịch bản/ });
-    expect(link).toHaveAttribute('href', '/manager/projects/m1?tab=script');
-    expect(screen.getByRole('button', { name: 'Kịch bản chờ duyệt (1)' })).toBeInTheDocument();
+    const link = await screen.findByRole('link', { name: 'Mở dự án' });
+    expect(link).toHaveAttribute('href', '/manager/projects/m1');
+    expect(screen.queryByRole('button', { name: /Kịch bản chờ duyệt/ })).not.toBeInTheDocument();
   });
 
   it('opens the filter the sidebar asked for', async () => {
     nav.search = 'filter=revising';
     signInAs('manager');
-    routeFetch({ '/projects/pipeline': pageOf([row({ script: rowScript('SUBMITTED') })]) });
+    routeFetch({ '/projects/pipeline': pageOf([row()]) });
     render(<ReviewerProjectQueuePage />);
 
     expect(await screen.findByText('Không có mục nào khớp bộ lọc.')).toBeInTheDocument();
@@ -107,14 +103,13 @@ describe('ReviewerAuditWorkspace', () => {
     expect(screen.getByRole('link', { name: 'Xem hàng đợi dự án' })).toHaveAttribute('href', '/manager/projects');
   });
 
-  it('opens the film from the URL with its script, the Final Film action and publishing held until it is confirmed', async () => {
+  it('opens the film with its episode script, the Final Film action and publishing held until it is confirmed', async () => {
     nav.search = 'project=m1&episode=e1';
     signInAs('manager');
     routeFetch({
       '/projects/pipeline': pageOf([]),
-      '/projects/m1': withEpisodes(episode('COMPLIANCE_PASSED')),
+      '/projects/m1': withEpisodes(episode('COMPLIANCE_PASSED', { script: 'CẢNH MỞ ĐẦU' })),
       '/episodes/e1/media': [],
-      '/projects/m1/script': { ...script('FINAL'), versions: [{ id: 'v', version: 2, content: 'CẢNH MỞ ĐẦU', note: null, createdAt: '2026-11-01T00:00:00.000Z', submittedBy: { id: 'p', fullName: 'P' } }] },
       '/episodes/e1/publications': [],
       '/platform-settings': { episodeCoinPriceMin: 1, episodeCoinPriceMax: 50 },
     });
@@ -129,7 +124,7 @@ describe('ReviewerAuditWorkspace', () => {
 
 describe('AdminExecutivePortal (oversight)', () => {
   const round = { id: 'c1', status: 'STUDIO_SIGNED', round: 1, costVnd: 150_000_000, terms: 'Giao đúng hạn', studioSignedAt: '2026-11-04T00:00:00.000Z', studio: { id: STUDIO.id, name: 'Lumen Studio' } };
-  const awaitingSignature = row({ script: rowScript('FINAL'), contract: round as never });
+  const awaitingSignature = row({ scriptCompletedAt: '2026-12-01T00:00:00.000Z', contract: round as never });
   const portal = (rows: ProjectPipeline[]) => routeFetch({ '/projects': pageOf([]), '/projects/pipeline': pageOf(rows) });
 
   it('follows the contract the studio signed read-only, with a link to it and no way to sign', async () => {
@@ -142,13 +137,13 @@ describe('AdminExecutivePortal (oversight)', () => {
     expect(screen.queryByRole('button', { name: /Xem báo giá/ })).not.toBeInTheDocument();
   });
 
-  it('lists a confirmed Final Film and a script waiting to be made final, without publishing anything', async () => {
+  it('lists a confirmed Final Film and a project still preparing its scripts, without publishing anything', async () => {
     signInAs('admin');
     const ready = { ...producing(episode('COMPLIANCE_PASSED', { finalConfirmedAt: '2026-11-05T00:00:00.000Z' })), id: 'm2' };
-    const calls = portal([row({ script: rowScript('REVIEWER_APPROVED') }), ready]);
+    const calls = portal([row(), ready]);
     render(<AdminExecutivePortal />);
 
-    expect(await screen.findByRole('link', { name: 'Xem kịch bản: Mưa Sài Gòn' })).toHaveAttribute('href', '/admin/projects/m1?tab=script');
+    expect(await screen.findByRole('link', { name: 'Mở mùa & tập: Mưa Sài Gòn' })).toHaveAttribute('href', '/admin/projects/m1?tab=episodes');
     expect(screen.getByRole('link', { name: 'Xem phim bản cuối' })).toHaveAttribute('href', '/admin/projects/m2/episodes/e1');
     expect(screen.queryByRole('button', { name: /Phát hành ngay/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Tạo dự án/ })).not.toBeInTheDocument();
@@ -158,7 +153,7 @@ describe('AdminExecutivePortal (oversight)', () => {
 
   it('leaves out a contract the studio has not signed yet', async () => {
     signInAs('admin');
-    portal([row({ script: rowScript('FINAL'), contract: { ...round, status: 'SENT' } as never })]);
+    portal([row({ scriptCompletedAt: '2026-12-01T00:00:00.000Z', contract: { ...round, status: 'SENT' } as never })]);
     render(<AdminExecutivePortal />);
 
     expect(await screen.findByText('Không có hợp đồng nào chờ Content Manager ký.')).toBeInTheDocument();

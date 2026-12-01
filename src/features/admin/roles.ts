@@ -61,14 +61,6 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     title: 'Quản trị dự án phim được giao',
     desc: 'Chỉnh sửa thông tin, mùa, tập phim, hạn giao và huỷ dự án mình phụ trách.',
   },
-  'script:write': {
-    title: 'Viết & kiểm tra kịch bản',
-    desc: 'Content Manager phụ trách soạn, lưu và kiểm tra kịch bản của dự án mình phụ trách.',
-  },
-  'script:approve': {
-    title: 'Chốt kịch bản bản cuối',
-    desc: 'Chốt Kịch bản bản cuối (hệ thống gửi hợp đồng mẫu cho Studio) hoặc trả kịch bản về để sửa.',
-  },
   'studio:portal': {
     title: 'Cổng Studio (Studio Web)',
     desc: 'Tài khoản Studio thương lượng, ký hợp đồng và nộp phim từng tập trên Studio Web.',

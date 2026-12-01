@@ -1,14 +1,14 @@
-/** The Content Manager's work, derived from the real projects: scripts to review, films to check, and everything else. */
+/** The Content Manager's work, derived from the real projects: films to check and projects to manage. */
 import type { PipelineEpisode, ProjectPipeline } from '@/services/pipelineService';
 
-export type QueueStage = 'SCRIPT_PENDING' | 'MASTER_AUDIT' | 'STUDIO_REVISING' | 'FINAL_CONFIRMED' | 'PROJECT';
-export type QueueFilter = 'all' | 'script' | 'master' | 'revising' | 'approved';
+export type QueueStage = 'MASTER_AUDIT' | 'STUDIO_REVISING' | 'FINAL_CONFIRMED' | 'PROJECT';
+export type QueueFilter = 'all' | 'master' | 'revising' | 'approved';
 
 export interface QueueItem {
   id: string;
   projectId: string;
   title: string;
-  /** Null on a project-level item (a script, or a project with nothing to review yet). */
+  /** Null on a project-level item with nothing to review yet. */
   episodeId: string | null;
   episodeNumber: number | null;
   totalEpisodes: number;
@@ -23,7 +23,6 @@ export interface QueueItem {
 }
 
 export const FILTER_STAGE: Record<Exclude<QueueFilter, 'all'>, QueueStage> = {
-  script: 'SCRIPT_PENDING',
   master: 'MASTER_AUDIT',
   revising: 'STUDIO_REVISING',
   approved: 'FINAL_CONFIRMED',
@@ -46,7 +45,7 @@ function episodeStage(episode: PipelineEpisode): { stage: QueueStage; label: str
 /** Every item the Content Manager can act on; a project with none still gets one, so each project stays reachable. */
 export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
   return rows.flatMap((project) => {
-    const { script, episodes } = project;
+    const { episodes } = project;
     const base = {
       projectId: project.id,
       title: project.title,
@@ -58,18 +57,6 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
     };
     const projectHref = `/manager/projects/${project.id}`;
     const items: QueueItem[] = [];
-    if (script?.status === 'SUBMITTED') {
-      items.push({
-        ...base,
-        id: `script-${project.id}`,
-        episodeId: null,
-        episodeNumber: null,
-        stage: 'SCRIPT_PENDING',
-        stageLabel: `Kịch bản (bản ${script.currentVersion}) chờ duyệt`,
-        updatedAt: script.latestVersionAt ?? project.updatedAt,
-        href: `${projectHref}?tab=script`,
-      });
-    }
     for (const episode of episodes) {
       const state = episodeStage(episode);
       if (!state) continue;

@@ -22,7 +22,7 @@ const SUB_STATUS: Record<string, string> = {
   CANCELLED: 'Đã huỷ',
   EXPIRED: 'Hết hạn',
 };
-const ACCESS_SOURCE: Record<string, string> = { EPISODE_PURCHASE: 'mua bằng Coin', FREE_STARTER: 'tập miễn phí', ADMIN_GRANT: 'Admin cấp' };
+const ACCESS_SOURCE: Record<string, string> = { EPISODE_PURCHASE: 'mua bằng Coin', FREE_STARTER: 'miễn phí cho thành viên', ADMIN_GRANT: 'Admin cấp' };
 
 /** The renewal deadline: until it the member may still turn auto-renew off; after it the next period is charged. */
 function cancelWindow(endsAt: string | null): string {

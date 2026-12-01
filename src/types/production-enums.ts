@@ -5,6 +5,18 @@ export type UserRole = 'MEMBER' | 'CONTENT_MANAGER' | 'STUDIO' | 'STAFF' | 'ADMI
 
 /** DELETED never reaches the web: the API leaves a deleted movie out of every answer. */
 export type MovieStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED' | 'REMOVED';
+export const MOVIE_PROJECT_TYPES = ['FEATURE_FILM', 'EPISODIC_SERIES', 'MULTI_SEASON'] as const;
+export type MovieProjectType = (typeof MOVIE_PROJECT_TYPES)[number];
+
+export const MOVIE_PROJECT_TYPE_LABEL: Record<MovieProjectType, string> = {
+  FEATURE_FILM: 'Phim trọn bộ',
+  EPISODIC_SERIES: 'Phim nhiều tập',
+  MULTI_SEASON: 'Phim nhiều mùa',
+};
+
+export function isMovieProjectType(value: string): value is MovieProjectType {
+  return MOVIE_PROJECT_TYPES.some((type) => type === value);
+}
 
 /** Middle tier Episode → Season → Movie; rolled up by the backend from the episodes. */
 export type SeasonStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION';

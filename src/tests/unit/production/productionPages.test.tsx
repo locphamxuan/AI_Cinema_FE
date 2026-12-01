@@ -22,6 +22,7 @@ const person = (id: string, fullName: string) => ({ id, fullName, email: `${id}@
 function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
   return {
     id: 'm1',
+    projectType: null,
     title: 'Mưa Sài Gòn',
     ideaDescription: 'Một câu chuyện tình cảm giữa mùa mưa Sài Gòn.',
     synopsis: null,
@@ -54,7 +55,7 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
             seasonId: 's1',
             episodeNumber: 1,
             title: 'Cơn mưa đầu',
-            synopsis: null,
+            script: null,
             thumbnailUrl: null,
             status: 'DRAFT',
             targetDurationSeconds: 1200,
@@ -113,11 +114,11 @@ describe('ProjectDetailPage', () => {
 
   it('hides Studio and Cost from an account that may neither manage nor oversee, but lists the contract rounds (W47)', async () => {
     open('tab=studio');
-    signInAs('manager', [PERMISSION.SCRIPT_WRITE]);
+    signInAs('manager', [PERMISSION.MEDIA_INGEST]);
     routeFetch({ '/projects/m1': project(), '/projects/m1/idea-files': [], '/projects/m1/notes': [] });
     render(<ProjectDetailPage />);
 
-    await screen.findByRole('tab', { name: 'Kịch bản' });
+    await screen.findByRole('tab', { name: 'Mùa & tập phim' });
     expect(screen.queryByRole('tab', { name: 'Studio' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Chi phí sản xuất' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();

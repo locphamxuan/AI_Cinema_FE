@@ -14,16 +14,16 @@ export function PortalMetrics({ data }: { data: AdminPipeline }) {
   return (
     <section aria-label="Thống kê dự án và hợp đồng" className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Kịch bản chờ chốt bản cuối" value={data.finalScripts.length} icon={ScrollText} accent={1} note="Chốt xong là hợp đồng tự gửi Studio" />
+        <StatCard label="Dự án đang chuẩn bị kịch bản" value={data.writingScripts.length} icon={ScrollText} accent={1} note="Hoàn tất kịch bản là hợp đồng tự gửi hãng phim" />
         <StatCard label="Hợp đồng chờ Content Manager ký" value={data.contractsToSign.length} icon={FileSignature} accent={0} note="Studio đã ký trước" />
         <StatCard label="Phim bản cuối chờ phát hành" value={data.readyFilms.length} icon={Film} accent={2} note="Đã gắn nhãn AI và qua kiểm tra pháp lý" />
       </div>
-      {data.finalScripts.length > 0 && (
-        <ul aria-label="Kịch bản chờ chốt bản cuối" className="flex flex-wrap gap-2 pt-1 text-xs">
-          {data.finalScripts.map((project) => (
+      {data.writingScripts.length > 0 && (
+        <ul aria-label="Dự án đang chuẩn bị kịch bản" className="flex flex-wrap gap-2 pt-1 text-xs">
+          {data.writingScripts.map((project) => (
             <li key={project.id}>
-              <Link href={`/admin/projects/${project.id}?tab=script`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
-                Xem kịch bản: {project.title}
+              <Link href={`/admin/projects/${project.id}?tab=episodes`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
+                Mở mùa &amp; tập: {project.title}
               </Link>
             </li>
           ))}

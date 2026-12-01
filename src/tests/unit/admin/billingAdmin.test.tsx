@@ -204,7 +204,6 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
   it('saves the renewal grace hours, zero ending a failed renewal at once', async () => {
     signInAs('admin');
     const settings = {
-      freeStarterEpisodeCount: 2,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 50,
@@ -234,18 +233,18 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
     signInAs('admin');
     mockApi({
       'GET /platform-settings': {
-        freeStarterEpisodeCount: 2, coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
+        coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
         playbackHeartbeatTimeoutSeconds: 90, subscriptionCancelWindowHours: 24, planRenewalGraceHours: 48,
         newMemberBonusCoins: 0, coinTopUpMinVnd: 10000, coinTopUpMaxVnd: 2000000, refundOnRemoval: true, updatedAt: '2026-10-01T00:00:00.000Z',
       },
     });
     render(<PlatformSettingsPanel />);
 
-    const free = await screen.findByLabelText('Số tập xem miễn phí');
-    await userEvent.clear(free);
+    const price = await screen.findByLabelText('Giá tập thấp nhất');
+    await userEvent.clear(price);
     expect(screen.getByRole('button', { name: /Lưu/ })).toBeDisabled();
-    await userEvent.type(free, '21');
-    expect(screen.getByText('Nhập số nguyên từ 0 đến 20.')).toBeInTheDocument();
+    await userEvent.type(price, '1000001');
+    expect(screen.getByText(/Nhập số nguyên từ 0 đến 1\.000\.000\./)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lưu/ })).toBeDisabled();
   });
 

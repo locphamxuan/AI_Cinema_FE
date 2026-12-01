@@ -12,6 +12,7 @@ import { TextPromptModal } from '@/components/data/ui';
 import { PosterPanel } from './PosterPanel';
 import { ReassignManagerModal, EditProjectModal } from './ProjectModals';
 import { useProject } from './ProjectContext';
+import { MOVIE_PROJECT_TYPE_LABEL } from '@/types/production-enums';
 
 export function OverviewTab() {
   const { project, caps, reload } = useProject();
@@ -54,6 +55,10 @@ export function OverviewTab() {
   };
 
   const infoItems: { label: string; value: React.ReactNode }[] = [
+    {
+      label: 'Loại phim',
+      value: project.projectType ? MOVIE_PROJECT_TYPE_LABEL[project.projectType] : 'Chưa phân loại',
+    },
     {
       label: 'Thể loại',
       value: project.genres.length > 0 ? (

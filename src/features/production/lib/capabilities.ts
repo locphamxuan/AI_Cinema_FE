@@ -26,9 +26,6 @@ export function waitingRound(handoff: Pick<StudioHandoff, 'milestoneStatus' | 'c
   return [...(handoff.contracts ?? [])].reverse().find((c) => isIn(c.status, OPEN_CONTRACT)) ?? null;
 }
 
-/** The script is written, checked and finalised while the project is a DRAFT (BE script.service). */
-export const SCRIPT_PROJECT: MovieStatus[] = ['DRAFT'];
-
 export interface ProjectCapabilities {
   /** The Content Manager in charge of the project (2026-11-28: one per project, end to end). */
   owner: boolean;
@@ -49,8 +46,6 @@ export interface ProjectCapabilities {
   /** Upload or replace the poster. */
   posterUpload: boolean;
   /** Write the script and make it final: the Content Manager in charge. */
-  scriptWrite: boolean;
-  scriptApprove: boolean;
   ingest: boolean;
   /** Review films, label them, check compliance and confirm the Final Film. */
   review: boolean;
@@ -83,8 +78,6 @@ export function projectCapabilities(
     contractDocuments: can(PERMISSION.CONTRACT_DOCUMENT_READ),
     studioPoster: mine(PERMISSION.PROJECT_MANAGE) || can(PERMISSION.PROJECT_READ_ALL),
     posterUpload: mine(PERMISSION.PROJECT_MANAGE),
-    scriptWrite: mine(PERMISSION.SCRIPT_WRITE),
-    scriptApprove: mine(PERMISSION.SCRIPT_APPROVE),
     ingest: mine(PERMISSION.MEDIA_INGEST),
     review: mine(PERMISSION.CONTENT_REVIEW),
     price: mine(PERMISSION.EPISODE_PRICE),
@@ -97,7 +90,6 @@ export function projectCapabilities(
 
 export type ProjectTabKey =
   | 'overview'
-  | 'script'
   | 'episodes'
   | 'studio'
   | 'fee'

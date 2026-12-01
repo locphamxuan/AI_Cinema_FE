@@ -256,10 +256,10 @@ describe('ContractTab', () => {
     click.mockRestore();
   });
 
-  it('explains that the template goes out with the Final Script, and resends it only then', async () => {
+  it('allows resending the template only after episode scripts were completed', async () => {
     signInAs('manager');
-    const calls = routeFetch({ '/projects/m1/contracts': [], '/projects/m1/script': { status: 'FINAL' } });
-    render(withProject(assignedProject(), <ContractTab />));
+    const calls = routeFetch({ '/projects/m1/contracts': [] });
+    render(withProject(assignedProject({ scriptCompletedAt: '2026-12-01T00:00:00.000Z' }), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: /Gửi lại hợp đồng mẫu/ }));
     await waitFor(() => expect(calls.some((c) => c.path === '/projects/m1/contracts' && c.method === 'POST')).toBe(true));

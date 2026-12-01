@@ -14,7 +14,9 @@ import { formatBytes } from '@/lib/format';
 import { Empty, Panel } from '@/components/data/ui';
 import { useProject } from './ProjectContext';
 
-const COPY: Record<IdeaFilePurpose, { title: string; description: string; noun: string }> = {
+type ManagedIdeaFilePurpose = Exclude<IdeaFilePurpose, 'SCRIPT'>;
+
+const COPY: Record<ManagedIdeaFilePurpose, { title: string; description: string; noun: string }> = {
   IDEA: {
     title: 'Tệp ý tưởng gửi Studio',
     description: `Gửi kèm bản yêu cầu khi giao cho Studio. ${ATTACHMENT_HINT} Tải lại cùng tên sẽ tạo phiên bản mới.`,
@@ -28,7 +30,7 @@ const COPY: Record<IdeaFilePurpose, { title: string; description: string; noun: 
 };
 
 /** Files of one purpose; the Reviewer uploads and removes them while the project is open. */
-export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boolean; purpose?: IdeaFilePurpose }) {
+export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boolean; purpose?: ManagedIdeaFilePurpose }) {
   const copy = COPY[purpose];
   const { project, reload } = useProject();
   const input = useRef<HTMLInputElement>(null);

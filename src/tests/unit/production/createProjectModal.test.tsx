@@ -29,6 +29,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   render(<CreateProjectModal onClose={vi.fn()} onCreated={onCreated} />);
 
   await userEvent.type(screen.getByLabelText('Tên phim'), 'Vùng dịch 704');
+  await userEvent.selectOptions(screen.getByLabelText('Loại phim'), 'FEATURE_FILM');
   await userEvent.type(screen.getByLabelText(/Ý tưởng phim/), 'Một thị trấn bị phong toả sau dịch bệnh lạ.');
   await userEvent.click(await screen.findByRole('button', { name: 'Kinh dị' }));
   // No Reviewer or Creator to pick any more: the Content Manager who creates the project owns it.
@@ -55,7 +56,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
 
   const created = calls.find((c) => c.path === '/projects' && c.method === 'POST');
   const body = JSON.parse(created!.body as string);
-  expect(body).toMatchObject({ studioId: 'st1', genreIds: ['g1'], ageRating: 'T18', budgetVnd: 200_000_000 });
+  expect(body).toMatchObject({ projectType: 'FEATURE_FILM', studioId: 'st1', genreIds: ['g1'], ageRating: 'T18', budgetVnd: 200_000_000 });
   expect(body).not.toHaveProperty('seasons');
   expect(body).not.toHaveProperty('managerId');
   expect(body).not.toHaveProperty('creatorId');

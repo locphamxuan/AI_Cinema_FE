@@ -1,7 +1,6 @@
 'use client';
 
 import { contractService } from '@/services/contractService';
-import { scriptService } from '@/services/scriptService';
 import type { Contract } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
@@ -79,9 +78,8 @@ export function ContractTab() {
  */
 function ResendTemplate({ canSend, onSent }: { canSend: boolean; onSent: () => Promise<void> }) {
   const { project } = useProject();
-  const script = useResource(canSend ? `script:${project.id}` : null, () => scriptService.get(project.id));
   const { busy, run } = useAction({ onStale: onSent });
-  const ready = project.status === 'DRAFT' && !!project.studio && script.data?.status === 'FINAL';
+  const ready = project.status === 'DRAFT' && !!project.studio && !!project.scriptCompletedAt;
 
   const send = async () => {
     if (await run(() => contractService.create(project.id), 'Đã gửi hợp đồng mẫu cho Studio')) await onSent();
@@ -89,7 +87,7 @@ function ResendTemplate({ canSend, onSent }: { canSend: boolean; onSent: () => P
 
   return (
     <Panel title="Hợp đồng sản xuất">
-      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu cho Studio khi Kịch bản được chốt bản cuối (tab Kịch bản).</Empty>
+      <Empty>Chưa có hợp đồng. Hệ thống tự gửi hợp đồng mẫu khi Content Manager hoàn tất kịch bản trong tab Mùa &amp; tập phim.</Empty>
       {canSend && ready && (
         <div className="mt-3">
           <Button type="button" onClick={send} disabled={busy}>

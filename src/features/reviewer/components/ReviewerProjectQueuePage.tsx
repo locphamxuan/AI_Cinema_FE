@@ -22,7 +22,6 @@ const CARD = 'rounded-2xl bg-card ring-1 ring-foreground/10 shadow-xs';
 /** Each stage keeps its dashboard hue on the bar, the filter and the card chip. */
 const FILTERS: { key: QueueFilter; label: string; hue: string }[] = [
   { key: 'all', label: 'Tất cả', hue: 'var(--foreground)' },
-  { key: 'script', label: 'Kịch bản chờ duyệt', hue: 'var(--viz-2)' },
   { key: 'master', label: 'Phim cần duyệt', hue: 'var(--viz-1)' },
   { key: 'revising', label: 'Studio đang sửa', hue: 'var(--viz-5)' },
   { key: 'approved', label: 'Phim bản cuối', hue: 'var(--viz-3)' },
@@ -68,7 +67,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
   );
 }
 
-/** The Content Manager's queue of own projects: scripts and films to check, with a way into each and a new project. */
+/** The Content Manager's queue of own projects: films to check and a way into each project. */
 export function ReviewerProjectQueuePage() {
   const params = useSearchParams();
   const router = useRouter();
@@ -86,7 +85,7 @@ export function ReviewerProjectQueuePage() {
   const shown = filterQueue(items, filter, search);
   const { rows, totalPages } = pageOf(shown, page, viewMode === 'grid' ? 6 : 10);
   const countOf = (key: QueueFilter) => (key === 'all' ? items.length : items.filter((i) => i.stage === FILTER_STAGE[key]).length);
-  const pending = countOf('script') + countOf('master');
+  const pending = countOf('master');
 
   const handleFilter = (f: QueueFilter) => {
     setFilter(f);
@@ -103,12 +102,11 @@ export function ReviewerProjectQueuePage() {
         <GreetingCard
           label="Hồ sơ Content Manager"
           name={user?.name ?? 'Content Manager'}
-          summary="Dự án bạn phụ trách: kịch bản chờ duyệt, bản phim Studio vừa nộp và những tập cần sửa."
+          summary="Dự án bạn phụ trách: bản phim Studio vừa nộp, những tập cần sửa và tiến độ phát hành."
           figures={
             pipelines.data
               ? [
                   { label: 'Chờ bạn xử lý', value: pending },
-                  { label: 'Kịch bản chờ duyệt', value: countOf('script') },
                   { label: 'Phim cần duyệt', value: countOf('master') },
                 ]
               : undefined

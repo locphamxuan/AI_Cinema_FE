@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { StatusPill } from '@/components/data/ui';
 import { HlsPreview } from '@/features/production/components/episode/HlsPreview';
-import { AI_PARTS, EPISODE_STATUS, INGEST_STATUS, LABEL_TYPE, SCRIPT_STATUS } from '@/features/production/lib/labels';
-import type { Episode, MediaAsset, ProjectDetail, ProjectScript } from '@/types/production';
+import { AI_PARTS, EPISODE_STATUS, INGEST_STATUS, LABEL_TYPE } from '@/features/production/lib/labels';
+import type { Episode, MediaAsset, ProjectDetail } from '@/types/production';
 
 const TAB = 'px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all';
 const tabClass = (active: boolean) => `${TAB} ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`;
@@ -18,7 +18,6 @@ export function ReviewerAuditCanvas({
   episode,
   versions,
   selected,
-  script,
   onPick,
   previousHref,
   nextHref,
@@ -27,13 +26,12 @@ export function ReviewerAuditCanvas({
   episode: Episode;
   versions: MediaAsset[];
   selected: MediaAsset | null;
-  script: ProjectScript | null;
   onPick: (id: string) => void;
   previousHref: string | null;
   nextHref: string | null;
 }) {
   const [tab, setTab] = useState<'script' | 'ai'>('script');
-  const latestScript = script?.versions[0];
+  const episodeScript = episode.script?.trim();
 
   return (
     <div className="flex-1 min-w-0 h-full bg-background p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto">
@@ -83,7 +81,7 @@ export function ReviewerAuditCanvas({
       <section className="rounded-2xl bg-card border border-border p-5 space-y-4">
         <div role="tablist" aria-label="Đối chiếu" className="flex items-center gap-2">
           <button type="button" role="tab" aria-selected={tab === 'script'} onClick={() => setTab('script')} className={tabClass(tab === 'script')}>
-            Kịch bản
+            Kịch bản tập
           </button>
           <button type="button" role="tab" aria-selected={tab === 'ai'} onClick={() => setTab('ai')} className={tabClass(tab === 'ai')}>
             Khai báo AI
@@ -91,15 +89,10 @@ export function ReviewerAuditCanvas({
         </div>
 
         {tab === 'script' &&
-          (latestScript ? (
-            <div className="space-y-2 text-xs">
-              <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
-                Bản {latestScript.version} <StatusPill {...SCRIPT_STATUS[script.status]} />
-              </p>
-              <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-muted/60 p-3 font-mono text-[11px] leading-relaxed text-secondary-foreground">{latestScript.content}</pre>
-            </div>
+          (episodeScript ? (
+            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-muted/60 p-3 font-mono text-[11px] leading-relaxed text-secondary-foreground">{episodeScript}</pre>
           ) : (
-            <p className="text-xs text-muted-foreground">Dự án chưa có kịch bản.</p>
+            <p className="text-xs text-muted-foreground">Tập này chưa có kịch bản dạng văn bản.</p>
           ))}
 
         {tab === 'ai' &&
