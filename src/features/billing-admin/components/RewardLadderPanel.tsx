@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/data/ConfirmModal';
+import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { Empty, ErrorNote, Loading } from '@/components/data/ui';
 import { cn } from '@/lib/utils';
@@ -18,6 +20,8 @@ const DAYS = Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1);
 export function RewardLadderPanel() {
   const rules = useResource('admin:reward-rules', billingAdminService.listRewardRules);
   const [editing, setEditing] = useState<{ rule: RewardRule | null; day?: number } | null>(null);
+  const [deleting, setDeleting] = useState<RewardRule | null>(null);
+  const { busy, run } = useAction({ onStale: () => rules.reload() });
   const data = rules.data ?? [];
   const active = data.filter((r) => r.isActive);
   const off = data.filter((r) => !r.isActive).sort((a, b) => a.streakDay - b.streakDay);
@@ -74,9 +78,14 @@ export function RewardLadderPanel() {
                     <p className="text-lg font-bold tabular-nums text-foreground">+{rule.bonusCoins}</p>
                     <p className="text-xs text-muted-foreground">Coin thưởng</p>
                     {rule.grantsSpin && <p className="text-xs font-semibold text-primary">+1 lượt quay</p>}
-                    <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${day}`} onClick={() => setEditing({ rule })} className="mt-auto rounded-xl">
-                      Sửa
-                    </Button>
+                    <div className="mt-auto flex gap-1.5">
+                      <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${day}`} onClick={() => setEditing({ rule })} className="flex-1 rounded-xl">
+                        Sửa
+                      </Button>
+                      <Button size="sm" variant="ghost" aria-label={`Xoá ngày ${day}`} disabled={busy} onClick={() => setDeleting(rule)} className="rounded-xl text-destructive hover:bg-destructive/10">
+                        Xoá
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <>
@@ -107,9 +116,14 @@ export function RewardLadderPanel() {
                 <span>
                   Ngày {rule.streakDay}: +{rule.bonusCoins} Coin thưởng{rule.grantsSpin ? ', +1 lượt quay' : ''}
                 </span>
-                <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${rule.streakDay}`} onClick={() => setEditing({ rule })} className="rounded-xl">
-                  Sửa
-                </Button>
+                <span className="flex gap-1.5">
+                  <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${rule.streakDay}`} onClick={() => setEditing({ rule })} className="rounded-xl">
+                    Sửa
+                  </Button>
+                  <Button size="sm" variant="ghost" aria-label={`Xoá ngày ${rule.streakDay}`} disabled={busy} onClick={() => setDeleting(rule)} className="rounded-xl text-destructive hover:bg-destructive/10">
+                    Xoá
+                  </Button>
+                </span>
               </li>
             ))}
           </ul>
@@ -126,6 +140,29 @@ export function RewardLadderPanel() {
           onDone={rules.reload}
         />
       )}
+
+      <ConfirmModal
+        open={Boolean(deleting)}
+        tone="danger"
+        title="Xoá thưởng ngày này?"
+        description={
+          <>
+            Thưởng <strong className="text-foreground">Ngày {deleting?.streakDay}</strong> bị xoá hẳn và không khôi phục
+            được. Muốn tạm ngừng thì tắt thưởng.
+          </>
+        }
+        details={deleting ? [['Coin thưởng', `+${deleting.bonusCoins}`]] : undefined}
+        consequence="Thành viên đã điểm danh và nhận thưởng trước đó không bị ảnh hưởng."
+        confirmLabel="Xoá vĩnh viễn"
+        busy={busy}
+        onClose={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (deleting && (await run(() => billingAdminService.deleteRewardRule(deleting.id), 'Đã xoá thưởng ngày này'))) {
+            setDeleting(null);
+            await rules.reload();
+          }
+        }}
+      />
     </section>
   );
 }

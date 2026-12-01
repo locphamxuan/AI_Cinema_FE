@@ -178,6 +178,26 @@ describe('Rewards', () => {
     await userEvent.selectOptions(screen.getByLabelText('Ngày thứ mấy trong chuỗi'), '1');
     expect(screen.getByText(/Ngày 1 đã có thưởng đang dùng/)).toBeInTheDocument();
   });
+
+  it('lets the Admin pick which streak day grants a spin instead of forcing day 7', async () => {
+    signInAs('admin');
+    const fetchMock = mockApi({
+      'GET /admin/reward-rules': [],
+      'POST /admin/reward-rules': { id: 'r2', code: 'day_2', name: 'Ngày 2', streakDay: 2, bonusCoins: 5, grantsSpin: true, isActive: true },
+    });
+    render(<RewardLadderPanel />);
+
+    await userEvent.click(await screen.findByRole('button', { name: /Thêm ngày/ }));
+    await userEvent.selectOptions(screen.getByLabelText('Ngày thứ mấy trong chuỗi'), '2');
+    await userEvent.type(screen.getByLabelText(/Số Coin thưởng/), '5');
+    await userEvent.click(screen.getByRole('switch', { name: /Tặng lượt quay/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Lưu$/ }));
+
+    await waitFor(() => {
+      const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+      expect(JSON.parse(sent![1]!.body as string)).toMatchObject({ streakDay: 2, bonusCoins: 5, grantsSpin: true });
+    });
+  });
 });
 
 describe('PlatformSettingsPanel (MF-2 fields)', () => {

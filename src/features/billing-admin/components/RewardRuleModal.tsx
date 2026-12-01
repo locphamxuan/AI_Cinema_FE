@@ -40,6 +40,7 @@ export function RewardRuleModal({
     name: rule?.name ?? '',
     streakDay: String(rule?.streakDay ?? firstFree),
     bonusCoins: String(rule?.bonusCoins ?? ''),
+    grantsSpin: rule?.grantsSpin ?? false,
     isActive: rule?.isActive ?? true,
   });
   const { busy, run } = useAction();
@@ -56,7 +57,7 @@ export function RewardRuleModal({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const input = { name, streakDay: day, bonusCoins: coins, grantsSpin: day === LADDER_LENGTH };
+    const input = { name, streakDay: day, bonusCoins: coins, grantsSpin: form.grantsSpin };
     const done = rule
       ? await run(() => billingAdminService.updateRewardRule(rule.id, { ...input, isActive: form.isActive }), 'Đã lưu ngày điểm danh')
       : await run(() => billingAdminService.createRewardRule({ ...input, code: suggestCode(day, takenCodes) }), 'Đã thêm ngày điểm danh');
@@ -116,13 +117,23 @@ export function RewardRuleModal({
             Ngày {day} đã có thưởng đang dùng; hãy sửa hoặc tắt thưởng đó trước.
           </p>
         )}
-        <div className="rounded-xl border border-border bg-muted/50 p-3 text-sm text-foreground">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={form.grantsSpin}
+            onChange={(e) => set({ grantsSpin: e.target.checked })}
+            className="mt-0.5 size-4 accent-primary"
+          />
           <span>
-            {day === LADDER_LENGTH
-              ? 'Ngày 7 là ngày cuối chuỗi: ngoài Coin thưởng, thành viên được tặng thêm 1 lượt quay.'
-              : 'Ngày này chỉ tặng Coin thưởng. Lượt quay được tặng vào Ngày 7.'}
+            <span className="block text-sm font-semibold text-foreground">Tặng lượt quay khi điểm danh ngày này</span>
+            <span className="block text-xs text-muted-foreground">
+              {form.grantsSpin
+                ? 'Ngày này tặng thêm 1 lượt quay vòng quay may mắn ngoài Coin thưởng.'
+                : 'Ngày này chỉ tặng Coin thưởng.'}
+            </span>
           </span>
-        </div>
+        </label>
         {rule && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
             <input

@@ -51,6 +51,7 @@ export const billingAdminService = {
   listRewardRules: (): Promise<ApiResponse<RewardRule[]>> => apiClient.get<RewardRule[]>('/admin/reward-rules'),
   createRewardRule: (input: RewardRuleInput) => apiClient.post<RewardRule>('/admin/reward-rules', input),
   updateRewardRule: (id: string, input: RewardRuleInput) => apiClient.patch<RewardRule>(`/admin/reward-rules/${id}`, input),
+  deleteRewardRule: (id: string) => apiClient.delete<null>(`/admin/reward-rules/${id}`),
 
   revenue: ({ from, to }: ReportRange = {}) =>
     apiClient.get<RevenueReport>(`/admin/reports/revenue${queryString({ from, to })}`),
