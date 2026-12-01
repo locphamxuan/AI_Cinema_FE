@@ -162,6 +162,7 @@ export interface SubscriptionQuery {
   page?: number;
   status?: SubscriptionStatus;
   planId?: string;
+  limit?: number;
 }
 
 /** GET /admin/reports/revenue */
