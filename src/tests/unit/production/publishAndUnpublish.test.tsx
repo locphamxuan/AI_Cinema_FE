@@ -76,17 +76,16 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
-  it('makes a Guest-free episode free for Members too (BR-03/19)', async () => {
+  it('makes an episode free for members with no price, and offers no Guest option any more', async () => {
     const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/access-flags': {} });
-    show(episode({ isFreeForGuest: false, isFreeForMember: false }), { canPrice: true });
-    await userEvent.click(await screen.findByLabelText('Miễn phí cho khách chưa đăng nhập'));
+    show(episode({ isFreeForMember: false }), { canPrice: true });
+    expect(screen.queryByLabelText(/khách chưa đăng nhập/)).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByLabelText('Miễn phí cho thành viên chưa mua gói'));
 
-    await waitFor(() =>
-      expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForGuest: true, isFreeForMember: true }),
-    );
-    const member = screen.getByLabelText('Miễn phí cho thành viên');
-    expect(member).toBeChecked();
-    expect(member).toBeDisabled();
+    await waitFor(() => expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForMember: true }));
+    expect(screen.getByLabelText('Miễn phí cho thành viên chưa mua gói')).toBeChecked();
+    expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
   it('shows the price read-only once the project is no longer editable', async () => {

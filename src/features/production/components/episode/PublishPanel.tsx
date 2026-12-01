@@ -41,7 +41,6 @@ export function PublishPanel({
   const publications = useResource(`publications:${episode.id}:${episode.status}`, () => productionService.listPublications(episode.id));
   const settings = useResource(mayPrice ? 'settings' : null, productionService.getPlatformSettings);
   const [price, setPrice] = useState(episode.coinPrice !== null ? String(episode.coinPrice) : '');
-  const [isFreeForGuest, setIsFreeForGuest] = useState(!!episode.isFreeForGuest);
   const [isFreeForMember, setIsFreeForMember] = useState(!!episode.isFreeForMember);
   const [scheduleAt, setScheduleAt] = useState('');
   const [takingDown, setTakingDown] = useState<Publication | null>(null);
@@ -66,18 +65,17 @@ export function PublishPanel({
   const releaseBlocked = episode.coinPrice === null || awaitingFinal;
   const active = publications.data?.find((p) => !p.unpublishedAt);
 
-  // BR-03/19: an episode free for Guests is free for Members too, as the API stores it.
-  const saveFlags = async (guest: boolean, member: boolean) => {
-    const before = { guest: isFreeForGuest, member: isFreeForMember };
-    setIsFreeForGuest(guest);
-    setIsFreeForMember(guest || member);
+  // Free for members means no price (owner, 2026-12-01): ticking clears it, unticking asks for one.
+  const saveFree = async (free: boolean) => {
+    const before = isFreeForMember;
+    setIsFreeForMember(free);
     const done = await run(
-      () => productionService.setAccessFlags(episode.id, { isFreeForGuest: guest, isFreeForMember: guest || member }),
-      'Đã cập nhật quyền xem miễn phí của tập',
+      () => productionService.setAccessFlags(episode.id, { isFreeForMember: free }),
+      free ? 'Tập miễn phí cho thành viên' : 'Tập cần giá Coin trước khi phát hành',
     );
-    if (done) return onChanged();
-    setIsFreeForGuest(before.guest);
-    setIsFreeForMember(before.member);
+    if (!done) return setIsFreeForMember(before);
+    setPrice('');
+    await onChanged();
   };
 
   const savePrice = async (e: React.FormEvent) => {
@@ -110,45 +108,43 @@ export function PublishPanel({
         {canPrice ? (
           <div className="space-y-3">
             <form onSubmit={savePrice} className="flex flex-wrap items-end gap-2">
-              <FormField label={`Giá Coin${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={priceProblem}>
-                <input type="number" min={0} max={MAX_COIN_PRICE} step={1} aria-invalid={!!priceProblem} value={price} onChange={(e) => setPrice(e.target.value)} className={fieldInputClass} />
+              <FormField label={`Giá Coin${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={isFreeForMember ? null : priceProblem}>
+                <input
+                  type="number"
+                  min={0}
+                  max={MAX_COIN_PRICE}
+                  step={1}
+                  aria-invalid={!isFreeForMember && !!priceProblem}
+                  value={isFreeForMember ? '' : price}
+                  disabled={isFreeForMember}
+                  placeholder={isFreeForMember ? 'Miễn phí' : undefined}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className={fieldInputClass}
+                />
               </FormField>
-              <Button type="submit" variant="secondary" disabled={busy || !priceValid || outOfRange || priceValue === episode.coinPrice}>
+              <Button type="submit" variant="secondary" disabled={busy || isFreeForMember || !priceValid || outOfRange || priceValue === episode.coinPrice}>
                 Lưu giá
               </Button>
             </form>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={isFreeForGuest}
-                  disabled={busy}
-                  onChange={(e) => saveFlags(e.target.checked, isFreeForMember)}
-                  className="rounded border-input text-primary focus:ring-primary/30"
-                />
-                <span className="text-secondary-foreground">Miễn phí cho khách chưa đăng nhập</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={isFreeForGuest || isFreeForMember}
-                  disabled={busy || isFreeForGuest}
-                  title={isFreeForGuest ? 'Tập miễn phí cho khách thì cũng miễn phí cho thành viên' : undefined}
-                  onChange={(e) => saveFlags(isFreeForGuest, e.target.checked)}
-                  className="rounded border-input text-primary focus:ring-primary/30"
-                />
-                <span className="text-secondary-foreground">Miễn phí cho thành viên</span>
-              </label>
-            </div>
+            <label className="flex items-center gap-2 cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                checked={isFreeForMember}
+                disabled={busy}
+                onChange={(e) => saveFree(e.target.checked)}
+                className="rounded border-input text-primary focus:ring-primary/30"
+              />
+              <span className="text-secondary-foreground">Miễn phí cho thành viên chưa mua gói</span>
+            </label>
+            <p className="text-[11px] text-muted-foreground">
+              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Coin. Không tick: phải nhập giá Coin; thành viên mua
+              tập bằng Coin hoặc xem bằng gói tháng.
+            </p>
           </div>
         ) : (
           <div className="space-y-1 text-muted-foreground">
-            <p>Giá Coin: {formatNumber(episode.coinPrice)}</p>
-            {(episode.isFreeForGuest || episode.isFreeForMember) && (
-              <p className="text-muted-foreground">
-                Miễn phí: {episode.isFreeForGuest ? 'Khách chưa đăng nhập' : ''}{episode.isFreeForGuest && episode.isFreeForMember ? ', ' : ''}{episode.isFreeForMember ? 'Thành viên' : ''}
-              </p>
-            )}
+            <p>Giá Coin: {episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)}</p>
+            {episode.isFreeForMember && <p className="text-muted-foreground">Miễn phí cho thành viên chưa mua gói</p>}
           </div>
         )}
 
@@ -213,7 +209,7 @@ export function PublishPanel({
         description={`Tập ${episode.episodeNumber}${episode.title ? ` - ${episode.title}` : ''} sẽ hiện với khán giả trên ứng dụng.`}
         details={[
           ['Giá Coin', formatNumber(episode.coinPrice)],
-          ['Miễn phí', episode.isFreeForGuest ? 'Khách và thành viên' : episode.isFreeForMember ? 'Thành viên' : 'Không'],
+          ['Miễn phí cho thành viên', episode.isFreeForMember ? 'Có' : 'Không'],
           ...(confirming === 'schedule' && scheduleAt ? [['Thời điểm', formatDateTime(localDateTimeToIso(scheduleAt))] as [string, string]] : []),
         ]}
         consequence="Khán giả mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Coin nếu gỡ hẳn)."

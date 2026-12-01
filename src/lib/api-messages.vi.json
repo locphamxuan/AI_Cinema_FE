@@ -145,7 +145,6 @@
 ["Say whether the episode is taken down to be fixed (REVISION) or for good (REMOVAL)", "Hãy chọn gỡ tập để sửa hay gỡ hẳn."],
 ["Season not found", "Không tìm thấy mùa phim."],
 ["Season not found in this project", "Không tìm thấy mùa phim trong dự án."],
-["Send isFreeForGuest, isFreeForMember or both", "Hãy chọn cho xem miễn phí với khách, với Member gói Thường, hoặc cả hai."],
 ["Set the budget first", "Hãy đặt ngân sách trước."],
 ["Signed playback is not configured", "Chức năng phát video bảo mật chưa được cài đặt."],
 ["Streak day {} already has an active rule", "Ngày {1} của chuỗi điểm danh đã có quy tắc đang áp dụng."],
