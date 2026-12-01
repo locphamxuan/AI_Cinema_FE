@@ -22,8 +22,8 @@ const bodyOf = (fetchMock: ReturnType<typeof mockApi>, method: string, path: str
   return call ? JSON.parse(String(call[1]?.body)) : undefined;
 };
 
-describe('RewardLadderPanel: the 7-day check-in schedule', () => {
-  it('makes a code no older (switched-off) rung holds and posts the clicked day', async () => {
+describe('RewardLadderPanel: the check-in schedule the Admin sets', () => {
+  it('makes a code no older (switched-off) rung holds and posts the new day', async () => {
     signInAs('admin');
     const fetchMock = mockApi({
       'GET /admin/reward-rules': [rung('r1', 'day_1', 1, false)],
@@ -31,7 +31,7 @@ describe('RewardLadderPanel: the 7-day check-in schedule', () => {
     });
     render(<RewardLadderPanel />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đặt thưởng ngày 1' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Thêm ngày' }));
     await userEvent.type(screen.getByLabelText('Số Coin thưởng'), '5');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu' }));
 
@@ -50,12 +50,23 @@ describe('RewardLadderPanel: the 7-day check-in schedule', () => {
     expect(screen.getAllByText('Chưa có thưởng')).toHaveLength(5);
   });
 
+  it('runs to the last day the Admin set and adds the day after it', async () => {
+    signInAs('admin');
+    mockApi({ 'GET /admin/reward-rules': [rung('r1', 'day_1', 1), rung('r10', 'day_10', 10)] });
+    render(<RewardLadderPanel />);
+
+    expect(await screen.findByText('Ngày 10')).toBeInTheDocument();
+    expect(screen.getByText(/Đủ 10 ngày liên tục/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm ngày' }));
+    expect(screen.getByLabelText('Ngày thứ mấy trong chuỗi')).toHaveValue('11');
+  });
+
   it('refuses more bonus Coins than the API takes for one day', async () => {
     signInAs('admin');
     mockApi({ 'GET /admin/reward-rules': [] });
     render(<RewardLadderPanel />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đặt thưởng ngày 1' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Thêm ngày' }));
     await userEvent.type(screen.getByLabelText('Số Coin thưởng'), '100001');
     expect(screen.getByRole('alert')).toHaveTextContent('từ 1 đến 100.000');
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled();

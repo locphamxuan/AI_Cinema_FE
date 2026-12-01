@@ -182,7 +182,7 @@ describe('Rewards', () => {
   it('lets the Admin pick which streak day grants a spin instead of forcing day 7', async () => {
     signInAs('admin');
     const fetchMock = mockApi({
-      'GET /admin/reward-rules': [],
+      'GET /admin/reward-rules': [{ id: 'r1', code: 'day_1', name: 'Ngày 1', streakDay: 1, bonusCoins: 3, grantsSpin: false, isActive: true }],
       'POST /admin/reward-rules': { id: 'r2', code: 'day_2', name: 'Ngày 2', streakDay: 2, bonusCoins: 5, grantsSpin: true, isActive: true },
     });
     render(<RewardLadderPanel />);

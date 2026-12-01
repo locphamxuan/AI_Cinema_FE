@@ -11,7 +11,12 @@ import type { RewardRule } from '@/types/billing';
 import { MAX_REWARD_BONUS_COINS } from './rewardOdds';
 
 /** The BE ladder runs seven streak days, then starts again at day 1. */
-export const LADDER_LENGTH = 7;
+/** Most days the ladder may run (BE MAX_LADDER_DAYS); its length is the last active day the Admin set. */
+export const MAX_LADDER_DAYS = 31;
+
+/** The days a rung may take: every day of the ladder and the one right after it. */
+export const ladderDays = (takenDays: Set<number>) =>
+  Array.from({ length: Math.min(Math.max(0, ...takenDays) + 1, MAX_LADDER_DAYS) }, (_, i) => i + 1);
 
 /**
  * Creates a ladder day, or edits one; a new rung takes `initialDay` or the first free day. The
@@ -35,7 +40,7 @@ export function RewardRuleModal({
   onDone: () => Promise<void>;
 }) {
   const firstFree =
-    initialDay ?? Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1).find((d) => !takenDays.has(d)) ?? 1;
+    initialDay ?? ladderDays(takenDays).find((d) => !takenDays.has(d)) ?? 1;
   const [form, setForm] = useState({
     name: rule?.name ?? '',
     streakDay: String(rule?.streakDay ?? firstFree),
@@ -78,7 +83,7 @@ export function RewardRuleModal({
               disabled={Boolean(rule?.isActive)}
               className={fieldInputClass}
             >
-              {Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1).map((d) => (
+              {ladderDays(takenDays).map((d) => (
                 <option key={d} value={d}>
                   Ngày {d}
                 </option>
