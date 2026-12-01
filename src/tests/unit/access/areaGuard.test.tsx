@@ -50,12 +50,17 @@ describe('AreaGuard', () => {
     expect(screen.getByText('Nội dung quản lý')).toBeInTheDocument();
   });
 
-  it('turns a Content Manager away from the admin area and offers their own', () => {
-    signInAs('manager');
-    render(<AreaGuard area="admin">Bí mật</AreaGuard>);
+  it.each([
+    ['admin', 'manager', '/admin'],
+    ['staff', 'admin', '/staff'],
+    ['manager', 'staff', '/manager'],
+  ] as const)('sends a signed-in %s who opened the %s area straight to their own dashboard', (role, area, path) => {
+    router.replace.mockClear();
+    signInAs(role);
+    render(<AreaGuard area={area}>Bí mật</AreaGuard>);
     expect(screen.queryByText('Bí mật')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Bạn không có quyền vào trang này' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Đến trang Quản lý nội dung/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Bạn không có quyền vào trang này' })).not.toBeInTheDocument();
+    expect(router.replace).toHaveBeenCalledWith(path);
   });
 
   it('sends a visitor straight to the sign-in screen, which brings them back to the page they opened', () => {
@@ -66,9 +71,10 @@ describe('AreaGuard', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('signs a turned-away account out and opens the sign-in screen for another one', () => {
-    signInAs('manager');
+  it('signs out an account with no web area and opens the sign-in screen for another one', () => {
+    signInAs('user');
     render(<AreaGuard area="admin">Bí mật</AreaGuard>);
+    expect(screen.getByRole('heading', { name: 'Bạn không có quyền vào trang này' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Đăng nhập bằng tài khoản khác/ }));
     expect(router.push).toHaveBeenCalledWith('/login');
     expect(useAppStore.getState().user).toBeNull();
