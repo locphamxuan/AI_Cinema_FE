@@ -65,7 +65,7 @@ on('POST', '/projects', ({ db, user, body }) => {
     lastActivityAt: now(),
   };
   if (body.budgetVnd) {
-    db.costEntries.push({ id: id(), projectId: project.id, entryType: 'BUDGET', amountVnd: Number(body.budgetVnd), reason: null, createdAt: now(), createdById: user.id, request: null });
+    db.costEntries.push({ id: id(), projectId: project.id, entryType: 'BUDGET', amountVnd: Number(body.budgetVnd), reason: null, createdAt: now(), createdById: user.id });
   }
   db.projects.unshift(project);
   return projectDetail(db, project);

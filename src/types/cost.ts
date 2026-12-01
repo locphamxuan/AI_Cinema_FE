@@ -17,7 +17,6 @@ export interface CostEntry {
   reason: string | null;
   createdAt: string;
   createdBy: Person;
-  request: { id: string; requestedVnd: number; studioQuoteVnd: number | null } | null;
 }
 
 export interface CostLedger extends CostSummary {

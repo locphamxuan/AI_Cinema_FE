@@ -106,7 +106,6 @@ export interface StudioHandoff {
   milestoneStatus: StudioMilestoneStatus;
   statusNote: string | null;
   respondedAt: string | null;
-  declineReason: string | null;
   createdAt: string;
   createdBy: Person;
   emailMessage: { status: 'QUEUED' | 'SENT' | 'FAILED'; sentAt: string | null; errorMessage: string | null } | null;

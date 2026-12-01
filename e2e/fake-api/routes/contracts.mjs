@@ -62,7 +62,7 @@ function complete(db, contract, project) {
     const handoff = {
       id: id(), movieId: project.id, studioId: contract.studioId, seasonId: null, offeredFeeVnd: contract.costVnd, forfeitedVnd: 0,
       changeReason: null, briefFileKey: `briefs/${contract.id}.pdf`, milestoneStatus: 'IN_PROGRESS', statusNote: null, respondedAt: null,
-      declineReason: null, createdAt: now(), createdById: contract.createdById, emailMessage: { status: 'SENT', sentAt: now(), errorMessage: null },
+      createdAt: now(), createdById: contract.createdById, emailMessage: { status: 'SENT', sentAt: now(), errorMessage: null },
       materials: [], milestoneEvents: [],
     };
     db.handoffs.push(handoff);

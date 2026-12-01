@@ -114,7 +114,6 @@ function signedDeal(movieId, n, costVnd) {
       milestoneStatus: 'IN_PROGRESS',
       statusNote: null,
       respondedAt: null,
-      declineReason: null,
       createdAt: AT,
       createdById: U.manager.id,
       emailMessage: { status: 'SENT', sentAt: AT, errorMessage: null },
@@ -132,7 +131,6 @@ const budget = (projectId, n, amountVnd) => ({
   reason: null,
   createdAt: AT,
   createdById: U.manager.id,
-  request: null,
 });
 
 const released = (n, episodeId, mediaAssetId) => ({
