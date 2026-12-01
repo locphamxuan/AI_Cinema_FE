@@ -41,7 +41,6 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
   const [title, setTitle] = useState('');
   const [idea, setIdea] = useState('');
   const [genreIds, setGenreIds] = useState<string[]>([]);
-  const [language, setLanguage] = useState('vi');
   const [info, setInfo] = useState<ProjectInfoDraft>(emptyProjectInfo);
   const [studioId, setStudioId] = useState('');
   const [budget, setBudget] = useState('');
@@ -66,7 +65,6 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           title: title.trim(),
           ideaDescription: idea.trim(),
           genreIds,
-          defaultLanguage: language,
           budgetVnd,
           ...(studioId ? { studioId } : {}),
           ...(info.synopsis.trim() ? { synopsis: info.synopsis.trim() } : {}),
@@ -114,12 +112,6 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           />
         </FormField>
         <ProjectInfoFields value={info} onChange={setInfo} />
-        <FormField label="Ngôn ngữ chính" className="sm:w-1/2">
-          <select value={language} onChange={(e) => setLanguage(e.target.value)} className={fieldInputClass}>
-            <option value="vi">Tiếng Việt</option>
-            <option value="en">English</option>
-          </select>
-        </FormField>
         <p className="text-[11px] text-muted-foreground">
           Bạn phụ trách dự án từ đầu đến cuối: viết kịch bản, lên mùa, tập và hạn giao rồi chốt Kịch bản bản cuối.
         </p>

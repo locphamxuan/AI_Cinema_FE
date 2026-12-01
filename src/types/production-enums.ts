@@ -40,4 +40,5 @@ export type StudioMilestoneStatus =
 export type HandoffMaterialKind = 'BRIEF' | 'SCRIPT' | 'REFERENCE' | 'OTHER';
 export type UnpublishMode = 'REVISION' | 'REMOVAL';
 export type UnpublishReason = 'MANUAL' | 'COMPLIANCE_ISSUE' | 'BROKEN_SOURCE';
-export type AgeRating = 'T16' | 'T18';
+/** The only age rating (owner, 2026-12-01): T18 marks an adults-only film; none means any member may watch. */
+export type AgeRating = 'T18';

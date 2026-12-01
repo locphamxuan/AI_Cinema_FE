@@ -69,10 +69,6 @@ export function OverviewTab() {
       ) : <span className="text-muted-foreground">—</span>,
     },
     {
-      label: 'Ngôn ngữ',
-      value: project.defaultLanguage,
-    },
-    {
       label: 'Độ tuổi',
       value: project.ageRating ? (
         <span className="px-2 py-0.5 rounded-md bg-destructive/10 text-destructive font-bold text-xs border border-destructive/25">

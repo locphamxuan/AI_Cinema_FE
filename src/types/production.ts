@@ -121,7 +121,6 @@ export interface ProjectDetail {
   title: string;
   ideaDescription: string;
   synopsis: string | null;
-  defaultLanguage: string;
   ageRating: AgeRating | null;
   releaseYear: number | null;
   status: MovieStatus;

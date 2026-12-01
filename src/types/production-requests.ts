@@ -44,7 +44,6 @@ export interface CreateProjectInput {
   synopsis?: string;
   ageRating?: AgeRating;
   releaseYear?: number;
-  defaultLanguage?: string;
   /** Active studio of the catalog (BR-59); it may also be picked on the Final Script. */
   studioId?: string;
   /** Production budget (VND, whole thousands): the ceiling of the contract the studio receives. */
@@ -58,9 +57,9 @@ export interface UpdateProjectInput {
   ideaDescription?: string;
   genreIds?: string[];
   genreNames?: string[];
-  defaultLanguage?: string;
   synopsis?: string;
-  ageRating?: AgeRating;
+  /** null clears the T18 rating. */
+  ageRating?: AgeRating | null;
   releaseYear?: number;
   studioId?: string;
 }

@@ -51,7 +51,7 @@ describe('EditProjectModal', () => {
     const { onClose, reload } = editModal();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Tâm lý' }));
-    await userEvent.selectOptions(screen.getByLabelText('Độ tuổi'), 'T16');
+    await userEvent.selectOptions(screen.getByLabelText('Độ tuổi'), 'T18');
     await userEvent.type(screen.getByLabelText('Năm phát hành'), '2027');
     await userEvent.click(save());
 
@@ -60,7 +60,7 @@ describe('EditProjectModal', () => {
       title: 'Mưa Sài Gòn',
       ideaDescription: IDEA,
       genreIds: ['g1', 'g2'],
-      ageRating: 'T16',
+      ageRating: 'T18',
       releaseYear: 2027,
     });
     expect(reload).toHaveBeenCalled();

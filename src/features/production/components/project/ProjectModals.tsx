@@ -31,7 +31,7 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
           ideaDescription: idea.trim(),
           genreIds,
           ...(synopsis.trim() ? { synopsis: synopsis.trim() } : {}),
-          ...(ageRating ? { ageRating } : {}),
+          ...(ageRating !== (project.ageRating ?? '') ? { ageRating: ageRating || null } : {}),
           ...(releaseYear ? { releaseYear: Number(releaseYear) } : {}),
         }),
       'Đã lưu thông tin phim',
@@ -61,9 +61,8 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Độ tuổi">
             <select value={ageRating} onChange={(e) => setAgeRating(e.target.value as AgeRating | '')} className={fieldInputClass}>
-              <option value="">Chưa đặt</option>
-              <option value="T16">T16</option>
-              <option value="T18">T18</option>
+              <option value="">Không giới hạn</option>
+              <option value="T18">T18 - từ 18 tuổi</option>
             </select>
           </FormField>
           <FormField label="Năm phát hành">

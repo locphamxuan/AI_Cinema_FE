@@ -25,7 +25,6 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
     title: 'Mưa Sài Gòn',
     ideaDescription: 'Một câu chuyện tình cảm giữa mùa mưa Sài Gòn.',
     synopsis: null,
-    defaultLanguage: 'vi',
     ageRating: null,
     releaseYear: null,
     status: 'DRAFT',
