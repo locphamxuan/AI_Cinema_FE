@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { useCan } from '@/hooks/useCan';
 import { COIN_ENTRY_LABEL, COIN_ENTRY_TYPES, signed, describeLine } from '@/lib/coinEntry';
@@ -11,10 +10,9 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime } from '@/lib/format';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { billingAdminService } from '@/services/billingAdminService';
-import type { CoinEntryType, LedgerLine } from '@/types/billing';
+import type { CoinEntryType } from '@/types/billing';
 import { MetaPager } from '@/components/data/MetaPager';
 import { RefundPaymentButton, isRefundablePayment } from './RefundPaymentButton';
-import { WalletModal } from './WalletModal';
 
 /** How long the search box waits after the last key before asking the API. */
 const SEARCH_DELAY_MS = 300;
@@ -22,7 +20,6 @@ const SEARCH_DELAY_MS = 300;
 /** MF-2: the Coin ledger of every wallet, each row naming its account. The Admin reads it and refunds payments. */
 export function CoinLedgerPanel() {
   const can = useCan();
-  const canWallet = can(PERMISSION.COIN_WALLET_READ);
   const canRefund = can(PERMISSION.COIN_REFUND);
   const [entryType, setEntryType] = useState<CoinEntryType | ''>('');
   const [search, setSearch] = useState('');
@@ -38,7 +35,6 @@ export function CoinLedgerPanel() {
   const ledger = useResource(`admin:ledger:${entryType}:${account}:${page}`, () =>
     billingAdminService.ledger({ page, entryType: entryType || undefined, account: account || undefined }),
   );
-  const [walletOf, setWalletOf] = useState<LedgerLine | null>(null);
 
   return (
     <Panel
@@ -108,11 +104,6 @@ export function CoinLedgerPanel() {
                   <td className="py-2 text-right tabular-nums">{signed(line.mainAmount)}</td>
                   <td className="py-2 text-right tabular-nums">{signed(line.bonusAmount)}</td>
                   <td className="py-2 text-right whitespace-nowrap">
-                    {canWallet && (
-                      <Button size="sm" variant="ghost" aria-label={`Xem ví của ${line.account.fullName}`} onClick={() => setWalletOf(line)}>
-                        Xem ví
-                      </Button>
-                    )}
                     {canRefund && isRefundablePayment(line) && <RefundPaymentButton line={line} onRefunded={ledger.reload} />}
                   </td>
                 </tr>
@@ -122,7 +113,6 @@ export function CoinLedgerPanel() {
           <MetaPager meta={ledger.data.meta} onPage={setPage} />
         </div>
       )}
-      {walletOf && <WalletModal userId={walletOf.userId} account={walletOf.account} onClose={() => setWalletOf(null)} />}
     </Panel>
   );
 }

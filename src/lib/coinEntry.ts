@@ -24,6 +24,8 @@ const DESCRIPTIONS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Daily check-in, day (\d+) of the streak$/, (m) => `Điểm danh ngày ${m[1]} của chuỗi`],
   [/^Top-up (\w+)$/, (m) => `Nạp Coin qua ${m[1] === 'VNPAY' ? 'VNPay' : m[1]}`],
   [/^Reward spin: (.+)$/, (m) => `Vòng quay: ${m[1]}`],
+  [/^Joined the plan (.+)$/, (m) => `Đã đăng ký gói ${m[1]}`],
+  [/^Renewal cycle (\d+)$/, (m) => `Gia hạn chu kỳ ${m[1]}`],
   [/^Unlocked one episode$/, () => 'Mở khoá một tập phim'],
   [/^Bonus Coins of a new account$/, () => 'Coin thưởng cho tài khoản mới'],
   [/^Bonus Coins expired on (\d{4})-(\d{2})-(\d{2})$/, (m) => `Coin thưởng hết hạn ngày ${m[3]}/${m[2]}/${m[1]}`],

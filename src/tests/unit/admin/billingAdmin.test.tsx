@@ -140,11 +140,10 @@ describe('CoinLedgerPanel', () => {
     account: { id: 'u1', fullName: 'Trần Thu Hà', email: 'ha@test.vn' },
   };
 
-  it('names the account of every row, searches by it and only reads the wallet', async () => {
+  it('names the account of every row and searches by it, with no way to open a wallet', async () => {
     signInAs('admin');
     const fetchMock = mockApi({
       'GET /admin/coin-transactions': page([line]),
-      'GET /admin/wallets/u1': { id: 'w1', userId: 'u1', mainBalance: 100, bonusBalance: 0, updatedAt: '2026-10-10T00:00:00.000Z', lots: [] },
     });
     render(<CoinLedgerPanel />);
 
@@ -153,11 +152,8 @@ describe('CoinLedgerPanel', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Tìm theo tên hoặc email tài khoản' }), 'ha@test');
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('account=ha%40test'))).toBe(true));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Xem ví của Trần Thu Hà' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Trần Thu Hà · ha@test.vn')).toBeInTheDocument();
-    expect(await within(dialog).findByText('Coin chính')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /Điều chỉnh/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Xem ví/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
 
