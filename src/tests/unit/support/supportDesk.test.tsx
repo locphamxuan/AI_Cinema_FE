@@ -125,28 +125,22 @@ describe('Support queue', () => {
     await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/conversations/c1/release' && c.method === 'POST')).toBe(true));
   });
 
-  it('lets the Admin assign the case to an active Staff member', async () => {
+  it('lets the Admin follow a case read-only, with no claim, reply, resolve or assign', async () => {
     signInAs('admin');
     search = new URLSearchParams({ case: 'c1' });
-    const calls = routeFetch({
+    routeFetch({
       '/admin/support/stats': STATS,
       '/admin/support/conversations': page([CASE]),
       '/admin/support/conversations/c1': { conversation: CASE, messages: MESSAGES },
-      '/users': page([{ id: 's1', fullName: 'Trần Bình', email: 'binh@test.vn', role: 'STAFF', isActive: true }]),
-      '/admin/support/conversations/c1/assign': CASE,
     });
     render(<StaffSupportWorkspace isAdmin />);
 
     const detail = screen.getByRole('region', { name: 'Chi tiết yêu cầu' });
-    await userEvent.click(await within(detail).findByRole('button', { name: 'Giao cho người khác' }));
-    const dialog = await screen.findByRole('dialog');
-    await userEvent.selectOptions(await within(dialog).findByRole('combobox'), 's1');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Giao yêu cầu' }));
-
-    await waitFor(() => {
-      const sent = calls.find((c) => c.path === '/admin/support/conversations/c1/assign')!;
-      expect(JSON.parse(sent.body as string)).toEqual({ staffId: 's1' });
-    });
+    expect(await within(detail).findByText('Tôi bị trừ Coin hai lần')).toBeInTheDocument();
+    expect(
+      within(detail).queryByRole('button', { name: /Nhận yêu cầu|Đã giải quyết xong|Giao cho người khác|Trả về hàng chờ|Gợi ý bằng AI/ }),
+    ).not.toBeInTheDocument();
+    expect(within(detail).getByText(/theo dõi yêu cầu này ở chế độ chỉ đọc/)).toBeInTheDocument();
   });
 });
 
@@ -161,10 +155,17 @@ describe('Case actions follow the backend rules', () => {
     expect(caseActions(mine, me)).not.toHaveProperty('close');
   });
 
-  it('blocks Staff on a case another Staff holds, but not the Admin', () => {
+  it('blocks Staff on a case another Staff holds, and gives the Admin no action at all (monitor-only)', () => {
     const other = { ...CASE, status: 'STAFF_HANDLING' as const, assignedAgentId: 'someone' };
     expect(caseActions(other, me)).toMatchObject({ reply: false, resolve: false, release: false });
-    expect(caseActions(other, { ...me, isAdmin: true, canAssign: true })).toMatchObject({ reply: true, release: true, assign: true });
+    expect(caseActions(other, { ...me, isAdmin: true, canAssign: true })).toMatchObject({
+      reply: false,
+      release: false,
+      assign: false,
+      claim: false,
+      resolve: false,
+      suggest: false,
+    });
   });
 
   it('lets nobody reply while the AI still handles the case', () => {
