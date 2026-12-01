@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from '@/components/ui/Toast';
 import { useAppStore } from '@/store/useAppStore';
 import { PasswordField } from './AuthFields';
-import { safeNext } from '@/lib/safeNext';
+import { landingFor } from '@/lib/safeNext';
 
 const STORAGE_KEY = 'aicinema_saved_email';
 const LEGACY_CREDENTIALS_KEY = 'aicinema_saved_credentials';
@@ -36,7 +36,7 @@ export default function AuthForm() {
   const router = useRouter();
   const { login } = useAppStore();
   // `?next=` brings the browser back to the page that sent it to /login.
-  const next = safeNext(useSearchParams().get('next'));
+  const next = useSearchParams().get('next');
 
   const [email, setEmail] = useState(() => savedEmail() || '');
   const [password, setPassword] = useState('');
@@ -66,7 +66,7 @@ export default function AuthForm() {
 
     toast.success('Đăng nhập thành công', 'Chào mừng bạn trở lại.');
     rememberEmail(email, rememberMe);
-    const target = next ?? res.redirectUrl;
+    const target = landingFor(useAppStore.getState().user?.role, next, res.redirectUrl);
     if (target) router.replace(target);
   };
 

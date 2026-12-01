@@ -4,7 +4,7 @@ import { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAppStore } from '@/store/useAppStore';
 import { AREAS, homeAreaOf } from '@/lib/permissions';
-import { safeNext } from '@/lib/safeNext';
+import { landingFor } from '@/lib/safeNext';
 import { toast, ToastContainer } from '@/components/ui/Toast';
 import { authSession } from '@/lib/authSession';
 
@@ -30,13 +30,14 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
   );
 
   // Signing in lands each role on its own area, or back on the page that sent it to /login (?next=).
-  const area = isAuthenticated ? homeAreaOf(user?.role) : null;
+  const role = user?.role;
+  const area = isAuthenticated ? homeAreaOf(role) : null;
   useEffect(() => {
     if (!isAuthenticated || pathname !== '/login') return;
-    const next = safeNext(new URLSearchParams(window.location.search).get('next'));
-    if (next) router.replace(next);
-    else if (area) router.replace(AREAS[area].path);
-  }, [area, isAuthenticated, pathname, router]);
+    const next = new URLSearchParams(window.location.search).get('next');
+    const target = landingFor(role, next, area ? AREAS[area].path : undefined);
+    if (target) router.replace(target);
+  }, [area, role, isAuthenticated, pathname, router]);
 
   return (
     <>

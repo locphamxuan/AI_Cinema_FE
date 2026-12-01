@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loginUrlFor, safeNext } from '@/lib/safeNext';
+import { landingFor, loginUrlFor, safeNext } from '@/lib/safeNext';
 import { authService } from '@/services/authService';
 import { refusalOf } from '@/store/slices/authSlice';
 import { useAppStore } from '@/store/useAppStore';
@@ -91,6 +91,23 @@ describe('login', () => {
     expect((await useAppStore.getState().login('a@x.vn', 'pw')).error).toBe('Tài khoản bị khoá');
     login.mockResolvedValue({ success: false, data: null } as never);
     expect((await useAppStore.getState().login('a@x.vn', 'pw')).error).toBe('Email hoặc mật khẩu không chính xác.');
+  });
+});
+
+describe('landingFor', () => {
+  it('keeps the page that sent the browser to sign-in only when it is the role own area', () => {
+    expect(landingFor('admin', '/admin/projects?tab=1', '/admin')).toBe('/admin/projects?tab=1');
+    expect(landingFor('manager', '/manager/projects/p1', '/manager')).toBe('/manager/projects/p1');
+    // A stale ?next=/admin used to send every role to a "no access" page.
+    expect(landingFor('manager', '/admin', '/manager')).toBe('/manager');
+    expect(landingFor('manager', '/admin/finance?tab=profit', '/manager')).toBe('/manager');
+    expect(landingFor('staff', '/manager', '/staff')).toBe('/staff');
+    // A stale ?next=/staff used to send the next account (an Admin) to the Staff dashboard after signing out/in.
+    expect(landingFor('admin', '/staff', '/admin')).toBe('/admin');
+    expect(landingFor('admin', '/staff/lookup', '/admin')).toBe('/admin');
+    expect(landingFor('manager', null, '/manager')).toBe('/manager');
+    expect(landingFor('manager', 'https://evil.example', '/manager')).toBe('/manager');
+    expect(landingFor('manager', '/notifications', '/manager')).toBe('/notifications');
   });
 });
 
