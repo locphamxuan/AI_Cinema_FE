@@ -133,6 +133,9 @@ export interface ProjectDetail {
   manager: Person;
   studio: Studio | null;
   cancelReason: string | null;
+  /** Why the project was stopped after its contract was signed; null when it was not. */
+  stopReason?: string | null;
+  stoppedAt?: string | null;
   handedOffAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;

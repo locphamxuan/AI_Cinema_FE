@@ -49,6 +49,8 @@ export const aiConsoleService = {
   deleteKnowledge: (id: string) => apiClient.delete<{ id: string; deleted: true }>(S.KNOWLEDGE_DETAIL(id)),
   /** Hides the article (ARCHIVED) and drops its vectors; it can be edited and published again. */
   archiveKnowledge: (id: string) => apiClient.post<KnowledgeArticleDetail>(S.KNOWLEDGE_ARCHIVE(id), {}),
+  /** Queues every published article for re-embedding; answers how many were queued. */
+  reindexAllKnowledge: () => apiClient.post<{ total: number; queued: number }>(S.KNOWLEDGE_REINDEX_ALL, {}),
   reindexKnowledge: (id: string) => apiClient.post<KnowledgeArticle>(S.KNOWLEDGE_REINDEX(id), {}),
 
   /** Ask the AI as a member would; nothing is stored or sent. `history` is oldest first, at most 10 turns. */

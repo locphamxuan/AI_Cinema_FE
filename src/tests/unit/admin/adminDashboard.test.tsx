@@ -49,7 +49,7 @@ describe('AdminSidebar', () => {
     signInAs('admin');
     render(<AppShell area="admin"><div /></AppShell>);
     const nav = screen.getByRole('navigation', { name: 'Menu Quản trị' });
-    for (const label of ['Tài khoản & Phân quyền', 'Dự án phim', 'Duyệt yêu cầu', 'Quản lý phim', 'Cài đặt nền tảng']) {
+    for (const label of ['Tài khoản & Phân quyền', 'Dự án phim', 'Quản lý phim', 'Cài đặt nền tảng']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
     for (const merged of ['Cảnh báo giá', 'Đề xuất chờ duyệt', 'Yêu cầu thêm chi phí']) {

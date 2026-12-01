@@ -33,7 +33,7 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text) return;
-    const done = await run(() => staffSupportService.sendMessage(caseId, text, mode === 'note'), mode === 'note' ? 'Đã lưu ghi chú nội bộ' : 'Đã gửi cho Member');
+    const done = await run(() => staffSupportService.sendMessage(caseId, text, mode === 'note'), mode === 'note' ? 'Đã lưu ghi chú nội bộ' : 'Đã gửi cho thành viên');
     if (done) {
       setContent('');
       setSuggestion(null);
@@ -47,7 +47,7 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
         <div role="tablist" aria-label="Loại tin" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
           {(['reply', 'note'] as Mode[]).map((m) => (
             <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`cursor-pointer rounded-md px-3 py-1 ${mode === m ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'}`}>
-              {m === 'reply' ? 'Trả lời Member' : 'Ghi chú nội bộ'}
+              {m === 'reply' ? 'Trả lời thành viên' : 'Ghi chú nội bộ'}
             </button>
           ))}
         </div>
@@ -72,8 +72,8 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
           maxLength={4000}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          aria-label={mode === 'note' ? 'Ghi chú nội bộ' : 'Trả lời Member'}
-          placeholder={mode === 'note' ? 'Chỉ nhân viên và Admin đọc được ghi chú này' : 'Nhập câu trả lời cho Member'}
+          aria-label={mode === 'note' ? 'Ghi chú nội bộ' : 'Trả lời thành viên'}
+          placeholder={mode === 'note' ? 'Chỉ nhân viên và Admin đọc được ghi chú này' : 'Nhập câu trả lời cho thành viên'}
           className={`${fieldTextareaClass} ${mode === 'note' ? 'border-warning/50 bg-warning/5' : ''}`}
         />
         <Button type="submit" disabled={busy || !text}>

@@ -13,7 +13,7 @@ type LookupTab = 'films' | 'members' | 'subscriptions' | 'coin';
 
 const TABS: { key: LookupTab; label: string; icon: React.ElementType }[] = [
   { key: 'films', label: 'Phim', icon: Film },
-  { key: 'members', label: 'Member', icon: Users },
+  { key: 'members', label: 'Thành viên', icon: Users },
   { key: 'subscriptions', label: 'Gói thành viên', icon: Wallet },
   { key: 'coin', label: 'Giao dịch Coin', icon: Coins },
 ];

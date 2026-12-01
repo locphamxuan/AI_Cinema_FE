@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { notificationTabsFor, typesOf } from '@/features/notifications/notificationCatalog';
+import { NOTIFICATION_TYPE_LABEL } from '@/features/production/lib/labels';
 import { pageOf } from '@/components/data/Pager';
 import { downloadFile } from '@/features/production/lib/download';
 
@@ -35,7 +36,7 @@ describe('notification tabs', () => {
   it('splits the Content Manager inbox into project, studio and release, and the Admin one into oversight and support', () => {
     expect(notificationTabsFor('manager').map((t) => t.key)).toEqual(['project', 'studio', 'release']);
     const [projectTab, studioTab, releaseTab] = notificationTabsFor('manager');
-    expect(typesOf(projectTab)).toEqual(expect.arrayContaining(['PROJECT_ASSIGNED', 'SCRIPT_UPDATED', 'PROJECT_NOTE', 'COST_BUDGET_CHANGED']));
+    expect(typesOf(projectTab)).toEqual(expect.arrayContaining(['PROJECT_STOPPED', 'PROJECT_ASSIGNED', 'SCRIPT_UPDATED', 'PROJECT_NOTE', 'COST_BUDGET_CHANGED']));
     expect(typesOf(projectTab)).not.toContain('MEDIA_SUBMITTED');
     expect(typesOf(studioTab)).toEqual(
       expect.arrayContaining(['MEDIA_SUBMITTED', 'MEDIA_READY', 'EPISODE_OVERDUE', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED']),
@@ -59,6 +60,10 @@ describe('notification tabs', () => {
       'PRICE_OUT_OF_RANGE',
       'EPISODE_ASSIGNED',
       'EPISODE_NOTE',
+      'SUB_EXPIRING',
+      'AI_LABEL_APPLIED',
+      'COMPLIANCE_PASSED',
+      'FINAL_FILM_CONFIRMED',
     ];
     for (const role of ['manager', 'staff', 'admin'] as const) {
       const types = notificationTabsFor(role).flatMap(typesOf);
@@ -69,9 +74,17 @@ describe('notification tabs', () => {
   it('files the oversight notifications the backend sends the Admin, and no project work', () => {
     const admin = typesOf(notificationTabsFor('admin')[0]);
     expect(admin).toEqual(
-      expect.arrayContaining(['PROJECT_NOTE', 'CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
+      expect.arrayContaining(['PROJECT_NOTE', 'CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
     );
     expect(admin).not.toContain('SCRIPT_UPDATED');
+    // A studio email the Admin sent (final script, contract) that could not be delivered comes back to that Admin.
+    expect(admin).toContain('BRIEF_EMAIL_FAILED');
+  });
+
+  it('gives every filed notification type a plain Vietnamese badge', () => {
+    for (const role of ['manager', 'staff', 'admin'] as const) {
+      for (const type of notificationTabsFor(role).flatMap(typesOf)) expect(NOTIFICATION_TYPE_LABEL[type]).toBeTruthy();
+    }
   });
 });
 

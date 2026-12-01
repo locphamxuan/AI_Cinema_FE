@@ -102,7 +102,7 @@ export function StudiosPage() {
                   <th className="px-4 py-2.5 w-52" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody className="divide-y divide-border">
                 {rows.map((studio) => {
                   const used = (studio._count?.projects ?? 0) + (studio._count?.handoffs ?? 0) > 0;
                   return (
@@ -114,7 +114,7 @@ export function StudiosPage() {
                         <p className="text-muted-foreground">{studio.email}</p>
                         {studio.note && <p className="text-muted-foreground">{studio.note}</p>}
                         {missingLegalFields(studio).length > 0 && (
-                          <p className="text-amber-700 dark:text-amber-300">Hồ sơ pháp lý chưa đủ, Studio chưa ký được hợp đồng</p>
+                          <p className="text-warning">Hồ sơ pháp lý chưa đủ, Studio chưa ký được hợp đồng</p>
                         )}
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
@@ -144,7 +144,7 @@ export function StudiosPage() {
                             </Button>
                             {!used && (
                               <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAsking({ studio, action: 'remove' })} aria-label={`Xoá ${studio.name}`}>
-                                <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                <Trash2 className="w-3.5 h-3.5 text-destructive" />
                               </Button>
                             )}
                           </>
@@ -189,13 +189,13 @@ export function StudiosPage() {
             <p className="text-muted-foreground">
               Vui lòng đổi Studio cho các dự án sau trước khi ngừng dùng Studio này:
             </p>
-            <ul className="divide-y divide-slate-100 dark:divide-white/5 rounded-2xl border border-border overflow-hidden bg-muted/60">
+            <ul className="divide-y divide-border rounded-2xl border border-border overflow-hidden bg-muted/60">
               {busyProjects.projects.map((p) => (
                 <li key={p.id} className="p-3 flex items-center justify-between gap-3">
                   <span className="font-semibold text-foreground">{p.title}</span>
                   <Link
                     href={`/admin/projects/${p.id}?tab=studio`}
-                    className="text-xs font-semibold text-sky-600 hover:underline shrink-0"
+                    className="text-xs font-semibold text-primary hover:underline shrink-0"
                   >
                     Đổi Studio
                   </Link>

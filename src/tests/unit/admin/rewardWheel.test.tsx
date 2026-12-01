@@ -72,8 +72,9 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Thêm giải' }));
     const dialog = screen.getByRole('dialog');
-    await userEvent.selectOptions(within(dialog).getByLabelText('Loại giải'), 'PLAN_DAYS');
-    await userEvent.type(within(dialog).getByLabelText(/Số ngày gói Tháng/), '30');
+    // The wheel gives bonus Coins only: no prize type to pick when adding.
+    expect(within(dialog).queryByLabelText('Loại giải')).not.toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText(/Số Coin thưởng/), '80');
     await userEvent.type(within(dialog).getByLabelText(/Tỉ lệ trúng/), '30');
     expect(within(dialog).getByRole('alert')).toHaveTextContent('thừa 5%');
     expect(within(dialog).getByRole('button', { name: 'Thêm giải' })).toBeDisabled();
@@ -83,12 +84,12 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
 
     await waitFor(() =>
       expect(bodyOf(fetchMock, 'POST', '/admin/reward-prizes')).toEqual({
-        code: 'plan_30',
-        name: '30 ngày gói Tháng',
-        type: 'PLAN_DAYS',
+        code: 'bonus_80',
+        name: '80 Coin thưởng',
+        type: 'BONUS_COIN',
         weight: 2500,
         isActive: true,
-        planDays: 30,
+        bonusCoins: 80,
       }),
     );
   });

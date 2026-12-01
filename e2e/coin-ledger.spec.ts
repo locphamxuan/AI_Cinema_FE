@@ -6,7 +6,7 @@ test('ST-WEB-37 the Admin finds the Coin rows of one account and reads its walle
   const ledger = page.getByRole('region', { name: 'Giao dịch Coin' });
 
   // Every row names the account it belongs to.
-  await expect(ledger.getByRole('row').filter({ hasText: 'member@aicinema.vn' })).toContainText('Member Một');
+  await expect(ledger.getByRole('row').filter({ hasText: 'member@aicinema.vn' })).toContainText('Thành viên Một');
   await expect(ledger.getByRole('row').filter({ hasText: 'ha@test.vn' })).toContainText('Trần Thu Hà');
 
   await ledger.getByRole('searchbox', { name: 'Tìm theo tên hoặc email tài khoản' }).fill('ha@test');

@@ -24,7 +24,7 @@ export function ScriptHistory({ script }: { script: ProjectScript | null }) {
           <ul className="space-y-2" aria-label="Góp ý kịch bản">
             {script.reviews.map((r) => (
               <li key={r.id} className="rounded-lg bg-muted/60 p-2.5 text-xs space-y-1">
-                <p className={r.approved ? 'font-semibold text-emerald-600' : 'font-semibold text-rose-600'}>
+                <p className={r.approved ? 'font-semibold text-success' : 'font-semibold text-destructive'}>
                   {SCRIPT_STAGE[r.stage]} {r.approved ? 'đã duyệt' : 'yêu cầu sửa'} bản {r.version}
                 </p>
                 {r.comment && <p className="whitespace-pre-line text-secondary-foreground">{r.comment}</p>}

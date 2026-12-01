@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ProjectDetailPage } from '@/features/production/components/project/ProjectDetailPage';
 import { signInAs } from '@/tests/support/signIn';
 import { PERMISSION } from '@/lib/permissions';
@@ -195,6 +196,47 @@ describe('ProjectDetailPage', () => {
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
+  });
+
+  it('stops a project that already has a published episode, with the reason', async () => {
+    open();
+    signInAs('manager');
+    const base = project({ status: 'IN_PRODUCTION' });
+    const published = project({
+      status: 'IN_PRODUCTION',
+      seasons: [{ ...base.seasons[0], episodes: [{ ...base.seasons[0].episodes[0], status: 'PUBLISHED' }] }],
+    });
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      const path = new URL(url, 'http://x').pathname.replace(/^\/api/, '');
+      if (init?.method === 'POST' && path === '/projects/m1/stop') return fakeResponse(null, 204);
+      return fakeResponse(path === '/projects/m1' ? published : []);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ProjectDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Dừng dự án' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('Lý do dừng'), 'Studio rút lui');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dừng dự án' }));
+    await waitFor(() => {
+      const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+      expect(JSON.parse(String(post?.[1]?.body))).toEqual({ reason: 'Studio rút lui' });
+    });
+  });
+
+  it('shows why a stopped project stopped and offers no action on it', async () => {
+    open();
+    signInAs('admin');
+    routeFetch({ '/projects/m1': project({ status: 'STOPPED', stopReason: 'Studio rút lui', stoppedAt: '2026-11-30T00:00:00.000Z' }) });
+    render(<ProjectDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
+    expect(screen.getByText('Dự án đã dừng')).toBeInTheDocument();
+    expect(screen.getByText(/Studio rút lui/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Huỷ dự án|Dừng dự án/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đổi Content Manager' })).not.toBeInTheDocument();
   });
 });

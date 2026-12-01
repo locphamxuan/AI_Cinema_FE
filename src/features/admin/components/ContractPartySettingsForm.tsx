@@ -11,7 +11,7 @@ type Field = keyof ContractPartySettings;
 
 /** The lines of Bên A on every production contract, in the order the contract prints them. */
 /** `max` is the length ContractPartySettingsDto takes. */
-export const CONTRACT_PARTY_FIELDS: { key: Field; label: string; placeholder: string; max: number }[] = [
+const CONTRACT_PARTY_FIELDS: { key: Field; label: string; placeholder: string; max: number }[] = [
   { key: 'contractCompanyName', label: 'Tên công ty', placeholder: 'Công ty TNHH Nền tảng Phim AI Cinema', max: 255 },
   { key: 'contractAddress', label: 'Địa chỉ trụ sở', placeholder: 'Số nhà, đường, phường, thành phố', max: 500 },
   { key: 'contractTaxCode', label: 'Mã số thuế', placeholder: '0312345678', max: 50 },

@@ -46,7 +46,7 @@ function HandoffFields(props: {
         </div>
         <FormField label="Số điện thoại (không bắt buộc)">
           <input value={props.studioPhone} onChange={(e) => props.onChange({ studioPhone: e.target.value })} maxLength={30} className={fieldInputClass} aria-label="Số điện thoại Studio" />
-          {!phoneValid(props.studioPhone) && <span className="block mt-1 text-[11px] text-rose-600">Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -</span>}
+          {!phoneValid(props.studioPhone) && <span className="block mt-1 text-[11px] text-destructive">Chỉ gồm 6–30 chữ số và các ký tự + ( ) . -</span>}
         </FormField>
       </fieldset>
       <FormField label="Phạm vi giao việc">
@@ -76,7 +76,7 @@ function FeeField({ value, maxVnd, onChange }: { value: string; maxVnd: number; 
   return (
     <FormField label="Phí sản xuất đề xuất cho Studio mới (₫)" required>
       <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} required className={fieldInputClass} aria-label="Phí đề xuất" />
-      <span className={`block mt-1 text-[11px] ${over ? 'text-rose-600' : 'text-muted-foreground'}`}>
+      <span className={`block mt-1 text-[11px] ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
         Mức đề xuất ghi trong brief, trọn gói, không chia doanh thu; phí chính thức là giá ký trong hợp đồng. Tối đa {formatVnd(maxVnd)} (ngân sách còn lại).
         {over && ' Vượt ngân sách: điều chỉnh ngân sách sản xuất ở tab Chi phí sản xuất trước.'}
       </span>
@@ -134,7 +134,7 @@ export function ChangeStudioModal({ onClose }: { onClose: () => void }) {
         <HandoffFields {...form} onChange={(patch) => setForm({ ...form, ...patch })} />
         <FormField label="Studio cũ giữ lại (₫, đã chi hoặc đền bù)">
           <input inputMode="numeric" value={kept} onChange={(e) => setKept(e.target.value)} placeholder="0" className={fieldInputClass} aria-label="Studio cũ giữ lại" />
-          <span className={`block mt-1 text-[11px] ${keptValid ? 'text-muted-foreground' : 'text-rose-600'}`}>
+          <span className={`block mt-1 text-[11px] ${keptValid ? 'text-muted-foreground' : 'text-destructive'}`}>
             Phí đã đề xuất cho Studio cũ: {formatVnd(preview.replacedFeeVnd)}. Phần còn lại trả về ngân sách.
           </span>
         </FormField>

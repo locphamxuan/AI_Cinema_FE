@@ -47,7 +47,7 @@ export function PlaygroundTab({ onOpenArticle }: { onOpenArticle: (articleId: st
       setExchanges((list) => [...list, { question: text, answer: res.data }]);
       setQuestion('');
     } else if (res.statusCode === 503 || res.reason === 'AI_UNAVAILABLE') {
-      setError('Trợ lý AI đang tắt nên chưa hỏi thử được. Member đang được chuyển thẳng cho nhân viên.');
+      setError('Trợ lý AI đang tắt nên chưa hỏi thử được. Thành viên đang được chuyển thẳng cho nhân viên.');
     } else {
       setError(res.message ?? 'Không hỏi được AI. Thử lại.');
     }

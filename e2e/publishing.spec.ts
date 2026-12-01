@@ -18,7 +18,7 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, sc
   await price.fill('20');
   await release.getByRole('button', { name: 'Lưu giá' }).click();
   await expect(page.getByText('Đã lưu giá Coin')).toBeVisible();
-  await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên (Member)' }).check();
+  await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên' }).check();
   await expect(page.getByText('Đã cập nhật quyền xem miễn phí của tập')).toBeVisible();
 
   await release.getByRole('button', { name: 'Phát hành ngay' }).click();

@@ -4,6 +4,7 @@
  */
 import { apiClient, type ApiResponse } from './apiClient';
 import { API_ROUTES } from '@/constants/apiRoutes';
+import { queryString } from '@/lib/query';
 import type {
   ComplianceInput,
   CreateProjectInput,
@@ -19,8 +20,6 @@ import type {
   Page,
   PlatformSettings,
   Person,
-  PriceAlert,
-  PriceAlertStatus,
   ProjectDetail,
   ProjectEvent,
   ProjectSummary,
@@ -70,6 +69,7 @@ export const productionService = {
   reassignManager: (movieId: string, managerId: string, reason: string) =>
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
   cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
+  stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
   addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),
@@ -132,20 +132,14 @@ export const productionService = {
   unpublish: (publicationId: string, input: { mode?: UnpublishMode; reason: UnpublishReason; note: string }) =>
     apiClient.post<Publication>(R.UNPUBLISH(publicationId), input),
 
-  // ---- Admin price alerts (BR-47) ----
-  listPriceAlerts(page = 1, status?: PriceAlertStatus) {
-    const params = new URLSearchParams({ page: String(page), limit: '20' });
-    if (status) params.set('filter.status', `$eq:${status}`);
-    return apiClient.get<Page<PriceAlert>>(`${R.PRICE_ALERTS}?${params.toString()}`);
-  },
-  requestPriceChange: (alertId: string, note: string) => apiClient.post<PriceAlert>(R.PRICE_ALERT_REQUEST_CHANGE(alertId), { note }),
-  resolvePriceAlert: (alertId: string) => apiClient.post<PriceAlert>(R.PRICE_ALERT_RESOLVE(alertId)),
-
   // ---- Lookups ----
   async listGenres(): Promise<ApiResponse<Genre[]>> {
     const res = await apiClient.get<Page<Genre>>(`${API_ROUTES.GENRES.LIST}?limit=100`);
     return { ...res, data: res.success ? res.data.data : [] };
   },
+  /** One page of the genre catalog, sorted by name; `search` matches the name or the description. */
+  pageGenres: (page: number, limit: number, search?: string) =>
+    apiClient.get<Page<Genre>>(`${API_ROUTES.GENRES.LIST}${queryString({ page, limit, search: search || undefined })}`),
   /** An existing name (ignoring case) answers with that genre instead of a duplicate. */
   createGenre: (name: string) => apiClient.post<Genre>(API_ROUTES.GENRES.LIST, { name }),
   /** Active Content Managers the Admin can put in charge of a project (needs user:read). */

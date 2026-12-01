@@ -23,7 +23,7 @@ export function CreatorAnalyticsSection({ projects, roleTitle = 'Creator', defau
     plan: projects.filter((p) => p.status === 'DRAFT').length,
     production: projects.filter((p) => p.status === 'IN_PRODUCTION' || p.status === 'UNDER_REVISION').length,
     done: projects.filter((p) => p.status === 'COMPLETED').length,
-    cancelled: projects.filter((p) => p.status === 'CANCELLED').length,
+    cancelled: projects.filter((p) => p.status === 'CANCELLED' || p.status === 'STOPPED').length,
   };
 
   // Same hue per status as the Admin overview.
@@ -31,7 +31,7 @@ export function CreatorAnalyticsSection({ projects, roleTitle = 'Creator', defau
     { label: 'Đang sản xuất', value: statusCounts.production, color: 'var(--viz-1)' },
     { label: 'Lên kế hoạch', value: statusCounts.plan, color: 'var(--viz-2)' },
     { label: 'Hoàn tất', value: statusCounts.done, color: 'var(--viz-3)' },
-    { label: 'Đã huỷ', value: statusCounts.cancelled, color: 'var(--viz-5)' },
+    { label: 'Đã huỷ / dừng', value: statusCounts.cancelled, color: 'var(--viz-5)' },
   ];
 
   // Real-time active projects with episode counts (Top 6)

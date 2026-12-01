@@ -25,7 +25,7 @@ function LabelPreview({ text, location }: { text: string; location: LabelLocatio
     <div
       role="img"
       aria-label={`Xem trước nhãn AI: ${text}`}
-      className="relative aspect-video w-full max-w-xs rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 overflow-hidden"
+      className="relative aspect-video w-full max-w-xs rounded-lg bg-gradient-to-br from-muted to-muted overflow-hidden"
     >
       <span className={`absolute ${POSITION[location]} max-w-[80%] rounded bg-black/70 px-2 py-1 text-xs font-semibold text-white`}>{text}</span>
     </div>
@@ -124,7 +124,7 @@ export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; c
             <input value={text} onChange={(e) => setText(e.target.value)} minLength={5} maxLength={500} className={fieldInputClass} />
           </FormField>
           <LabelPreview text={text.trim() || '…'} location={location} />
-          {recheck && <p className="text-[11px] text-amber-600 dark:text-amber-400">Đổi nhãn sẽ đưa tập về “Đã gắn nhãn AI” và phải kiểm tra pháp lý lại.</p>}
+          {recheck && <p className="text-[11px] text-warning">Đổi nhãn sẽ đưa tập về “Đã gắn nhãn AI” và phải kiểm tra pháp lý lại.</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || text.trim().length < 5}>
               {label ? 'Lưu nhãn' : 'Gắn nhãn'}

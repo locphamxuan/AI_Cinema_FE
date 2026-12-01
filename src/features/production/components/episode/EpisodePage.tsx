@@ -79,7 +79,7 @@ export function EpisodePage() {
   return (
     <main className="w-full px-6 lg:px-8 py-6 space-y-6">
       <div className="space-y-2">
-        <Link href={productionPaths.project(base, projectId, 'episodes')} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-sky-700">
+        <Link href={productionPaths.project(base, projectId, 'episodes')} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary">
           {project.data.title}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
@@ -91,7 +91,7 @@ export function EpisodePage() {
       </div>
 
       {episode.revisionStartedAt && (
-        <p className="flex items-start gap-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+        <p className="flex items-start gap-2 rounded-xl border border-warning/25 bg-warning/10 p-3 text-xs text-warning">
           Tập đã bị gỡ để sửa: người xem thấy thông báo bảo trì, người đã mua vẫn giữ quyền xem. Studio nộp bản sửa trên Studio Web rồi phát hành lại.
         </p>
       )}

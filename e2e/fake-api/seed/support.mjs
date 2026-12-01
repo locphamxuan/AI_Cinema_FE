@@ -8,7 +8,7 @@ export function support() {
     supportCases: [
       {
         id: 'case-0001', status: 'WAITING_FOR_STAFF', priority: 'HIGH', escalationReason: 'MEMBER_REQUEST', escalationNote: null,
-        aiSummary: 'Member nạp Coin nhưng chưa thấy cộng vào ví.', memberId: U.member.id, memberFullName: U.member.fullName,
+        aiSummary: 'Thành viên nạp Coin nhưng chưa thấy cộng vào ví.', memberId: U.member.id, memberFullName: U.member.fullName,
         assignedAgentId: null, assignedAgentName: null, lastMessageAt: AT, escalatedAt: AT, claimedAt: null, resolvedAt: null,
         closedAt: null, resolutionNote: null, satisfactionRating: null, satisfactionComment: null, aiTurns: 2, createdAt: AT, updatedAt: AT,
       },

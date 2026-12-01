@@ -22,7 +22,7 @@ export function PortalMetrics({ data }: { data: AdminPipeline }) {
         <ul aria-label="Kịch bản chờ chốt bản cuối" className="flex flex-wrap gap-2 pt-1 text-xs">
           {data.finalScripts.map((project) => (
             <li key={project.id}>
-              <Link href={`/admin/projects/${project.id}?tab=script`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-amber-800 transition-colors hover:bg-viz-2/20 dark:text-amber-200">
+              <Link href={`/admin/projects/${project.id}?tab=script`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
                 Xem kịch bản: {project.title}
               </Link>
             </li>
@@ -75,7 +75,7 @@ function ReadyFilmRow({ film: { project, episode } }: { film: ReadyFilm }) {
   return (
     <li className="flex flex-col justify-between gap-4 rounded-2xl bg-card p-4 shadow-xs ring-1 ring-foreground/10 transition-shadow hover:shadow-md sm:p-5 lg:flex-row lg:items-center">
       <div className="flex items-center gap-4 min-w-0">
-        <div className="w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-black/60 shrink-0 border border-border flex items-center justify-center">
+        <div className="w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-muted shrink-0 border border-border flex items-center justify-center">
           {project.posterUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={project.posterUrl} alt={project.title} className="w-full h-full object-cover" />
@@ -119,7 +119,7 @@ export function PortalReadyFilms({ films }: { films: ReadyFilm[] }) {
             Content Manager phụ trách đã duyệt, gắn nhãn AI, kiểm tra tuân thủ và xác nhận Phim bản cuối; họ đặt giá Coin rồi phát hành.
           </p>
         </div>
-        <span className="w-fit shrink-0 rounded-full bg-viz-3/12 px-3 py-1 text-xs font-semibold tabular-nums text-teal-800 dark:text-teal-200">
+        <span className="w-fit shrink-0 rounded-full bg-viz-3/12 px-3 py-1 text-xs font-semibold tabular-nums text-success">
           {films.length} tập chờ phát hành
         </span>
       </div>

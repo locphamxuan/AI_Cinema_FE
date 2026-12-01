@@ -106,7 +106,7 @@ function EditDetails({ account, onSaved }: { account: AccountDetails; onSaved: (
             <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={20} placeholder="0912 345 678" className={fieldInputClass} />
           </FormField>
         </div>
-        {issues.length > 0 && <p className="text-xs text-amber-600">Cần sửa: {issues.join('; ')}.</p>}
+        {issues.length > 0 && <p className="text-xs text-warning">Cần sửa: {issues.join('; ')}.</p>}
         <div className="flex justify-end">
           <Button type="submit" disabled={busy || issues.length > 0}>
             Lưu thay đổi
@@ -153,7 +153,7 @@ function ChangePassword() {
             <input type="password" maxLength={72} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={fieldInputClass} />
           </FormField>
         </div>
-        {issues.length > 0 && <p className="text-xs text-amber-600">Cần sửa: {issues.join('; ')}.</p>}
+        {issues.length > 0 && <p className="text-xs text-warning">Cần sửa: {issues.join('; ')}.</p>}
         <div className="flex justify-end">
           <Button type="submit" disabled={busy || !ready}>
             Đổi mật khẩu

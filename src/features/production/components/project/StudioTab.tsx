@@ -69,7 +69,7 @@ export function StudioTab() {
                   aria-pressed={filter === f.key}
                   onClick={() => { setFilter(f.key); setPage(1); }}
                   className={`px-2.5 py-1 rounded-full text-xs border cursor-pointer ${
-                    filter === f.key ? 'bg-sky-600 border-sky-600 text-white' : 'border-border text-muted-foreground'
+                    filter === f.key ? 'bg-primary border-primary/50 text-primary-foreground' : 'border-border text-muted-foreground'
                   }`}
                 >
                   {f.label} <span className="opacity-70">({count})</span>

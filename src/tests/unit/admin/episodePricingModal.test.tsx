@@ -24,8 +24,8 @@ describe('EpisodePricingModal', () => {
     await userEvent.type(screen.getByLabelText('Giá Coin'), '80');
     expect(await screen.findByText(/Ngoài khoảng 1–50 Coin/)).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('Miễn phí cho khách chưa đăng nhập'));
-    expect(screen.getByRole('checkbox', { name: /Miễn phí cho Member/ })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: /Miễn phí cho Member/ })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: /Miễn phí cho thành viên/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Miễn phí cho thành viên/ })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
 
     await waitFor(() => expect(bodyOf(fetchMock, '/access-flags')).toEqual({ isFreeForGuest: true, isFreeForMember: true }));

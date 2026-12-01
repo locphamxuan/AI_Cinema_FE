@@ -13,7 +13,7 @@ export const REVIEWED_EPISODE: EpisodeStatus[] = ['APPROVED', 'LABELED', 'COMPLI
 export const RELEASABLE_EPISODE: EpisodeStatus[] = ['COMPLIANCE_PASSED', 'UNPUBLISHED', 'SCHEDULED'];
 
 /** Contract rounds still being negotiated (BE OPEN_CONTRACT_STATUSES); a project has at most one at a time. */
-export const OPEN_CONTRACT: ContractStatus[] = ['SENT', 'STUDIO_SIGNED', 'ADMIN_COUNTERED'];
+const OPEN_CONTRACT: ContractStatus[] = ['SENT', 'STUDIO_SIGNED', 'ADMIN_COUNTERED'];
 
 /**
  * The round a hand-off waits on: after a studio change the new hand-off stays BRIEF_SENT until its contract is

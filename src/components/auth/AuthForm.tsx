@@ -10,7 +10,7 @@ import { safeNext } from '@/lib/safeNext';
 const STORAGE_KEY = 'aicinema_saved_email';
 const LEGACY_CREDENTIALS_KEY = 'aicinema_saved_credentials';
 /** The login page of Studio Web, opened in this tab: studios sign in there with their own account. */
-export const STUDIO_WEB_LOGIN_URL = `${(process.env.NEXT_PUBLIC_STUDIO_WEB_URL?.trim() || 'http://localhost:3100').replace(/\/+$/, '').replace(/\/login$/, '')}/login`;
+const STUDIO_WEB_LOGIN_URL = `${(process.env.NEXT_PUBLIC_STUDIO_WEB_URL?.trim() || 'http://localhost:3100').replace(/\/+$/, '').replace(/\/login$/, '')}/login`;
 
 const INPUT =
   'h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30';

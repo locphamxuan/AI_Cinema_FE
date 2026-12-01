@@ -18,11 +18,11 @@ export function StaffMembersLookup() {
   return (
     <Panel
       title="Thành viên"
-      description={`Danh sách Member${meta ? ` (${meta.totalItems})` : ''}. ID và email của Member được ẩn với Staff (dữ liệu nhạy cảm).`}
+      description={`Danh sách thành viên${meta ? ` (${meta.totalItems})` : ''}. Mã tài khoản và email được ẩn để bảo vệ thông tin thành viên.`}
     >
       {list.error && <ErrorNote message={list.error} onRetry={list.reload} />}
       {list.loading && !members && <Loading label="Đang tải danh sách thành viên…" />}
-      {members?.length === 0 && <Empty>Chưa có Member nào.</Empty>}
+      {members?.length === 0 && <Empty>Chưa có thành viên nào.</Empty>}
       {members && meta && members.length > 0 && (
         <>
           <ul className="divide-y divide-border text-xs">

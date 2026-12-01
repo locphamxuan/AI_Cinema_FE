@@ -23,7 +23,7 @@ const page = <T,>(data: T[]) => ({ data, meta: { totalItems: data.length, curren
 
 const CASE: SupportCase = {
   id: 'c1', status: 'WAITING_FOR_STAFF', priority: 'HIGH', escalationReason: 'ACCOUNT_VERIFICATION', escalationNote: null,
-  aiSummary: 'Member bị trừ 10 Coin hai lần.', memberId: 'u1', memberFullName: 'Nguyễn An', assignedAgentId: null, assignedAgentName: null,
+  aiSummary: 'Thành viên bị trừ 10 Coin hai lần.', memberId: 'u1', memberFullName: 'Nguyễn An', assignedAgentId: null, assignedAgentName: null,
   lastMessageAt: '2026-11-14T00:00:00Z', escalatedAt: '2026-11-14T00:00:00Z', claimedAt: null, resolvedAt: null, closedAt: null,
   resolutionNote: null, satisfactionRating: null, satisfactionComment: null, aiTurns: 3, createdAt: '2026-11-14T00:00:00Z', updatedAt: '2026-11-14T00:00:00Z',
 };
@@ -60,13 +60,13 @@ describe('Support queue', () => {
 
     const detail = screen.getByRole('region', { name: 'Chi tiết yêu cầu' });
     expect(await within(detail).findByText('Tôi bị trừ Coin hai lần')).toBeInTheDocument();
-    expect(within(detail).getByText(/Member bị trừ 10 Coin hai lần/)).toBeInTheDocument();
+    expect(within(detail).getByText(/Thành viên bị trừ 10 Coin hai lần/)).toBeInTheDocument();
 
     await userEvent.click(within(detail).getByRole('button', { name: 'Nhận yêu cầu' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/conversations/c1/claim' && c.method === 'POST')).toBe(true));
 
     await userEvent.click(within(detail).getByRole('button', { name: /Gợi ý bằng AI/ }));
-    const box = within(detail).getByLabelText('Trả lời Member');
+    const box = within(detail).getByLabelText('Trả lời thành viên');
     await waitFor(() => expect(box).toHaveValue('Chúng tôi đã hoàn 10 Coin cho bạn.'));
     expect(calls.some((c) => c.path === '/admin/support/conversations/c1/messages')).toBe(false);
 
@@ -90,9 +90,9 @@ describe('Support queue', () => {
     render(<StaffSupportWorkspace />);
     const queue = screen.getByRole('region', { name: 'Hàng chờ hỗ trợ' });
 
-    await userEvent.click(within(queue).getByRole('button', { name: 'Chờ Member xác nhận' }));
+    await userEvent.click(within(queue).getByRole('button', { name: 'Chờ thành viên xác nhận' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/conversations' && c.search.get('filter.status') === '$eq:RESOLVED')).toBe(true));
-    expect(within(queue).getByRole('button', { name: 'Chờ Member xác nhận' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(queue).getByRole('button', { name: 'Chờ thành viên xác nhận' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(within(queue).getByRole('button', { name: 'Của tôi' }));
     await userEvent.click(await within(queue).findByText('Nguyễn An'));
 

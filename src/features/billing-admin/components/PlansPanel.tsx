@@ -56,12 +56,12 @@ export function PlansPanel() {
                 <th className="py-2 w-24" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-border">
               {paged.rows.map((plan) => (
                 <tr key={plan.id}>
                   <td className="py-2">
                     <p className="font-medium text-foreground">
-                      {plan.name} {plan.isFeatured && <span className="text-xs text-amber-600">Đề xuất</span>}
+                      {plan.name} {plan.isFeatured && <span className="text-xs text-warning">Đề xuất</span>}
                     </p>
                     <p className="text-[11px] text-muted-foreground tabular-nums">{plan.code}</p>
                   </td>
@@ -82,7 +82,7 @@ export function PlansPanel() {
                     </Button>
                     {canPrice && !plan.isFree && (
                       <Button size="sm" variant="ghost" aria-label={`Đặt giá ${plan.name}`} onClick={() => setDialog({ mode: 'price', plan })}>
-                        <BadgeDollarSign className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
+                        <BadgeDollarSign className="w-3.5 h-3.5 text-warning" aria-hidden="true" />
                       </Button>
                     )}
                   </td>
@@ -128,7 +128,7 @@ function PriceModal({ plan, onClose, onDone }: ModalProps & { plan: AdminPlan })
       open
       onClose={onClose}
       title={`Đặt giá gói ${plan.name}`}
-      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Coin mỗi kỳ` : 'Gói chưa có giá nên Member chưa mua được.'}
+      subtitle={plan.priceCoins ? `Giá đang áp dụng: ${formatNumber(plan.priceCoins)} Coin mỗi kỳ` : 'Gói chưa có giá nên thành viên chưa mua được.'}
     >
       <form onSubmit={submit} className="space-y-3">
         <FormField label="Giá mới (Coin / kỳ)" error={error} hint={`Từ 1 đến ${formatNumber(MAX_PLAN_PRICE_COINS)} Coin.`} required>

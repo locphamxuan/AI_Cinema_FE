@@ -37,6 +37,23 @@ on('POST', '/projects/:id/cancel', ({ db, params, body, user }) => {
   touch(project);
 }, ['ADMIN', 'CONTENT_MANAGER']);
 
+// Stop a project the studio signed for (it may have released episodes): STOPPED with its reason, open rounds withdrawn.
+on('POST', '/projects/:id/stop', ({ db, params, body, user }) => {
+  const project = projectFor(db, params.id, user, can(db, user, 'project:oversee') ? 'read' : 'manager');
+  assertStatus(project.status, OPEN_PROJECT, 'stop the project');
+  if (!String(body.reason ?? '').trim()) throw refuse(400, 'Give the reason for stopping');
+  // As the BE: with no signed contract, stopping cancels the project.
+  const signed = db.contracts.some((c) => c.projectId === project.id && c.status === 'SIGNED');
+  const done = signed ? { status: 'STOPPED', stopReason: body.reason.trim(), stoppedAt: now() } : { status: 'CANCELLED', cancelReason: body.reason.trim(), cancelledAt: now() };
+  Object.assign(project, done);
+  for (const c of db.contracts.filter((x) => x.projectId === project.id && ['SENT', 'STUDIO_SIGNED', 'ADMIN_COUNTERED'].includes(x.status))) c.status = 'SUPERSEDED';
+  const studio = studioLoginOf(db, project.studioId);
+  for (const who of [project.managerId, studio?.id, ...adminIds()].filter((u) => u && u !== user.id)) {
+    notify(who, `Dự án phim "${project.title}" ${signed ? 'đã dừng' : 'đã bị huỷ'}`, `/projects/${project.id}`, signed ? 'PROJECT_STOPPED' : 'PROJECT_CANCELLED');
+  }
+  touch(project);
+}, ['ADMIN', 'CONTENT_MANAGER']);
+
 on('GET', '/projects/:id/events', ({ db, user, params }) => (projectFor(db, params.id, user), []));
 
 // ---- Seasons and episodes (the Content Manager in charge, while the project is open) ----

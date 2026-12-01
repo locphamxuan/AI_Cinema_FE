@@ -10,7 +10,7 @@ import { formatNumber } from '@/lib/format';
 import { productionService } from '@/services/productionService';
 
 /** The highest Coin price the API takes for one episode (SetCoinPriceRequestDto). */
-export const MAX_EPISODE_COIN_PRICE = 1_000_000;
+const MAX_EPISODE_COIN_PRICE = 1_000_000;
 
 export interface EpisodePricingTarget {
   id: string;
@@ -100,7 +100,7 @@ export function EpisodePricingModal({
               type="checkbox"
               checked={isFreeForGuest}
               onChange={(e) => setIsFreeForGuest(e.target.checked)}
-              className="rounded border-input text-sky-600 focus:ring-sky-500"
+              className="rounded border-input text-primary focus:ring-primary/30"
             />
             <span className="text-secondary-foreground">Miễn phí cho khách chưa đăng nhập</span>
           </label>
@@ -110,10 +110,10 @@ export function EpisodePricingModal({
               checked={isFreeForGuest || isFreeForMember}
               disabled={isFreeForGuest}
               onChange={(e) => setIsFreeForMember(e.target.checked)}
-              className="rounded border-input text-sky-600 focus:ring-sky-500"
+              className="rounded border-input text-primary focus:ring-primary/30"
             />
             <span className="text-secondary-foreground">
-              Miễn phí cho Member{isFreeForGuest && ' (tự bật vì tập đã miễn phí cho khách)'}
+              Miễn phí cho thành viên{isFreeForGuest && ' (tự bật vì tập đã miễn phí cho khách)'}
             </span>
           </label>
         </div>

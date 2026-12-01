@@ -101,7 +101,7 @@ export function SeasonSection({
                 <th className="px-2 py-2 w-24" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+            <tbody className="divide-y divide-border">
               {season.episodes.map((ep) => {
                 const overdue = !!ep.deliveryDeadline && ep.deliveryDeadline.slice(0, 10) < today && isIn(ep.status, ['AWAITING_MEDIA', 'CHANGES_REQUESTED']);
                 const expanded = open === ep.id;
@@ -113,19 +113,19 @@ export function SeasonSection({
                         <Link href={productionPaths.episode(base, project.id, ep.id)} className="font-medium text-foreground hover:underline">
                           {ep.title}
                         </Link>
-                        {ep.revisionStartedAt && <span className="ml-2 text-xs text-amber-600">đang sửa</span>}
+                        {ep.revisionStartedAt && <span className="ml-2 text-xs text-warning">đang sửa</span>}
                       </td>
                       <td className="px-3 py-2.5">
                         <StatusPill {...EPISODE_STATUS[ep.status]} />
                         {ep.status === 'COMPLIANCE_PASSED' && ep.finalConfirmedAt && (
-                          <span className="block mt-0.5 text-[11px] text-emerald-600">Phim bản cuối, sẵn sàng phát hành</span>
+                          <span className="block mt-0.5 text-[11px] text-success">Phim bản cuối, sẵn sàng phát hành</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 hidden sm:table-cell text-right text-muted-foreground">{formatNumber(ep.coinPrice)}</td>
                       <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">{formatDay(ep.expectedReleaseDate)}</td>
-                      <td className={`px-3 py-2.5 hidden lg:table-cell ${overdue ? 'text-rose-600 font-semibold' : 'text-muted-foreground'}`}>
+                      <td className={`px-3 py-2.5 hidden lg:table-cell ${overdue ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
                         {overdue && 'Quá hạn: '}
-                        {ep.deliveryDeadline ? formatDay(ep.deliveryDeadline) : <span className="text-amber-600">Chưa đặt</span>}
+                        {ep.deliveryDeadline ? formatDay(ep.deliveryDeadline) : <span className="text-warning">Chưa đặt</span>}
                       </td>
                       <td className="px-2 py-2.5 text-right whitespace-nowrap">
                         <Button

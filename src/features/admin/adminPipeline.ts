@@ -37,7 +37,7 @@ const EMPTY: AdminPipeline = {
 };
 
 /** Episodes confirmed as Final Films and not released yet. */
-export function readyFilmsOf(rows: ProjectPipeline[]): ReadyFilm[] {
+function readyFilmsOf(rows: ProjectPipeline[]): ReadyFilm[] {
   return rows.flatMap((project) =>
     project.episodes
       .filter((e) => e.status === 'COMPLIANCE_PASSED' && !!e.finalConfirmedAt)

@@ -147,7 +147,7 @@ export function ProjectDetailPage() {
 
           {/* Banner: project was cancelled */}
           {data.status === 'CANCELLED' && (
-            <div role="status" className="flex items-start gap-2 bg-rose-50 dark:bg-rose-500/10 border-t border-rose-200 dark:border-rose-500/20 px-6 py-3 text-xs text-rose-700 dark:text-rose-400">
+            <div role="status" className="flex items-start gap-2 bg-destructive/10 border-t border-destructive/25 px-6 py-3 text-xs text-destructive">
               <span>
                 <b>Dự án đã bị huỷ</b>
                 {data.cancelReason && `: ${data.cancelReason}`}
@@ -155,9 +155,19 @@ export function ProjectDetailPage() {
             </div>
           )}
 
+          {/* Banner: project was stopped after its contract was signed */}
+          {data.status === 'STOPPED' && (
+            <div role="status" className="flex items-start gap-2 bg-muted border-t border-border px-6 py-3 text-xs text-muted-foreground">
+              <span>
+                <b>Dự án đã dừng</b>
+                {data.stopReason && `: ${data.stopReason}`}
+              </span>
+            </div>
+          )}
+
           {/* Banner: episodes under revision (the API always sends the summary, empty when none is) */}
           {data.revision.episodeCount > 0 && (
-            <div role="status" className="flex items-start gap-2 bg-amber-50 dark:bg-amber-500/10 border-t border-amber-200 dark:border-amber-500/20 px-6 py-3 text-xs text-amber-800 dark:text-amber-400">
+            <div role="status" className="flex items-start gap-2 bg-warning/10 border-t border-warning/25 px-6 py-3 text-xs text-warning">
               <span>
                 <b>Đang sửa {data.revision.episodeCount} tập:</b>{' '}
                 {data.revision.bySeason.map((s) => `mùa ${s.seasonNumber}: tập ${s.episodeNumbers.join(', ')}`).join('; ')}

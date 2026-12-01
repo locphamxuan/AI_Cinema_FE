@@ -70,7 +70,7 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
             <input value={form.code} onChange={(e) => set({ code: e.target.value })} maxLength={50} className={fieldInputClass} />
           </FormField>
         )}
-        <FormField label="Tên gói" error={errorOf('name')} hint="Tên Member thấy trên trang chọn gói.">
+        <FormField label="Tên gói" error={errorOf('name')} hint="Tên thành viên thấy trên trang chọn gói.">
           <input value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={255} className={fieldInputClass} />
         </FormField>
         <FormField label="Mô tả ngắn (không bắt buộc)" error={errorOf('description')}>
@@ -135,15 +135,15 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
 
         {!isFree && (
           <label className="flex items-center gap-2 text-xs">
-            <input type="checkbox" checked={form.isFeatured} onChange={(e) => set({ isFeatured: e.target.checked })} className="accent-sky-600" />
+            <input type="checkbox" checked={form.isFeatured} onChange={(e) => set({ isFeatured: e.target.checked })} className="accent-primary" />
             Gắn nhãn &ldquo;Đề xuất&rdquo; trên trang chọn gói
           </label>
         )}
         {plan && !isFree && (
           <label className="flex items-start gap-2 text-xs">
-            <input type="checkbox" checked={form.isActive} onChange={(e) => set({ isActive: e.target.checked })} className="accent-sky-600 mt-0.5" />
+            <input type="checkbox" checked={form.isActive} onChange={(e) => set({ isActive: e.target.checked })} className="accent-primary mt-0.5" />
             <span>
-              Mở bán cho Member
+              Mở bán cho thành viên
               <span className="block text-[11px] text-muted-foreground">Bỏ chọn để ẩn gói; người đang dùng vẫn giữ tới hết kỳ đã trả.</span>
             </span>
           </label>

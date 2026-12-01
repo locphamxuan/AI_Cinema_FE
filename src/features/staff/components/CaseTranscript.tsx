@@ -2,7 +2,7 @@ import { formatDateTime } from '@/lib/format';
 import type { SupportMessage } from '@/types/support';
 
 const SENDER: Record<SupportMessage['senderType'], string> = {
-  MEMBER: 'Member',
+  MEMBER: 'Thành viên',
   AI_CHATBOT: 'AI',
   SUPPORT_AGENT: 'Nhân viên',
   SYSTEM: 'Hệ thống',
