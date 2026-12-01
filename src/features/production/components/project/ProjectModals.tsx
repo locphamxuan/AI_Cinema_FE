@@ -8,12 +8,16 @@ import { productionService } from '@/services/productionService';
 import type { AgeRating, Person } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
+import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { GenrePicker } from '../shared/GenrePicker';
+import { IdeaFilesPanel } from './IdeaFilesPanel';
 import { useProject } from './ProjectContext';
 
 /** The Content Manager edits what viewers and the studio read about the film. */
 export function EditProjectModal({ onClose }: { onClose: () => void }) {
-  const { project, reload } = useProject();
+  const { project, caps, reload } = useProject();
+  // Idea and synopsis files are added or removed here while the project is open (owner, 2026-12-01).
+  const filesOpen = caps.manage && isIn(project.status, OPEN_PROJECT);
   const [title, setTitle] = useState(project.title);
   const [idea, setIdea] = useState(project.ideaDescription);
   const [synopsis, setSynopsis] = useState(project.synopsis ?? '');
@@ -76,6 +80,11 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </form>
+      {/* Outside the form: its buttons upload or remove a file at once, they never save the fields above. */}
+      <div className="mt-5 space-y-4">
+        <IdeaFilesPanel canManage={filesOpen} purpose="IDEA" />
+        <IdeaFilesPanel canManage={filesOpen} purpose="SYNOPSIS" />
+      </div>
     </Modal>
   );
 }

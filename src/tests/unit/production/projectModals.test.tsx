@@ -24,6 +24,7 @@ const film = (overrides: Partial<ProjectDetail> = {}) =>
     genres: [{ id: 'g1', name: 'Kinh dị' }],
     ageRating: null,
     releaseYear: null,
+    ideaFiles: [],
     ...overrides,
   });
 
@@ -46,6 +47,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('EditProjectModal', () => {
+  it('lists the idea and synopsis files under the form, to add or remove them while the project is open', async () => {
+    editModal(film({ ideaFiles: [{ id: 'f1', fileName: 'y-tuong.pdf', purpose: 'IDEA', version: 1, sizeBytes: 2048, createdAt: '2026-11-01T00:00:00.000Z' }] as ProjectDetail['ideaFiles'] }));
+    expect(screen.getByText('Tệp ý tưởng gửi Studio')).toBeInTheDocument();
+    expect(screen.getByText('Tệp tóm tắt cho người xem')).toBeInTheDocument();
+    expect(screen.getByText(/y-tuong\.pdf/)).toBeInTheDocument();
+  });
+
   it('saves what viewers and the studio read, leaving out the fields left empty', async () => {
     const calls = routeFetch({ '/genres': GENRES, '/projects/m1': film() });
     const { onClose, reload } = editModal();

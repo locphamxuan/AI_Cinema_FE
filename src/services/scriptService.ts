@@ -1,11 +1,11 @@
 /**
  * MF-1 §2 script of a project: the lead Creator writes and submits versions, the Reviewer in charge approves or
  * sends back, then the Admin approves the Final Script (which sends the studio its template contract) or sends it
- * back to the Creator. Ideas are aligned beforehand in the project notes.
+ * back to the Creator.
  */
 import { apiClient } from './apiClient';
 import { API_ROUTES } from '@/constants/apiRoutes';
-import type { FinalScriptReviewInput, ProjectNote, ProjectScript } from '@/types/production';
+import type { FinalScriptReviewInput, ProjectScript } from '@/types/production';
 
 const R = API_ROUTES.PRODUCTION;
 
@@ -30,8 +30,3 @@ export const scriptService = {
     }),
 };
 
-/** MF-1 §1: notes on the idea and direction between the Admin, the lead Creator and the Reviewer, oldest first. */
-export const projectNoteService = {
-  list: (movieId: string) => apiClient.get<ProjectNote[]>(R.NOTES(movieId)),
-  send: (movieId: string, message: string) => apiClient.post<ProjectNote[]>(R.NOTES(movieId), { message }),
-};

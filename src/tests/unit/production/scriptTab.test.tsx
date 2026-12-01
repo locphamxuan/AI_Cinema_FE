@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { finalScriptBlockers } from '@/features/production/components/project/FinalScriptReview';
-import { ProjectNotesPanel } from '@/features/production/components/project/ProjectNotesPanel';
 import { ScriptTab } from '@/features/production/components/project/ScriptTab';
 import { useAppStore } from '@/store/useAppStore';
 import { assignedProject, STUDIO, withProject } from '@/tests/support/projectContext';
@@ -124,29 +123,5 @@ describe('ScriptTab', () => {
     render(withProject(undated, <ScriptTab />));
     expect(await screen.findByRole('button', { name: 'Đồng ý Kịch bản bản cuối' })).toBeDisabled();
     expect(screen.getByText(/tập 3 chưa có hạn giao Studio/)).toBeInTheDocument();
-  });
-});
-
-describe('ProjectNotesPanel', () => {
-  const note = { id: 'n1', message: 'Giữ tông trầm', createdAt: '2026-11-01T00:00:00.000Z', author: { id: 'a', fullName: 'An Admin', role: 'ADMIN' } };
-
-  it('lets the Content Manager in charge read and answer the idea notes', async () => {
-    signIn('manager', 'manager-id');
-    const calls = routeFetch({ '/projects/m1/notes': [note] });
-    render(withProject(assignedProject(), <ProjectNotesPanel />));
-
-    expect(await screen.findByText('Giữ tông trầm')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Nội dung trao đổi'), 'Đã rõ');
-    await userEvent.click(screen.getByRole('button', { name: /Gửi trao đổi/ }));
-    await waitFor(() => expect(bodyOf(calls, '/projects/m1/notes')).toEqual({ message: 'Đã rõ' }));
-  });
-
-  it('only lets a Content Manager who does not own the project read', async () => {
-    signIn('manager', 'second-id');
-    routeFetch({ '/projects/m1/notes': [note] });
-    render(withProject(assignedProject(), <ProjectNotesPanel />));
-
-    await screen.findByText('Giữ tông trầm');
-    expect(screen.queryByRole('button', { name: /Gửi trao đổi/ })).not.toBeInTheDocument();
   });
 });

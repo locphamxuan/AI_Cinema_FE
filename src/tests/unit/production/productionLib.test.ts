@@ -65,7 +65,6 @@ describe('projectCapabilities', () => {
       publish: true,
       costAdjust: true,
       canCancel: true,
-      note: true,
       oversee: false,
     });
   });
@@ -79,13 +78,12 @@ describe('projectCapabilities', () => {
       publish: false,
       contractManage: false,
       canCancel: false,
-      note: false,
     });
   });
 
   it('lets the Admin only read, reassign the manager and cancel', () => {
     const admin = projectCapabilities(project, 'admin', grant(PERMISSION.PROJECT_READ_ALL, PERMISSION.PROJECT_OVERSEE));
-    expect(admin).toMatchObject({ oversee: true, canCancel: true, note: true, manage: false, publish: false, price: false });
+    expect(admin).toMatchObject({ oversee: true, canCancel: true, manage: false, publish: false, price: false });
   });
 });
 

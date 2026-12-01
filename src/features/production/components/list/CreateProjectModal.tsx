@@ -11,6 +11,9 @@ import { useResource } from '@/hooks/useResource';
 import { formatVnd } from '@/lib/format';
 import { MAX_CONTRACT_VND } from '@/services/contractService';
 import { parseVnd } from '@/lib/vnd';
+import { toast } from '@/components/ui/Toast';
+import type { IdeaFilePurpose } from '@/types/production';
+import { AttachmentPicker } from '../shared/AttachmentPicker';
 import { GenrePicker } from '../shared/GenrePicker';
 import { emptyProjectInfo, ProjectInfoFields, releaseYearValid, type ProjectInfoDraft } from '../shared/ProjectInfoFields';
 
@@ -44,6 +47,8 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
   const [info, setInfo] = useState<ProjectInfoDraft>(emptyProjectInfo);
   const [studioId, setStudioId] = useState('');
   const [budget, setBudget] = useState('');
+  const [ideaFiles, setIdeaFiles] = useState<File[]>([]);
+  const [synopsisFiles, setSynopsisFiles] = useState<File[]>([]);
   const budgetVnd = parseVnd(budget);
   const { busy, run } = useAction();
 
@@ -73,7 +78,19 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         }),
       'Đã tạo dự án',
     );
-    if (created) onCreated(created.id);
+    if (!created) return;
+    // The files go up once the project exists; one that fails is named, the project stays created.
+    const uploads: [File, IdeaFilePurpose][] = [
+      ...ideaFiles.map((file): [File, IdeaFilePurpose] => [file, 'IDEA']),
+      ...synopsisFiles.map((file): [File, IdeaFilePurpose] => [file, 'SYNOPSIS']),
+    ];
+    const failed: string[] = [];
+    for (const [file, purpose] of uploads) {
+      const res = await productionService.uploadIdeaFile(created.id, file, purpose);
+      if (!res.success) failed.push(file.name);
+    }
+    if (failed.length) toast.error('Chưa tải lên được tệp', `${failed.join(', ')}. Tải lại trong "Sửa thông tin phim".`);
+    onCreated(created.id);
   };
 
   return (
@@ -91,6 +108,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         <FormField label={`Ý tưởng phim (tối thiểu ${MIN_IDEA_LENGTH} ký tự)`} required>
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={20000} required className={fieldTextareaClass} />
         </FormField>
+        <AttachmentPicker label="Tải tệp ý tưởng gửi Studio" files={ideaFiles} onChange={setIdeaFiles} />
         <div>
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại (1–5)</span>
           <GenrePicker value={genreIds} onChange={setGenreIds} />
@@ -112,6 +130,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           />
         </FormField>
         <ProjectInfoFields value={info} onChange={setInfo} />
+        <AttachmentPicker label="Tải tệp tóm tắt cho người xem" files={synopsisFiles} onChange={setSynopsisFiles} />
         <p className="text-[11px] text-muted-foreground">
           Bạn phụ trách dự án từ đầu đến cuối: viết kịch bản, lên mùa, tập và hạn giao rồi chốt Kịch bản bản cuối.
         </p>

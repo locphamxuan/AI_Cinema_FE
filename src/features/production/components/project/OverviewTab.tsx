@@ -9,10 +9,8 @@ import { useAction } from '@/hooks/useAction';
 import { DELETABLE_PROJECT, EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDateTime } from '@/lib/format';
 import { TextPromptModal } from '@/components/data/ui';
-import { IdeaFilesPanel } from './IdeaFilesPanel';
 import { PosterPanel } from './PosterPanel';
 import { ReassignManagerModal, EditProjectModal } from './ProjectModals';
-import { ProjectNotesPanel } from './ProjectNotesPanel';
 import { useProject } from './ProjectContext';
 
 export function OverviewTab() {
@@ -139,9 +137,6 @@ export function OverviewTab() {
           </div>
         </div>
 
-        <IdeaFilesPanel canManage={caps.manage && open} purpose="IDEA" />
-        <IdeaFilesPanel canManage={caps.manage && open} purpose="SYNOPSIS" />
-        <ProjectNotesPanel />
       </div>
 
       {/* ── Right: sidebar ── */}

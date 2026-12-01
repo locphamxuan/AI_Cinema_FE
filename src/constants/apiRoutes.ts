@@ -57,7 +57,6 @@ export const API_ROUTES = {
     CANCEL: (movieId: string) => `/projects/${movieId}/cancel`,
     STOP: (movieId: string) => `/projects/${movieId}/stop`,
     EVENTS: (movieId: string) => `/projects/${movieId}/events`,
-    NOTES: (movieId: string) => `/projects/${movieId}/notes`,
     SCRIPT: (movieId: string) => `/projects/${movieId}/script`,
     SCRIPT_VERSIONS: (movieId: string) => `/projects/${movieId}/script/versions`,
     SCRIPT_REVIEW: (movieId: string) => `/projects/${movieId}/script/review`,

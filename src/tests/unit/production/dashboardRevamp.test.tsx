@@ -36,7 +36,7 @@ describe('notification tabs', () => {
   it('splits the Content Manager inbox into project, studio and release, and the Admin one into oversight and support', () => {
     expect(notificationTabsFor('manager').map((t) => t.key)).toEqual(['project', 'studio', 'release']);
     const [projectTab, studioTab, releaseTab] = notificationTabsFor('manager');
-    expect(typesOf(projectTab)).toEqual(expect.arrayContaining(['PROJECT_STOPPED', 'PROJECT_ASSIGNED', 'SCRIPT_UPDATED', 'PROJECT_NOTE', 'COST_BUDGET_CHANGED']));
+    expect(typesOf(projectTab)).toEqual(expect.arrayContaining(['PROJECT_STOPPED', 'PROJECT_ASSIGNED', 'SCRIPT_UPDATED', 'COST_BUDGET_CHANGED']));
     expect(typesOf(projectTab)).not.toContain('MEDIA_SUBMITTED');
     expect(typesOf(studioTab)).toEqual(
       expect.arrayContaining(['MEDIA_SUBMITTED', 'MEDIA_READY', 'EPISODE_OVERDUE', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED']),
@@ -74,7 +74,7 @@ describe('notification tabs', () => {
   it('files the oversight notifications the backend sends the Admin, and no project work', () => {
     const admin = typesOf(notificationTabsFor('admin')[0]);
     expect(admin).toEqual(
-      expect.arrayContaining(['PROJECT_NOTE', 'CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
+      expect.arrayContaining(['CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
     );
     expect(admin).not.toContain('SCRIPT_UPDATED');
     // A studio email the Admin sent (final script, contract) that could not be delivered comes back to that Admin.

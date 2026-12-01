@@ -23,6 +23,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
     '/genres': page([{ id: 'g1', name: 'Kinh dị' }]),
     '/studios': [{ id: 'st1', name: 'Lumen Studio', email: 'lumen@x.vn', isActive: true }],
     '/projects': { id: 'm-new' },
+    '/projects/m-new/idea-files': { id: 'f1' },
   });
   const onCreated = vi.fn();
   render(<CreateProjectModal onClose={vi.fn()} onCreated={onCreated} />);
@@ -43,9 +44,11 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   await userEvent.clear(screen.getByLabelText('Ngân sách sản xuất (₫)'));
   await userEvent.type(screen.getByLabelText('Ngân sách sản xuất (₫)'), '200.000.000');
   expect(screen.getByText(/= 200\.000\.000/)).toBeInTheDocument();
-  // Seasons and episodes come afterwards; idea files are added on the Overview tab.
+  // Seasons and episodes come afterwards; idea and synopsis files are picked here and go up once it exists.
   expect(screen.queryByText(/Mùa và tập/)).not.toBeInTheDocument();
-  expect(screen.queryByLabelText(/Tệp ý tưởng/)).not.toBeInTheDocument();
+  await userEvent.upload(screen.getByLabelText('Tải tệp ý tưởng gửi Studio'), new File(['y'], 'y-tuong.pdf', { type: 'application/pdf' }));
+  await userEvent.upload(screen.getByLabelText('Tải tệp tóm tắt cho người xem'), new File(['t'], 'tom-tat.txt', { type: 'text/plain' }));
+  expect(screen.getByText('y-tuong.pdf')).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Tạo dự án' }));
   await waitFor(() => expect(onCreated).toHaveBeenCalledWith('m-new'));
@@ -57,4 +60,6 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   expect(body).not.toHaveProperty('managerId');
   expect(body).not.toHaveProperty('creatorId');
   expect(calls.some((c) => c.path === '/users')).toBe(false);
+  const uploads = calls.filter((c) => c.path === '/projects/m-new/idea-files').map((c) => c.search.get('purpose'));
+  expect(uploads).toEqual(['IDEA', 'SYNOPSIS']);
 });

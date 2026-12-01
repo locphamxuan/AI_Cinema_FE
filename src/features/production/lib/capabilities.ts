@@ -26,8 +26,6 @@ export function waitingRound(handoff: Pick<StudioHandoff, 'milestoneStatus' | 'c
   return [...(handoff.contracts ?? [])].reverse().find((c) => isIn(c.status, OPEN_CONTRACT)) ?? null;
 }
 
-/** Notes on the idea are written while the project is open or being fixed (BE project-note.service). */
-export const NOTE_PROJECT: MovieStatus[] = [...OPEN_PROJECT, 'UNDER_REVISION'];
 /** The script is written, checked and finalised while the project is a DRAFT (BE script.service). */
 export const SCRIPT_PROJECT: MovieStatus[] = ['DRAFT'];
 
@@ -64,8 +62,6 @@ export interface ProjectCapabilities {
   canCancel: boolean;
   /** Permanently delete the project and its movie (sensitive): the Admin. */
   canDelete: boolean;
-  /** Write in the project notes: the Content Manager in charge and the Admins who read every project. */
-  note: boolean;
   status: MovieStatus;
 }
 
@@ -95,7 +91,6 @@ export function projectCapabilities(
     publish: mine(PERMISSION.EPISODE_PUBLISH),
     canCancel: mine(PERMISSION.PROJECT_MANAGE) || oversee,
     canDelete: can(PERMISSION.MOVIE_DELETE),
-    note: owner || can(PERMISSION.PROJECT_READ_ALL),
     status: project.status,
   };
 }
