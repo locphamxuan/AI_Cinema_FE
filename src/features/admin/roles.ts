@@ -89,6 +89,10 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     title: 'Giám sát dự án phim',
     desc: 'Đổi Content Manager phụ trách dự án (kèm lý do) hoặc huỷ dự án khi giám sát.',
   },
+  'movie:delete': {
+    title: 'Xoá phim khỏi nền tảng',
+    desc: 'Xoá phim chưa từng phát hành hoặc đã gỡ hẳn mọi tập: ẩn ở mọi nơi, hoàn Coin tập đã mua, giữ sổ giao dịch và lịch sử.',
+  },
 
   // Studio
   'studio:manage': {

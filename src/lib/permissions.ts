@@ -9,6 +9,7 @@ export const PERMISSION = {
   PROJECT_MANAGE: 'project:manage',
   PROJECT_READ_ALL: 'project:read.all',
   PROJECT_OVERSEE: 'project:oversee',
+  MOVIE_DELETE: 'movie:delete',
   COST_ADJUST: 'cost:adjust',
   CONTRACT_MANAGE: 'contract:manage',
   CONTRACT_DOCUMENT_READ: 'contract:document.read',
