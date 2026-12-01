@@ -160,8 +160,6 @@ export interface ProjectEvent {
 
 export interface PlatformSettings extends Partial<ContractPartySettings> {
   freeStarterEpisodeCount: number;
-  /** Movies a Guest watches before the home feed adds similar titles next to trending (1–20). */
-  guestSimilarAfterMovies: number;
   coinRateVnd: number;
   episodeCoinPriceMin: number;
   episodeCoinPriceMax: number;

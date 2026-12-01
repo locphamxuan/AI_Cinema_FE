@@ -205,7 +205,6 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
     signInAs('admin');
     const settings = {
       freeStarterEpisodeCount: 2,
-      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 50,
@@ -235,7 +234,7 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
     signInAs('admin');
     mockApi({
       'GET /platform-settings': {
-        freeStarterEpisodeCount: 2, guestSimilarAfterMovies: 1, coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
+        freeStarterEpisodeCount: 2, coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
         playbackHeartbeatTimeoutSeconds: 90, subscriptionCancelWindowHours: 24, planRenewalGraceHours: 48,
         newMemberBonusCoins: 0, coinTopUpMinVnd: 10000, coinTopUpMaxVnd: 2000000, refundOnRemoval: true, updatedAt: '2026-10-01T00:00:00.000Z',
       },
