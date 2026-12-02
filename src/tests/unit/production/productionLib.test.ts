@@ -28,8 +28,8 @@ describe('production routes', () => {
     ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
     ['/projects/m1/studio', 'manager', '/manager/projects/m1?tab=studio'],
     ['/projects/m1', 'admin', '/admin/projects/m1'],
-    ['/projects/m1/script', 'manager', '/manager/projects/m1?tab=script'],
-    ['/projects/m1/script', 'admin', '/admin/projects/m1?tab=script'],
+    ['/projects/m1/script', 'manager', '/manager/projects/m1?tab=episodes'],
+    ['/projects/m1/script', 'admin', '/admin/projects/m1?tab=episodes'],
     ['/projects/m1/contract', 'admin', '/admin/projects/m1?tab=contract'],
     ['/projects/m1/episodes/e1', 'admin', '/admin/projects/m1/episodes/e1'],
   ] as const)('opens the notification link %s for a %s at %s', (link, role, href) => {
@@ -46,7 +46,7 @@ describe('projectCapabilities', () => {
   const project = { status: 'IN_PRODUCTION' as const, managerId: 'man' };
   const managerKeys = grant(
     PERMISSION.PROJECT_MANAGE,
-    PERMISSION.SCRIPT_WRITE,
+    PERMISSION.MEDIA_INGEST,
     PERMISSION.CONTENT_REVIEW,
     PERMISSION.CONTRACT_MANAGE,
     PERMISSION.EPISODE_PRICE,
@@ -58,14 +58,13 @@ describe('projectCapabilities', () => {
     expect(projectCapabilities(project, 'man', managerKeys)).toMatchObject({
       owner: true,
       manage: true,
-      scriptWrite: true,
+      ingest: true,
       review: true,
       contractManage: true,
       price: true,
       publish: true,
       costAdjust: true,
       canCancel: true,
-      note: true,
       oversee: false,
     });
   });
@@ -79,13 +78,12 @@ describe('projectCapabilities', () => {
       publish: false,
       contractManage: false,
       canCancel: false,
-      note: false,
     });
   });
 
   it('lets the Admin only read, reassign the manager and cancel', () => {
     const admin = projectCapabilities(project, 'admin', grant(PERMISSION.PROJECT_READ_ALL, PERMISSION.PROJECT_OVERSEE));
-    expect(admin).toMatchObject({ oversee: true, canCancel: true, note: true, manage: false, publish: false, price: false });
+    expect(admin).toMatchObject({ oversee: true, canCancel: true, manage: false, publish: false, price: false });
   });
 });
 

@@ -92,10 +92,11 @@ export function EpisodePage() {
 
       {episode.revisionStartedAt && (
         <p className="flex items-start gap-2 rounded-xl border border-warning/25 bg-warning/10 p-3 text-xs text-warning">
-          Tập đã bị gỡ để sửa: người xem thấy thông báo bảo trì, người đã mua vẫn giữ quyền xem. Studio nộp bản sửa trên Studio Web rồi phát hành lại.
+          Tập đã bị gỡ để sửa: người xem thấy thông báo bảo trì, người đã mua vẫn giữ quyền xem. Hãng phim nộp bản sửa trên Cổng hãng phim rồi phát hành lại.
         </p>
       )}
 
+      {/* Top row: the film on the left, what it is and what the studio sent on the right. */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <div className="lg:col-span-3 space-y-5">
           {selected?.streamUrl && selected.ingestStatus === 'READY' && (
@@ -103,30 +104,20 @@ export function EpisodePage() {
               <HlsPreview src={selected.streamUrl} />
             </section>
           )}
-          {sheet.data && <ReviewPanel sheet={sheet.data} canAct={caps.review && delivering} onChanged={refreshAll} />}
           {selected && selected.ingestStatus !== 'READY' && (
             <Panel title={`Bản ${selected.version}`}>
               <p className="text-xs text-muted-foreground">
                 {selected.ingestStatus === 'FAILED'
-                  ? 'Bản này xử lý video bị lỗi; Studio cần xử lý lại hoặc nộp bản mới trên Studio Web.'
+                  ? 'Bản này xử lý video bị lỗi; Hãng phim cần xử lý lại hoặc nộp bản mới trên Cổng hãng phim.'
                   : 'Hệ thống đang xử lý bản này, trang tự cập nhật.'}
               </p>
             </Panel>
           )}
-          <FinalFilmPanel
-            episode={episode}
-            canConfirm={caps.review && delivering}
-            canSendBack={caps.publish}
-            poster={{ set: !!project.data.posterUrl, fromStudio: !!project.data.studioPoster }}
-            onChanged={refreshAll}
-          />
-          <PublishPanel
-            episode={episode}
-            projectStatus={project.data.status}
-            canPrice={caps.price}
-            canPublish={caps.publish}
-            onChanged={refreshAll}
-          />
+          {!selected && (
+            <Panel title="Chưa có bản phim">
+              <p className="text-xs text-muted-foreground">Hãng phim chưa nộp bản nào cho tập này.</p>
+            </Panel>
+          )}
         </div>
 
         <div className="lg:col-span-2 space-y-5">
@@ -135,18 +126,17 @@ export function EpisodePage() {
               stacked
               items={[
                 ['Thời lượng mục tiêu', formatDuration(episode.targetDurationSeconds)],
-                ['Hạn giao Studio', formatDay(episode.deliveryDeadline)],
+                ['Hạn giao Hãng phim', formatDay(episode.deliveryDeadline)],
                 ['Ngày dự kiến phát hành', formatDay(episode.expectedReleaseDate)],
-                ['Giá Coin', formatNumber(episode.coinPrice)],
-                ['Studio', project.data.studio?.name ?? '-'],
+                ['Giá Xu', episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)],
+                ['Hãng phim', project.data.studio?.name ?? '-'],
               ]}
             />
-            {episode.synopsis && <p className="mt-3 text-xs text-muted-foreground whitespace-pre-line">{episode.synopsis}</p>}
           </Panel>
 
           <Panel
-            title="Các bản Studio đã nộp"
-            description={processing ? 'Đang xử lý video…' : 'Studio nộp từng tập trên Studio Web; Content Manager duyệt bản ở đây.'}
+            title="Các bản Hãng phim đã nộp"
+            description={processing ? 'Đang xử lý video…' : 'Hãng phim nộp từng tập trên Cổng hãng phim; Quản lý nội dung duyệt bản ở đây.'}
           >
             <MediaVersions
               versions={versions ?? []}
@@ -156,6 +146,25 @@ export function EpisodePage() {
             />
           </Panel>
         </div>
+      </div>
+
+      {/* Everything else, full width below: review sheet, final film, price and release. */}
+      <div className="space-y-5">
+        {sheet.data && <ReviewPanel sheet={sheet.data} canAct={caps.review && delivering} onChanged={refreshAll} />}
+        <FinalFilmPanel
+          episode={episode}
+          canConfirm={caps.review && delivering}
+          canSendBack={caps.publish}
+          poster={{ set: !!project.data.posterUrl, fromStudio: !!project.data.studioPoster }}
+          onChanged={refreshAll}
+        />
+        <PublishPanel
+          episode={episode}
+          projectStatus={project.data.status}
+          canPrice={caps.price}
+          canPublish={caps.publish}
+          onChanged={refreshAll}
+        />
       </div>
     </main>
   );

@@ -28,7 +28,7 @@ on('POST', '/projects/:id/costs/entries', ({ db, user, params, body }) => {
     if (!String(body.reason ?? '').trim()) throw refuse(400, 'A correction needs a reason (BR-46)');
     if (budgetVnd + amountVnd < committedVnd) throw refuse(400, 'The budget cannot drop below what the studios hold');
   }
-  db.costEntries.push({ id: id(), projectId: project.id, entryType: body.entryType, amountVnd, reason: body.reason ?? null, createdAt: now(), createdById: user.id, request: null });
+  db.costEntries.push({ id: id(), projectId: project.id, entryType: body.entryType, amountVnd, reason: body.reason ?? null, createdAt: now(), createdById: user.id });
   touch(project);
   return ledger(db, project.id);
 }, ['CONTENT_MANAGER']);
@@ -64,18 +64,18 @@ on('POST', '/projects/:id/studio-change', ({ db, user, params, body }) => {
   for (const c of db.contracts.filter((x) => x.projectId === project.id && OPEN_CONTRACT.includes(x.status))) c.status = 'SUPERSEDED';
   const handoff = {
     id: id(), movieId: project.id, studioId: studio.id, seasonId: null, offeredFeeVnd, forfeitedVnd: 0, changeReason: reason,
-    briefFileKey: `briefs/${project.id}-${studio.id}.pdf`, milestoneStatus: 'BRIEF_SENT', statusNote: null, respondedAt: null, declineReason: null,
+    briefFileKey: `briefs/${project.id}-${studio.id}.pdf`, milestoneStatus: 'BRIEF_SENT', statusNote: null, respondedAt: null,
     createdAt: now(), createdById: user.id, emailMessage: { status: 'SENT', sentAt: now(), errorMessage: null }, materials: [], milestoneEvents: [],
   };
   db.handoffs.push(handoff);
   db.contracts.push({
     id: id(), projectId: project.id, studioId: studio.id, handoffId: handoff.id, round: 1, previousId: null, costVnd: null, ceilingVnd: offeredFeeVnd,
-    proposedBy: null, status: 'SENT', terms: 'Studio sản xuất đúng Kịch bản Final.', adminSignedAt: null, adminSignedById: null,
+    proposedBy: null, status: 'SENT', terms: 'Hãng phim sản xuất đúng Kịch bản Final.', adminSignedAt: null, adminSignedById: null,
     studioSignedAt: null, createdAt: now(), createdById: user.id, documents: [],
   });
   project.studioId = studio.id;
   const login = studioLoginOf(db, studio.id);
-  if (login) notify(login.id, `Bản yêu cầu và hợp đồng mẫu của phim "${project.title}" đang chờ Studio.`, '/contracts');
+  if (login) notify(login.id, `Bản yêu cầu và hợp đồng mẫu của phim "${project.title}" đang chờ Hãng phim.`, '/contracts');
   touch(project);
   return handoffView(db, handoff);
 }, ['CONTENT_MANAGER']);

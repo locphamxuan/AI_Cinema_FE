@@ -120,10 +120,10 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': round });
     render(withProject(assignedProject(), <ContractTab />));
 
-    expect(await screen.findByText(/Hợp đồng với Studio Lumen Studio/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/)).toBeInTheDocument();
     const sign = screen.getByRole('button', { name: /Đồng ý/ });
     expect(sign).toBeDisabled();
-    const file = await attachSignature(document.body, /ký theo giá Studio/);
+    const file = await attachSignature(document.body, /ký theo giá Hãng phim/);
     await userEvent.click(sign);
     // Signing completes the contract and hands the project off: it asks once first.
     const dialog = await screen.findByRole('dialog');
@@ -142,7 +142,7 @@ describe('ContractTab', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
     await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
-    const send = screen.getByRole('button', { name: 'Gửi giá cho Studio' });
+    const send = screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' });
     expect(send).toBeDisabled();
     await attachSignature(document.body, /chữ ký AI Cinema cho giá mới/);
     await userEvent.click(send);
@@ -165,8 +165,8 @@ describe('ContractTab', () => {
     routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc] });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/Hợp đồng với Studio Lumen Studio/);
-    expect(await screen.findByRole('button', { name: 'Bản Studio đã ký' })).toBeInTheDocument();
+    await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/);
+    expect(await screen.findByRole('button', { name: 'Bản Hãng phim đã ký' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Đồng ý/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Ngân sách còn lại/)).not.toBeInTheDocument();
     expect(screen.getByText('150.000.000 ₫')).toBeInTheDocument();
@@ -179,12 +179,12 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc], '/contracts/c1/template': {} });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Hợp đồng chưa ký (bản Studio nhận)' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Hợp đồng chưa ký (bản Hãng phim nhận)' }));
     await waitFor(() => expect(createObjectURL).toHaveBeenCalled());
     expect(calls.some((c) => c.path === '/contracts/c1/template')).toBe(true);
 
     routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc], '/contracts/c1/template': failWith(404, 'gone') });
-    await userEvent.click(screen.getByRole('button', { name: 'Hợp đồng chưa ký (bản Studio nhận)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Hợp đồng chưa ký (bản Hãng phim nhận)' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải được hợp đồng', 'Thử lại sau.'));
   });
 
@@ -193,11 +193,11 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc] });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/Hợp đồng với Studio Lumen Studio/);
+    await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/);
     expect(calls.some((c) => c.path === '/contracts/c1/documents')).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Bản Studio đã ký' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bản Hãng phim đã ký' })).not.toBeInTheDocument();
     // Without contract documents nor the right to negotiate, the round shows no price.
-    expect(screen.queryByText(/Studio báo giá/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hãng phim báo giá/)).not.toBeInTheDocument();
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 
@@ -218,9 +218,9 @@ describe('ContractTab', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
     await userEvent.type(screen.getByLabelText('Giá mới'), '150.000.000');
-    expect(screen.getByRole('alert')).toHaveTextContent('bằng giá Studio đề xuất');
+    expect(screen.getByRole('alert')).toHaveTextContent('bằng giá Hãng phim đề xuất');
     await attachSignature(document.body, /chữ ký AI Cinema cho giá mới/);
-    expect(screen.getByRole('button', { name: 'Gửi giá cho Studio' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' })).toBeDisabled();
   });
 
   it('says in Vietnamese why a round signed before signature images cannot be completed, and reloads', async () => {
@@ -230,8 +230,8 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/Hợp đồng với Studio Lumen Studio/);
-    await attachSignature(document.body, /ký theo giá Studio/);
+    await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/);
+    await attachSignature(document.body, /ký theo giá Hãng phim/);
     await userEvent.click(screen.getByRole('button', { name: /Đồng ý/ }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đồng ý và ký' }));
 
@@ -251,15 +251,15 @@ describe('ContractTab', () => {
     routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/documents': [doc], '/contracts/c1/template': {} });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Hợp đồng chưa ký (bản Studio nhận)' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Hợp đồng chưa ký (bản Hãng phim nhận)' }));
     await waitFor(() => expect(names).toEqual(['hop-dong-chua-ky-AIC-2026-C1-R1.pdf']));
     click.mockRestore();
   });
 
-  it('explains that the template goes out with the Final Script, and resends it only then', async () => {
+  it('allows resending the template only after episode scripts were completed', async () => {
     signInAs('manager');
-    const calls = routeFetch({ '/projects/m1/contracts': [], '/projects/m1/script': { status: 'FINAL' } });
-    render(withProject(assignedProject(), <ContractTab />));
+    const calls = routeFetch({ '/projects/m1/contracts': [] });
+    render(withProject(assignedProject({ scriptCompletedAt: '2026-12-01T00:00:00.000Z' }), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: /Gửi lại hợp đồng mẫu/ }));
     await waitFor(() => expect(calls.some((c) => c.path === '/projects/m1/contracts' && c.method === 'POST')).toBe(true));
@@ -274,13 +274,13 @@ describe('FinalFilmPanel – poster check before confirming', () => {
   it('reminds the Content Manager to check the poster the studio sent before confirming', () => {
     routeFetch({});
     render(withPoster({ set: false, fromStudio: true }));
-    expect(screen.getByRole('note')).toHaveTextContent(/Studio đã nộp poster/);
+    expect(screen.getByRole('note')).toHaveTextContent(/Hãng phim đã nộp poster/);
   });
 
   it('asks for a poster when the studio sent none, and says nothing once the poster is set', () => {
     routeFetch({});
     const { unmount } = render(withPoster({ set: false, fromStudio: false }));
-    expect(screen.getByRole('note')).toHaveTextContent(/Studio chưa nộp poster/);
+    expect(screen.getByRole('note')).toHaveTextContent(/Hãng phim chưa nộp poster/);
     unmount();
     render(withPoster({ set: true, fromStudio: true }));
     expect(screen.queryByRole('note')).not.toBeInTheDocument();

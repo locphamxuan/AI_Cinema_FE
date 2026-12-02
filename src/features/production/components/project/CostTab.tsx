@@ -33,10 +33,10 @@ export function CostTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-5">
-        <Panel title="Ngân sách sản xuất" description="Content Manager đặt khi lên ý tưởng. Studio nhận mức phí trọn gói đã thoả thuận, không chia doanh thu.">
+        <Panel title="Ngân sách sản xuất" description="Quản lý nội dung đặt khi lên ý tưởng. Hãng phim nhận mức phí trọn gói đã thoả thuận, không chia doanh thu.">
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Figure label="Tổng ngân sách" value={summary.budgetVnd} tone="sky" />
-            <Figure label="Đã cam kết với Studio" value={summary.committedVnd} tone="slate" />
+            <Figure label="Đã cam kết với Hãng phim" value={summary.committedVnd} tone="slate" />
             <Figure label="Còn lại" value={summary.remainingVnd} tone="emerald" />
           </dl>
         </Panel>
@@ -70,7 +70,7 @@ function Figure({ label, value, tone }: { label: string; value: number; tone: ke
 }
 
 function LedgerTable({ ledger }: { ledger: CostLedger }) {
-  if (ledger.entries.length === 0) return <Empty>Content Manager chưa đặt ngân sách cho dự án.</Empty>;
+  if (ledger.entries.length === 0) return <Empty>Quản lý nội dung chưa đặt ngân sách cho dự án.</Empty>;
   return (
     <table className="w-full text-xs">
       <thead className="text-muted-foreground text-left">
@@ -131,7 +131,7 @@ function BudgetForm({
         : funded && value === 0
           ? 'Số tiền điều chỉnh phải khác 0.'
           : funded && (next <= 0 || next < committedVnd)
-            ? `Ngân sách mới không được thấp hơn phần đã cam kết với Studio (${formatVnd(committedVnd)}).`
+            ? `Ngân sách mới không được thấp hơn phần đã cam kết với Hãng phim (${formatVnd(committedVnd)}).`
             : next > MAX_CONTRACT_VND
               ? `Ngân sách mới tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
               : null;
@@ -157,7 +157,7 @@ function BudgetForm({
   return (
     <Panel
       title={funded ? 'Điều chỉnh ngân sách' : 'Đặt ngân sách sản xuất'}
-      description={funded ? 'Số âm để giảm. Ngân sách không được thấp hơn phần đã cam kết với Studio.' : 'Bội số 1.000 ₫.'}
+      description={funded ? 'Số âm để giảm. Ngân sách không được thấp hơn phần đã cam kết với Hãng phim.' : 'Bội số 1.000 ₫.'}
     >
       <form onSubmit={submit} className="space-y-3">
         <FormField label={funded ? 'Số tiền điều chỉnh (₫)' : 'Ngân sách (₫)'} error={amountProblem} required>

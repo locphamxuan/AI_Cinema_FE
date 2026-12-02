@@ -12,10 +12,10 @@ import { ConfirmModal } from '@/components/data/ConfirmModal';
 /** Where the episode stands on the way to the Final Film, in words. */
 function stateOf(episode: Episode): string {
   if (episode.status !== 'COMPLIANCE_PASSED') {
-    return 'Phim bản cuối được xác nhận sau khi duyệt bản Studio nộp, gắn nhãn AI và đạt 4 mục kiểm tra tuân thủ.';
+    return 'Phim bản cuối được xác nhận sau khi duyệt bản Hãng phim nộp, gắn nhãn AI và đạt 4 mục kiểm tra tuân thủ.';
   }
-  if (episode.finalConfirmedAt) return `Đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}; chờ đặt giá Coin và phát hành.`;
-  return 'Đã đạt kiểm tra tuân thủ; xác nhận Phim bản cuối để đặt giá Coin và phát hành.';
+  if (episode.finalConfirmedAt) return `Đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}; chờ đặt giá Xu và phát hành.`;
+  return 'Đã đạt kiểm tra tuân thủ; xác nhận Phim bản cuối để đặt giá Xu và phát hành.';
 }
 
 /**
@@ -65,15 +65,15 @@ export function FinalFilmPanel({
         {episode.finalRejectionNote && !episode.finalConfirmedAt && (
           <p role="note" className="rounded-lg border border-destructive/25 bg-destructive/10 p-2.5 text-destructive">
             <span className="font-semibold">Phim bản cuối bị trả lại:</span> {episode.finalRejectionNote}
-            {canConfirm && ' - yêu cầu Studio sửa ở phiếu duyệt (Yêu cầu sửa), rồi xác nhận lại bản mới.'}
+            {canConfirm && ' - yêu cầu Hãng phim sửa ở phiếu duyệt (Yêu cầu sửa), rồi xác nhận lại bản mới.'}
           </p>
         )}
         {confirmable && poster && !poster.set && (
           <p role="note" className="rounded-lg border border-warning/25 bg-warning/10 p-2.5 text-warning">
             Phim chưa có ảnh bìa.{' '}
             {poster.fromStudio
-              ? 'Studio đã nộp poster: tải về ở tab Tổng quan, kiểm tra rồi đặt làm ảnh bìa trước khi xác nhận.'
-              : 'Studio chưa nộp poster: nhắc Studio nộp hoặc tự tải ảnh bìa lên ở tab Tổng quan trước khi xác nhận.'}
+              ? 'Hãng phim đã nộp poster: tải về ở tab Tổng quan, kiểm tra rồi đặt làm ảnh bìa trước khi xác nhận.'
+              : 'Hãng phim chưa nộp poster: nhắc Hãng phim nộp hoặc tự tải ảnh bìa lên ở tab Tổng quan trước khi xác nhận.'}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ export function FinalFilmPanel({
           ['Trạng thái mới', 'Phim bản cuối chờ phát hành'],
           ...(poster ? [['Ảnh bìa', poster.set ? 'Đã có' : 'Chưa có'] as [string, string]] : []),
         ]}
-        consequence="tập chuyển sang đặt giá Coin, cấu hình tập miễn phí và phát hành."
+        consequence="tập chuyển sang đặt giá Xu, cấu hình tập miễn phí và phát hành."
         confirmLabel="Xác nhận Phim bản cuối"
         busy={busy}
         onClose={() => setConfirming(false)}
@@ -108,7 +108,7 @@ export function FinalFilmPanel({
         open={sendingBack}
         title="Trả lại Phim bản cuối"
         subtitle={`Tập ${episode.episodeNumber}: ${episode.title}`}
-        label="Lý do (dùng để yêu cầu Studio sửa)"
+        label="Lý do (dùng để yêu cầu Hãng phim sửa)"
         confirmLabel="Trả lại"
         danger
         busy={busy}

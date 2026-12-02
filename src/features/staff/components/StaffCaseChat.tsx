@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { ErrorNote, Facts, Loading, StatusPill, TextPromptModal } from '@/components/data/ui';
 import { Button } from '@/components/ui/Button';
 import { useAction } from '@/hooks/useAction';
@@ -71,15 +72,34 @@ export function StaffCaseChat({
             </p>
           </div>
           <div className="flex items-center gap-1.5">
+            {isAdmin && (
+              <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Chế độ theo dõi</span>
+            )}
             <StatusPill {...PRIORITY[c.priority]} />
             <StatusPill {...CASE_STATUS[c.status]} />
           </div>
         </div>
         <CaseMilestones c={c} />
         {(c.escalationReason || c.aiSummary) && (
-          <div className="space-y-1 rounded-lg bg-muted/60 px-3 py-2 text-xs">
-            {c.escalationReason && <p><span className="font-medium">Lý do chuyển: </span>{ESCALATION[c.escalationReason]}{c.escalationNote ? ` — ${c.escalationNote}` : ''}</p>}
-            {c.aiSummary && <p><span className="font-medium">Tóm tắt AI: </span>{c.aiSummary}</p>}
+          <div className="space-y-2">
+            {c.aiSummary && (
+              <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
+                <p className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
+                  <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                  Tóm tắt AI
+                </p>
+                <p className="leading-relaxed text-muted-foreground">{c.aiSummary}</p>
+              </div>
+            )}
+            {c.escalationReason && (
+              <div className="rounded-lg bg-warning/10 px-3 py-2 text-xs">
+                <span className="font-medium text-warning">Lý do chuyển: </span>
+                <span className="text-foreground">
+                  {ESCALATION[c.escalationReason]}
+                  {c.escalationNote ? ` — ${c.escalationNote}` : ''}
+                </span>
+              </div>
+            )}
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,9 +124,14 @@ export function StaffCaseChat({
       </div>
 
       {view === 'chat' && allowed.reply && <StaffCaseComposer caseId={c.id} canSuggest={allowed.suggest} onSent={() => after(true)} />}
-      {view === 'chat' && !allowed.reply && c.status === 'STAFF_HANDLING' && (
+      {view === 'chat' && !allowed.reply && c.status === 'STAFF_HANDLING' && !isAdmin && (
         <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-          Yêu cầu đang do {c.assignedAgentName ?? 'nhân viên khác'} xử lý; chỉ người nhận hoặc Admin trả lời được.
+          Yêu cầu đang do {c.assignedAgentName ?? 'nhân viên khác'} xử lý; chỉ người nhận trả lời được.
+        </p>
+      )}
+      {view === 'chat' && isAdmin && (
+        <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          Bạn đang theo dõi yêu cầu này ở chế độ chỉ đọc; nhân viên vận hành là người trả lời và xử lý.
         </p>
       )}
 

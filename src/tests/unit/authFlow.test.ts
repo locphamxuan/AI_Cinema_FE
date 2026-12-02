@@ -48,7 +48,7 @@ describe('auth flow', () => {
     const result = await useAppStore.getState().login('studio@aicinema.com', 'Aicinema@123');
 
     expect(result.success).toBe(false);
-    expect(result.error).toContain('Studio Web');
+    expect(result.error).toContain('Cổng hãng phim');
     expect(useAppStore.getState().isAuthenticated).toBe(false);
     expect(authService.hasSession()).toBe(false);
   });

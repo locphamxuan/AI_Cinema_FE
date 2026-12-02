@@ -17,8 +17,8 @@ vi.mock('next/navigation', () => ({
 }));
 afterEach(() => vi.unstubAllGlobals());
 
-const coin = { id: 'c1', code: 'bonus_20', name: '20 Coin', type: 'BONUS_COIN', bonusCoins: 20, planDays: null, weight: 7500, isActive: true };
-const coin2 = { id: 'c2', code: 'bonus_50', name: '50 Coin', type: 'BONUS_COIN', bonusCoins: 50, planDays: null, weight: 2500, isActive: true };
+const coin = { id: 'c1', code: 'bonus_20', name: '20 Xu', type: 'BONUS_COIN', bonusCoins: 20, planDays: null, weight: 7500, isActive: true };
+const coin2 = { id: 'c2', code: 'bonus_50', name: '50 Xu', type: 'BONUS_COIN', bonusCoins: 50, planDays: null, weight: 2500, isActive: true };
 const plan = { id: 'p1', code: 'plan_30', name: '30 ngày', type: 'PLAN_DAYS', bonusCoins: null, planDays: 30, weight: 200, isActive: false };
 const bodyOf = (fetchMock: ReturnType<typeof mockApi>, method: string, path: string) => {
   const call = fetchMock.mock.calls.find(([url, init]) => init?.method === method && String(url).endsWith(path));
@@ -74,7 +74,7 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
     const dialog = screen.getByRole('dialog');
     // The wheel gives bonus Coins only: no prize type to pick when adding.
     expect(within(dialog).queryByLabelText('Loại giải')).not.toBeInTheDocument();
-    await userEvent.type(within(dialog).getByLabelText(/Số Coin thưởng/), '80');
+    await userEvent.type(within(dialog).getByLabelText(/Số Xu thưởng/), '80');
     await userEvent.type(within(dialog).getByLabelText(/Tỉ lệ trúng/), '30');
     expect(within(dialog).getByRole('alert')).toHaveTextContent('thừa 5%');
     expect(within(dialog).getByRole('button', { name: 'Thêm giải' })).toBeDisabled();
@@ -85,7 +85,7 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
     await waitFor(() =>
       expect(bodyOf(fetchMock, 'POST', '/admin/reward-prizes')).toEqual({
         code: 'bonus_80',
-        name: '80 Coin thưởng',
+        name: '80 Xu thưởng',
         type: 'BONUS_COIN',
         weight: 2500,
         isActive: true,
@@ -99,7 +99,7 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
     const fetchMock = mockApi({ 'GET /admin/reward-prizes': [{ ...coin, weight: 10_000 }, plan], 'PATCH /admin/reward-prizes/p1': plan });
     render(<RewardWheelPanel />);
     // Switching the only prize off empties the wheel, which is allowed.
-    await userEvent.click(await screen.findByRole('switch', { name: 'Bật giải 20 Coin trên vòng quay' }));
+    await userEvent.click(await screen.findByRole('switch', { name: 'Bật giải 20 Xu trên vòng quay' }));
     await waitFor(() => expect(called(fetchMock, 'PATCH', '/admin/reward-prizes/c1')).toBe(true));
   });
 
@@ -113,7 +113,7 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
     const dialog = screen.getByRole('dialog', { name: 'Chia lại tỉ lệ trúng' });
     expect(within(dialog).getByText(/thì tổng là 102%/)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Lưu tỉ lệ' })).toBeDisabled();
-    const first = within(dialog).getByLabelText('Tỉ lệ trúng (%) của 20 Coin');
+    const first = within(dialog).getByLabelText('Tỉ lệ trúng (%) của 20 Xu');
     await userEvent.clear(first);
     await userEvent.type(first, '73');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu tỉ lệ' }));
@@ -134,7 +134,7 @@ describe('RewardWheelPanel: the Admin sets each chance in percent', () => {
     const fetchMock = mockApi({ 'GET /admin/reward-prizes': [coin, coin2, plan], 'DELETE /admin/reward-prizes/p1': { id: 'p1', deleted: true } });
     render(<RewardWheelPanel />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Xoá 50 Coin' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá 50 Xu' }));
     expect(within(screen.getByRole('dialog')).getByText(/rồi mới xoá được/)).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Huỷ' }));
 

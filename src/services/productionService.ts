@@ -33,6 +33,7 @@ import type {
   LabelLocation,
   IdeaFile,
   IdeaFilePurpose,
+  MovieProjectType,
 } from '@/types/production';
 
 const R = API_ROUTES.PRODUCTION;
@@ -50,12 +51,15 @@ export interface ProjectQuery {
   limit?: number;
   search?: string;
   status?: MovieStatus[];
+  /** One movie format (feature film, series, multi-season); none lists every format. */
+  projectType?: MovieProjectType;
 }
 
-export function projectsUrl({ page = 1, limit = 12, search, status }: ProjectQuery = {}, path: string = R.PROJECTS): string {
+export function projectsUrl({ page = 1, limit = 12, search, status, projectType }: ProjectQuery = {}, path: string = R.PROJECTS): string {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sortBy: 'updatedAt:DESC' });
   if (search?.trim()) params.set('search', search.trim());
   if (status?.length) params.set('filter.status', status.length === 1 ? `$eq:${status[0]}` : `$in:${status.join(',')}`);
+  if (projectType) params.set('filter.projectType', `$eq:${projectType}`);
   return `${path}?${params.toString()}`;
 }
 
@@ -70,6 +74,8 @@ export const productionService = {
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
   cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
   stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
+  /** Admin (sensitive): permanently delete the project and its catalog movie; the API refuses a published or financially-entangled one. */
+  deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
   addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),
@@ -87,11 +93,12 @@ export const productionService = {
     return apiClient.postForm<{ thumbnailUrl: string }>(R.EPISODE_THUMBNAIL(episodeId), form);
   },
 
-  /** IDEA travels with the studio brief; SYNOPSIS backs the summary for viewers. */
-  uploadIdeaFile(movieId: string, file: File, purpose: IdeaFilePurpose = 'IDEA') {
+  /** IDEA travels with the studio brief; SYNOPSIS backs the summary for viewers; SCRIPT is one episode's script. */
+  uploadIdeaFile(movieId: string, file: File, purpose: IdeaFilePurpose = 'IDEA', episodeId?: string) {
     const form = new FormData();
     form.append('file', file);
-    return apiClient.postForm<IdeaFile>(`${R.IDEA_FILES(movieId)}?purpose=${purpose}`, form);
+    const episode = episodeId ? `&episodeId=${episodeId}` : '';
+    return apiClient.postForm<IdeaFile>(`${R.IDEA_FILES(movieId)}?purpose=${purpose}${episode}`, form);
   },
   deleteIdeaFile: (movieId: string, fileId: string) => apiClient.delete<null>(R.IDEA_FILE(movieId, fileId)),
   downloadIdeaFile: (movieId: string, fileId: string) => apiClient.getBlob(R.IDEA_FILE_CONTENT(movieId, fileId)),
@@ -124,7 +131,7 @@ export const productionService = {
 
   // ---- Publishing (steps 12–16) ----
   setCoinPrice: (episodeId: string, coinPrice: number) => apiClient.patch<unknown>(R.COIN_PRICE(episodeId), { coinPrice }),
-  setAccessFlags: (episodeId: string, flags: { isFreeForGuest?: boolean; isFreeForMember?: boolean }) =>
+  setAccessFlags: (episodeId: string, flags: { isFreeForMember: boolean }) =>
     apiClient.patch<unknown>(R.ACCESS_FLAGS(episodeId), flags),
   listPublications: (episodeId: string) => apiClient.get<Publication[]>(R.PUBLICATIONS(episodeId)),
   publish: (episodeId: string, scheduledAt?: string) =>

@@ -32,7 +32,7 @@ describe('application messages', () => {
   it('keeps the reason of any other business rule the backend refuses', () => {
     const handoff = 'Every episode needs a delivery deadline before the studio is contracted';
     expect(localizeApiError(handoff, 409, undefined, '/projects/m1/handoff')).toBe(
-      'Mỗi tập cần có hạn giao phim trước khi ký hợp đồng với Studio.',
+      'Mỗi tập cần có hạn giao phim trước khi ký hợp đồng với Hãng phim.',
     );
     expect(localizeApiError('Only a failed delivery can be processed again', 400, undefined, '/media/a1/retry')).toBe(
       'Chỉ bản phim xử lý lỗi mới xử lý lại được.',
@@ -41,7 +41,7 @@ describe('application messages', () => {
       'Không tìm thấy mùa phim trong dự án.',
     );
     expect(localizeApiError('Cannot sign a contract that is SENT (expected STUDIO_SIGNED or ADMIN_COUNTERED)', 409, undefined, '/c')).toBe(
-      'Không thể ký hợp đồng đang ở trạng thái Đã gửi Studio (cần Studio đã ký hoặc Content Manager đề xuất giá mới).',
+      'Không thể ký hợp đồng đang ở trạng thái Đã gửi Hãng phim (cần Hãng phim đã ký hoặc Quản lý nội dung đề xuất giá mới).',
     );
   });
 
@@ -79,14 +79,14 @@ describe('API messages in Vietnamese', () => {
       'Chỉ chia doanh thu cho tháng đã kết thúc.',
     );
     expect(localizeApiError('Studio "Sao Việt" is deactivated', 409, undefined, '/projects')).toBe(
-      'Studio "Sao Việt" đã ngừng hoạt động.',
+      'Hãng phim "Sao Việt" đã ngừng hoạt động.',
     );
   });
 
   it('names a missing policy by its Vietnamese type', () => {
     expect(
       localizeApiError('No AI_LABELING policy is in force; ask an Admin to activate one', 409, undefined, '/media-assets'),
-    ).toBe('Chưa có chính sách "Gắn nhãn AI" nào đang áp dụng; hãy nhờ Admin bật.');
+    ).toBe('Chưa có chính sách "Gắn nhãn AI" nào đang áp dụng; hãy nhờ Quản trị viên bật.');
   });
 
   it('never shows English it cannot word, and keeps Vietnamese as is', () => {
@@ -107,7 +107,7 @@ describe('API messages in Vietnamese', () => {
         undefined,
         '/x',
       ),
-    ).toBe('Hồ sơ pháp lý của Studio còn thiếu (mã số thuế, số tài khoản). Studio cần điền đủ trên Studio Web trước khi ký hợp đồng.');
+    ).toBe('Hồ sơ pháp lý của Hãng phim còn thiếu (mã số thuế, số tài khoản). Hãng phim cần điền đủ trên Cổng hãng phim trước khi ký hợp đồng.');
   });
 
   it('words the newer refusals of the structure, filters, pricing, accounts and refunds', () => {
@@ -118,7 +118,7 @@ describe('API messages in Vietnamese', () => {
       'Ngày phải là một ngày trên lịch, không kèm giờ.',
     );
     expect(localizeApiError('The studio of this project changed meanwhile; reload it', 409, undefined, '/x')).toBe(
-      'Studio của dự án vừa thay đổi; hãy tải lại.',
+      'Hãng phim của dự án vừa thay đổi; hãy tải lại.',
     );
     expect(localizeApiError('A Studio login keeps its role; lock it instead', 409, undefined, '/users/u1')).toMatch(/khoá tài khoản/);
     expect(localizeApiError('The prizes switched on would add up to 112.5%, not 100%', 409, undefined, '/admin/reward-prizes')).toMatch(

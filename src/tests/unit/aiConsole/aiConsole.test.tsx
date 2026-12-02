@@ -84,11 +84,11 @@ describe('Knowledge tab', () => {
   });
 
   it('hides an article through the archive route and retries one the AI could not read', async () => {
-    const failed = { ...ARTICLE, id: 'a2', title: 'Nạp Coin qua VNPay', indexStatus: 'FAILED', indexError: 'quota' };
+    const failed = { ...ARTICLE, id: 'a2', title: 'Nạp Xu qua VNPay', indexStatus: 'FAILED', indexError: 'quota' };
     const calls = routeFetch({ '/admin/support/knowledge': page([ARTICLE, failed]) });
     render(<KnowledgeTab focus={null} />);
     const row = (await screen.findByText('Huỷ gói Tháng')).closest('tr')!;
-    const failedRow = screen.getByText('Nạp Coin qua VNPay').closest('tr')!;
+    const failedRow = screen.getByText('Nạp Xu qua VNPay').closest('tr')!;
     expect(within(failedRow).getByText('AI chưa đọc được')).toBeInTheDocument();
     expect(failedRow).not.toHaveTextContent('quota');
     expect(within(row).queryByRole('button', { name: 'Thử lại' })).toBeNull();

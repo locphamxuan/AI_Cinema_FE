@@ -5,8 +5,6 @@ import {
   Building2,
   Clapperboard,
   Coins,
-  FileCheck2,
-  FilePenLine,
   FolderKanban,
   Gift,
   Headset,
@@ -45,7 +43,7 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       items: [
         { href: '/admin', label: 'Tổng quan', icon: LayoutDashboard },
         { href: '/admin/projects', label: 'Dự án phim', icon: FolderKanban },
-        { href: '/admin/studios', label: 'Studio đối tác', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
+        { href: '/admin/studios', label: 'Hãng phim đối tác', icon: Building2, permission: PERMISSION.STUDIO_MANAGE },
         { href: '/admin/movies', label: 'Quản lý phim', icon: MonitorPlay },
         { href: '/admin/genres', label: 'Thể loại', icon: Tags, permission: PERMISSION.GENRE_MANAGE },
       ],
@@ -55,7 +53,7 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       items: [
         { href: '/admin/finance', label: 'Tài chính', icon: Wallet, permission: PERMISSION.FINANCE_REPORT_READ },
         { href: '/admin/membership-plans', label: 'Gói thành viên & Doanh thu', icon: ScrollText },
-        { href: '/admin/coin-transactions', label: 'Giao dịch Coin', icon: Coins },
+        { href: '/admin/coin-transactions', label: 'Giao dịch Xu', icon: Coins },
         { href: '/admin/rewards', label: 'Điểm danh & vòng quay', icon: Gift },
         { href: '/admin/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
         { href: '/admin/permissions', label: 'Tài khoản & Phân quyền', icon: Users },
@@ -77,15 +75,13 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       label: 'Dự án phim',
       items: [
         { href: '/manager/projects', label: 'Dự án của tôi', icon: FolderKanban },
-        { href: '/manager', label: 'Duyệt phim Studio giao', icon: Clapperboard },
-        { href: '/manager/projects?filter=approved', label: 'Phim bản cuối', icon: FileCheck2 },
-        { href: '/manager/projects?filter=revising', label: 'Yêu cầu chỉnh sửa', icon: FilePenLine },
+        { href: '/manager', label: 'Duyệt phim Hãng phim giao', icon: Clapperboard },
       ],
     },
     {
       label: 'Đối tác & quy định',
       items: [
-        { href: '/manager/studios', label: 'Studio đối tác', icon: Building2 },
+        { href: '/manager/studios', label: 'Hãng phim đối tác', icon: Building2 },
         { href: '/manager/policies', label: 'Chính sách', icon: BookOpenCheck, permission: PERMISSION.CONTENT_REVIEW },
       ],
     },

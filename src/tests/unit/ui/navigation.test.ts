@@ -7,10 +7,11 @@ describe('activeNavHref', () => {
     expect(activeNavHref(NAVIGATION.admin, '/admin/unknown')).toBeNull();
   });
 
-  it('prefers the most specific entry, and the one whose query matches', () => {
+  it('prefers the most specific entry', () => {
     expect(activeNavHref(NAVIGATION.admin, '/admin/support/ai/articles')).toBe('/admin/support/ai');
     expect(activeNavHref(NAVIGATION.admin, '/admin/projects/p1')).toBe('/admin/projects');
-    expect(activeNavHref(NAVIGATION.manager, '/manager/projects', 'filter=approved')).toBe('/manager/projects?filter=approved');
+    // The Content Manager sidebar has one "Dự án của tôi" entry; its filter tabs live inside the page.
+    expect(activeNavHref(NAVIGATION.manager, '/manager/projects', 'filter=approved')).toBe('/manager/projects');
     expect(activeNavHref(NAVIGATION.manager, '/manager/projects')).toBe('/manager/projects');
   });
 

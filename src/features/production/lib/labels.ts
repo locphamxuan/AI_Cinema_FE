@@ -15,7 +15,6 @@ import type {
 } from '@/types/production';
 import type { CostEntryType } from '@/types/cost';
 import type { ContractStatus } from '@/types/contract';
-import type { ScriptReviewStage, ScriptStatus } from '@/types/script';
 
 export type Tone = 'neutral' | 'amber' | 'emerald' | 'blue' | 'purple' | 'rose';
 
@@ -26,11 +25,12 @@ interface Label {
 
 export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   DRAFT: { label: 'Nháp', tone: 'neutral' },
-  IN_PRODUCTION: { label: 'Studio đang sản xuất', tone: 'purple' },
+  IN_PRODUCTION: { label: 'Hãng phim đang sản xuất', tone: 'purple' },
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
   STOPPED: { label: 'Đã dừng', tone: 'neutral' },
   CANCELLED: { label: 'Đã huỷ', tone: 'rose' },
+  REMOVED: { label: 'Đã gỡ', tone: 'rose' },
 };
 
 export const SEASON_STATUS: Record<SeasonStatus, Label> = {
@@ -42,7 +42,7 @@ export const SEASON_STATUS: Record<SeasonStatus, Label> = {
 
 export const EPISODE_STATUS: Record<EpisodeStatus, Label> = {
   DRAFT: { label: 'Nháp', tone: 'neutral' },
-  AWAITING_MEDIA: { label: 'Chờ Studio giao', tone: 'neutral' },
+  AWAITING_MEDIA: { label: 'Chờ Hãng phim giao', tone: 'neutral' },
   PROCESSING: { label: 'Đang xử lý video', tone: 'blue' },
   IN_REVIEW: { label: 'Chờ duyệt', tone: 'amber' },
   CHANGES_REQUESTED: { label: 'Yêu cầu sửa', tone: 'rose' },
@@ -66,7 +66,7 @@ export const INGEST_STATUS: Record<MediaIngestStatus, Label> = {
 
 export const SOURCE_METHOD: Record<MediaSourceMethod, string> = {
   UPLOAD: 'Tải file lên',
-  HLS_URL: 'Link video của Studio',
+  HLS_URL: 'Link video của Hãng phim',
   REMOTE_FILE: 'Link file (hệ thống tải về)',
 };
 
@@ -111,30 +111,21 @@ export const COST_ENTRY: Record<CostEntryType, string> = {
 };
 
 export const CONTRACT_STATUS: Record<ContractStatus, Label> = {
-  SENT: { label: 'Đã gửi Studio, chờ Studio ký', tone: 'neutral' },
-  STUDIO_SIGNED: { label: 'Studio đã ký, chờ Content Manager', tone: 'amber' },
-  ADMIN_COUNTERED: { label: 'Content Manager đề xuất giá mới, chờ Studio', tone: 'amber' },
+  SENT: { label: 'Đã gửi Hãng phim, chờ Hãng phim ký', tone: 'neutral' },
+  STUDIO_SIGNED: { label: 'Hãng phim đã ký, chờ Quản lý nội dung', tone: 'amber' },
+  ADMIN_COUNTERED: { label: 'Quản lý nội dung đề xuất giá mới, chờ Hãng phim', tone: 'amber' },
   SIGNED: { label: 'Đã ký đủ 2 bên', tone: 'emerald' },
   SUPERSEDED: { label: 'Đã thay bằng vòng mới', tone: 'neutral' },
 };
 
-export const SCRIPT_STATUS: Record<ScriptStatus, Label> = {
-  SUBMITTED: { label: 'Đã lưu, chờ kiểm tra', tone: 'amber' },
-  REVIEWER_APPROVED: { label: 'Đã kiểm tra, chờ chốt bản cuối', tone: 'blue' },
-  REVISION_REQUESTED: { label: 'Cần sửa', tone: 'rose' },
-  FINAL: { label: 'Kịch bản bản cuối', tone: 'emerald' },
-};
-
-export const SCRIPT_STAGE: Record<ScriptReviewStage, string> = { REVIEWER: 'Kiểm tra', ADMIN: 'Chốt bản cuối' };
-
 /** Where a hand-off stands with the studio (BR-58). */
 export const MILESTONE_STATUS: Record<StudioMilestoneStatus, Label> = {
   BRIEF_SENT: { label: 'Đã gửi bản yêu cầu', tone: 'blue' },
-  STUDIO_ACCEPTED: { label: 'Studio đã nhận', tone: 'purple' },
-  IN_PROGRESS: { label: 'Studio đang làm', tone: 'amber' },
-  DELIVERED: { label: 'Studio đã giao', tone: 'emerald' },
-  STUDIO_DECLINED: { label: 'Studio từ chối', tone: 'rose' },
-  SUPERSEDED: { label: 'Đã đổi Studio', tone: 'neutral' },
+  STUDIO_ACCEPTED: { label: 'Hãng phim đã nhận', tone: 'purple' },
+  IN_PROGRESS: { label: 'Hãng phim đang làm', tone: 'amber' },
+  DELIVERED: { label: 'Hãng phim đã giao', tone: 'emerald' },
+  STUDIO_DECLINED: { label: 'Hãng phim từ chối', tone: 'rose' },
+  SUPERSEDED: { label: 'Đã đổi Hãng phim', tone: 'neutral' },
 };
 
 export const MATERIAL_KIND: Record<HandoffMaterialKind, string> = {
@@ -147,16 +138,16 @@ export const MATERIAL_KIND: Record<HandoffMaterialKind, string> = {
 export const UNPUBLISH_MODE: Record<UnpublishMode, { label: string; hint: string }> = {
   REVISION: {
     label: 'Gỡ để sửa',
-    hint: 'Tập quay lại khâu sản xuất để Studio sửa. Người đã mua vẫn giữ quyền xem, không hoàn Coin; người xem thấy thông báo bảo trì.',
+    hint: 'Tập quay lại khâu sản xuất để Hãng phim sửa. Người đã mua vẫn giữ quyền xem, không hoàn Xu; người xem thấy thông báo bảo trì.',
   },
   REMOVAL: {
     label: 'Gỡ hẳn',
-    hint: 'Tập bị gỡ vĩnh viễn và người đã mua được hoàn Coin.',
+    hint: 'Tập bị gỡ vĩnh viễn và người đã mua được hoàn Xu.',
   },
 };
 
 export const UNPUBLISH_REASON: Record<UnpublishReason, string> = {
-  MANUAL: 'Quyết định của Content Manager',
+  MANUAL: 'Quyết định của Quản lý nội dung',
   COMPLIANCE_ISSUE: 'Vấn đề tuân thủ',
   BROKEN_SOURCE: 'Nguồn video hỏng',
 };
@@ -181,33 +172,32 @@ export const EVENT_LABEL: Record<string, string> = {
   SEASON_UPDATED: 'Sửa thông tin mùa phim',
   EPISODE_UPDATED: 'Sửa thông tin tập phim',
   EPISODE_FLAGS_SET: 'Đổi tập miễn phí / cần mở khoá',
-  PRICE_CHANGE_ASKED: 'Đề nghị đổi giá Coin',
+  PRICE_CHANGE_ASKED: 'Đề nghị đổi giá Xu',
   COST_BUDGET_SET: 'Đặt ngân sách sản xuất',
   COST_ADDED: 'Cấp thêm chi phí sản xuất',
   COST_CORRECTED: 'Điều chỉnh ngân sách sản xuất',
   COST_REQUESTED: 'Yêu cầu thêm chi phí sản xuất',
-  COST_REQUEST_APPROVED: 'Admin duyệt yêu cầu thêm chi phí',
-  COST_REQUEST_REJECTED: 'Admin từ chối yêu cầu thêm chi phí',
-  PROJECT_ASSIGNED: 'Giao Content Manager phụ trách',
-  PROJECT_NOTE_SENT: 'Trao đổi ý tưởng',
+  COST_REQUEST_APPROVED: 'Quản trị viên duyệt yêu cầu thêm chi phí',
+  COST_REQUEST_REJECTED: 'Quản trị viên từ chối yêu cầu thêm chi phí',
+  PROJECT_ASSIGNED: 'Giao Quản lý nội dung phụ trách',
   SCRIPT_SUBMITTED: 'Lưu bản kịch bản',
   SCRIPT_REVIEWED: 'Kiểm tra kịch bản',
   SCRIPT_REVISION_REQUESTED: 'Yêu cầu sửa kịch bản',
   SCRIPT_FINALIZED: 'Chốt Kịch bản bản cuối',
-  CONTRACT_SENT: 'Gửi hợp đồng mẫu cho Studio',
-  CONTRACT_PROPOSED: 'Studio báo giá và ký',
+  CONTRACT_SENT: 'Gửi hợp đồng mẫu cho Hãng phim',
+  CONTRACT_PROPOSED: 'Hãng phim báo giá và ký',
   CONTRACT_COUNTERED: 'Đề xuất giá mới',
   CONTRACT_SIGNED: 'Hợp đồng ký đủ 2 bên',
-  STUDIO_ACCOUNT_CREATED: 'Mở tài khoản Studio',
-  STUDIO_POSTER_UPLOADED: 'Studio nộp poster phim',
+  STUDIO_ACCOUNT_CREATED: 'Mở tài khoản Hãng phim',
+  STUDIO_POSTER_UPLOADED: 'Hãng phim nộp poster phim',
   FINAL_FILM_CONFIRMED: 'Xác nhận Phim bản cuối',
   FINAL_FILM_REJECTED: 'Trả lại Phim bản cuối',
-  STUDIO_HANDOFF_SENT: 'Gửi bản yêu cầu cho Studio',
-  STUDIO_CHANGED: 'Đổi Studio',
-  STUDIO_MILESTONE_UPDATED: 'Cập nhật mốc Studio',
-  STUDIO_CREATED: 'Thêm Studio vào danh mục',
-  STUDIO_UPDATED: 'Sửa Studio',
-  STUDIO_DELETED: 'Xoá Studio',
+  STUDIO_HANDOFF_SENT: 'Gửi bản yêu cầu cho Hãng phim',
+  STUDIO_CHANGED: 'Đổi Hãng phim',
+  STUDIO_MILESTONE_UPDATED: 'Cập nhật mốc Hãng phim',
+  STUDIO_CREATED: 'Thêm Hãng phim vào danh mục',
+  STUDIO_UPDATED: 'Sửa Hãng phim',
+  STUDIO_DELETED: 'Xoá Hãng phim',
   CREATOR_ADDED: 'Thêm Creator vào dự án',
   CREATOR_REMOVED: 'Gỡ Creator khỏi dự án',
   EPISODE_ASSIGNED: 'Giao tập cho Creator',
@@ -217,7 +207,7 @@ export const EVENT_LABEL: Record<string, string> = {
   PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',
   PROJECT_UNDER_REVISION: 'Dự án có tập đang sửa',
-  MEDIA_SUBMITTED: 'Studio nộp bản phim',
+  MEDIA_SUBMITTED: 'Hãng phim nộp bản phim',
   MEDIA_READY: 'Video sẵn sàng',
   MEDIA_FAILED: 'Xử lý video lỗi',
   CONTENT_CHANGES_REQUESTED: 'Yêu cầu sửa tập',
@@ -225,12 +215,12 @@ export const EVENT_LABEL: Record<string, string> = {
   AI_LABEL_APPLIED: 'Gắn nhãn AI',
   COMPLIANCE_PASSED: 'Đạt kiểm tra tuân thủ',
   COMPLIANCE_FAILED: 'Không đạt kiểm tra tuân thủ',
-  EPISODE_PRICED: 'Đặt giá Coin',
-  PRICE_OUT_OF_RANGE: 'Giá Coin ngoài khoảng',
-  PROJECT_CHANGE_REQUESTED: 'Gửi đề xuất cho Admin',
-  PROJECT_CHANGE_APPROVED: 'Admin duyệt đề xuất',
-  PROJECT_CHANGE_ACCEPTED: 'Admin duyệt đề xuất',
-  PROJECT_CHANGE_REJECTED: 'Admin từ chối đề xuất',
+  EPISODE_PRICED: 'Đặt giá Xu',
+  PRICE_OUT_OF_RANGE: 'Giá Xu ngoài khoảng',
+  PROJECT_CHANGE_REQUESTED: 'Gửi đề xuất cho Quản trị viên',
+  PROJECT_CHANGE_APPROVED: 'Quản trị viên duyệt đề xuất',
+  PROJECT_CHANGE_ACCEPTED: 'Quản trị viên duyệt đề xuất',
+  PROJECT_CHANGE_REJECTED: 'Quản trị viên từ chối đề xuất',
   EPISODE_SCHEDULED: 'Lên lịch phát hành',
   EPISODE_PUBLISHED: 'Phát hành tập',
   EPISODE_UNPUBLISHED: 'Gỡ tập',
@@ -241,14 +231,13 @@ export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
   PROJECT_ASSIGNED: 'Giao dự án',
   PROJECT_CANCELLED: 'Dự án bị huỷ',
   PROJECT_STOPPED: 'Dự án đã dừng',
-  PROJECT_NOTE: 'Trao đổi ý tưởng',
   SCRIPT_UPDATED: 'Kịch bản',
   COST_BUDGET_CHANGED: 'Ngân sách',
-  STUDIO_SELECTED: 'Chọn Studio',
-  STUDIO_HANDOFF_SENT: 'Giao việc cho Studio',
+  STUDIO_SELECTED: 'Chọn Hãng phim',
+  STUDIO_HANDOFF_SENT: 'Giao việc cho Hãng phim',
   CONTRACT_UPDATED: 'Hợp đồng',
   BRIEF_EMAIL_FAILED: 'Gửi email lỗi',
-  MEDIA_SUBMITTED: 'Studio nộp tập',
+  MEDIA_SUBMITTED: 'Hãng phim nộp tập',
   MEDIA_READY: 'Video sẵn sàng',
   MEDIA_FAILED: 'Video bị lỗi',
   EPISODE_OVERDUE: 'Tập trễ hạn',

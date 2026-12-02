@@ -71,11 +71,11 @@ export function PosterPanel({ canManage }: { canManage: boolean }) {
       {studioPoster && caps.studioPoster && (
         <div className="mt-3 space-y-2 border-t border-border pt-3">
           <p className="text-xs text-muted-foreground">
-            Poster Studio đã nộp: <span className="font-medium text-foreground break-all">{studioPoster.fileName}</span> ·{' '}
+            Poster Hãng phim đã nộp: <span className="font-medium text-foreground break-all">{studioPoster.fileName}</span> ·{' '}
             {formatDateTime(studioPoster.uploadedAt)}
           </p>
           <Button size="sm" variant="secondary" className="w-full" disabled={fetching} onClick={() => void downloadStudioPoster()}>
-            {fetching ? 'Đang tải…' : 'Tải poster của Studio'}
+            {fetching ? 'Đang tải…' : 'Tải poster của Hãng phim'}
           </Button>
         </div>
       )}

@@ -17,7 +17,7 @@ export interface NotificationTab {
 const section = (key: string, label: string, ...types: string[]): NotificationSection => ({ key, label, types });
 
 /**
- * Content Manager (2026-11-28): the projects it owns end to end - assignment, script, notes with the Admin and the
+ * Content Manager (2026-11-28): the projects it owns end to end - assignment, script, the
  * budget; the studio, its contract and deliveries; then review, release and broken videos. The studio no longer
  * answers a brief or mails films: the milestones move on their own, so there is nothing to notify for them.
  */
@@ -25,20 +25,19 @@ const MANAGER_TABS: NotificationTab[] = [
   {
     key: 'project',
     label: 'Dự án',
-    description: 'Dự án được giao hoặc chuyển đi, kịch bản, trao đổi với Admin, ngân sách và dự án bị huỷ hoặc dừng.',
+    description: 'Dự án được giao hoặc chuyển đi, kịch bản, ngân sách và dự án bị huỷ hoặc dừng.',
     sections: [
       section('assign', 'Giao dự án', 'PROJECT_ASSIGNED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED'),
       section('script', 'Kịch bản', 'SCRIPT_UPDATED'),
-      section('notes', 'Trao đổi ý tưởng', 'PROJECT_NOTE'),
       section('budget', 'Ngân sách sản xuất', 'COST_BUDGET_CHANGED'),
     ],
   },
   {
     key: 'studio',
-    label: 'Studio & hợp đồng',
-    description: 'Chọn và đổi Studio, hợp đồng, tập Studio nộp trên Studio Web, trễ hạn và lỗi gửi email.',
+    label: 'Hãng phim & hợp đồng',
+    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim, trễ hạn và lỗi gửi email.',
     sections: [
-      section('contract', 'Studio & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
+      section('contract', 'Hãng phim & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
       section('delivery', 'Nộp tập', 'MEDIA_SUBMITTED', 'MEDIA_READY'),
       section('late', 'Trễ hạn', 'EPISODE_OVERDUE'),
       section('mail', 'Lỗi gửi email', 'BRIEF_EMAIL_FAILED'),
@@ -71,16 +70,15 @@ const SUPPORT_TAB: NotificationTab = {
 const STAFF_TABS: NotificationTab[] = [SUPPORT_TAB];
 
 /**
- * Admin (oversight): notes on the projects, signed contracts, releases, take-downs, late or dead deliveries, cancelled or
+ * Admin (oversight): signed contracts, releases, take-downs, late or dead deliveries, cancelled or
  * stopped projects, and the studio emails the Admin sent that could not be delivered.
  */
 const ADMIN_TABS: NotificationTab[] = [
   {
     key: 'projects',
     label: 'Giám sát dự án',
-    description: 'Trao đổi ý tưởng, hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Studio bị lỗi.',
+    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Hãng phim bị lỗi.',
     sections: [
-      section('notes', 'Trao đổi ý tưởng', 'PROJECT_NOTE'),
       section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),
       section('status', 'Tiến độ & sự cố', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),

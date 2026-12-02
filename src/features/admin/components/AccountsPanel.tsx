@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Lock, Pencil, Search, Trash2, Unlock } from 'lucide-react';
+import { Eye, Lock, Pencil, Search, Trash2, Unlock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { adminService, type AccountPage, type AccountRow } from '@/services/adminService';
 import { toast } from '@/components/ui/Toast';
@@ -13,6 +13,7 @@ import type { UserRole } from '@/types/production';
 import { ASSIGNABLE_ROLES, BACKEND_ROLE_LABEL, BACKEND_ROLES, ROLE_TONE } from '../roles';
 import { Select } from '@/components/ui/Select';
 import { AccountFormModal, DeleteAccountModal } from './AccountFormModal';
+import { AccountDetailModal } from './AccountDetailModal';
 import { DataPagination } from '@/components/data/DataPagination';
 import { InitialsAvatar } from '@/components/data/InitialsAvatar';
 import { Badge } from '@/components/ui/Badge';
@@ -49,6 +50,7 @@ export function AccountsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [editing, setEditing] = useState<AccountRow | 'new' | null>(null);
+  const [viewing, setViewing] = useState<AccountRow | null>(null);
   const [deleting, setDeleting] = useState<AccountRow | null>(null);
   // A role or lock change takes effect at once (a lock signs the account out), so it is confirmed first.
   const [pending, setPending] = useState<{ account: AccountRow; dto: { role?: UserRole; isActive?: boolean }; done: string } | null>(null);
@@ -163,7 +165,7 @@ export function AccountsPanel() {
                   </td>
                   <td className="py-3 px-4">
                     {account.role === 'STUDIO' ? (
-                      <span title="Tài khoản Studio được mở và quản lý ở trang Studio đối tác; chỉ đăng nhập Studio Web.">
+                      <span title="Tài khoản Hãng phim được mở và quản lý ở trang Hãng phim đối tác; chỉ đăng nhập Cổng hãng phim.">
                         <Badge tone={ROLE_TONE.STUDIO}>{BACKEND_ROLE_LABEL.STUDIO}</Badge>
                       </span>
                     ) : (
@@ -198,6 +200,11 @@ export function AccountsPanel() {
                   </td>
                   <td className="py-3 px-4 text-muted-foreground">{dateFormat.format(new Date(account.createdAt))}</td>
                   <td className="py-3 px-5 text-right whitespace-nowrap">
+                    {canManage && (
+                      <Button size="sm" variant="ghost" aria-label={`Xem ${account.fullName}`} onClick={() => setViewing(account)} className="rounded-lg">
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
                     {canManage && (
                       <Button size="sm" variant="ghost" aria-label={`Sửa ${account.fullName}`} onClick={() => setEditing(account)} className="rounded-lg">
                         <Pencil className="w-3.5 h-3.5" />
@@ -272,6 +279,7 @@ export function AccountsPanel() {
         />
       )}
       {deleting && <DeleteAccountModal account={deleting} onClose={() => setDeleting(null)} onDeleted={load} />}
+      {viewing && <AccountDetailModal account={viewing} onClose={() => setViewing(null)} />}
 
       <DataPagination
         page={page}

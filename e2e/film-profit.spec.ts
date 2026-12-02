@@ -10,7 +10,7 @@ test('ST-WEB-29 the Admin sees each film profit with episode sales and plan shar
   await expect(page.getByRole('button', { name: /Phân bổ/ })).toHaveCount(0);
 
   // Filter by name.
-  const search = page.getByLabel('Tìm theo tên phim hoặc studio');
+  const search = page.getByLabel('Tìm theo tên phim hoặc hãng phim');
   await search.fill('Ánh sáng');
   await expect(page.getByText('Ánh sáng cuối')).toBeVisible();
   await expect(page.getByText('Mùa Đông ấm')).toHaveCount(0);

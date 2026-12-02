@@ -48,7 +48,7 @@ export function StudiosPage() {
     const nextActive = !studio.isActive;
     const done = await run(
       () => studioService.update(studio.id, { isActive: nextActive }),
-      nextActive ? 'Đã dùng lại Studio' : 'Đã ngừng dùng Studio',
+      nextActive ? 'Đã dùng lại Hãng phim' : 'Đã ngừng dùng Hãng phim',
       (res) => {
         // The studio still makes films: list those projects so the Admin can change their studio first.
         const raw = res.rawDetails as { code?: string; projects?: { id: string; title: string }[] } | undefined;
@@ -61,7 +61,7 @@ export function StudiosPage() {
     if (done) await studios.reload();
   };
   const remove = async (studio: Studio) => {
-    if (await run(() => studioService.remove(studio.id), 'Đã xoá Studio')) {
+    if (await run(() => studioService.remove(studio.id), 'Đã xoá Hãng phim')) {
       setAsking(null);
       await studios.reload();
     }
@@ -71,15 +71,15 @@ export function StudiosPage() {
     <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Studio đối tác</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Hãng phim đối tác</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Studio là đối tác bên thứ ba, đăng nhập Studio Web bằng tài khoản Admin cấp để ký hợp đồng và nộp phim. Mỗi dự án đặt hàng một
-            Studio đang hoạt động.
+            Hãng phim là đối tác bên thứ ba, đăng nhập Cổng hãng phim bằng tài khoản Quản trị viên cấp để ký hợp đồng và nộp phim. Mỗi dự án đặt hàng một
+            Hãng phim đang hoạt động.
           </p>
         </div>
         {manage && (
           <Button onClick={() => setEditing('new')}>
-            Thêm Studio
+            Thêm Hãng phim
           </Button>
         )}
       </div>
@@ -90,12 +90,12 @@ export function StudiosPage() {
       {studios.data && (
         <div className={`${CARD} overflow-hidden`}>
           {studios.data.length === 0 ? (
-            <Empty>Chưa có Studio nào trong danh mục.</Empty>
+            <Empty>Chưa có Hãng phim nào trong danh mục.</Empty>
           ) : (
             <table className="w-full text-xs">
               <thead className="bg-muted/60 text-muted-foreground text-left">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Studio</th>
+                  <th className="px-4 py-2.5 font-medium">Hãng phim</th>
                   <th className="px-4 py-2.5 font-medium hidden md:table-cell">Liên hệ</th>
                   <th className="px-4 py-2.5 font-medium hidden sm:table-cell text-right">Dự án</th>
                   <th className="px-4 py-2.5 font-medium">Trạng thái</th>
@@ -114,7 +114,7 @@ export function StudiosPage() {
                         <p className="text-muted-foreground">{studio.email}</p>
                         {studio.note && <p className="text-muted-foreground">{studio.note}</p>}
                         {missingLegalFields(studio).length > 0 && (
-                          <p className="text-warning">Hồ sơ pháp lý chưa đủ, Studio chưa ký được hợp đồng</p>
+                          <p className="text-warning">Hồ sơ pháp lý chưa đủ, Hãng phim chưa ký được hợp đồng</p>
                         )}
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell text-muted-foreground">
@@ -162,13 +162,13 @@ export function StudiosPage() {
 
       <ConfirmModal
         open={!!asking}
-        title={asking?.action === 'remove' ? 'Xoá Studio' : 'Ngừng dùng Studio'}
+        title={asking?.action === 'remove' ? 'Xoá Hãng phim' : 'Ngừng dùng Hãng phim'}
         description={
           asking?.action === 'remove'
-            ? `Xoá ${asking.studio.name} khỏi danh mục. Chỉ xoá được Studio chưa từng nhận dự án; không hoàn tác được.`
+            ? `Xoá ${asking.studio.name} khỏi danh mục. Chỉ xoá được Hãng phim chưa từng nhận dự án; không hoàn tác được.`
             : `${asking?.studio.name ?? ''} không được chọn cho dự án mới nữa. Có thể dùng lại sau.`
         }
-        confirmLabel={asking?.action === 'remove' ? 'Xoá Studio' : 'Ngừng dùng'}
+        confirmLabel={asking?.action === 'remove' ? 'Xoá Hãng phim' : 'Ngừng dùng'}
         danger
         busy={busy}
         onClose={() => setAsking(null)}
@@ -182,12 +182,12 @@ export function StudiosPage() {
         <Modal
           open
           onClose={() => setBusyProjects(null)}
-          title="Không thể ngừng dùng Studio"
-          subtitle={`Studio ${busyProjects.studioName} đang có ${busyProjects.projects.length} dự án sản xuất chưa hoàn tất`}
+          title="Không thể ngừng dùng Hãng phim"
+          subtitle={`Hãng phim ${busyProjects.studioName} đang có ${busyProjects.projects.length} dự án sản xuất chưa hoàn tất`}
         >
           <div className="space-y-4 text-xs">
             <p className="text-muted-foreground">
-              Vui lòng đổi Studio cho các dự án sau trước khi ngừng dùng Studio này:
+              Vui lòng đổi Hãng phim cho các dự án sau trước khi ngừng dùng Hãng phim này:
             </p>
             <ul className="divide-y divide-border rounded-2xl border border-border overflow-hidden bg-muted/60">
               {busyProjects.projects.map((p) => (
@@ -197,7 +197,7 @@ export function StudiosPage() {
                     href={`/admin/projects/${p.id}?tab=studio`}
                     className="text-xs font-semibold text-primary hover:underline shrink-0"
                   >
-                    Đổi Studio
+                    Đổi Hãng phim
                   </Link>
                 </li>
               ))}

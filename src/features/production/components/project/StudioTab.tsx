@@ -24,10 +24,10 @@ const PAGE_SIZE = 5;
 const FILTERS: { key: string; label: string; match: (h: StudioHandoff) => boolean }[] = [
   { key: 'all', label: 'Tất cả', match: () => true },
   { key: 'sent', label: 'Đã gửi bản yêu cầu', match: (h) => h.milestoneStatus === 'BRIEF_SENT' },
-  { key: 'progress', label: 'Studio đang làm', match: (h) => h.milestoneStatus === 'IN_PROGRESS' },
-  { key: 'delivered', label: 'Studio đã giao', match: (h) => h.milestoneStatus === 'DELIVERED' },
+  { key: 'progress', label: 'Hãng phim đang làm', match: (h) => h.milestoneStatus === 'IN_PROGRESS' },
+  { key: 'delivered', label: 'Hãng phim đã giao', match: (h) => h.milestoneStatus === 'DELIVERED' },
   { key: 'failed', label: 'Lỗi gửi email', match: (h) => h.emailMessage?.status === 'FAILED' },
-  { key: 'superseded', label: 'Đã đổi Studio', match: (h) => h.milestoneStatus === 'SUPERSEDED' },
+  { key: 'superseded', label: 'Đã đổi Hãng phim', match: (h) => h.milestoneStatus === 'SUPERSEDED' },
 ];
 
 /**
@@ -56,8 +56,8 @@ export function StudioTab() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-5">
         <Panel
-          title="Dòng thời gian Studio"
-          description="Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Studio (bản yêu cầu dạng PDF và tài liệu). Studio nộp phim từng tập trên Studio Web để Content Manager phụ trách duyệt."
+          title="Dòng thời gian Hãng phim"
+          description="Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Hãng phim (bản yêu cầu dạng PDF và tài liệu). Hãng phim nộp phim từng tập trên Cổng hãng phim để Quản lý nội dung phụ trách duyệt."
         >
           <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-1.5 mb-4">
             {FILTERS.map((f) => {
@@ -79,7 +79,7 @@ export function StudioTab() {
           </div>
           {history.error && <ErrorNote message={history.error} onRetry={history.reload} />}
           {history.loading && !history.data && <Loading />}
-          {history.data && matching.length === 0 && <Empty>{all.length ? 'Không có đợt giao việc nào ở mục này.' : 'Chưa giao việc cho Studio nào.'}</Empty>}
+          {history.data && matching.length === 0 && <Empty>{all.length ? 'Không có đợt giao việc nào ở mục này.' : 'Chưa giao việc cho Hãng phim nào.'}</Empty>}
           <ol className="space-y-3">
             {rows.map((handoff) => (
               <HandoffCard
@@ -99,28 +99,28 @@ export function StudioTab() {
       </div>
 
       <div className="space-y-5">
-        <Panel title="Studio của dự án">
+        <Panel title="Hãng phim của dự án">
           {project.studio ? (
             <Facts
               stacked
               items={[
-                ['Studio', project.studio.name],
+                ['Hãng phim', project.studio.name],
                 ['Email', project.studio.email],
                 ['Liên hệ', project.studio.contactName ?? '-'],
                 ['Điện thoại', project.studio.phone ?? '-'],
               ]}
             />
           ) : (
-            <Empty>Chưa chọn Studio.</Empty>
+            <Empty>Chưa chọn Hãng phim.</Empty>
           )}
           <div className="mt-4 space-y-2">
             {caps.contractManage && delivering && all.length > 0 && (
               <Button size="sm" variant="secondary" className="w-full" onClick={() => setChanging(true)}>
-                Đổi Studio
+                Đổi Hãng phim
               </Button>
             )}
             {project.status === 'DRAFT' && (
-              <p className="text-xs text-muted-foreground">Tự động giao việc cho Studio khi hợp đồng có đủ chữ ký của Content Manager và Studio (tab Hợp đồng).</p>
+              <p className="text-xs text-muted-foreground">Tự động giao việc cho Hãng phim khi hợp đồng có đủ chữ ký của Quản lý nội dung và Hãng phim (tab Hợp đồng).</p>
             )}
           </div>
         </Panel>

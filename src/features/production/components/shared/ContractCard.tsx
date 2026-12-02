@@ -47,7 +47,7 @@ export function ContractCard({
       : priceVnd > MAX_CONTRACT_VND
         ? `Tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
         : priceVnd === c.costVnd
-          ? 'Giá này bằng giá Studio đề xuất; hãy bấm "Đồng ý và ký".'
+          ? 'Giá này bằng giá Hãng phim đề xuất; hãy bấm "Đồng ý và ký".'
           : null;
 
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
@@ -71,7 +71,7 @@ export function ContractCard({
   };
   const counter = async () => {
     if (!priceOk || !counterFile) return;
-    if (await run(() => contractService.counter(c.id, priceVnd, counterFile), 'Đã gửi mức giá mới cho Studio')) {
+    if (await run(() => contractService.counter(c.id, priceVnd, counterFile), 'Đã gửi mức giá mới cho Hãng phim')) {
       setConfirming(null);
       setCountering(false);
       setPrice('');
@@ -85,24 +85,24 @@ export function ContractCard({
     <li className="rounded-xl border border-border bg-muted/60 p-3.5 text-xs space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground">
-          Vòng {c.round} · Studio {c.studio.name} · {formatDateTime(c.createdAt)}
+          Vòng {c.round} · Hãng phim {c.studio.name} · {formatDateTime(c.createdAt)}
         </p>
         <StatusPill {...CONTRACT_STATUS[c.status]} />
       </div>
       {showCost && c.costVnd !== null && (
         <p>
-          Chi phí {c.proposedBy === 'ADMIN' ? 'Content Manager đề xuất' : 'Studio báo giá'}:{' '}
+          Chi phí {c.proposedBy === 'ADMIN' ? 'Quản lý nội dung đề xuất' : 'Hãng phim báo giá'}:{' '}
           <span className="font-semibold text-foreground">{formatVnd(c.costVnd)}</span>
         </p>
       )}
       {c.terms && <p className="whitespace-pre-line text-muted-foreground">Điều khoản: {c.terms}</p>}
       <p className="text-muted-foreground">
-        {c.studioSignedAt && `Studio ký lúc ${formatDateTime(c.studioSignedAt)}. `}
-        {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Admin) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
-        {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Studio ký trên Studio Web (giá in sẵn là ngân sách tối đa).'}
+        {c.studioSignedAt && `Hãng phim ký lúc ${formatDateTime(c.studioSignedAt)}. `}
+        {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Quản trị viên) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
+        {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Hãng phim ký trên Cổng hãng phim (giá in sẵn là ngân sách sản xuất, Hãng phim được đề xuất giá khác).'}
       </p>
       {c.status === 'SIGNED' && c.handoff && (
-        <p className="text-success">Đã tự động giao việc cho Studio: dự án vào sản xuất, các tập chờ Studio nộp phim.</p>
+        <p className="text-success">Đã tự động giao việc cho Hãng phim: dự án vào sản xuất, các tập chờ Hãng phim nộp phim.</p>
       )}
 
       {canDownload && (
@@ -115,7 +115,7 @@ export function ContractCard({
             className="h-6 text-[11px] px-2 flex items-center gap-1"
             onClick={() => void downloadTemplate()}
           >
-            Hợp đồng chưa ký (bản Studio nhận)
+            Hợp đồng chưa ký (bản Hãng phim nhận)
           </Button>
           {docs.data?.map((doc) => (
             <Button
@@ -126,7 +126,7 @@ export function ContractCard({
               className="h-6 text-[11px] px-2 flex items-center gap-1"
               onClick={() => void download(doc.side, doc.fileName)}
             >
-              {doc.side === 'FINAL' ? 'Bản hoàn tất (đủ 2 chữ ký)' : doc.side === 'STUDIO' ? 'Bản Studio đã ký' : 'Bản AI Cinema ký'}
+              {doc.side === 'FINAL' ? 'Bản hoàn tất (đủ 2 chữ ký)' : doc.side === 'STUDIO' ? 'Bản Hãng phim đã ký' : 'Bản AI Cinema ký'}
             </Button>
           ))}
         </div>
@@ -134,7 +134,7 @@ export function ContractCard({
 
       {(canSign || canCounter) && !countering && (
         <div className="space-y-2.5 border-t border-border pt-2.5">
-          {canSign && <SignatureImageInput label="Ảnh chữ ký AI Cinema (ký theo giá Studio)" onChange={setSignFile} />}
+          {canSign && <SignatureImageInput label="Ảnh chữ ký AI Cinema (ký theo giá Hãng phim)" onChange={setSignFile} />}
           <div className="flex flex-wrap gap-2">
             {canSign && (
               <Button
@@ -171,7 +171,7 @@ export function ContractCard({
               onClick={() => setConfirming('counter')}
               disabled={busy || !priceOk || !counterFile}
             >
-              Gửi giá cho Studio
+              Gửi giá cho Hãng phim
             </Button>
           </div>
         </div>
@@ -179,13 +179,13 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với giá mới"
-        description="Hệ thống đặt ảnh chữ ký AI Cinema vào hợp đồng với giá mới và gửi vòng mới cho Studio trên Studio Web."
+        description="Hệ thống đặt ảnh chữ ký AI Cinema vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
-          ['Studio', c.studio.name],
+          ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
           ['Giá mới', formatVnd(priceVnd)],
         ]}
-        consequence="vòng này khép lại; Studio ký đồng ý hoặc trả giá khác. Chữ ký đã gửi không rút lại được."
+        consequence="vòng này khép lại; Hãng phim ký đồng ý hoặc trả giá khác. Chữ ký đã gửi không rút lại được."
         confirmLabel="Ký và gửi giá"
         busy={busy}
         onClose={() => setConfirming(null)}
@@ -194,9 +194,9 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'sign'}
         title="Đồng ý giá và ký hợp đồng"
-        description="Hệ thống đặt ảnh chữ ký AI Cinema vào ô Bên A của bản hợp đồng Studio đã ký."
+        description="Hệ thống đặt ảnh chữ ký AI Cinema vào ô Bên A của bản hợp đồng Hãng phim đã ký."
         details={[
-          ['Studio', c.studio.name],
+          ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
           ['Giá ký', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
         ]}

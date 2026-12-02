@@ -20,7 +20,7 @@ export interface AdminPipeline {
   completedProjects: number;
   producingProjects: number;
   /** Scripts checked by their Content Manager, waiting to be made final. */
-  finalScripts: ProjectPipeline[];
+  writingScripts: ProjectPipeline[];
   /** Rounds the studio signed, waiting for the Content Manager in charge to sign or counter. */
   contractsToSign: ContractToSign[];
   /** Episodes confirmed as Final Films, waiting for their Content Manager to publish. */
@@ -31,7 +31,7 @@ const EMPTY: AdminPipeline = {
   totalProjects: 0,
   completedProjects: 0,
   producingProjects: 0,
-  finalScripts: [],
+  writingScripts: [],
   contractsToSign: [],
   readyFilms: [],
 };
@@ -76,7 +76,7 @@ export async function loadAdminPipeline(): Promise<ApiResponse<AdminPipeline>> {
       totalProjects: total.data,
       completedProjects: completed.data,
       producingProjects: producing.data,
-      finalScripts: rows.data.filter(({ script }) => script?.status === 'REVIEWER_APPROVED'),
+      writingScripts: rows.data.filter((p) => p.status === 'DRAFT' && !p.scriptCompletedAt),
       contractsToSign: contractsToSignOf(rows.data),
       readyFilms: readyFilmsOf(rows.data),
     },

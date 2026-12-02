@@ -12,7 +12,7 @@ describe('ConfirmModal', () => {
       <ConfirmModal
         {...base}
         tone="warning"
-        details={[['Giá trị', '200.000.000 ₫'], ['Studio', 'Lumen Studio']]}
+        details={[['Giá trị', '200.000.000 ₫'], ['Hãng phim', 'Lumen Studio']]}
         consequence="Dự án chuyển sang Đang sản xuất."
         onClose={vi.fn()}
         onConfirm={onConfirm}

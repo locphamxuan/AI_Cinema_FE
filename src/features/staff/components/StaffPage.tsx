@@ -23,7 +23,7 @@ export function StaffPage() {
       {can(PERMISSION.SUPPORT_CASE_READ) ? (
         <StaffSupportWorkspace />
       ) : (
-        <p className={`${CARD} p-5 text-xs text-muted-foreground`}>Vai trò của bạn chưa được cấp quyền hỗ trợ khách hàng. Liên hệ Admin.</p>
+        <p className={`${CARD} p-5 text-xs text-muted-foreground`}>Vai trò của bạn chưa được cấp quyền hỗ trợ khách hàng. Liên hệ Quản trị viên.</p>
       )}
     </main>
   );

@@ -20,7 +20,7 @@ export function MediaVersions({
   approvedId: string | null;
   onSelect: (id: string) => void;
 }) {
-  if (versions.length === 0) return <Empty>Studio chưa giao bản nào.</Empty>;
+  if (versions.length === 0) return <Empty>Hãng phim chưa giao bản nào.</Empty>;
 
   return (
     <ul className="space-y-2">
@@ -67,7 +67,7 @@ export function MediaVersions({
               {v.submissionNote && <p className="text-muted-foreground">Ghi chú: {v.submissionNote}</p>}
               <p className="text-muted-foreground">
                 Nộp bởi {v.submittedBy.fullName}
-                {v.studioHandoff ? ` · Studio ${v.studioHandoff.studio.name}` : ''} · {formatDateTime(v.createdAt)}
+                {v.studioHandoff ? ` · Hãng phim ${v.studioHandoff.studio.name}` : ''} · {formatDateTime(v.createdAt)}
               </p>
             </div>
           </li>

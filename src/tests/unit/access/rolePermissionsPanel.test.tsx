@@ -36,7 +36,7 @@ describe('RolePermissionsPanel', () => {
     api.setRolePermissions.mockReturnValue(ok({ role: 'STAFF', permissions: ['member:ops.read'], lockedPermissions: [] }) as never);
     render(<RolePermissionsPanel />);
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Staff: Xem thông tin member (chỉ đọc)' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Nhân viên hỗ trợ: Xem thông tin member (chỉ đọc)' }));
     await userEvent.click(screen.getByRole('button', { name: 'Lưu 1 vai trò' }));
     expect(api.setRolePermissions).not.toHaveBeenCalled();
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Lưu phân quyền' }));
@@ -47,16 +47,16 @@ describe('RolePermissionsPanel', () => {
 
   it('filters the permissions by the search text', async () => {
     render(<RolePermissionsPanel />);
-    await screen.findByRole('checkbox', { name: 'Staff: Xem thông tin member (chỉ đọc)' });
+    await screen.findByRole('checkbox', { name: 'Nhân viên hỗ trợ: Xem thông tin member (chỉ đọc)' });
     await userEvent.type(screen.getByPlaceholderText(/Tìm quyền theo tên/), 'khongtontai');
     expect(screen.getByText(/Không tìm thấy quyền hạn nào/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Xoá từ khoá tìm kiếm' }));
-    expect(screen.getByRole('checkbox', { name: 'Staff: Xem thông tin member (chỉ đọc)' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Nhân viên hỗ trợ: Xem thông tin member (chỉ đọc)' })).toBeInTheDocument();
   });
 
   it('shows the permissions ADMIN always keeps as locked, not as a checkbox', async () => {
     render(<RolePermissionsPanel />);
-    expect(await screen.findByLabelText('Admin luôn giữ quyền này')).toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: 'Admin: Sửa quyền của từng vai trò' })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText('Quản trị viên luôn giữ quyền này')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Quản trị viên: Sửa quyền của từng vai trò' })).not.toBeInTheDocument();
   });
 });

@@ -99,7 +99,7 @@ export function EpisodeRowsEditor({
         <span className="w-8 shrink-0 text-right">#</span>
         <span style={{ flex: '1 1 10rem', minWidth: '7rem' }}>Tên tập</span>
         <span style={{ flex: '0 0 6.5rem' }}>Thời lượng</span>
-        <span style={{ flex: '0 0 9.5rem' }}>Hạn giao Studio</span>
+        <span style={{ flex: '0 0 9.5rem' }}>Hạn giao Hãng phim</span>
         <span style={{ flex: '0 0 9.5rem' }}>Dự kiến phát hành</span>
         <span className="w-8 shrink-0" />
       </div>
@@ -131,7 +131,7 @@ export function EpisodeRowsEditor({
             value={ep.deadline}
             onChange={(e) => update(i, { deadline: e.target.value })}
             aria-label={`Hạn giao tập ${firstNumber + i}`}
-            title="Hạn giao - Studio phải giao tập này trước ngày này"
+            title="Hạn giao - Hãng phim phải giao tập này trước ngày này"
             className={`${fieldInputClass} py-1.5 ${ep.deadline && !deadlineValid(ep.deadline) ? 'border-destructive/50' : ''}`}
             style={{ width: '9.5rem', flex: '0 0 9.5rem' }}
           />
@@ -157,7 +157,7 @@ export function EpisodeRowsEditor({
           </Button>
         </div>
       ))}
-      <p className="text-[11px] text-muted-foreground pl-10">Hạn giao Studio: ngày Studio phải giao tập (bắt buộc). Dự kiến phát hành: ngày tập dự kiến phát hành, nằm trong khoảng phát hành của mùa, không trước hạn giao (không bắt buộc).</p>
+      <p className="text-[11px] text-muted-foreground pl-10">Hạn giao Hãng phim: ngày Hãng phim phải giao tập (bắt buộc). Dự kiến phát hành: ngày tập dự kiến phát hành, nằm trong khoảng phát hành của mùa, không trước hạn giao (không bắt buộc).</p>
       <Button type="button" size="sm" variant="secondary" onClick={addEpisode} disabled={episodes.length >= MAX_EPISODES_PER_SEASON}>
         Thêm tập
       </Button>

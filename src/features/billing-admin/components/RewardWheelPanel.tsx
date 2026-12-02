@@ -222,14 +222,21 @@ function PrizeSwitch({ prize, disabled, onToggle }: { prize: RewardPrize; disabl
       aria-label={`Bật giải ${prize.name} trên vòng quay`}
       disabled={disabled}
       onClick={onToggle}
-      className="inline-flex cursor-pointer items-center gap-2 rounded-full disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex cursor-pointer items-center rounded-full p-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span className={cn('relative h-5 w-9 rounded-full transition-colors', on ? 'bg-success' : 'bg-muted-foreground/30')}>
+      <span
+        className={cn(
+          'relative h-6 w-11 rounded-full ring-1 ring-inset transition-colors',
+          on ? 'bg-success ring-success/40' : 'bg-muted-foreground/25 ring-transparent',
+        )}
+      >
         <span
-          className={cn('absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform', on ? 'translate-x-4' : 'translate-x-0.5')}
+          className={cn(
+            'absolute top-0.5 size-5 rounded-full bg-white shadow-md transition-transform',
+            on ? 'translate-x-[1.375rem]' : 'translate-x-0.5',
+          )}
         />
       </span>
-      <span className="text-sm font-medium">{on ? 'Đang bật' : 'Đang tắt'}</span>
     </button>
   );
 }

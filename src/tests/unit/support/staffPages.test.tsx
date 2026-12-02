@@ -32,9 +32,11 @@ describe('Staff pages', () => {
     expect(await screen.findByText('Mưa Trên Phố Cũ')).toBeInTheDocument();
     // Switch to the Member tab (renders only that lookup).
     await screen.findByRole('button', { name: /Thành viên/ }).then((b) => b.click());
-    expect(await screen.findByText('Đã khoá')).toBeInTheDocument();
-    // Sensitive data hidden: member ID and email are not shown to Staff.
-    expect(screen.queryByText('an@test.vn')).not.toBeInTheDocument();
+    expect(await screen.findByText('Khoá')).toBeInTheDocument();
+    // The member tab shows the email and the plan column; a member with no plan shows "Chưa đăng ký gói".
+    expect(screen.getByText('an@test.vn')).toBeInTheDocument();
+    expect(screen.getByText('Chưa đăng ký gói')).toBeInTheDocument();
+    // The raw account ID is never shown to Staff.
     expect(screen.queryByText('u1')).not.toBeInTheDocument();
   });
 

@@ -54,7 +54,7 @@ export function RewardPrizeModal({
   const amount = Number(form.amount);
   const weight = parsePercent(form.chance);
   const amountOk = plan ? isIntIn(amount, 1, MAX_PLAN_DAYS) : isIntIn(amount, 1, MAX_REWARD_BONUS_COINS);
-  const defaultName = amountOk ? (plan ? `${amount} ngày gói Tháng` : `${amount} Coin thưởng`) : '';
+  const defaultName = amountOk ? (plan ? `${amount} ngày gói Tháng` : `${amount} Xu thưởng`) : '';
   const name = form.name.trim() || defaultName;
 
   // Only a change of the chances on the wheel is checked, as the API does: renaming a prize never is.
@@ -94,7 +94,7 @@ export function RewardPrizeModal({
       <form onSubmit={submit} className="space-y-4 pt-1">
         {/* The wheel gives bonus Coins only: a plan-days prize can no longer be added, only an old one edited. */}
         <FormField
-          label={plan ? `Số ngày gói Tháng (1–${MAX_PLAN_DAYS})` : `Số Coin thưởng (1–${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')})`}
+          label={plan ? `Số ngày gói Tháng (1–${MAX_PLAN_DAYS})` : `Số Xu thưởng (1–${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')})`}
           error={form.amount && !amountOk ? 'Nhập số nguyên trong khoảng cho phép.' : null}
           required
         >
@@ -116,7 +116,7 @@ export function RewardPrizeModal({
             onChange={(e) => set({ name: e.target.value })}
             maxLength={255}
             className={fieldInputClass}
-            placeholder={defaultName || 'Ví dụ: 50 Coin thưởng'}
+            placeholder={defaultName || 'Ví dụ: 50 Xu thưởng'}
           />
         </FormField>
 

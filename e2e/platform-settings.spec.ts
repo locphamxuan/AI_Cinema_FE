@@ -5,7 +5,7 @@ test('ST-WEB-21 the Admin edits the Coin rate and saves the platform settings', 
   await page.goto('/admin/settings');
   await expect(page.getByRole('heading', { name: 'Cài đặt nền tảng', level: 2 })).toBeVisible();
 
-  const rate = page.getByLabel('Tỷ giá Coin');
+  const rate = page.getByLabel('Tỷ giá Xu');
   await expect(rate).toHaveValue('1000');
   await rate.fill('1500');
 

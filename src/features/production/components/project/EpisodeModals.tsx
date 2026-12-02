@@ -2,22 +2,17 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { FormField, fieldInputClass, fieldTextareaClass } from '@/components/ui/FormField';
+import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { Modal } from '@/components/ui/Modal';
-import { getTodayDateString } from '@/lib/dateUtils';
 import { productionService } from '@/services/productionService';
 import type { Episode, Season } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { toDateInput } from '@/lib/format';
-import {
-  MAX_EPISODE_MINUTES,
-  deadlineValid,
-  releaseDateValid,
-  toEpisodeInput,
-  type ReleaseWindowDraft,
-} from '../shared/EpisodeRowsEditor';
+import { toEpisodeInput, type ReleaseWindowDraft } from '../shared/EpisodeRowsEditor';
 import { SeasonDraftEditor, emptySeason, seasonValid, toSeasonInput, type SeasonDraft } from '../shared/SeasonDraftEditor';
+import { downloadFile } from '../../lib/download';
 import { useProject } from './ProjectContext';
+import { EpisodeForm } from './EpisodeForm';
 
 export function AddSeasonModal({ firstNumber, nextSeason, onClose }: { firstNumber: number; nextSeason: number; onClose: () => void }) {
   const { project, reload } = useProject();
@@ -48,7 +43,6 @@ export function AddSeasonModal({ firstNumber, nextSeason, onClose }: { firstNumb
     </Modal>
   );
 }
-
 /** Title and release window of a season. */
 export function EditSeasonModal({ season, onClose }: { season: Season; onClose: () => void }) {
   const { reload } = useProject();
@@ -108,24 +102,34 @@ const windowOf = (season: Season): ReleaseWindowDraft => ({
 });
 
 export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: () => void }) {
-  const { reload } = useProject();
-  const [values, setValues] = useState({ title: '', minutes: 20, deadline: '', releaseDate: '', synopsis: '' });
+  const { project, reload } = useProject();
+  const [values, setValues] = useState({ title: '', minutes: 20, deadline: '', releaseDate: '', script: '' });
+  const [scriptFile, setScriptFile] = useState<File | null>(null);
   const { busy, run } = useAction({ onStale: reload });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const done = await run(
-      () =>
-        productionService.addEpisode(season.id, {
-          ...toEpisodeInput(values),
-          ...(values.synopsis.trim() ? { synopsis: values.synopsis.trim() } : {}),
-        }),
+    const created = await run(() =>
+      productionService.addEpisode(season.id, {
+        ...toEpisodeInput(values),
+        ...(values.script.trim() ? { script: values.script.trim() } : {}),
+      }),
       'Đã thêm tập',
     );
-    if (done) {
-      await reload();
-      onClose();
+    if (!created) return;
+    if (scriptFile) {
+      const uploaded = await run(
+        () => productionService.uploadIdeaFile(project.id, scriptFile, 'SCRIPT', created.id),
+        'Đã tải tệp kịch bản',
+      );
+      if (!uploaded) {
+        await reload();
+        onClose();
+        return;
+      }
     }
+    await reload();
+    onClose();
   };
 
   return (
@@ -134,6 +138,8 @@ export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: 
         values={values}
         window={windowOf(season)}
         deadlineRequired
+        scriptFile={scriptFile}
+        onScriptFileChange={setScriptFile}
         onChange={setValues}
         busy={busy}
         submitLabel="Thêm tập"
@@ -145,16 +151,18 @@ export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: 
 }
 
 export function EditEpisodeModal({ episode, season, onClose }: { episode: Episode; season: Season; onClose: () => void }) {
-  const { reload } = useProject();
+  const { project, reload } = useProject();
   const initialDeadline = toDateInput(episode.deliveryDeadline);
   const initialRelease = toDateInput(episode.expectedReleaseDate);
+  const scriptFiles = project.ideaFiles.filter((file) => file.purpose === 'SCRIPT' && file.episodeId === episode.id);
   const [values, setValues] = useState({
     title: episode.title,
     minutes: Math.round(episode.targetDurationSeconds / 60),
     deadline: initialDeadline,
     releaseDate: initialRelease,
-    synopsis: episode.synopsis ?? '',
+    script: episode.script ?? '',
   });
+  const [scriptFile, setScriptFile] = useState<File | null>(null);
   const { busy, run } = useAction({ onStale: reload });
   const moved = values.deadline !== initialDeadline;
 
@@ -165,16 +173,22 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
       () =>
         productionService.updateEpisode(episode.id, {
           ...fields,
+          ...(values.script !== (episode.script ?? '') ? { script: values.script.trim() || null } : {}),
           ...(moved ? { deliveryDeadline } : {}),
           ...(values.releaseDate !== initialRelease ? { expectedReleaseDate: expectedReleaseDate ?? null } : {}),
-          ...(values.synopsis.trim() ? { synopsis: values.synopsis.trim() } : {}),
         }),
       'Đã lưu tập',
     );
-    if (done) {
-      await reload();
-      onClose();
+    if (!done) return;
+    if (scriptFile) {
+      const uploaded = await run(
+        () => productionService.uploadIdeaFile(project.id, scriptFile, 'SCRIPT', episode.id),
+        'Đã tải tệp kịch bản',
+      );
+      if (!uploaded) return;
     }
+    await reload();
+    onClose();
   };
 
   return (
@@ -184,6 +198,10 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
         window={windowOf(season)}
         handedOff={!!episode.dueDate}
         deadlineRequired={moved}
+        scriptFile={scriptFile}
+        scriptFiles={scriptFiles}
+        onScriptFileChange={setScriptFile}
+        onDownloadScriptFile={(file) => void downloadFile(() => productionService.downloadIdeaFile(project.id, file.id), file.fileName)}
         onChange={setValues}
         busy={busy}
         submitLabel="Lưu"
@@ -191,75 +209,5 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
         onCancel={onClose}
       />
     </Modal>
-  );
-}
-
-interface EpisodeValues {
-  title: string;
-  minutes: number;
-  deadline: string;
-  releaseDate: string;
-  synopsis: string;
-}
-
-function EpisodeForm(props: {
-  values: EpisodeValues;
-  window: ReleaseWindowDraft;
-  /** The studio already works on it: a new deadline applies to the studio too. */
-  handedOff?: boolean;
-  /** False when editing and the deadline is left as it was. */
-  deadlineRequired?: boolean;
-  onChange: (values: EpisodeValues) => void;
-  busy: boolean;
-  submitLabel: string;
-  onSubmit: (e: React.FormEvent) => void;
-  onCancel: () => void;
-}) {
-  const { values, window } = props;
-  const set = (patch: Partial<EpisodeValues>) => props.onChange({ ...values, ...patch });
-  const deadlineOk = props.deadlineRequired === false || deadlineValid(values.deadline);
-  const releaseOk = releaseDateValid(values.releaseDate, values.deadline, window);
-  const valid = values.title.trim() && values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES && deadlineOk && releaseOk;
-
-  return (
-    <form onSubmit={props.onSubmit} className="space-y-4">
-      <FormField label="Tên tập" required>
-        <input value={values.title} onChange={(e) => set({ title: e.target.value })} maxLength={255} required className={fieldInputClass} />
-      </FormField>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <FormField
-          label="Thời lượng mục tiêu (phút)"
-          error={values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES ? null : `Từ 1 đến ${MAX_EPISODE_MINUTES} phút.`}
-        >
-          <input type="number" min={1} max={MAX_EPISODE_MINUTES} value={values.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })} className={fieldInputClass} />
-        </FormField>
-        <FormField label="Hạn giao" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
-          <input type="date" min={getTodayDateString()} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
-        </FormField>
-        <FormField
-          label="Ngày dự kiến phát hành"
-          error={releaseOk ? null : 'Phải nằm trong khoảng phát hành của mùa và không trước hạn giao.'}
-        >
-          <input type="date" min={values.deadline || undefined} value={values.releaseDate} onChange={(e) => set({ releaseDate: e.target.value })} className={`${fieldInputClass} ${releaseOk ? '' : 'border-destructive/50'}`} />
-        </FormField>
-      </div>
-      {(window.start || window.end) && (
-        <p className="text-[11px] text-muted-foreground">
-          Khoảng phát hành của mùa: {window.start || '…'} → {window.end || '…'}.
-        </p>
-      )}
-      {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Studio: Studio cũng phải nộp theo hạn mới.</p>}
-      <FormField label="Tóm tắt tập">
-        <textarea rows={3} value={values.synopsis} onChange={(e) => set({ synopsis: e.target.value })} maxLength={5000} className={fieldTextareaClass} />
-      </FormField>
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={props.onCancel}>
-          Huỷ
-        </Button>
-        <Button type="submit" disabled={props.busy || !valid}>
-          {props.submitLabel}
-        </Button>
-      </div>
-    </form>
   );
 }

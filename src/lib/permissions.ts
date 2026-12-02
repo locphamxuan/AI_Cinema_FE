@@ -9,11 +9,10 @@ export const PERMISSION = {
   PROJECT_MANAGE: 'project:manage',
   PROJECT_READ_ALL: 'project:read.all',
   PROJECT_OVERSEE: 'project:oversee',
+  MOVIE_DELETE: 'movie:delete',
   COST_ADJUST: 'cost:adjust',
   CONTRACT_MANAGE: 'contract:manage',
   CONTRACT_DOCUMENT_READ: 'contract:document.read',
-  SCRIPT_WRITE: 'script:write',
-  SCRIPT_APPROVE: 'script:approve',
   STUDIO_PORTAL: 'studio:portal',
   STUDIO_MANAGE: 'studio:manage',
   MEDIA_INGEST: 'media:ingest',
@@ -69,8 +68,8 @@ export const AREAS: Record<Area, { label: string; path: string; roles: WebRole[]
 export const ROLE_LABEL: Record<WebRole, string> = {
   user: 'Thành viên',
   vip: 'Thành viên',
-  manager: 'Content Manager',
-  studio: 'Studio',
+  manager: 'Quản lý nội dung',
+  studio: 'Hãng phim',
   staff: 'Nhân viên vận hành',
   admin: 'Quản trị viên',
 };

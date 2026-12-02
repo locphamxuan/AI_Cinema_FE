@@ -2,22 +2,24 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/data/ConfirmModal';
+import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { Empty, ErrorNote, Loading } from '@/components/data/ui';
 import { cn } from '@/lib/utils';
 import { billingAdminService } from '@/services/billingAdminService';
 import type { RewardRule } from '@/types/billing';
-import { LADDER_LENGTH, RewardRuleModal } from './RewardRuleModal';
-
-const DAYS = Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1);
+import { MAX_LADDER_DAYS, RewardRuleModal } from './RewardRuleModal';
 
 /**
- * BR-05 / BR-09: the 7-day check-in schedule. One card per day shows the bonus Coins it pays and
+ * BR-05 / BR-09: the check-in schedule, as many days as the Admin sets (up to 31). One card per day shows the bonus Coins it pays and
  * whether it also gives a spin; switched-off rewards are listed under it so they can be turned back on.
  */
 export function RewardLadderPanel() {
   const rules = useResource('admin:reward-rules', billingAdminService.listRewardRules);
   const [editing, setEditing] = useState<{ rule: RewardRule | null; day?: number } | null>(null);
+  const [deleting, setDeleting] = useState<RewardRule | null>(null);
+  const { busy, run } = useAction({ onStale: () => rules.reload() });
   const data = rules.data ?? [];
   const active = data.filter((r) => r.isActive);
   const off = data.filter((r) => !r.isActive).sort((a, b) => a.streakDay - b.streakDay);
@@ -26,6 +28,9 @@ export function RewardLadderPanel() {
   const takenCodes = new Set(data.map((r) => r.code.toLowerCase()));
   const weekCoins = active.reduce((sum, r) => sum + r.bonusCoins, 0);
   const spinDays = active.filter((r) => r.grantsSpin).map((r) => r.streakDay);
+  // The ladder runs to its last active day; removing a day moves the later ones up (BE).
+  const length = Math.max(0, ...takenDays);
+  const days = Array.from({ length }, (_, i) => i + 1);
 
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
@@ -33,18 +38,18 @@ export function RewardLadderPanel() {
         <div className="space-y-1.5">
           <h2 className="text-base font-bold text-foreground">Điểm danh hằng ngày</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Mỗi ngày thành viên điểm danh một lần để nhận Coin thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
-            tiếp theo; bỏ một ngày thì quay lại Ngày 1; xong Ngày {LADDER_LENGTH} thì bắt đầu lại từ Ngày 1.
+            Mỗi ngày thành viên điểm danh một lần để nhận Xu thưởng theo bảng dưới. Điểm danh liên tục thì tiến lên ngày
+            tiếp theo; bỏ một ngày thì quay lại Ngày 1; xong ngày cuối thì bắt đầu lại từ Ngày 1. Thêm hay xoá ngày tuỳ ý; xoá một ngày thì các ngày sau dồn lên.
           </p>
           <p className="text-sm text-foreground">
-            Đủ {LADDER_LENGTH} ngày liên tục: tổng <strong className="tabular-nums">{weekCoins} Coin thưởng</strong>
+            Đủ {length} ngày liên tục: tổng <strong className="tabular-nums">{weekCoins} Xu thưởng</strong>
             {spinDays.length > 0 && <> và 1 lượt quay (vào Ngày {spinDays.join(', ')})</>}.
           </p>
         </div>
         <Button
           size="sm"
-          onClick={() => setEditing({ rule: null })}
-          disabled={takenDays.size >= LADDER_LENGTH}
+          onClick={() => setEditing({ rule: null, day: length + 1 })}
+          disabled={length >= MAX_LADDER_DAYS}
           className="shrink-0 rounded-xl px-4"
         >
           Thêm ngày
@@ -53,11 +58,11 @@ export function RewardLadderPanel() {
 
       {rules.error && <ErrorNote message={rules.error} onRetry={rules.reload} />}
       {rules.loading && !rules.data && <Loading />}
-      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: thành viên điểm danh sẽ chưa nhận được Coin thưởng.</Empty>}
+      {rules.data?.length === 0 && <Empty>Chưa đặt thưởng cho ngày nào: thành viên điểm danh sẽ chưa nhận được Xu thưởng.</Empty>}
 
       {rules.data && (
         <ol className="grid grid-cols-2 gap-3 p-6 sm:grid-cols-4 lg:grid-cols-7">
-          {DAYS.map((day) => {
+          {days.map((day) => {
             const rule = byDay.get(day);
             return (
               <li
@@ -72,11 +77,16 @@ export function RewardLadderPanel() {
                 {rule ? (
                   <>
                     <p className="text-lg font-bold tabular-nums text-foreground">+{rule.bonusCoins}</p>
-                    <p className="text-xs text-muted-foreground">Coin thưởng</p>
+                    <p className="text-xs text-muted-foreground">Xu thưởng</p>
                     {rule.grantsSpin && <p className="text-xs font-semibold text-primary">+1 lượt quay</p>}
-                    <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${day}`} onClick={() => setEditing({ rule })} className="mt-auto rounded-xl">
-                      Sửa
-                    </Button>
+                    <div className="mt-auto flex gap-1.5">
+                      <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${day}`} onClick={() => setEditing({ rule })} className="flex-1 rounded-xl">
+                        Sửa
+                      </Button>
+                      <Button size="sm" variant="ghost" aria-label={`Xoá ngày ${day}`} disabled={busy} onClick={() => setDeleting(rule)} className="rounded-xl text-destructive hover:bg-destructive/10">
+                        Xoá
+                      </Button>
+                    </div>
                   </>
                 ) : (
                   <>
@@ -105,11 +115,16 @@ export function RewardLadderPanel() {
             {off.map((rule) => (
               <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-muted-foreground">
                 <span>
-                  Ngày {rule.streakDay}: +{rule.bonusCoins} Coin thưởng{rule.grantsSpin ? ', +1 lượt quay' : ''}
+                  Ngày {rule.streakDay}: +{rule.bonusCoins} Xu thưởng{rule.grantsSpin ? ', +1 lượt quay' : ''}
                 </span>
-                <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${rule.streakDay}`} onClick={() => setEditing({ rule })} className="rounded-xl">
-                  Sửa
-                </Button>
+                <span className="flex gap-1.5">
+                  <Button size="sm" variant="secondary" aria-label={`Sửa ngày ${rule.streakDay}`} onClick={() => setEditing({ rule })} className="rounded-xl">
+                    Sửa
+                  </Button>
+                  <Button size="sm" variant="ghost" aria-label={`Xoá ngày ${rule.streakDay}`} disabled={busy} onClick={() => setDeleting(rule)} className="rounded-xl text-destructive hover:bg-destructive/10">
+                    Xoá
+                  </Button>
+                </span>
               </li>
             ))}
           </ul>
@@ -126,6 +141,29 @@ export function RewardLadderPanel() {
           onDone={rules.reload}
         />
       )}
+
+      <ConfirmModal
+        open={Boolean(deleting)}
+        tone="danger"
+        title="Xoá thưởng ngày này?"
+        description={
+          <>
+            Thưởng <strong className="text-foreground">Ngày {deleting?.streakDay}</strong> bị xoá hẳn và không khôi phục
+            được; các ngày sau dồn lên một ngày. Muốn tạm ngừng thì tắt thưởng.
+          </>
+        }
+        details={deleting ? [['Xu thưởng', `+${deleting.bonusCoins}`]] : undefined}
+        consequence="Thành viên đã điểm danh và nhận thưởng trước đó không bị ảnh hưởng."
+        confirmLabel="Xoá vĩnh viễn"
+        busy={busy}
+        onClose={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (deleting && (await run(() => billingAdminService.deleteRewardRule(deleting.id), 'Đã xoá thưởng ngày này'))) {
+            setDeleting(null);
+            await rules.reload();
+          }
+        }}
+      />
     </section>
   );
 }

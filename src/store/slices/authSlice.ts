@@ -4,7 +4,7 @@ import type { AppState, AuthSlice, UserProfile } from './types';
 
 /** Members and guests use the mobile app and studios their own Studio Web; this web is the back office only. */
 const MEMBER_REFUSED = 'Tài khoản thành viên chỉ dùng được trên ứng dụng di động AI Cinema.';
-const STUDIO_REFUSED = 'Tài khoản Studio đăng nhập tại Studio Web dành cho đối tác, không dùng trang quản trị nội bộ.';
+const STUDIO_REFUSED = 'Tài khoản Hãng phim đăng nhập tại Cổng hãng phim dành cho đối tác, không dùng trang quản trị nội bộ.';
 
 /** Why this web refuses the account, or null when it is an internal role. */
 export function refusalOf(role: UserProfile['role'] | undefined): string | null {

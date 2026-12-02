@@ -24,6 +24,7 @@ function episode(movieId, seasonId, n, episodeNumber, title, status, fields = {}
     episodeNumber,
     title,
     synopsis: null,
+    script: null,
     thumbnailUrl: null,
     status,
     targetDurationSeconds: 1200,
@@ -32,7 +33,6 @@ function episode(movieId, seasonId, n, episodeNumber, title, status, fields = {}
     expectedReleaseDate: null,
     approvedMediaAssetId: null,
     coinPrice: null,
-    isFreeForGuest: false,
     isFreeForMember: false,
     finalConfirmedAt: null,
     finalConfirmedById: null,
@@ -87,7 +87,7 @@ function signedDeal(movieId, n, costVnd) {
       ceilingVnd: costVnd,
       proposedBy: 'STUDIO',
       status: 'SIGNED',
-      terms: 'Studio sản xuất đúng Kịch bản Final.',
+      terms: 'Hãng phim sản xuất đúng Kịch bản Final.',
       adminSignedAt: AT,
       adminSignedById: U.manager.id,
       studioSignedAt: AT,
@@ -114,7 +114,6 @@ function signedDeal(movieId, n, costVnd) {
       milestoneStatus: 'IN_PROGRESS',
       statusNote: null,
       respondedAt: null,
-      declineReason: null,
       createdAt: AT,
       createdById: U.manager.id,
       emailMessage: { status: 'SENT', sentAt: AT, errorMessage: null },
@@ -132,7 +131,6 @@ const budget = (projectId, n, amountVnd) => ({
   reason: null,
   createdAt: AT,
   createdById: U.manager.id,
-  request: null,
 });
 
 const released = (n, episodeId, mediaAssetId) => ({

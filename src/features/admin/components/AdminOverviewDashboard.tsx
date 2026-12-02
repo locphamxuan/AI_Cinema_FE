@@ -70,18 +70,18 @@ export function AdminOverviewDashboard() {
   const withEpisodes = projects.filter((p) => (p._count?.episodes ?? 0) > 0 || p.status === 'IN_PRODUCTION').slice(0, 6);
 
   const planBarSeries = [
-    { name: 'Coin chính', color: HUE.main, values: revenue?.byPlan.map((p) => p.mainCoins) ?? [] },
-    { name: 'Coin thưởng', color: HUE.bonus, values: revenue?.byPlan.map((p) => p.bonusCoins) ?? [] },
+    { name: 'Xu chính', color: HUE.main, values: revenue?.byPlan.map((p) => p.mainCoins) ?? [] },
+    { name: 'Xu thưởng', color: HUE.bonus, values: revenue?.byPlan.map((p) => p.bonusCoins) ?? [] },
   ];
 
   const coinCompositionData = [
-    { label: 'Coin chính', value: revenue?.totals.mainCoins ?? 0, color: HUE.main },
-    { label: 'Coin thưởng', value: revenue?.totals.bonusCoins ?? 0, color: HUE.bonus },
+    { label: 'Xu chính', value: revenue?.totals.mainCoins ?? 0, color: HUE.main },
+    { label: 'Xu thưởng', value: revenue?.totals.bonusCoins ?? 0, color: HUE.bonus },
   ];
 
   const roleDonutData = [
     { label: 'Thành viên (Khán giả)', value: counts?.accounts.members ?? 0, color: HUE.member },
-    { label: 'Content Manager', value: counts?.accounts.managers ?? 0, color: HUE.main },
+    { label: 'Quản lý nội dung', value: counts?.accounts.managers ?? 0, color: HUE.main },
     { label: 'Quản trị & nhân viên', value: counts?.accounts.office ?? 0, color: HUE.bonus },
   ];
 
@@ -116,20 +116,20 @@ export function AdminOverviewDashboard() {
         <OverviewChartCard
           className="lg:col-span-2"
           title="Doanh thu theo gói thành viên"
-          description="Số Coin thu được từ từng gói thành viên trong khoảng thời gian đã chọn"
+          description="Số Xu thu được từ từng gói thành viên trong khoảng thời gian đã chọn"
           link={{ href: '/admin/membership-plans?tab=reports', label: 'Chi tiết báo cáo' }}
         >
           {revenueRes.loading && !revenue && <Loading />}
           {revenueRes.error && <ErrorNote message={revenueRes.error} onRetry={revenueRes.reload} />}
-          {revenue && <BarChart categories={revenue.byPlan.map((p) => p.plan.name)} series={planBarSeries} valueUnit="Coin" height={240} />}
+          {revenue && <BarChart categories={revenue.byPlan.map((p) => p.plan.name)} series={planBarSeries} valueUnit="Xu" height={240} />}
         </OverviewChartCard>
 
-        <OverviewChartCard title="Cơ cấu Coin thu được" description="Tỉ trọng giữa Coin chính (nạp tiền) và Coin thưởng (khuyến mãi)">
+        <OverviewChartCard title="Cơ cấu Xu thu được" description="Tỉ trọng giữa Xu chính (nạp tiền) và Xu thưởng (khuyến mãi)">
           {revenue && (
-            <DonutChart data={coinCompositionData} centerLabel="tổng Coin" centerValue={formatNumber(revenue.totals.coins)} valueUnit="Coin" size={180} />
+            <DonutChart data={coinCompositionData} centerLabel="tổng Xu" centerValue={formatNumber(revenue.totals.coins)} valueUnit="Xu" size={180} />
           )}
           <p className="mt-auto rounded-lg border border-projector/40 bg-projector/10 px-3 py-2 text-xs text-foreground">
-            Coin thưởng tính vào chi phí quảng bá, chỉ có Coin chính là doanh thu thực.
+            Xu thưởng tính vào chi phí quảng bá, chỉ có Xu chính là doanh thu thực.
           </p>
         </OverviewChartCard>
       </div>

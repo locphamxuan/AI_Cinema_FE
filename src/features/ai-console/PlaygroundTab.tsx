@@ -100,7 +100,7 @@ export function PlaygroundTab({ onOpenArticle }: { onOpenArticle: (articleId: st
               }
             }}
             aria-label="Câu hỏi thử"
-            placeholder="Ví dụ: Coin thưởng có hết hạn không?"
+            placeholder="Ví dụ: Xu thưởng có hết hạn không?"
             className={fieldTextareaClass}
           />
           <Button type="submit" disabled={!valid || asking}>
@@ -108,7 +108,7 @@ export function PlaygroundTab({ onOpenArticle }: { onOpenArticle: (articleId: st
           </Button>
         </form>
         <p className="text-xs text-muted-foreground">
-          Hỏi thử không được lưu và không gửi cho ai. Câu hỏi về tài khoản riêng (ví dụ &ldquo;số dư Coin của tôi&rdquo;) được trả lời bằng tài khoản của bạn.
+          Hỏi thử không được lưu và không gửi cho ai. Câu hỏi về tài khoản riêng (ví dụ &ldquo;số dư Xu của tôi&rdquo;) được trả lời bằng tài khoản của bạn.
         </p>
       </div>
     </Panel>

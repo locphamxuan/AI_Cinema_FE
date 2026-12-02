@@ -72,7 +72,7 @@ describe('AuthForm sign-in', () => {
   it('offers a direct Studio Web link when a studio account signs in', async () => {
     login.mockResolvedValue({
       success: false,
-      error: 'Tài khoản Studio đăng nhập tại Studio Web dành cho đối tác, không dùng trang quản trị nội bộ.',
+      error: 'Tài khoản Hãng phim đăng nhập tại Cổng hãng phim dành cho đối tác, không dùng trang quản trị nội bộ.',
     });
     render(<AuthForm />);
 
@@ -80,7 +80,7 @@ describe('AuthForm sign-in', () => {
     await userEvent.type(screen.getByLabelText('Mật khẩu'), 'matkhau123');
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
-    expect(screen.getByRole('link', { name: /Đăng nhập Studio Web/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Đăng nhập Cổng hãng phim/ })).toBeInTheDocument();
   });
 
   it('displays back-office internal branding instead of viewer platform copy, over a decorative poster wall', () => {

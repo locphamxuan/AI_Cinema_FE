@@ -41,10 +41,10 @@ describe('MemberContextPanel', () => {
     expect(await screen.findByText('Đang chạy')).toBeInTheDocument();
     expect(screen.getByText(/^Còn tắt được đến/)).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
-    expect(screen.getByText(/Coin chính trước, Coin thưởng bù phần thiếu/)).toBeInTheDocument();
+    expect(screen.getByText(/Xu chính trước, Xu thưởng bù phần thiếu/)).toBeInTheDocument();
     expect(screen.getByText(/-8 chính · -2 thưởng/)).toBeInTheDocument();
     expect(screen.getByText('10 Coin')).toBeInTheDocument();
-    expect(screen.getByText('tập miễn phí')).toBeInTheDocument();
+    expect(screen.getByText('miễn phí cho thành viên')).toBeInTheDocument();
     expect(screen.getByText('OTHER')).toBeInTheDocument();
     expect(screen.getByText('Thiết bị (Android)')).toBeInTheDocument();
     expect(screen.getByText('Chưa dùng')).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('MemberContextPanel', () => {
     signInAs('staff');
     routeFetch({ '/admin/support/conversations/c2/member-context': context({ status: 'WEIRD', autoRenew: false, currentPeriodEnd: past, cancelWindowEndsAt: past, priceCoins: 99, plan: { name: 'Gói' } }, null) });
     const { unmount } = render(<MemberContextPanel caseId="c2" />);
-    expect(await screen.findByText('Đã qua hạn, kỳ sau sẽ bị trừ Coin')).toBeInTheDocument();
+    expect(await screen.findByText('Đã qua hạn, kỳ sau sẽ bị trừ Xu')).toBeInTheDocument();
     expect(screen.getByText('WEIRD')).toBeInTheDocument();
     expect(screen.getByText('Thành viên chưa có ví.')).toBeInTheDocument();
     unmount();

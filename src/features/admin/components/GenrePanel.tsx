@@ -32,7 +32,7 @@ export function GenrePanel() {
   return (
     <Panel
       title="Thể loại phim"
-      description="Danh sách thể loại dùng chung. Content Manager chọn thể loại khi lập dự án, tối đa 5 thể loại cho mỗi phim. Tên trùng một thể loại đã có (không phân biệt hoa thường) sẽ dùng lại thể loại đó."
+      description="Danh sách thể loại dùng chung. Quản lý nội dung chọn thể loại khi lập dự án, tối đa 5 thể loại cho mỗi phim. Tên trùng một thể loại đã có (không phân biệt hoa thường) sẽ dùng lại thể loại đó."
     >
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <input
