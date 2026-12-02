@@ -81,11 +81,24 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     show(episode({ isFreeForMember: false }), { canPrice: true });
     expect(screen.queryByLabelText(/khách chưa đăng nhập/)).not.toBeInTheDocument();
     await userEvent.click(await screen.findByLabelText('Miễn phí cho thành viên chưa mua gói'));
+    // Ticking alone saves nothing: the button sends it.
+    expect(calls.some((c) => c.path === '/episodes/e1/access-flags')).toBe(false);
+    expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu giá' }));
 
     await waitFor(() => expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForMember: true }));
-    expect(screen.getByLabelText('Miễn phí cho thành viên chưa mua gói')).toBeChecked();
-    expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
+  });
+
+  it('lets the Content Manager change the price of a released episode with "Cập nhật giá Xu"', async () => {
+    const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/coin-price': {} });
+    show(episode({ status: 'PUBLISHED', coinPrice: 5 }), { canPrice: true });
+    const input = await screen.findByLabelText(/Giá Xu/);
+    const update = screen.getByRole('button', { name: 'Cập nhật giá Xu' });
+    expect(update).toBeDisabled();
+    await userEvent.clear(input);
+    await userEvent.type(input, '8');
+    await userEvent.click(update);
+    await waitFor(() => expect(bodyOf(calls, '/episodes/e1/coin-price', 'PATCH')).toEqual({ coinPrice: 8 }));
   });
 
   it('shows the price read-only once the project is no longer editable', async () => {
