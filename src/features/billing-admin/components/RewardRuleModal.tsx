@@ -1,5 +1,6 @@
 'use client';
 
+import { Switch } from '@/components/ui/Switch';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
@@ -123,13 +124,7 @@ export function RewardRuleModal({
           </p>
         )}
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={form.grantsSpin}
-            onChange={(e) => set({ grantsSpin: e.target.checked })}
-            className="mt-0.5 size-4 accent-primary"
-          />
+          <Switch checked={form.grantsSpin} onCheckedChange={(on) => set({ grantsSpin: on })} aria-label="Tặng lượt quay khi điểm danh ngày này" className="mt-0.5" />
           <span>
             <span className="block text-sm font-semibold text-foreground">Tặng lượt quay khi điểm danh ngày này</span>
             <span className="block text-xs text-muted-foreground">
@@ -141,13 +136,7 @@ export function RewardRuleModal({
         </label>
         {rule && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={form.isActive}
-              onChange={(e) => set({ isActive: e.target.checked })}
-              className="mt-0.5 size-4 accent-primary"
-            />
+            <Switch checked={form.isActive} onCheckedChange={(on) => set({ isActive: on })} aria-label="Dùng thưởng này" className="mt-0.5" />
             <span>
               <span className="block text-sm font-semibold text-foreground">Dùng thưởng này</span>
               <span className="block text-xs text-muted-foreground">
