@@ -10,6 +10,7 @@ export interface FilmEpisodeFigures {
   episodeNumber: number;
   title: string;
   coinPrice: number | null;
+  isFreeForMember?: boolean;
   status: string;
   views: number;
   purchases: number;

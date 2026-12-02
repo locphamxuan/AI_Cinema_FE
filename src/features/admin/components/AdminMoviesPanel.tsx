@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, Film } from 'lucide-react';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
@@ -11,6 +11,8 @@ import { filmReportService } from '@/services/filmReportService';
 import type { FilmFigures } from '@/types/film-report';
 import { Pager, pageOf } from '@/components/data/Pager';
 import { Select } from '@/components/ui/Select';
+import { productionService } from '@/services/productionService';
+import { AdminEpisodePricing } from './AdminEpisodePricing';
 import { fieldInputClass } from '@/components/ui/FormField';
 
 const STAT = 'inline-flex items-center gap-1 tabular-nums';
@@ -22,6 +24,14 @@ const STAT = 'inline-flex items-center gap-1 tabular-nums';
 export function AdminMoviesPanel() {
   const genres = useResource('admin:films:genres', filmReportService.genres);
   const films = useResource('admin:films:all', () => filmReportService.movies());
+  const settings = useResource('settings', productionService.getPlatformSettings);
+  const range =
+    settings.data?.episodeCoinPriceMin !== undefined && settings.data?.episodeCoinPriceMax !== undefined
+      ? { min: settings.data.episodeCoinPriceMin, max: settings.data.episodeCoinPriceMax }
+      : undefined;
+  const reloadFilms = async () => {
+    await films.reload();
+  };
   const [genreId, setGenreId] = useState('');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -98,7 +108,13 @@ export function AdminMoviesPanel() {
               </thead>
               <tbody className="divide-y divide-border">
                 {paged.rows.map((film) => (
-                  <FilmRow key={film.id} film={film} expanded={open === film.id} onToggle={() => setOpen(open === film.id ? null : film.id)} />
+                  <FilmRow
+                    key={film.id}
+                    film={film}
+                    expanded={open === film.id}
+                    onToggle={() => setOpen(open === film.id ? null : film.id)}
+                    pricing={<AdminEpisodePricing episodes={film.episodes} range={range} onSaved={reloadFilms} />}
+                  />
                 ))}
               </tbody>
             </table>
@@ -123,9 +139,11 @@ interface FilmRowProps {
   film: FilmFigures;
   expanded: boolean;
   onToggle: () => void;
+  /** The Admin's price form for each episode, under the figures. */
+  pricing: ReactNode;
 }
 
-function FilmRow({ film, expanded, onToggle }: FilmRowProps) {
+function FilmRow({ film, expanded, onToggle, pricing }: FilmRowProps) {
   const many = film.episodes.length > 1;
   return (
     <Fragment>
@@ -194,6 +212,7 @@ function FilmRow({ film, expanded, onToggle }: FilmRowProps) {
                 ))}
               </tbody>
             </table>
+            {pricing}
           </td>
         </tr>
       )}
