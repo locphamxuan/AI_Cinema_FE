@@ -68,8 +68,6 @@ export interface Episode {
   deliveryDeadline: string | null;
   /** The studio's due date, set when the episode is handed off (BR-38). */
   dueDate: string | null;
-  /** Expected release day, inside the season window (BR-60). */
-  expectedReleaseDate: string | null;
   approvedMediaAssetId: string | null;
   coinPrice: number | null;
   isFreeForMember?: boolean;
@@ -90,8 +88,8 @@ export interface Season {
   seasonNumber: number;
   title: string | null;
   status: SeasonStatus;
+  /** The day the season is released. */
   releaseStartDate: string | null;
-  releaseEndDate: string | null;
   episodes: Episode[];
 }
 

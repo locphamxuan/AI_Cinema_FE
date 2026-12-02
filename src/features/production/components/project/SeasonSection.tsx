@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, ChevronRight, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getTodayDateString } from '@/lib/dateUtils';
-import { seasonLabel, seasonName } from '@/lib/seasonLabel';
+import { episodeOrdinal, seasonLabel, seasonName } from '@/lib/seasonLabel';
 import type { Episode, Season } from '@/types/production';
 import { useResource } from '@/hooks/useResource';
 import { BEFORE_APPROVAL_EPISODE, OPEN_PROJECT, isIn } from '../../lib/capabilities';
@@ -55,15 +55,15 @@ export function SeasonSection({
   const today = getTodayDateString();
 
   return (
-    <section className={`${CARD} overflow-hidden`} aria-label={seasonName(season.seasonNumber, season.episodes.length)}>
+    <section className={`${CARD} overflow-hidden`} aria-label={seasonName(season.seasonNumber, project.projectType)}>
       <header className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-border bg-muted/60">
         <div className="min-w-0 space-y-1">
           <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
-            {seasonLabel(season.seasonNumber, season.episodes.length, season.title)}
+            {seasonLabel(season.seasonNumber, project.projectType, season.title)}
             <StatusPill {...SEASON_STATUS[season.status]} />
           </h2>
           <p className="text-[11px] text-muted-foreground">
-            Phát hành {season.releaseStartDate || season.releaseEndDate ? `${formatDay(season.releaseStartDate)} → ${formatDay(season.releaseEndDate)}` : 'chưa đặt khoảng'}
+            {season.releaseStartDate ? `Phát hành vào ${formatDay(season.releaseStartDate)}` : 'Chưa đặt ngày phát hành'}
           </p>
         </div>
         <div className="flex gap-1">
@@ -96,8 +96,7 @@ export function SeasonSection({
                 <th className="px-3 py-2 font-medium">Tập</th>
                 <th className="px-3 py-2 font-medium">Trạng thái</th>
                 <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Xu</th>
-                <th className="px-3 py-2 font-medium hidden md:table-cell">Ngày dự kiến phát hành</th>
-                <th className="px-3 py-2 font-medium hidden lg:table-cell">Hạn giao Hãng phim</th>
+                <th className="px-3 py-2 font-medium hidden md:table-cell">Hạn Hãng phim phải giao</th>
                 <th className="px-2 py-2 w-24" />
               </tr>
             </thead>
@@ -108,7 +107,7 @@ export function SeasonSection({
                 return (
                   <Fragment key={ep.id}>
                     <tr className="hover:bg-muted/60">
-                      <td className="px-3 py-2.5 text-muted-foreground">{ep.episodeNumber}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground">{episodeOrdinal(season, ep.id)}</td>
                       <td className="px-3 py-2.5">
                         <Link href={productionPaths.episode(base, project.id, ep.id)} className="font-medium text-foreground hover:underline">
                           {ep.title}
@@ -122,8 +121,7 @@ export function SeasonSection({
                         )}
                       </td>
                       <td className="px-3 py-2.5 hidden sm:table-cell text-right text-muted-foreground">{formatNumber(ep.coinPrice)}</td>
-                      <td className="px-3 py-2.5 hidden md:table-cell text-muted-foreground">{formatDay(ep.expectedReleaseDate)}</td>
-                      <td className={`px-3 py-2.5 hidden lg:table-cell ${overdue ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
+                      <td className={`px-3 py-2.5 hidden md:table-cell ${overdue ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
                         {overdue && 'Quá hạn: '}
                         {ep.deliveryDeadline ? formatDay(ep.deliveryDeadline) : <span className="text-warning">Chưa đặt</span>}
                       </td>

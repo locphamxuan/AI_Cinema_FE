@@ -22,7 +22,6 @@ export function EpisodesTab() {
   const [addingTo, setAddingTo] = useState<Season | null>(null);
   const [editing, setEditing] = useState<{ episode: Episode; season: Season } | null>(null);
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
-  const totalEpisodes = project.seasons.reduce((n, s) => n + s.episodes.length, 0);
 
   return (
     <div className="space-y-4">
@@ -60,7 +59,7 @@ export function EpisodesTab() {
       ))}
 
       {caps.manage && project.status === 'DRAFT' && !project.scriptCompletedAt && <CompleteScriptPanel />}
-      {addingSeason && <AddSeasonModal firstNumber={totalEpisodes + 1} nextSeason={project.seasons.length + 1} onClose={() => setAddingSeason(false)} />}
+      {addingSeason && <AddSeasonModal nextSeason={project.seasons.length + 1} onClose={() => setAddingSeason(false)} />}
       {editingSeason && <EditSeasonModal season={editingSeason} onClose={() => setEditingSeason(null)} />}
       {addingTo && <AddEpisodeModal season={addingTo} onClose={() => setAddingTo(null)} />}
       {editing && <EditEpisodeModal episode={editing.episode} season={editing.season} onClose={() => setEditing(null)} />}

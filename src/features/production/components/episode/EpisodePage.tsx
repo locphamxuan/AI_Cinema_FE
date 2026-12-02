@@ -126,8 +126,7 @@ export function EpisodePage() {
               stacked
               items={[
                 ['Thời lượng mục tiêu', formatDuration(episode.targetDurationSeconds)],
-                ['Hạn giao Hãng phim', formatDay(episode.deliveryDeadline)],
-                ['Ngày dự kiến phát hành', formatDay(episode.expectedReleaseDate)],
+                ['Hạn Hãng phim phải giao', formatDay(episode.deliveryDeadline)],
                 ['Giá Xu', episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)],
                 ['Hãng phim', project.data.studio?.name ?? '-'],
               ]}

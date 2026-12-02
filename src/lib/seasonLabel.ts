@@ -1,23 +1,29 @@
+import type { MovieProjectType } from '@/types/production-enums';
+
 /**
- * A season with a single episode is a whole film (a feature, or its sequel as season 2): it reads
- * "Phần N (trọn bộ)" instead of "Mùa N", and its episode is the part itself rather than "Tập 1".
+ * The name of a season follows the film format chosen when the project was created, never its episode count:
+ * a feature film is one whole film, a series without seasons is its episode list, and every season of a
+ * multi-season film is "Mùa N" even when it holds a single episode.
  */
-export function seasonName(seasonNumber: number, episodeCount: number | null | undefined): string {
-  return episodeCount === 1 ? `Phần ${seasonNumber} (trọn bộ)` : `Mùa ${seasonNumber}`;
+export function seasonName(seasonNumber: number, projectType: MovieProjectType | null | undefined): string {
+  if (projectType === 'FEATURE_FILM') return 'Phim trọn bộ';
+  if (projectType === 'EPISODIC_SERIES') return 'Danh sách tập';
+  return `Mùa ${seasonNumber}`;
 }
 
 /** The season name plus its title when the title says something the name does not. */
 export function seasonLabel(
   seasonNumber: number,
-  episodeCount: number | null | undefined,
+  projectType: MovieProjectType | null | undefined,
   title?: string | null,
 ): string {
-  const name = seasonName(seasonNumber, episodeCount);
+  const name = seasonName(seasonNumber, projectType);
   const plain = !title || title === `Mùa ${seasonNumber}` || title === `Phần ${seasonNumber}`;
   return plain ? name : `${name} - ${title}`;
 }
 
-/** Episode counts by season id, for labels on rows that only carry the season (hand-offs, fee entries). */
-export function episodeCountsBySeason(seasons: { id: string; episodes: unknown[] }[]): Map<string, number> {
-  return new Map(seasons.map((season) => [season.id, season.episodes.length]));
+/** Episodes are numbered across the whole film in the database; people count them within their season. */
+export function episodeOrdinal(season: { episodes: { id: string; episodeNumber: number }[] }, episodeId: string): number {
+  const sorted = [...season.episodes].sort((a, b) => a.episodeNumber - b.episodeNumber);
+  return sorted.findIndex((episode) => episode.id === episodeId) + 1;
 }

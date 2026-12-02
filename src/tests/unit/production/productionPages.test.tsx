@@ -22,7 +22,7 @@ const person = (id: string, fullName: string) => ({ id, fullName, email: `${id}@
 function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
   return {
     id: 'm1',
-    projectType: null,
+    projectType: 'MULTI_SEASON',
     title: 'Mưa Sài Gòn',
     ideaDescription: 'Một câu chuyện tình cảm giữa mùa mưa Sài Gòn.',
     synopsis: null,
@@ -47,7 +47,6 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
         title: 'Mùa 1',
         status: 'DRAFT',
         releaseStartDate: '2027-01-01T00:00:00.000Z',
-        releaseEndDate: '2027-03-31T00:00:00.000Z',
         episodes: [
           {
             id: 'e1',
@@ -61,7 +60,6 @@ function project(overrides: Partial<ProjectDetail> = {}): ProjectDetail {
             targetDurationSeconds: 1200,
             deliveryDeadline: '2026-12-31T00:00:00.000Z',
             dueDate: null,
-            expectedReleaseDate: '2027-01-15T00:00:00.000Z',
             approvedMediaAssetId: null,
             coinPrice: null,
             finalConfirmedAt: null,
@@ -137,24 +135,24 @@ describe('ProjectDetailPage', () => {
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
     const tiers = screen.getByLabelText('Trạng thái dự án, mùa và tập');
     expect(tiers).toHaveTextContent('Dự án');
-    // The sample season has a single episode: it reads as a whole film.
-    expect(tiers).toHaveTextContent('Phần 1 (trọn bộ)');
+    // A multi-season film names every season "Mùa N", even one with a single episode.
+    expect(tiers).toHaveTextContent('Mùa 1');
   });
 
-  it('shows the season window and, per episode, prices and expected release date, with no Creator column', async () => {
+  it('shows the season release day and, per episode, prices and the studio deadline, with no Creator column', async () => {
     open('tab=episodes');
     signInAs('manager');
     routeFetch({ '/projects/m1': project() });
     render(<ProjectDetailPage />);
 
-    const season = await screen.findByRole('region', { name: 'Phần 1 (trọn bộ)' });
-    expect(season).toHaveTextContent('01/01/2027 → 31/03/2027');
+    const season = await screen.findByRole('region', { name: 'Mùa 1' });
+    expect(season).toHaveTextContent('Phát hành vào 01/01/2027');
     expect(season).not.toHaveTextContent('Token');
     expect(within(season).queryByRole('columnheader', { name: 'Creator phụ trách' })).not.toBeInTheDocument();
     expect(within(season).getByRole('columnheader', { name: 'Giá Xu' })).toBeInTheDocument();
-    expect(within(season).getByRole('columnheader', { name: 'Ngày dự kiến phát hành' })).toBeInTheDocument();
+    expect(within(season).getByRole('columnheader', { name: 'Hạn Hãng phim phải giao' })).toBeInTheDocument();
     expect(within(season).queryByRole('columnheader', { name: 'Thời hạn' })).not.toBeInTheDocument();
-    expect(within(season).getByText('15/01/2027')).toBeInTheDocument();
+    expect(within(season).getByText('31/12/2026')).toBeInTheDocument();
   });
 
   it('locks season and episode editing after the script contract has been sent', async () => {
@@ -164,7 +162,7 @@ describe('ProjectDetailPage', () => {
     render(<ProjectDetailPage />);
 
     expect(await screen.findByText(/Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi/)).toBeInTheDocument();
-    const season = screen.getByRole('region', { name: 'Phần 1 (trọn bộ)' });
+    const season = screen.getByRole('region', { name: 'Mùa 1' });
     expect(screen.queryByRole('button', { name: 'Thêm mùa' })).not.toBeInTheDocument();
     expect(within(season).queryByRole('button', { name: 'Sửa mùa 1' })).not.toBeInTheDocument();
     expect(within(season).queryByRole('button', { name: 'Thêm tập' })).not.toBeInTheDocument();

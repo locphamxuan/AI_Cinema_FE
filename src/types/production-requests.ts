@@ -6,16 +6,14 @@ export interface NewEpisodeInput {
   targetDurationSeconds: number;
   /** YYYY-MM-DD: the day the studio must deliver, set by the Content Manager. */
   deliveryDeadline: string;
-  /** YYYY-MM-DD: inside the season's release window and not before the deadline (BR-60). */
-  expectedReleaseDate?: string;
   /** The episode script, for the studio only. */
   script?: string;
 }
 
 export interface NewSeasonInput {
   title?: string;
+  /** YYYY-MM-DD: the day the season is released. */
   releaseStartDate?: string;
-  releaseEndDate?: string;
   episodes: NewEpisodeInput[];
 }
 
@@ -23,7 +21,6 @@ export interface UpdateSeasonInput {
   title?: string;
   /** null clears the date. */
   releaseStartDate?: string | null;
-  releaseEndDate?: string | null;
 }
 
 export interface UpdateEpisodeInput {
@@ -31,8 +28,6 @@ export interface UpdateEpisodeInput {
   script?: string | null;
   targetDurationSeconds?: number;
   deliveryDeadline?: string;
-  /** null clears the date. */
-  expectedReleaseDate?: string | null;
 }
 
 export interface CreateProjectInput {
