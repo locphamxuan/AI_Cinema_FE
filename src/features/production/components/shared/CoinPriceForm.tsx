@@ -6,7 +6,7 @@ import { fieldInputClass } from '@/components/ui/FormField';
 import { formatNumber } from '@/lib/format';
 
 /** The API's ceiling on a price (SetCoinPriceRequestDto). */
-export const MAX_COIN_PRICE = 1_000_000;
+const MAX_COIN_PRICE = 1_000_000;
 
 export interface PricedEpisode {
   id: string;

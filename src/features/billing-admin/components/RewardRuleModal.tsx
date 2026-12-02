@@ -16,7 +16,7 @@ import { MAX_REWARD_BONUS_COINS } from './rewardOdds';
 export const MAX_LADDER_DAYS = 31;
 
 /** The days a rung may take: every day of the ladder and the one right after it. */
-export const ladderDays = (takenDays: Set<number>) =>
+const ladderDays = (takenDays: Set<number>) =>
   Array.from({ length: Math.min(Math.max(0, ...takenDays) + 1, MAX_LADDER_DAYS) }, (_, i) => i + 1);
 
 /**

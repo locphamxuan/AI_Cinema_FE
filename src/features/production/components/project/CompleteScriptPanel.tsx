@@ -13,12 +13,12 @@ import { useProject } from './ProjectContext';
 import { StudioLoginWarning, useStudioLogin } from './StudioLoginCheck';
 
 /** Whether an episode has its script: text in the form, or a script file attached to it. */
-export function hasScript(project: Pick<ProjectDetail, 'ideaFiles'>, episode: { id: string; script: string | null }): boolean {
+function hasScript(project: Pick<ProjectDetail, 'ideaFiles'>, episode: { id: string; script: string | null }): boolean {
   return !!episode.script?.trim() || project.ideaFiles.some((f) => f.purpose === 'SCRIPT' && f.episodeId === episode.id);
 }
 
 /** What still blocks "Hoàn tất kịch bản" on the backend (BE script.service): every episode dated and with a script. */
-export function completeScriptBlockers(project: Pick<ProjectDetail, 'seasons' | 'ideaFiles'>): string[] {
+function completeScriptBlockers(project: Pick<ProjectDetail, 'seasons' | 'ideaFiles'>): string[] {
   const episodes = project.seasons.flatMap((s) => s.episodes);
   if (episodes.length === 0) return ['Dự án chưa có tập nào'];
   const blockers: string[] = [];

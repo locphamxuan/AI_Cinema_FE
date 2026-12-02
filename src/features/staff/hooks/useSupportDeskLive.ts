@@ -5,7 +5,7 @@ import { io, type Socket } from 'socket.io-client';
 import { authSession } from '@/lib/authSession';
 
 /** Event the backend sends to the support desk when a case changes (SupportRealtimeGateway). */
-export const SUPPORT_UPDATED_EVENT = 'SUPPORT_UPDATED';
+const SUPPORT_UPDATED_EVENT = 'SUPPORT_UPDATED';
 /** Fallback reading of the desk while the socket is down or not configured. */
 export const DESK_POLL_MS = 5_000;
 
