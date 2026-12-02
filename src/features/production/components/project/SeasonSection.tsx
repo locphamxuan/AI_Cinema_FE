@@ -72,15 +72,18 @@ export function SeasonSection({
               <Button size="sm" variant="ghost" onClick={onEditSeason} aria-label={`Sửa mùa ${season.seasonNumber}`}>
                 <Pencil className="w-3.5 h-3.5" />
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={onAddEpisode}
-                disabled={season.episodes.length >= MAX_EPISODES_PER_SEASON}
-                title={season.episodes.length >= MAX_EPISODES_PER_SEASON ? `Một mùa có tối đa ${MAX_EPISODES_PER_SEASON} tập` : undefined}
-              >
-                Thêm tập
-              </Button>
+              {/* A feature film is one episode. */}
+              {!(project.projectType === 'FEATURE_FILM' && season.episodes.length >= 1) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={onAddEpisode}
+                  disabled={season.episodes.length >= MAX_EPISODES_PER_SEASON}
+                  title={season.episodes.length >= MAX_EPISODES_PER_SEASON ? `Một mùa có tối đa ${MAX_EPISODES_PER_SEASON} tập` : undefined}
+                >
+                  Thêm tập
+                </Button>
+              )}
             </>
           )}
         </div>

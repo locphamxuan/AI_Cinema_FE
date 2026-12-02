@@ -155,6 +155,16 @@ describe('ProjectDetailPage', () => {
     expect(within(season).getByText('31/12/2026')).toBeInTheDocument();
   });
 
+  it('offers no extra season or episode for a feature film, and seasons only for a multi-season film', async () => {
+    open('tab=episodes');
+    signInAs('manager');
+    routeFetch({ '/projects/m1': project({ projectType: 'FEATURE_FILM' }) });
+    render(<ProjectDetailPage />);
+    const film = await screen.findByRole('region', { name: 'Phim trọn bộ' });
+    expect(screen.queryByRole('button', { name: 'Thêm mùa' })).not.toBeInTheDocument();
+    expect(within(film).queryByRole('button', { name: 'Thêm tập' })).not.toBeInTheDocument();
+  });
+
   it('locks season and episode editing after the script contract has been sent', async () => {
     open('tab=episodes');
     signInAs('manager');

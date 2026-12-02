@@ -30,7 +30,8 @@ export function EpisodesTab() {
           Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
         </p>
       )}
-      {plan && (
+      {/* Only a multi-season film adds seasons; a feature film or series keeps its single one (BE assertFormatAllows). */}
+      {plan && (project.projectType === 'MULTI_SEASON' || project.seasons.length === 0) && (
         <div className="flex justify-end">
           <Button
             size="sm"
