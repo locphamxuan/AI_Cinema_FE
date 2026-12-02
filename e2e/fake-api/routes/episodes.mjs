@@ -148,8 +148,10 @@ on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
 }, ['CONTENT_MANAGER']);
 on('PATCH', '/episodes/:id/access-flags', ({ db, user, params, body }) => {
   const { episode } = episodeFor(db, params.id, user, 'manager');
-  Object.assign(episode, { isFreeForGuest: !!body.isFreeForGuest, isFreeForMember: !!(body.isFreeForGuest || body.isFreeForMember) });
-  return episode;
+  // Free for members means no Coin price (BE pricing.service): ticking sets 0, unticking asks for a price again.
+  const isFreeForMember = !!body.isFreeForMember;
+  Object.assign(episode, { isFreeForMember, coinPrice: isFreeForMember ? 0 : null });
+  return { episodeId: episode.id, isFreeForMember, coinPrice: episode.coinPrice };
 }, ['CONTENT_MANAGER']);
 
 const publicationView = (p) => ({ ...p, publishedBy: person(userById(p.publishedById)), unpublishedBy: person(p.unpublishedById ? userById(p.unpublishedById) : null) });

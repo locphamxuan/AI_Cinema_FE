@@ -54,7 +54,7 @@ export const APPLICATION_MESSAGES = {
   MSG12: {
     type: 'Inline or toast',
     scenario: 'A Member does not have enough Coins for a purchase.',
-    message: 'Ví của bạn không đủ Coin cho giao dịch này.',
+    message: 'Ví của bạn không đủ Xu cho giao dịch này.',
   },
   MSG13: {
     type: 'Inline or toast',
@@ -79,7 +79,7 @@ export const APPLICATION_MESSAGES = {
   MSG17: {
     type: 'Toast',
     scenario: 'A Coin refund is issued after permanent content removal.',
-    message: 'Bạn đã được hoàn Coin vì nội dung này đã bị gỡ vĩnh viễn.',
+    message: 'Bạn đã được hoàn Xu vì nội dung này đã bị gỡ vĩnh viễn.',
   },
   MSG18: {
     type: 'Inline or toast',
@@ -97,7 +97,7 @@ export const APPLICATION_MESSAGES = {
 const RELEASE_BLOCKERS: Record<string, string> = {
   'an approved media version': 'bản phim đã được duyệt',
   'the Final Film confirmation of the Reviewer': 'xác nhận Phim bản cuối',
-  'a Coin price (BR-29)': 'giá Coin của tập',
+  'a Coin price (BR-29)': 'giá Xu của tập',
   'the movie synopsis': 'tóm tắt phim (điền ở tab Tổng quan)',
   'the movie age rating': 'độ tuổi phim (điền ở tab Tổng quan)',
   'an AI label (BR-40)': 'nhãn AI của bản phim',
@@ -126,7 +126,7 @@ export function localizeApiError(
     typeof rawDetails === 'object' && rawDetails !== null && 'reason' in rawDetails ? rawDetails.reason : undefined;
 
   if (reason === 'STUDIO_HAS_NO_LOGIN') {
-    return 'Studio chưa có tài khoản đăng nhập Studio Web nên chưa gửi hợp đồng được. Vào Studio đối tác, mở "Tài khoản đăng nhập" để tạo, rồi thử lại.';
+    return 'Hãng phim chưa có tài khoản đăng nhập Cổng hãng phim nên chưa gửi hợp đồng được. Vào Hãng phim đối tác, mở "Tài khoản đăng nhập" để tạo, rồi thử lại.';
   }
   if (reason === 'INSUFFICIENT_COINS' || normalized.includes('does not hold enough coins')) {
     return APPLICATION_MESSAGES.MSG12.message;

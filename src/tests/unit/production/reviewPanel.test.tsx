@@ -44,8 +44,8 @@ describe('ReviewPanel - the review sheet', () => {
     renderPanel(sheet('IN_REVIEW'), false);
     expect(screen.getByText(/mục tiêu/)).toHaveClass('text-warning');
     expect(screen.getByText('Video, Giọng nói')).toBeInTheDocument();
-    expect(screen.getByText('Studio đã cam kết')).toBeInTheDocument();
-    expect(screen.getByText('Studio chưa cam kết')).toBeInTheDocument();
+    expect(screen.getByText('Hãng phim đã cam kết')).toBeInTheDocument();
+    expect(screen.getByText('Hãng phim chưa cam kết')).toBeInTheDocument();
   });
 
   it('lets the Reviewer in charge approve a version under review', async () => {
@@ -188,7 +188,7 @@ describe('ReviewPanel - the compliance check (BR-42)', () => {
   it('warns that the real-person item cannot pass without the pledge of the studio', () => {
     routeFetch({});
     renderPanel(sheet('LABELED', { aiDisclosure: { aiGeneratedParts: [], noRealPersonLikeness: false, noCopyrightedMaterial: true } }));
-    expect(screen.getByText(/Studio chưa cam kết không dùng hình ảnh giống người thật/)).toBeInTheDocument();
+    expect(screen.getByText(/Hãng phim chưa cam kết không dùng hình ảnh giống người thật/)).toBeInTheDocument();
   });
 
   it('shows saved results read-only to someone who cannot act', () => {

@@ -14,16 +14,16 @@ export function PortalMetrics({ data }: { data: AdminPipeline }) {
   return (
     <section aria-label="Thống kê dự án và hợp đồng" className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Kịch bản chờ chốt bản cuối" value={data.finalScripts.length} icon={ScrollText} accent={1} note="Chốt xong là hợp đồng tự gửi Studio" />
-        <StatCard label="Hợp đồng chờ Content Manager ký" value={data.contractsToSign.length} icon={FileSignature} accent={0} note="Studio đã ký trước" />
+        <StatCard label="Dự án đang chuẩn bị kịch bản" value={data.writingScripts.length} icon={ScrollText} accent={1} note="Hoàn tất kịch bản là hợp đồng tự gửi hãng phim" />
+        <StatCard label="Hợp đồng chờ Quản lý nội dung ký" value={data.contractsToSign.length} icon={FileSignature} accent={0} note="Hãng phim đã ký trước" />
         <StatCard label="Phim bản cuối chờ phát hành" value={data.readyFilms.length} icon={Film} accent={2} note="Đã gắn nhãn AI và qua kiểm tra pháp lý" />
       </div>
-      {data.finalScripts.length > 0 && (
-        <ul aria-label="Kịch bản chờ chốt bản cuối" className="flex flex-wrap gap-2 pt-1 text-xs">
-          {data.finalScripts.map((project) => (
+      {data.writingScripts.length > 0 && (
+        <ul aria-label="Dự án đang chuẩn bị kịch bản" className="flex flex-wrap gap-2 pt-1 text-xs">
+          {data.writingScripts.map((project) => (
             <li key={project.id}>
-              <Link href={`/admin/projects/${project.id}?tab=script`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
-                Xem kịch bản: {project.title}
+              <Link href={`/admin/projects/${project.id}?tab=episodes`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
+                Mở mùa &amp; tập: {project.title}
               </Link>
             </li>
           ))}
@@ -38,25 +38,25 @@ export function PortalContractsWaiting({ items }: { items: ContractToSign[] }) {
   const first = items[0];
   return (
     <section
-      aria-label="Hợp đồng Studio chờ ký"
+      aria-label="Hợp đồng Hãng phim chờ ký"
       className={`${CARD} relative flex flex-col justify-between gap-4 overflow-hidden pl-7 sm:flex-row sm:items-center ${first ? 'before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-reel' : ''}`}
     >
       <div className="space-y-1.5">
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-reel">
-          Hợp đồng Studio chờ ký
+          Hợp đồng Hãng phim chờ ký
           {items.length > 0 && <span className="rounded-full bg-reel/12 px-2 py-0.5 text-xs tabular-nums">{items.length} hợp đồng chờ</span>}
         </p>
         {first ? (
           <>
             <h3 className="font-display text-lg font-semibold text-foreground text-balance">
-              {first.project.title} <span className="font-sans text-sm font-normal text-muted-foreground">với Studio {first.contract.studio.name}</span>
+              {first.project.title} <span className="font-sans text-sm font-normal text-muted-foreground">với Hãng phim {first.contract.studio.name}</span>
             </h3>
             <p className="text-sm text-muted-foreground">
-              Studio đề xuất <strong className="font-semibold text-foreground tabular-nums">{formatVnd(first.contract.costVnd)}</strong> và đã ký; chờ Content Manager phụ trách ký hoặc đề xuất giá khác.
+              Hãng phim đề xuất <strong className="font-semibold text-foreground tabular-nums">{formatVnd(first.contract.costVnd)}</strong> và đã ký; chờ Quản lý nội dung phụ trách ký hoặc đề xuất giá khác.
             </p>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Không có hợp đồng nào chờ Content Manager ký.</p>
+          <p className="text-sm text-muted-foreground">Không có hợp đồng nào chờ Quản lý nội dung ký.</p>
         )}
       </div>
       {first && (
@@ -88,7 +88,7 @@ function ReadyFilmRow({ film: { project, episode } }: { film: ReadyFilm }) {
           <h4 className="truncate text-sm font-semibold text-foreground sm:text-base">
             {project.title} - Tập {episode.episodeNumber}: {episode.title}
           </h4>
-          <p className="text-xs text-muted-foreground">Content Manager phụ trách: {project.manager.fullName}</p>
+          <p className="text-xs text-muted-foreground">Quản lý nội dung phụ trách: {project.manager.fullName}</p>
         </div>
       </div>
       <div className="flex shrink-0 flex-col gap-1.5 text-xs">
@@ -96,7 +96,7 @@ function ReadyFilmRow({ film: { project, episode } }: { film: ReadyFilm }) {
           <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
           Đã gắn nhãn AI và đạt tuân thủ
         </span>
-        <span className="text-muted-foreground">Studio: {project.studio?.name ?? '-'}</span>
+        <span className="text-muted-foreground">Hãng phim: {project.studio?.name ?? '-'}</span>
       </div>
       <div className="shrink-0 flex flex-wrap gap-2">
         <Link href={`/admin/projects/${project.id}/episodes/${episode.id}`} className="px-4 py-2.5 rounded-full border border-input text-xs font-semibold text-secondary-foreground hover:bg-muted/60 transition-all">
@@ -116,7 +116,7 @@ export function PortalReadyFilms({ films }: { films: ReadyFilm[] }) {
         <div>
           <h3 className="font-display text-lg font-semibold tracking-tight text-foreground">Phim bản cuối chờ phát hành</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Content Manager phụ trách đã duyệt, gắn nhãn AI, kiểm tra tuân thủ và xác nhận Phim bản cuối; họ đặt giá Coin rồi phát hành.
+            Quản lý nội dung phụ trách đã duyệt, gắn nhãn AI, kiểm tra tuân thủ và xác nhận Phim bản cuối; họ đặt giá Xu rồi phát hành.
           </p>
         </div>
         <span className="w-fit shrink-0 rounded-full bg-viz-3/12 px-3 py-1 text-xs font-semibold tabular-nums text-success">

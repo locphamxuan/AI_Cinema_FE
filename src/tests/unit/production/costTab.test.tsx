@@ -28,8 +28,8 @@ describe('CostTab - budget correction (Content Manager in charge)', () => {
     render(withProject(project(), <CostTab />));
 
     await userEvent.type(await screen.findByLabelText('Số tiền'), '-60000000');
-    await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Studio giảm giá');
-    expect(screen.getByText(/không được thấp hơn phần đã cam kết với Studio \(150\.000\.000/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Hãng phim giảm giá');
+    expect(screen.getByText(/không được thấp hơn phần đã cam kết với Hãng phim \(150\.000\.000/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ghi điều chỉnh' })).toBeDisabled();
   });
 
@@ -39,7 +39,7 @@ describe('CostTab - budget correction (Content Manager in charge)', () => {
     render(withProject(project(), <CostTab />, reload));
 
     await userEvent.type(await screen.findByLabelText('Số tiền'), '-20000000');
-    await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Studio giảm giá');
+    await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Hãng phim giảm giá');
     await userEvent.click(screen.getByRole('button', { name: 'Ghi điều chỉnh' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/180\.000\.000/)).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe('CostTab - budget correction (Content Manager in charge)', () => {
 
     await waitFor(() => expect(reload).toHaveBeenCalled());
     const sent = calls.find((c) => c.method === 'POST' && c.path === '/projects/m1/costs/entries')!;
-    expect(JSON.parse(sent.body as string)).toEqual({ entryType: 'CORRECTION', amountVnd: -20_000_000, reason: 'Studio giảm giá' });
+    expect(JSON.parse(sent.body as string)).toEqual({ entryType: 'CORRECTION', amountVnd: -20_000_000, reason: 'Hãng phim giảm giá' });
   });
 
   it('reloads the project when the budget changed meanwhile (409)', async () => {

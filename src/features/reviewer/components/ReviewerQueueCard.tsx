@@ -6,7 +6,6 @@ import type { QueueItem, QueueStage } from '../reviewQueue';
 
 export const STAGE_STYLE: Record<QueueStage, { badge: string; action: string; button: string }> = {
   MASTER_AUDIT: { badge: 'bg-viz-1/10 text-primary border-viz-1/30', action: 'Mở trang duyệt phim', button: 'bg-primary hover:bg-primary/90 text-primary-foreground' },
-  SCRIPT_PENDING: { badge: 'bg-viz-2/10 text-warning border-viz-2/30', action: 'Duyệt kịch bản', button: 'bg-primary hover:bg-primary/90 text-primary-foreground' },
   STUDIO_REVISING: { badge: 'bg-viz-5/10 text-primary border-viz-5/30', action: 'Xem yêu cầu sửa', button: 'border border-input hover:bg-muted/60 text-foreground' },
   FINAL_CONFIRMED: { badge: 'bg-viz-3/10 text-success border-viz-3/30', action: 'Xem tập phim', button: 'border border-success/25 hover:bg-success/10 text-success' },
   PROJECT: { badge: 'bg-muted text-secondary-foreground border-border', action: 'Mở dự án', button: 'border border-input hover:bg-muted/60 text-secondary-foreground' },
@@ -14,7 +13,7 @@ export const STAGE_STYLE: Record<QueueStage, { badge: string; action: string; bu
 
 export const episodeText = (item: QueueItem) => (item.episodeNumber === null ? `${item.totalEpisodes} tập` : `Tập ${item.episodeNumber} / ${item.totalEpisodes}`);
 
-/** One piece of the Reviewer's work: the film or script, who made it, and the way in. */
+/** One piece of the Reviewer's work: the film, who made it, and the way in. */
 export function ReviewerQueueCard({ item }: { item: QueueItem }) {
   const style = STAGE_STYLE[item.stage];
   return (
@@ -46,7 +45,7 @@ export function ReviewerQueueCard({ item }: { item: QueueItem }) {
           </span>
           <h3 className="line-clamp-1 font-display text-base font-semibold text-foreground">{item.title}</h3>
           <p className="text-xs text-muted-foreground">
-            Content Manager: <strong className="text-foreground">{item.managerName}</strong>
+            Quản lý nội dung: <strong className="text-foreground">{item.managerName}</strong>
           </p>
         </div>
         <Link href={item.href} className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all ${style.button}`}>

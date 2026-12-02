@@ -68,7 +68,7 @@ describe('Admin MF-2 sections', () => {
     signInAs('admin');
     render(<AppShell area="admin"><div /></AppShell>);
     const nav = screen.getByRole('navigation', { name: 'Menu Quản trị' });
-    for (const label of ['Gói thành viên & Doanh thu', 'Giao dịch Coin', 'Điểm danh & vòng quay']) {
+    for (const label of ['Gói thành viên & Doanh thu', 'Giao dịch Xu', 'Điểm danh & vòng quay']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
   });
@@ -83,7 +83,7 @@ describe('PlansPanel', () => {
     const priceButton = await screen.findByRole('button', { name: 'Đặt giá Gói Tháng' });
     expect(priceButton.querySelector('svg')).not.toBeNull();
     await userEvent.click(priceButton);
-    const input = screen.getByLabelText('Giá mới (Coin / kỳ)');
+    const input = screen.getByLabelText('Giá mới (Xu / kỳ)');
     await userEvent.clear(input);
     await userEvent.type(input, '1200');
     await userEvent.click(screen.getByRole('button', { name: 'Đặt giá' }));
@@ -116,7 +116,7 @@ describe('SubscriptionsPanel', () => {
     render(<SubscriptionsPanel />);
 
     await userEvent.click(await screen.findByRole('button', { name: /Trần Thu Hà/ }));
-    expect(await screen.findByText('Chưa thu Coin kỳ nào.')).toBeInTheDocument();
+    expect(await screen.findByText('Chưa thu Xu kỳ nào.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Kết thúc gói ngay' })).not.toBeInTheDocument();
   });
 });
@@ -140,11 +140,10 @@ describe('CoinLedgerPanel', () => {
     account: { id: 'u1', fullName: 'Trần Thu Hà', email: 'ha@test.vn' },
   };
 
-  it('names the account of every row, searches by it and only reads the wallet', async () => {
+  it('names the account of every row and searches by it, with no way to open a wallet', async () => {
     signInAs('admin');
     const fetchMock = mockApi({
       'GET /admin/coin-transactions': page([line]),
-      'GET /admin/wallets/u1': { id: 'w1', userId: 'u1', mainBalance: 100, bonusBalance: 0, updatedAt: '2026-10-10T00:00:00.000Z', lots: [] },
     });
     render(<CoinLedgerPanel />);
 
@@ -153,11 +152,8 @@ describe('CoinLedgerPanel', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Tìm theo tên hoặc email tài khoản' }), 'ha@test');
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('account=ha%40test'))).toBe(true));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Xem ví của Trần Thu Hà' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Trần Thu Hà · ha@test.vn')).toBeInTheDocument();
-    expect(await within(dialog).findByText('Coin chính')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /Điều chỉnh/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Xem ví/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
 
@@ -166,7 +162,7 @@ describe('CoinLedgerPanel', () => {
     mockApi({ 'GET /admin/coin-transactions': page([]) });
     render(<CoinLedgerPanel />);
     expect(await screen.findByText('Chưa có giao dịch nào.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Điều chỉnh|Hoàn Coin/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Điều chỉnh|Hoàn Xu/ })).not.toBeInTheDocument();
   });
 });
 
@@ -182,14 +178,32 @@ describe('Rewards', () => {
     await userEvent.selectOptions(screen.getByLabelText('Ngày thứ mấy trong chuỗi'), '1');
     expect(screen.getByText(/Ngày 1 đã có thưởng đang dùng/)).toBeInTheDocument();
   });
+
+  it('lets the Admin pick which streak day grants a spin instead of forcing day 7', async () => {
+    signInAs('admin');
+    const fetchMock = mockApi({
+      'GET /admin/reward-rules': [{ id: 'r1', code: 'day_1', name: 'Ngày 1', streakDay: 1, bonusCoins: 3, grantsSpin: false, isActive: true }],
+      'POST /admin/reward-rules': { id: 'r2', code: 'day_2', name: 'Ngày 2', streakDay: 2, bonusCoins: 5, grantsSpin: true, isActive: true },
+    });
+    render(<RewardLadderPanel />);
+
+    await userEvent.click(await screen.findByRole('button', { name: /Thêm ngày/ }));
+    await userEvent.selectOptions(screen.getByLabelText('Ngày thứ mấy trong chuỗi'), '2');
+    await userEvent.type(screen.getByLabelText(/Số Xu thưởng/), '5');
+    await userEvent.click(screen.getByRole('switch', { name: /Tặng lượt quay/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Lưu$/ }));
+
+    await waitFor(() => {
+      const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+      expect(JSON.parse(sent![1]!.body as string)).toMatchObject({ streakDay: 2, bonusCoins: 5, grantsSpin: true });
+    });
+  });
 });
 
 describe('PlatformSettingsPanel (MF-2 fields)', () => {
   it('saves the renewal grace hours, zero ending a failed renewal at once', async () => {
     signInAs('admin');
     const settings = {
-      freeStarterEpisodeCount: 2,
-      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 50,
@@ -219,18 +233,18 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
     signInAs('admin');
     mockApi({
       'GET /platform-settings': {
-        freeStarterEpisodeCount: 2, guestSimilarAfterMovies: 1, coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
+        coinRateVnd: 1000, episodeCoinPriceMin: 1, episodeCoinPriceMax: 50,
         playbackHeartbeatTimeoutSeconds: 90, subscriptionCancelWindowHours: 24, planRenewalGraceHours: 48,
         newMemberBonusCoins: 0, coinTopUpMinVnd: 10000, coinTopUpMaxVnd: 2000000, refundOnRemoval: true, updatedAt: '2026-10-01T00:00:00.000Z',
       },
     });
     render(<PlatformSettingsPanel />);
 
-    const free = await screen.findByLabelText('Số tập xem miễn phí');
-    await userEvent.clear(free);
+    const price = await screen.findByLabelText('Giá tập thấp nhất');
+    await userEvent.clear(price);
     expect(screen.getByRole('button', { name: /Lưu/ })).toBeDisabled();
-    await userEvent.type(free, '21');
-    expect(screen.getByText('Nhập số nguyên từ 0 đến 20.')).toBeInTheDocument();
+    await userEvent.type(price, '1000001');
+    expect(screen.getByText(/Nhập số nguyên từ 0 đến 1\.000\.000\./)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lưu/ })).toBeDisabled();
   });
 

@@ -14,10 +14,12 @@ import { formatBytes } from '@/lib/format';
 import { Empty, Panel } from '@/components/data/ui';
 import { useProject } from './ProjectContext';
 
-const COPY: Record<IdeaFilePurpose, { title: string; description: string; noun: string }> = {
+type ManagedIdeaFilePurpose = Exclude<IdeaFilePurpose, 'SCRIPT'>;
+
+const COPY: Record<ManagedIdeaFilePurpose, { title: string; description: string; noun: string }> = {
   IDEA: {
-    title: 'Tệp ý tưởng gửi Studio',
-    description: `Gửi kèm bản yêu cầu khi giao cho Studio. ${ATTACHMENT_HINT} Tải lại cùng tên sẽ tạo phiên bản mới.`,
+    title: 'Tệp ý tưởng gửi Hãng phim',
+    description: `Gửi kèm bản yêu cầu khi giao cho Hãng phim. ${ATTACHMENT_HINT} Tải lại cùng tên sẽ tạo phiên bản mới.`,
     noun: 'tệp ý tưởng',
   },
   SYNOPSIS: {
@@ -28,7 +30,7 @@ const COPY: Record<IdeaFilePurpose, { title: string; description: string; noun: 
 };
 
 /** Files of one purpose; the Reviewer uploads and removes them while the project is open. */
-export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boolean; purpose?: IdeaFilePurpose }) {
+export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boolean; purpose?: ManagedIdeaFilePurpose }) {
   const copy = COPY[purpose];
   const { project, reload } = useProject();
   const input = useRef<HTMLInputElement>(null);
@@ -104,7 +106,7 @@ export function IdeaFilesPanel({ canManage, purpose = 'IDEA' }: { canManage: boo
         title={`Xoá ${copy.noun}`}
         subtitle={removing ? `${removing.fileName} · v${removing.version}` : undefined}
       >
-        <p className="text-xs text-muted-foreground">Tệp sẽ bị gỡ khỏi dự án{purpose === 'IDEA' ? ' và không còn đi kèm bản yêu cầu gửi Studio' : ''}.</p>
+        <p className="text-xs text-muted-foreground">Tệp sẽ bị gỡ khỏi dự án{purpose === 'IDEA' ? ' và không còn đi kèm bản yêu cầu gửi Hãng phim' : ''}.</p>
         <div className="mt-4 flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => setRemoving(null)}>
             Huỷ

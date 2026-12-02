@@ -12,7 +12,7 @@ const CONFIRMED = '2026-11-03T00:00:00.000Z';
 const episode = (overrides: Partial<Episode> = {}) =>
   ({ id: 'e1', episodeNumber: 1, title: 'Tập đầu', status: 'COMPLIANCE_PASSED', coinPrice: 5, finalConfirmedAt: CONFIRMED, ...overrides }) as Episode;
 
-const admin = { id: 'a', fullName: 'Admin Một', email: 'a@x.vn' };
+const admin = { id: 'a', fullName: 'Quản trị viên Một', email: 'a@x.vn' };
 const publication = (overrides: Partial<Publication> = {}): Publication => ({
   id: 'pub1',
   episodeId: 'e1',
@@ -48,13 +48,13 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/coin-price': {} });
     const onChanged = show(episode(), { canPrice: true });
 
-    const input = await screen.findByLabelText(/Giá Coin \(khoảng hợp lệ 1–50\)/);
+    const input = await screen.findByLabelText(/Giá Xu \(khoảng hợp lệ 1–50\)/);
     const save = screen.getByRole('button', { name: 'Lưu giá' });
     expect(save).toBeDisabled();
     await userEvent.clear(input);
     await userEvent.type(input, '80');
     // The API answers 400 PRICE_OUT_OF_RANGE: the price is refused before it is sent.
-    expect(screen.getByText('Giá Coin phải trong khoảng Admin cho phép (1–50).')).toBeInTheDocument();
+    expect(screen.getByText('Giá Xu phải trong khoảng Quản trị viên cho phép (1–50).')).toBeInTheDocument();
     expect(save).toBeDisabled();
 
     await userEvent.clear(input);
@@ -63,36 +63,35 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
 
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(bodyOf(calls, '/episodes/e1/coin-price', 'PATCH')).toEqual({ coinPrice: 30 });
-    expect(toast.success).toHaveBeenCalledWith('Đã lưu giá Coin');
+    expect(toast.success).toHaveBeenCalledWith('Đã lưu giá Xu');
   });
 
   it('refuses a price above the API limit', async () => {
     routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings });
     show(episode(), { canPrice: true });
-    const input = await screen.findByLabelText(/Giá Coin/);
+    const input = await screen.findByLabelText(/Giá Xu/);
     await userEvent.clear(input);
     await userEvent.type(input, '1000001');
-    expect(screen.getByText(/Giá Coin phải là số nguyên từ 0 đến 1/)).toBeInTheDocument();
+    expect(screen.getByText(/Giá Xu phải là số nguyên từ 0 đến 1/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
-  it('makes a Guest-free episode free for Members too (BR-03/19)', async () => {
+  it('makes an episode free for members with no price, and offers no Guest option any more', async () => {
     const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/access-flags': {} });
-    show(episode({ isFreeForGuest: false, isFreeForMember: false }), { canPrice: true });
-    await userEvent.click(await screen.findByLabelText('Miễn phí cho khách chưa đăng nhập'));
+    show(episode({ isFreeForMember: false }), { canPrice: true });
+    expect(screen.queryByLabelText(/khách chưa đăng nhập/)).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByLabelText('Miễn phí cho thành viên chưa mua gói'));
 
-    await waitFor(() =>
-      expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForGuest: true, isFreeForMember: true }),
-    );
-    const member = screen.getByLabelText('Miễn phí cho thành viên');
-    expect(member).toBeChecked();
-    expect(member).toBeDisabled();
+    await waitFor(() => expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForMember: true }));
+    expect(screen.getByLabelText('Miễn phí cho thành viên chưa mua gói')).toBeChecked();
+    expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
   it('shows the price read-only once the project is no longer editable', async () => {
     routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings });
     show(episode(), { canPrice: true }, 'CANCELLED');
-    expect(await screen.findByText('Giá Coin: 5')).toBeInTheDocument();
+    expect(await screen.findByText('Giá Xu: 5')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu giá' })).not.toBeInTheDocument();
   });
 });
@@ -101,7 +100,7 @@ describe('PublishPanel - release (Content Manager in charge)', () => {
   it('needs a Coin price before release', async () => {
     routeFetch({ '/episodes/e1/publications': [] });
     show(episode({ coinPrice: null }), { canPublish: true });
-    expect(await screen.findByText(/Cần đặt giá Coin trước khi phát hành/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cần đặt giá Xu trước khi phát hành/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
   });
 
@@ -193,7 +192,7 @@ describe('UnpublishModal (from the PublishPanel)', () => {
   it('is not offered to an account that may only price the episode', async () => {
     routeFetch({ '/episodes/e1/publications': [publication()], '/platform-settings': {} });
     show(episode({ status: 'PUBLISHED' }), { canPrice: true });
-    expect(await screen.findByText(/Phát hành .* · Admin Một/)).toBeInTheDocument();
+    expect(await screen.findByText(/Phát hành .* · Quản trị viên Một/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Gỡ tập' })).not.toBeInTheDocument();
   });
 });

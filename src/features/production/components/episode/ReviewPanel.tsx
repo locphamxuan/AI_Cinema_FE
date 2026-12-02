@@ -32,7 +32,7 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
     }
   };
   const requestChanges = async (comments: string) => {
-    if (await run(() => productionService.review(sheet.id, 'CHANGES_REQUESTED', comments), 'Đã gửi yêu cầu sửa cho Studio')) {
+    if (await run(() => productionService.review(sheet.id, 'CHANGES_REQUESTED', comments), 'Đã gửi yêu cầu sửa cho Hãng phim')) {
       setRequesting(false);
       await onChanged();
     }
@@ -103,7 +103,7 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
         description="Bản này thành bản được duyệt của tập."
         details={[
           ['Phiên bản', `Bản ${sheet.version}`],
-          ['Nhãn AI Studio đề xuất', LABEL_TYPE[sheet.proposedLabelType]],
+          ['Nhãn AI Hãng phim đề xuất', LABEL_TYPE[sheet.proposedLabelType]],
         ]}
         consequence="bước tiếp theo là gắn nhãn AI và kiểm tra tuân thủ pháp lý."
         confirmLabel="Duyệt bản này"
@@ -113,8 +113,8 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
       />
       <TextPromptModal
         open={requesting}
-        title="Yêu cầu Studio sửa"
-        subtitle="Tài khoản Studio nhận thông báo kèm nhận xét này trên Studio Web và nộp bản mới. Phim bản cuối đã xác nhận (nếu có) sẽ bị huỷ xác nhận."
+        title="Yêu cầu Hãng phim sửa"
+        subtitle="Tài khoản Hãng phim nhận thông báo kèm nhận xét này trên Cổng hãng phim và nộp bản mới. Phim bản cuối đã xác nhận (nếu có) sẽ bị huỷ xác nhận."
         label="Nhận xét (ví dụ: phút 03:10 nhân vật bị méo mặt…)"
         confirmLabel="Gửi yêu cầu sửa"
         maxLength={5000}
@@ -129,5 +129,5 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
 
 /** Whether the studio signed one of its BR-41 pledges in the delivery. */
 function Pledged({ given }: { given: boolean }) {
-  return given ? <span>Studio đã cam kết</span> : <span className="text-destructive font-semibold">Studio chưa cam kết</span>;
+  return given ? <span>Hãng phim đã cam kết</span> : <span className="text-destructive font-semibold">Hãng phim chưa cam kết</span>;
 }

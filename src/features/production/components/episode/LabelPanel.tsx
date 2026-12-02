@@ -77,7 +77,7 @@ export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; c
           <Facts
             stacked
             items={[
-              ['Studio đề xuất', LABEL_TYPE[sheet.proposedLabelType]],
+              ['Hãng phim đề xuất', LABEL_TYPE[sheet.proposedLabelType]],
               ['Loại nhãn đã gắn', LABEL_TYPE[label.labelType]],
               ['Nội dung', label.labelText],
               ['Vị trí', label.displayLocation ? LABEL_LOCATION[label.displayLocation] : '-'],
@@ -90,7 +90,7 @@ export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; c
       {form && (
         <form onSubmit={submit} className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Studio đề xuất “{LABEL_TYPE[sheet.proposedLabelType]}”. Xác nhận hoặc chọn loại nhãn khác theo nội dung thực tế của bản dựng.
+            Hãng phim đề xuất “{LABEL_TYPE[sheet.proposedLabelType]}”. Xác nhận hoặc chọn loại nhãn khác theo nội dung thực tế của bản dựng.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label="Loại nhãn">

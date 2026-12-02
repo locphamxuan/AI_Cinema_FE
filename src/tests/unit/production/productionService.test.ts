@@ -19,6 +19,8 @@ describe('productionService', () => {
     expect(params.get('search')).toBe('Mưa');
     expect(params.get('filter.status')).toBe('$in:IN_PRODUCTION,UNDER_REVISION');
     expect(new URL(projectsUrl({ status: ['COMPLETED'] }), 'http://x').searchParams.get('filter.status')).toBe('$eq:COMPLETED');
+    expect(new URL(projectsUrl({ projectType: 'MULTI_SEASON' }), 'http://x').searchParams.get('filter.projectType')).toBe('$eq:MULTI_SEASON');
+    expect(new URL(projectsUrl(), 'http://x').searchParams.has('filter.projectType')).toBe(false);
   });
 
   it('keeps the unpublish mode only when it is given', async () => {

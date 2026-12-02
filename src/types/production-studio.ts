@@ -14,14 +14,6 @@ export interface EpisodeNote {
   author: { id: string; fullName: string } | null;
 }
 
-/** A note on the idea and direction of a project, between the Admin, the lead Creator and the Reviewer (MF-1 §1). */
-export interface ProjectNote {
-  id: string;
-  message: string;
-  createdAt: string;
-  author: { id: string; fullName: string; role: string } | null;
-}
-
 /** A STUDIO login the Admin opened for a partner studio; it signs in to Studio Web only. */
 export interface StudioAccount {
   id: string;
@@ -114,7 +106,6 @@ export interface StudioHandoff {
   milestoneStatus: StudioMilestoneStatus;
   statusNote: string | null;
   respondedAt: string | null;
-  declineReason: string | null;
   createdAt: string;
   createdBy: Person;
   emailMessage: { status: 'QUEUED' | 'SENT' | 'FAILED'; sentAt: string | null; errorMessage: string | null } | null;

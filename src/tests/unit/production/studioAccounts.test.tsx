@@ -67,7 +67,7 @@ describe('STUDIO accounts', () => {
     });
     render(<AccountsPanel />);
 
-    expect((await screen.findAllByText('Studio đối tác')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Hãng phim đối tác')).length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('Vai trò của Lan Studio')).not.toBeInTheDocument();
     expect((await screen.findAllByLabelText('Vai trò của Creator Hai')).length).toBeGreaterThan(0);
   });

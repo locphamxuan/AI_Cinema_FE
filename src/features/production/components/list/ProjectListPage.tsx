@@ -8,7 +8,7 @@ import { fieldInputClass } from '@/components/ui/FormField';
 import { useCan } from '@/hooks/useCan';
 import { PERMISSION } from '@/lib/permissions';
 import { productionService } from '@/services/productionService';
-import type { MovieStatus } from '@/types/production';
+import { MOVIE_PROJECT_TYPES, MOVIE_PROJECT_TYPE_LABEL, isMovieProjectType, type MovieProjectType, type MovieStatus } from '@/types/production';
 import { useResource } from '@/hooks/useResource';
 import { baseFromPath, productionPaths, type ProductionBase } from '../../lib/routes';
 import { ErrorNote, Loading } from '@/components/data/ui';
@@ -25,6 +25,7 @@ const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
   { key: 'done', label: 'Hoàn tất', status: ['COMPLETED'] },
   { key: 'stopped', label: 'Đã dừng', status: ['STOPPED'] },
   { key: 'cancelled', label: 'Đã huỷ', status: ['CANCELLED'] },
+  { key: 'removed', label: 'Đã gỡ', status: ['REMOVED'] },
 ];
 
 const VIEWS = [
@@ -36,8 +37,8 @@ type ViewMode = (typeof VIEWS)[number]['key'];
 
 /** What each role does with its projects, under the page title. */
 const INTRO: Record<ProductionBase, string> = {
-  '/manager': 'Các dự án bạn phụ trách: tạo dự án, mùa và tập, viết kịch bản, ký hợp đồng với Studio, duyệt phim, gắn nhãn AI, đặt giá và phát hành.',
-  '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Admin có thể đổi Content Manager phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
+  '/manager': 'Các dự án bạn phụ trách: tạo dự án, mùa và tập, viết kịch bản, ký hợp đồng với Hãng phim, duyệt phim, gắn nhãn AI, đặt giá và phát hành.',
+  '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Quản trị viên có thể đổi Quản lý nội dung phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
 };
 
 /** Projects the account may see (own projects of a Reviewer, assigned ones of a Creator, all for the Admin). */
@@ -48,13 +49,14 @@ export function ProjectListPage() {
   const [filter, setFilter] = useState('done');
   const [searchDraft, setSearchDraft] = useState('');
   const [search, setSearch] = useState('');
+  const [projectType, setProjectType] = useState<MovieProjectType | null>(null);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const status = FILTERS.find((f) => f.key === filter)?.status;
-  const projects = useResource(`projects:${filter}:${search}:${page}`, () =>
-    productionService.listProjects({ page, search, status }),
+  const projects = useResource(`projects:${filter}:${projectType ?? 'all'}:${search}:${page}`, () =>
+    productionService.listProjects({ page, search, status, ...(projectType ? { projectType } : {}) }),
   );
   const canCreate = can(PERMISSION.PROJECT_CREATE);
   const totalCount = projects.data?.meta.totalItems ?? 0;
@@ -102,6 +104,20 @@ export function ProjectListPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <select
+            aria-label="Lọc theo loại phim"
+            value={projectType ?? ''}
+            onChange={(e) => {
+              setProjectType(isMovieProjectType(e.target.value) ? e.target.value : null);
+              setPage(1);
+            }}
+            className={`${fieldInputClass} py-2 w-40 shrink-0`}
+          >
+            <option value="">Mọi loại phim</option>
+            {MOVIE_PROJECT_TYPES.map((type) => (
+              <option key={type} value={type}>{MOVIE_PROJECT_TYPE_LABEL[type]}</option>
+            ))}
+          </select>
           <form
             role="search"
             className="relative w-full md:w-64"
@@ -116,7 +132,7 @@ export function ProjectListPage() {
               type="search"
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
-              placeholder="Tìm phim, Studio…"
+              placeholder="Tìm phim, Hãng phim…"
               aria-label="Tìm dự án"
               className={`${fieldInputClass} pl-9 py-2`}
             />
@@ -153,7 +169,7 @@ export function ProjectListPage() {
             {projects.data.data.length > 0 && (
               <CreatorAnalyticsSection
                 projects={projects.data.data}
-                roleTitle={base === '/manager' ? 'Content Manager' : 'Admin'}
+                roleTitle={base === '/manager' ? 'Quản lý nội dung' : 'Quản trị viên'}
                 defaultCollapsed
               />
             )}

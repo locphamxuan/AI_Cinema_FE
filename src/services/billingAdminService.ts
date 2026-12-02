@@ -29,8 +29,8 @@ export const billingAdminService = {
   setPlanPrice: (id: string, priceCoins: number, effectiveFrom?: string) =>
     apiClient.post<unknown>(`/admin/membership-plans/${id}/prices`, { priceCoins, ...(effectiveFrom ? { effectiveFrom } : {}) }),
 
-  listSubscriptions: ({ page = 1, status, planId }: SubscriptionQuery = {}): Promise<ApiResponse<Page<AdminSubscription>>> =>
-    apiClient.get<Page<AdminSubscription>>(`/admin/subscriptions${queryString({ page, limit: PAGE_SIZE, status, planId })}`),
+  listSubscriptions: ({ page = 1, status, planId, limit = PAGE_SIZE }: SubscriptionQuery = {}): Promise<ApiResponse<Page<AdminSubscription>>> =>
+    apiClient.get<Page<AdminSubscription>>(`/admin/subscriptions${queryString({ page, limit, status, planId })}`),
   subscription: (id: string) => apiClient.get<SubscriptionDetail>(`/admin/subscriptions/${id}`),
   cancelSubscription: (id: string, reason?: string) =>
     apiClient.post<unknown>(`/admin/subscriptions/${id}/cancel`, reason ? { reason } : {}),
@@ -51,6 +51,7 @@ export const billingAdminService = {
   listRewardRules: (): Promise<ApiResponse<RewardRule[]>> => apiClient.get<RewardRule[]>('/admin/reward-rules'),
   createRewardRule: (input: RewardRuleInput) => apiClient.post<RewardRule>('/admin/reward-rules', input),
   updateRewardRule: (id: string, input: RewardRuleInput) => apiClient.patch<RewardRule>(`/admin/reward-rules/${id}`, input),
+  deleteRewardRule: (id: string) => apiClient.delete<null>(`/admin/reward-rules/${id}`),
 
   revenue: ({ from, to }: ReportRange = {}) =>
     apiClient.get<RevenueReport>(`/admin/reports/revenue${queryString({ from, to })}`),

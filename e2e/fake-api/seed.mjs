@@ -36,12 +36,14 @@ function project(id, title, status, fields) {
     id,
     title,
     status,
+    projectType: 'EPISODIC_SERIES',
     posterUrl: null,
     studioId: null,
     managerId: U.manager.id,
     createdAt: AT,
     updatedAt: AT,
     lastActivityAt: AT,
+    scriptCompletedAt: null,
     ...fields,
   };
 }
@@ -50,7 +52,7 @@ export function seed() {
   const projects = [
     project(PROJECT.light, 'Ánh sáng cuối', 'IN_PRODUCTION', { studioId: LUMEN }),
     project(PROJECT.winter, 'Mùa đông ấm', 'DRAFT'),
-    project('11111111-1111-4111-8111-000000000003', 'Bến cảng', 'COMPLETED', { studioId: LUMEN, managerId: U.manager2.id }),
+    project('11111111-1111-4111-8111-000000000003', 'Bến cảng', 'COMPLETED', { studioId: LUMEN, managerId: U.manager2.id, projectType: 'FEATURE_FILM' }),
     project(PROJECT.monsoon, 'Gió mùa', 'IN_PRODUCTION', { studioId: LUMEN }),
     project(PROJECT.alley, 'Hẻm nhỏ', 'DRAFT', { studioId: LUMEN }),
   ];
@@ -73,8 +75,6 @@ export function seed() {
       policy('pol-legal', 'Quy định pháp lý', 'LEGAL'),
     ],
     settings: {
-      freeStarterEpisodeCount: 1,
-      guestSimilarAfterMovies: 1,
       coinRateVnd: 1000,
       episodeCoinPriceMin: 1,
       episodeCoinPriceMax: 100,

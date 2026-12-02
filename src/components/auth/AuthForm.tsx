@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from '@/components/ui/Toast';
 import { useAppStore } from '@/store/useAppStore';
 import { PasswordField } from './AuthFields';
-import { safeNext } from '@/lib/safeNext';
+import { landingFor } from '@/lib/safeNext';
 
 const STORAGE_KEY = 'aicinema_saved_email';
 const LEGACY_CREDENTIALS_KEY = 'aicinema_saved_credentials';
@@ -36,7 +36,7 @@ export default function AuthForm() {
   const router = useRouter();
   const { login } = useAppStore();
   // `?next=` brings the browser back to the page that sent it to /login.
-  const next = safeNext(useSearchParams().get('next'));
+  const next = useSearchParams().get('next');
 
   const [email, setEmail] = useState(() => savedEmail() || '');
   const [password, setPassword] = useState('');
@@ -66,11 +66,11 @@ export default function AuthForm() {
 
     toast.success('Đăng nhập thành công', 'Chào mừng bạn trở lại.');
     rememberEmail(email, rememberMe);
-    const target = next ?? res.redirectUrl;
+    const target = landingFor(useAppStore.getState().user?.role, next, res.redirectUrl);
     if (target) router.replace(target);
   };
 
-  const isStudioRefusal = Boolean(error?.includes('Studio Web'));
+  const isStudioRefusal = Boolean(error?.includes('Cổng hãng phim'));
 
   return (
     <>
@@ -87,7 +87,7 @@ export default function AuthForm() {
               href={STUDIO_WEB_LOGIN_URL}
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              Đăng nhập Studio Web
+              Đăng nhập Cổng hãng phim
             </a>
           )}
         </div>
@@ -142,7 +142,7 @@ export default function AuthForm() {
 
         {showResetHelp && (
           <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-            Liên hệ Admin để đặt lại mật khẩu.
+            Liên hệ Quản trị viên để đặt lại mật khẩu.
           </p>
         )}
 
@@ -156,12 +156,12 @@ export default function AuthForm() {
       </form>
 
       <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-sm text-muted-foreground">
-        <span>Bạn là Studio?</span>
+        <span>Bạn là Hãng phim?</span>
         <a
           href={STUDIO_WEB_LOGIN_URL}
           className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
         >
-          Vào Studio Web
+          Vào Cổng hãng phim
         </a>
       </div>
     </>

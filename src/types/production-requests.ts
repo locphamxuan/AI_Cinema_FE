@@ -1,5 +1,5 @@
 /** Request bodies of the MF-1 API (the backend DTOs). */
-import type { AgeRating } from './production-enums';
+import type { AgeRating, MovieProjectType } from './production-enums';
 
 export interface NewEpisodeInput {
   title: string;
@@ -8,7 +8,8 @@ export interface NewEpisodeInput {
   deliveryDeadline: string;
   /** YYYY-MM-DD: inside the season's release window and not before the deadline (BR-60). */
   expectedReleaseDate?: string;
-  synopsis?: string;
+  /** The episode script, for the studio only. */
+  script?: string;
 }
 
 export interface NewSeasonInput {
@@ -27,7 +28,7 @@ export interface UpdateSeasonInput {
 
 export interface UpdateEpisodeInput {
   title?: string;
-  synopsis?: string;
+  script?: string | null;
   targetDurationSeconds?: number;
   deliveryDeadline?: string;
   /** null clears the date. */
@@ -35,6 +36,7 @@ export interface UpdateEpisodeInput {
 }
 
 export interface CreateProjectInput {
+  projectType: MovieProjectType;
   title: string;
   ideaDescription: string;
   genreIds: string[];
@@ -44,7 +46,6 @@ export interface CreateProjectInput {
   synopsis?: string;
   ageRating?: AgeRating;
   releaseYear?: number;
-  defaultLanguage?: string;
   /** Active studio of the catalog (BR-59); it may also be picked on the Final Script. */
   studioId?: string;
   /** Production budget (VND, whole thousands): the ceiling of the contract the studio receives. */
@@ -58,9 +59,9 @@ export interface UpdateProjectInput {
   ideaDescription?: string;
   genreIds?: string[];
   genreNames?: string[];
-  defaultLanguage?: string;
   synopsis?: string;
-  ageRating?: AgeRating;
+  /** null clears the T18 rating. */
+  ageRating?: AgeRating | null;
   releaseYear?: number;
   studioId?: string;
 }

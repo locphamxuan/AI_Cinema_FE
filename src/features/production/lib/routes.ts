@@ -46,5 +46,5 @@ export function notificationHref(
   if (!match) return link.startsWith('/') ? link : null;
   const [, movieId, , episodeId, section] = match;
   if (episodeId) return productionPaths.episode(base, movieId, episodeId);
-  return productionPaths.project(base, movieId, section);
+  return productionPaths.project(base, movieId, section === 'script' ? 'episodes' : section);
 }

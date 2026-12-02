@@ -15,8 +15,8 @@ import type { AuthRole } from '@/types/auth';
 
 const ROLE_LABEL: Record<AuthRole, string> = {
   MEMBER: 'Thành viên',
-  CONTENT_MANAGER: 'Content Manager',
-  STUDIO: 'Studio',
+  CONTENT_MANAGER: 'Quản lý nội dung',
+  STUDIO: 'Hãng phim',
   STAFF: 'Nhân viên',
   ADMIN: 'Quản trị viên',
 };
@@ -33,7 +33,7 @@ export function AccountProfilePage() {
     <main className="w-full px-6 lg:px-8 py-6 space-y-6">
       <div className="border-b border-border pb-4">
         <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Hồ sơ tài khoản</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">Thông tin cá nhân và bảo mật. Email và vai trò do Admin quản lý.</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Thông tin cá nhân và bảo mật. Email và vai trò do Quản trị viên quản lý.</p>
       </div>
       {account.error && <ErrorNote message={account.error} onRetry={account.reload} />}
       {account.loading && !account.data && <Loading />}
@@ -96,7 +96,7 @@ function EditDetails({ account, onSaved }: { account: AccountDetails; onSaved: (
   };
 
   return (
-    <Panel title="Thông tin cá nhân" description="Tên hiển thị cho Content Manager và Admin trong các dự án.">
+    <Panel title="Thông tin cá nhân" description="Tên hiển thị cho Quản lý nội dung và Quản trị viên trong các dự án.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField label="Họ và tên" required>

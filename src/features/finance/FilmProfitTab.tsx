@@ -77,8 +77,8 @@ export function FilmProfitTab() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Tìm theo tên phim hoặc studio"
-                aria-label="Tìm theo tên phim hoặc studio"
+                placeholder="Tìm theo tên phim hoặc hãng phim"
+                aria-label="Tìm theo tên phim hoặc hãng phim"
                 className={`${fieldInputClass} py-1.5 pl-8 text-xs`}
               />
             </div>

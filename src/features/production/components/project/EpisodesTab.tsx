@@ -9,6 +9,7 @@ import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { AddEpisodeModal, AddSeasonModal, EditEpisodeModal, EditSeasonModal } from './EpisodeModals';
 import { useProject } from './ProjectContext';
 import { SeasonSection } from './SeasonSection';
+import { CompleteScriptPanel } from './CompleteScriptPanel';
 
 /** BR-37: a movie holds at most 20 seasons (project-structure.service). */
 const MAX_SEASONS = 20;
@@ -20,11 +21,16 @@ export function EpisodesTab() {
   const [editingSeason, setEditingSeason] = useState<Season | null>(null);
   const [addingTo, setAddingTo] = useState<Season | null>(null);
   const [editing, setEditing] = useState<{ episode: Episode; season: Season } | null>(null);
-  const plan = caps.manage && isIn(project.status, OPEN_PROJECT);
+  const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const totalEpisodes = project.seasons.reduce((n, s) => n + s.episodes.length, 0);
 
   return (
     <div className="space-y-4">
+      {project.scriptCompletedAt && (
+        <p className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground" role="status">
+          Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
+        </p>
+      )}
       {plan && (
         <div className="flex justify-end">
           <Button
@@ -40,7 +46,7 @@ export function EpisodesTab() {
       )}
 
       {project.seasons.length === 0 && (
-        <Empty>{plan ? 'Chưa có mùa nào. Thêm mùa, tập và hạn giao trước khi chốt Kịch bản bản cuối.' : 'Content Manager chưa tạo mùa và tập cho dự án.'}</Empty>
+        <Empty>{plan ? 'Chưa có mùa nào. Thêm mùa, tập và hạn giao trước khi chốt Kịch bản bản cuối.' : 'Quản lý nội dung chưa tạo mùa và tập cho dự án.'}</Empty>
       )}
 
       {project.seasons.map((season) => (
@@ -53,6 +59,7 @@ export function EpisodesTab() {
         />
       ))}
 
+      {caps.manage && project.status === 'DRAFT' && !project.scriptCompletedAt && <CompleteScriptPanel />}
       {addingSeason && <AddSeasonModal firstNumber={totalEpisodes + 1} nextSeason={project.seasons.length + 1} onClose={() => setAddingSeason(false)} />}
       {editingSeason && <EditSeasonModal season={editingSeason} onClose={() => setEditingSeason(null)} />}
       {addingTo && <AddEpisodeModal season={addingTo} onClose={() => setAddingTo(null)} />}

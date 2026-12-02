@@ -52,7 +52,7 @@ on('POST', '/admin/support/conversations/:id/claim', ({ db, user, params }) => {
 on('POST', '/admin/support/conversations/:id/ai-suggestion', ({ db, params }) => {
   caseOf(db, params.id);
   return {
-    draft: 'Chào bạn, giao dịch nạp 50.000 đ đã được ghi nhận và 50 Coin đã vào ví của bạn.',
+    draft: 'Chào bạn, giao dịch nạp 50.000 đ đã được ghi nhận và 50 Xu đã vào ví của bạn.',
     confidence: 0.82,
     grounded: true,
     sources: [{ articleId: 'kb-1', title: 'Bài mẫu', heading: null }],

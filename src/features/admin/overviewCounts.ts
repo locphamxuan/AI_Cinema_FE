@@ -26,7 +26,7 @@ export async function loadOverviewCounts(): Promise<ApiResponse<OverviewCounts>>
     projects(['IN_PRODUCTION', 'UNDER_REVISION']),
     projects(['DRAFT']),
     projects(['COMPLETED']),
-    projects(['CANCELLED', 'STOPPED']),
+    projects(['CANCELLED', 'STOPPED', 'REMOVED']),
     accounts(),
     accounts('MEMBER'),
     accounts('CONTENT_MANAGER'),

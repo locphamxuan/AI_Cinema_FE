@@ -42,8 +42,7 @@ export function ProjectInfoFields({ value, onChange }: { value: ProjectInfoDraft
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormField label="Độ tuổi">
           <select value={value.ageRating} onChange={(e) => patch({ ageRating: e.target.value as AgeRating | '' })} className={fieldInputClass}>
-            <option value="">Chưa đặt</option>
-            <option value="T16">T16 - từ 16 tuổi</option>
+            <option value="">Không giới hạn</option>
             <option value="T18">T18 - từ 18 tuổi</option>
           </select>
         </FormField>

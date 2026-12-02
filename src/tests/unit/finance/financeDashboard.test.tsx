@@ -65,7 +65,7 @@ describe('Profit per film', () => {
   it('filters films by name or studio', async () => {
     routeFetch({ '/admin/finance/films': FILMS });
     render(<FilmProfitTab />);
-    await userEvent.type(await screen.findByLabelText('Tìm theo tên phim hoặc studio'), 'sen');
+    await userEvent.type(await screen.findByLabelText('Tìm theo tên phim hoặc hãng phim'), 'sen');
     expect(screen.queryByText('tạo ngày 05/11/2026')).not.toBeInTheDocument();
     expect(screen.getByText('Studio Sen · tạo ngày 01/10/2026')).toBeInTheDocument();
   });

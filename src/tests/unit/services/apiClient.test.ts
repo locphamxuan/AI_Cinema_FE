@@ -32,11 +32,14 @@ describe('apiClient', () => {
     await expect(apiClient.get('/projects/m1/script')).resolves.toMatchObject({ success: true, data: null });
   });
 
-  it('reads a project without a script as no script, not as an error', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(rawAnswer('')));
-    const res = await scriptService.get('m1');
-    expect(res.success).toBe(true);
-    expect(res.data).toBeNull();
+  it('completes per-episode scripts and sends non-empty contract terms', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(fakeResponse({ contractId: 'c1' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await scriptService.complete('m1', { studioId: 'st1', terms: '  Điều khoản  ' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/m1/script/complete'),
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ studioId: 'st1', terms: 'Điều khoản' }) }),
+    );
   });
 
   it('does not read the body of a 204 No Content', async () => {

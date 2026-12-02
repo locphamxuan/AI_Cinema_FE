@@ -7,9 +7,9 @@ test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with
 
   // The member's data is read only.
   await detail.getByRole('tab', { name: 'Bối cảnh thành viên' }).click();
-  await expect(detail.getByRole('region', { name: 'Ví Coin' })).toContainText('Coin chính120');
+  await expect(detail.getByRole('region', { name: 'Ví Xu' })).toContainText('Xu chính120');
   await expect(detail.getByRole('region', { name: 'Gói thành viên' })).toContainText('Gói Tháng');
-  await expect(detail.getByText('Chỉ đọc. Gói và thiết bị do Admin xử lý ở màn quản trị.')).toBeVisible();
+  await expect(detail.getByText('Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở màn quản trị.')).toBeVisible();
   await expect(detail.getByRole('textbox')).toHaveCount(0);
 
   await detail.getByRole('tab', { name: 'Hội thoại' }).click();
@@ -17,12 +17,12 @@ test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with
   await expect(page.getByText('Đã nhận yêu cầu', { exact: true })).toBeVisible();
   await detail.getByRole('button', { name: 'Gợi ý bằng AI' }).click();
   const reply = detail.getByLabel('Trả lời thành viên');
-  await expect(reply).toHaveValue(/50 Coin đã vào ví của bạn/);
+  await expect(reply).toHaveValue(/50 Xu đã vào ví của bạn/);
   await expect(detail.getByText(/Bản nháp AI · độ tin cậy 82%/)).toBeVisible();
-  await reply.fill('Chào bạn, 50 Coin đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.');
+  await reply.fill('Chào bạn, 50 Xu đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.');
   await detail.getByRole('button', { name: 'Gửi', exact: true }).click();
   await expect(page.getByText('Đã gửi cho thành viên')).toBeVisible();
-  await expect(detail.getByText('Chào bạn, 50 Coin đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.')).toBeVisible();
+  await expect(detail.getByText('Chào bạn, 50 Xu đã vào ví. Bạn mở lại ứng dụng để thấy số dư mới nhé.')).toBeVisible();
 
   await detail.getByRole('button', { name: 'Đã giải quyết xong' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đã giải quyết xong' }).click();

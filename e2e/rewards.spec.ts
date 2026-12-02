@@ -38,7 +38,7 @@ test('ST-WEB-39 the Admin adds a prize in percent; a total that is not 100% is r
   await page.goto('/admin/rewards');
   await page.getByRole('button', { name: 'Thêm giải' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel(/Số Coin thưởng/).fill('30');
+  await dialog.getByLabel(/Số Xu thưởng/).fill('30');
   await dialog.getByLabel(/Tỉ lệ trúng/).fill('12,5');
   await expect(dialog.getByRole('alert')).toContainText('thừa 12,5%');
   await expect(dialog.getByRole('button', { name: 'Thêm giải' })).toBeDisabled();
@@ -47,7 +47,7 @@ test('ST-WEB-39 the Admin adds a prize in percent; a total that is not 100% is r
   await dialog.getByRole('button', { name: 'Thêm giải' }).click();
   await expect(page.getByText('Đã thêm giải vào vòng quay')).toBeVisible();
 
-  await page.getByRole('switch', { name: 'Bật giải 30 Coin thưởng trên vòng quay' }).click();
+  await page.getByRole('switch', { name: 'Bật giải 30 Xu thưởng trên vòng quay' }).click();
   const chances = page.getByRole('dialog', { name: 'Chia lại tỉ lệ trúng' });
   await expect(chances).toContainText('thì tổng là 112,5%');
   await chances.getByLabel('Tỉ lệ trúng (%) của Giải A').fill('47,5');

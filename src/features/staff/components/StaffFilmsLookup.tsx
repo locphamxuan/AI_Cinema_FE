@@ -25,7 +25,7 @@ export function StaffFilmsLookup() {
   if (currentPage !== page) setPage(currentPage);
 
   return (
-    <Panel title="Phim đang phát" description={`Danh sách phim đã phát hành (${total}). Chi tiết quản lý do Admin làm ở màn Quản lý phim.`}>
+    <Panel title="Phim đang phát" description={`Danh sách phim đã phát hành (${total}). Chi tiết quản lý do Quản trị viên làm ở màn Quản lý phim.`}>
       {list.error && <ErrorNote message={list.error} onRetry={list.reload} />}
       {list.loading && !movies && <Loading label="Đang tải danh sách phim…" />}
       {movies && movies.length === 0 && <Empty>Chưa có phim nào phát hành.</Empty>}

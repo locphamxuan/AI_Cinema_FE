@@ -103,7 +103,7 @@ export function featuresSummary(features: AdminPlan['features']): string {
 
 /** Why a new price cannot be saved, or null. `from` is the datetime-local value, empty = now. */
 export function priceError(price: string, from: string, now = Date.now()): string | null {
-  if (!wholeIn(price, 1, MAX_PLAN_PRICE_COINS)) return `Giá là số nguyên từ 1 đến ${MAX_PLAN_PRICE_COINS.toLocaleString('vi-VN')} Coin.`;
+  if (!wholeIn(price, 1, MAX_PLAN_PRICE_COINS)) return `Giá là số nguyên từ 1 đến ${MAX_PLAN_PRICE_COINS.toLocaleString('vi-VN')} Xu.`;
   if (from && new Date(from).getTime() < now) return 'Chọn thời điểm từ bây giờ trở đi; giá không áp dụng lùi về trước.';
   return null;
 }

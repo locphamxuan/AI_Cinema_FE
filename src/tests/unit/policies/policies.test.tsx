@@ -60,7 +60,7 @@ describe('Policies', () => {
     expect(within(row).getByText('Gắn nhãn AI')).toBeInTheDocument();
     expect(within(row).getByText('Đang áp dụng')).toBeInTheDocument();
     expect(within(row).getByText('20/11/2026')).toBeInTheDocument();
-    expect(screen.getByText(/Content Manager đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
+    expect(screen.getByText(/Quản lý nội dung đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Bản quyền' })).not.toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText('Lọc theo loại'), 'LEGAL');
@@ -105,7 +105,7 @@ describe('Policies', () => {
     const submit = within(dialog).getByRole('button', { name: 'Thêm chính sách' });
     await userEvent.type(within(dialog).getByLabelText('Tiêu đề'), ' Quy định an toàn ');
     await userEvent.selectOptions(within(dialog).getByLabelText('Loại chính sách'), 'CONTENT_POLICY');
-    expect(within(dialog).getByText(/Content Manager đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Quản lý nội dung đối chiếu khi chấm mục "An toàn nội dung"/)).toBeInTheDocument();
     expect(submit).toBeDisabled();
     await userEvent.type(within(dialog).getByLabelText('Nội dung'), 'Không bạo lực.{enter}- Không khiêu dâm. ');
     await userEvent.click(submit);

@@ -15,7 +15,7 @@ export function InForcePolicies() {
 
   if (list.error) return <ErrorNote message={list.error} onRetry={list.reload} />;
   if (!list.data) return <Loading />;
-  if (list.data.length === 0) return <Empty>Chưa có chính sách nào đang áp dụng. Hãy báo Admin bật chính sách.</Empty>;
+  if (list.data.length === 0) return <Empty>Chưa có chính sách nào đang áp dụng. Hãy báo Quản trị viên bật chính sách.</Empty>;
 
   return (
     <div className="space-y-5">

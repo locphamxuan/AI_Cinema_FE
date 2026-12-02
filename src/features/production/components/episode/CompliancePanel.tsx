@@ -47,7 +47,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
     };
     const done = await run(
       () => productionService.runCompliance(sheet.id, input),
-      fails ? 'Không đạt - tập được trả về để Studio sửa' : 'Tập đạt kiểm tra tuân thủ',
+      fails ? 'Không đạt - tập được trả về để Hãng phim sửa' : 'Tập đạt kiểm tra tuân thủ',
     );
     if (done) await onChanged();
   };
@@ -55,7 +55,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
   return (
     <Panel
       title="Kiểm tra pháp lý và an toàn nội dung"
-      description="Rà soát nhãn AI, thông báo theo Nghị định 142, an toàn nội dung và nguy cơ gây nhầm lẫn với người hoặc sự kiện có thật. Nếu có mục không đạt, tập sẽ được gửi lại để Studio sửa."
+      description="Rà soát nhãn AI, thông báo theo Nghị định 142, an toàn nội dung và nguy cơ gây nhầm lẫn với người hoặc sự kiện có thật. Nếu có mục không đạt, tập sẽ được gửi lại để Hãng phim sửa."
     >
       {sheet.complianceChecks.length > 0 && (
         <ul className="space-y-1.5 text-xs mb-4">
@@ -94,7 +94,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
               </div>
             </fieldset>
             {!sheet.aiDisclosure.noRealPersonLikeness && (
-              <p className="text-warning">Studio chưa cam kết không dùng hình ảnh giống người thật. Mục này chưa thể đạt cho tới khi Studio bổ sung cam kết trong bản giao.</p>
+              <p className="text-warning">Hãng phim chưa cam kết không dùng hình ảnh giống người thật. Mục này chưa thể đạt cho tới khi Hãng phim bổ sung cam kết trong bản giao.</p>
             )}
             {realPerson === true && (
               <textarea

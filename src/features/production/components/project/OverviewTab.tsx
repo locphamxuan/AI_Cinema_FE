@@ -1,24 +1,27 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { productionService } from '@/services/productionService';
 import { useAction } from '@/hooks/useAction';
-import { EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
+import { DELETABLE_PROJECT, EDITABLE_PROJECT, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDateTime } from '@/lib/format';
 import { TextPromptModal } from '@/components/data/ui';
-import { IdeaFilesPanel } from './IdeaFilesPanel';
 import { PosterPanel } from './PosterPanel';
 import { ReassignManagerModal, EditProjectModal } from './ProjectModals';
-import { ProjectNotesPanel } from './ProjectNotesPanel';
 import { useProject } from './ProjectContext';
+import { MOVIE_PROJECT_TYPE_LABEL } from '@/types/production-enums';
 
 export function OverviewTab() {
   const { project, caps, reload } = useProject();
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [stopping, setStopping] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { busy, run } = useAction({ onStale: reload });
   const canEdit = caps.manage && isIn(project.status, EDITABLE_PROJECT);
   const open = isIn(project.status, OPEN_PROJECT);
@@ -26,6 +29,9 @@ export function OverviewTab() {
   const canCancel = caps.canCancel && open && !hasPublished;
   // Once an episode is out the project can no longer be cancelled (BR-39): it is stopped, with the reason kept.
   const canStop = caps.canCancel && open && hasPublished;
+  // Only the Admin, and only a movie nobody can watch any more: never released, or every episode taken down for good.
+  const watchable = project.seasons.some((s) => s.episodes.some((e) => e.status === 'PUBLISHED' || e.revisionStartedAt));
+  const canDelete = caps.canDelete && isIn(project.status, DELETABLE_PROJECT) && !watchable;
 
   const cancel = async (reason: string) => {
     if (await run(() => productionService.cancelProject(project.id, reason), 'Đã huỷ dự án')) {
@@ -41,7 +47,18 @@ export function OverviewTab() {
     }
   };
 
+  const remove = async () => {
+    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá phim khỏi nền tảng')) {
+      setDeleting(false);
+      router.push('/admin/projects');
+    }
+  };
+
   const infoItems: { label: string; value: React.ReactNode }[] = [
+    {
+      label: 'Loại phim',
+      value: project.projectType ? MOVIE_PROJECT_TYPE_LABEL[project.projectType] : 'Chưa phân loại',
+    },
     {
       label: 'Thể loại',
       value: project.genres.length > 0 ? (
@@ -53,10 +70,6 @@ export function OverviewTab() {
           ))}
         </div>
       ) : <span className="text-muted-foreground">—</span>,
-    },
-    {
-      label: 'Ngôn ngữ',
-      value: project.defaultLanguage,
     },
     {
       label: 'Độ tuổi',
@@ -71,7 +84,7 @@ export function OverviewTab() {
       value: project.releaseYear ?? <span className="text-muted-foreground">—</span>,
     },
     {
-      label: 'Studio',
+      label: 'Hãng phim',
       value: project.studio?.name ?? <span className="text-muted-foreground">—</span>,
     },
     {
@@ -79,7 +92,7 @@ export function OverviewTab() {
       value: formatDateTime(project.createdAt),
     },
     {
-      label: 'Giao cho Studio',
+      label: 'Giao cho Hãng phim',
       value: formatDateTime(project.handedOffAt) ?? <span className="text-muted-foreground">—</span>,
     },
     {
@@ -129,9 +142,6 @@ export function OverviewTab() {
           </div>
         </div>
 
-        <IdeaFilesPanel canManage={caps.manage && open} purpose="IDEA" />
-        <IdeaFilesPanel canManage={caps.manage && open} purpose="SYNOPSIS" />
-        <ProjectNotesPanel />
       </div>
 
       {/* ── Right: sidebar ── */}
@@ -148,14 +158,14 @@ export function OverviewTab() {
                 {project.manager.fullName.charAt(0)}
               </div>
               <div>
-                <p className="text-xs font-medium text-muted-foreground">Content Manager phụ trách</p>
+                <p className="text-xs font-medium text-muted-foreground">Quản lý nội dung phụ trách</p>
                 <p className="text-xs font-bold text-foreground">{project.manager.fullName}</p>
               </div>
             </div>
 
             {caps.oversee && project.status !== 'CANCELLED' && project.status !== 'STOPPED' && (
               <Button size="sm" className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={() => setAssigning(true)}>
-                Đổi Content Manager
+                Đổi Quản lý nội dung
               </Button>
             )}
           </div>
@@ -187,6 +197,20 @@ export function OverviewTab() {
             </div>
           </div>
         )}
+        {canDelete && (
+          <div className="rounded-2xl border border-destructive/25 bg-destructive/10 overflow-hidden">
+            <div className="px-5 py-4">
+              <p className="mb-1.5 text-sm font-bold text-destructive">Xoá vĩnh viễn</p>
+              <p className="mb-3 text-[11px] text-destructive">
+                Ẩn phim khỏi mọi trang của nền tảng, hoàn Xu cho người còn giữ tập đã mua. Sổ giao dịch, hợp đồng và lịch
+                sử vẫn được giữ. Không khôi phục được.
+              </p>
+              <Button size="sm" variant="danger" className="w-full" onClick={() => setDeleting(true)}>
+                Xoá vĩnh viễn
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {editing && <EditProjectModal onClose={() => setEditing(false)} />}
@@ -212,6 +236,22 @@ export function OverviewTab() {
         busy={busy}
         onClose={() => setStopping(false)}
         onConfirm={stop}
+      />
+      <ConfirmModal
+        open={deleting}
+        tone="danger"
+        title="Xoá vĩnh viễn dự án?"
+        description={
+          <>
+            Phim <strong className="text-foreground">{project.title}</strong> biến mất khỏi bảng điều khiển và khỏi nền
+            tảng, không khôi phục được.
+          </>
+        }
+        consequence="Người còn giữ tập đã mua được hoàn Xu; sổ giao dịch, hợp đồng và lịch sử vẫn được giữ."
+        confirmLabel="Xoá vĩnh viễn"
+        busy={busy}
+        onClose={() => setDeleting(false)}
+        onConfirm={() => void remove()}
       />
     </div>
   );

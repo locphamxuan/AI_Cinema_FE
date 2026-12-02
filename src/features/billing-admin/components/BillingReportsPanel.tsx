@@ -54,28 +54,28 @@ function RevenueSection({ rangeKey, query }: { rangeKey: string; query: ReportRa
   const report = useResource<RevenueReport>(`report:revenue:${rangeKey}`, () => billingAdminService.revenue(query));
   const r = report.data;
   return (
-    <Panel title="Doanh thu gói Tháng" description="Chỉ tính các kỳ gói đã trả. Coin thưởng là khuyến mãi, không phải tiền thật.">
+    <Panel title="Doanh thu gói Tháng" description="Chỉ tính các kỳ gói đã trả. Xu thưởng là khuyến mãi, không phải tiền thật.">
       {report.error && <ErrorNote message={report.error} onRetry={report.reload} />}
       {report.loading && !r && <Loading />}
       {r && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Stat label="Kỳ gói đã trả" value={formatNumber(r.totals.paidCycles)} />
-            <Stat label="Tổng Coin thu" value={formatNumber(r.totals.coins)} unit="Coin" />
-            <Stat label="Trả bằng Coin chính" value={formatNumber(r.totals.mainCoins)} unit="Coin" />
-            <Stat label="Trả bằng Coin thưởng" value={formatNumber(r.totals.bonusCoins)} unit="Coin" />
+            <Stat label="Tổng Xu thu" value={formatNumber(r.totals.coins)} unit="Xu" />
+            <Stat label="Trả bằng Xu chính" value={formatNumber(r.totals.mainCoins)} unit="Xu" />
+            <Stat label="Trả bằng Xu thưởng" value={formatNumber(r.totals.bonusCoins)} unit="Xu" />
           </div>
 
           {r.byPlan.length > 0 && (
             <div className="space-y-4 pt-2">
-              <h4 className="text-xs font-bold text-secondary-foreground">Coin thu theo từng gói</h4>
+              <h4 className="text-xs font-bold text-secondary-foreground">Xu thu theo từng gói</h4>
               <BarChart
                 categories={r.byPlan.map((row) => row.plan.name)}
                 series={[
-                  { name: 'Coin chính', color: 'var(--chart-1)', values: r.byPlan.map((row) => row.mainCoins) },
-                  { name: 'Coin thưởng', color: 'var(--chart-5)', values: r.byPlan.map((row) => row.bonusCoins) },
+                  { name: 'Xu chính', color: 'var(--chart-1)', values: r.byPlan.map((row) => row.mainCoins) },
+                  { name: 'Xu thưởng', color: 'var(--chart-5)', values: r.byPlan.map((row) => row.bonusCoins) },
                 ]}
-                valueUnit="Coin"
+                valueUnit="Xu"
                 height={200}
               />
 
@@ -84,8 +84,8 @@ function RevenueSection({ rangeKey, query }: { rangeKey: string; query: ReportRa
                   <TableRow>
                     <TableHead>Gói</TableHead>
                     <TableHead className="text-right">Kỳ đã trả</TableHead>
-                    <TableHead className="text-right">Coin chính</TableHead>
-                    <TableHead className="text-right">Coin thưởng</TableHead>
+                    <TableHead className="text-right">Xu chính</TableHead>
+                    <TableHead className="text-right">Xu thưởng</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -137,8 +137,8 @@ function ChurnSection({ rangeKey, query }: { rangeKey: string; query: ReportRang
               <DonutChart
                 data={[
                   { label: 'Thành viên tự huỷ', value: c.cancelledByMember, color: 'var(--chart-1)' },
-                  { label: 'Admin huỷ', value: c.cancelledByAdmin, color: 'var(--chart-4)' },
-                  { label: 'Không đủ Coin để gia hạn', value: c.expiredForPayment, color: 'var(--chart-2)' },
+                  { label: 'Quản trị viên huỷ', value: c.cancelledByAdmin, color: 'var(--chart-4)' },
+                  { label: 'Không đủ Xu để gia hạn', value: c.expiredForPayment, color: 'var(--chart-2)' },
                   { label: 'Hết hạn, không gia hạn', value: c.expiredUnused, color: 'var(--chart-3)' },
                 ]}
                 centerLabel="gói rời đi"

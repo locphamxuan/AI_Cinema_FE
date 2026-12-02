@@ -11,6 +11,13 @@ test('ST-WEB-40 the Admin project list opens on the completed projects, with no 
   await expect(page.getByRole('heading', { name: 'Mùa đông ấm' })).toHaveCount(0);
   // Only a Content Manager creates projects.
   await expect(page.getByRole('button', { name: 'Tạo dự án' })).toHaveCount(0);
+
+  // The list narrows to one movie format: "Bến cảng" is a feature film, not a series.
+  const format = page.getByLabel('Lọc theo loại phim');
+  await format.selectOption({ label: 'Phim nhiều tập' });
+  await expect(page.getByRole('heading', { name: 'Bến cảng' })).toHaveCount(0);
+  await format.selectOption({ label: 'Phim trọn bộ' });
+  await expect(page.getByRole('heading', { name: 'Bến cảng' })).toBeVisible();
 });
 
 test('smoke: each Content Manager lists only the projects in their charge', async ({ page }) => {

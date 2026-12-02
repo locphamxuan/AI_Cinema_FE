@@ -62,7 +62,7 @@ function complete(db, contract, project) {
     const handoff = {
       id: id(), movieId: project.id, studioId: contract.studioId, seasonId: null, offeredFeeVnd: contract.costVnd, forfeitedVnd: 0,
       changeReason: null, briefFileKey: `briefs/${contract.id}.pdf`, milestoneStatus: 'IN_PROGRESS', statusNote: null, respondedAt: null,
-      declineReason: null, createdAt: now(), createdById: contract.createdById, emailMessage: { status: 'SENT', sentAt: now(), errorMessage: null },
+      createdAt: now(), createdById: contract.createdById, emailMessage: { status: 'SENT', sentAt: now(), errorMessage: null },
       materials: [], milestoneEvents: [],
     };
     db.handoffs.push(handoff);
@@ -73,7 +73,7 @@ function complete(db, contract, project) {
     project.handedOffAt = now();
     for (const e of db.episodes.filter((x) => x.movieId === project.id && x.status === 'DRAFT')) e.status = 'AWAITING_MEDIA';
   }
-  for (const who of [project.managerId, ...adminIds()]) notify(who, `Hợp đồng phim "${project.title}" đã ký đủ hai bên; Studio bắt đầu sản xuất.`, `/projects/${project.id}`, 'CONTRACT_UPDATED');
+  for (const who of [project.managerId, ...adminIds()]) notify(who, `Hợp đồng phim "${project.title}" đã ký đủ hai bên; Hãng phim bắt đầu sản xuất.`, `/projects/${project.id}`, 'CONTRACT_UPDATED');
   touch(project);
 }
 
@@ -137,7 +137,7 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   }
   Object.assign(contract, { costVnd, proposedBy: 'STUDIO', studioSignedAt: now(), status: 'STUDIO_SIGNED' });
   sign(contract, 'STUDIO');
-  tellManager(project, `Studio báo giá ${costVnd} ₫ và đã ký hợp đồng, chờ Content Manager.`);
+  tellManager(project, `Hãng phim báo giá ${costVnd} ₫ và đã ký hợp đồng, chờ Quản lý nội dung.`);
   return contractView(db, contract);
 }, ['STUDIO']);
 
@@ -158,7 +158,7 @@ on('POST', '/studio-portal/contracts/:id/counter', ({ db, user, params, body }) 
   signatureOf(body);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
   sign(next, 'STUDIO');
-  tellManager(project, `Studio đề xuất giá ${costVnd} ₫, chờ Content Manager.`);
+  tellManager(project, `Hãng phim đề xuất giá ${costVnd} ₫, chờ Quản lý nội dung.`);
   return contractView(db, next);
 }, ['STUDIO']);
 

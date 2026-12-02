@@ -13,6 +13,8 @@ function listed(db, user, query) {
     const want = status.replace(/^\$(eq|in):/, '').split(',');
     items = items.filter((p) => want.includes(p.status));
   }
+  const projectType = query.get('filter.projectType');
+  if (projectType) items = items.filter((p) => p.projectType === projectType.replace(/^\$eq:/, ''));
   const search = query.get('search');
   if (search) items = items.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
   return [...items].sort(SORT[query.get('sortBy')] ?? SORT['updatedAt:DESC']);
@@ -44,16 +46,17 @@ on('GET', '/projects/pipeline', ({ db, user, query }) =>
 on('POST', '/projects', ({ db, user, body }) => {
   const title = String(body.title ?? '').trim();
   if (!title) throw refuse(400, 'The project needs a title');
+  if (!['FEATURE_FILM', 'EPISODIC_SERIES', 'MULTI_SEASON'].includes(body.projectType)) throw refuse(400, 'projectType must be one of the movie formats');
   const project = {
     id: id(),
     title,
+    projectType: body.projectType,
     status: 'DRAFT',
     posterUrl: null,
     studioId: body.studioId ?? null,
     managerId: user.id,
     ideaDescription: body.ideaDescription ?? '',
     synopsis: body.synopsis ?? null,
-    defaultLanguage: body.defaultLanguage ?? 'vi',
     ageRating: body.ageRating ?? null,
     releaseYear: body.releaseYear ?? null,
     genres: db.genres.filter((g) => (body.genreIds ?? []).includes(g.id)),
@@ -62,7 +65,7 @@ on('POST', '/projects', ({ db, user, body }) => {
     lastActivityAt: now(),
   };
   if (body.budgetVnd) {
-    db.costEntries.push({ id: id(), projectId: project.id, entryType: 'BUDGET', amountVnd: Number(body.budgetVnd), reason: null, createdAt: now(), createdById: user.id, request: null });
+    db.costEntries.push({ id: id(), projectId: project.id, entryType: 'BUDGET', amountVnd: Number(body.budgetVnd), reason: null, createdAt: now(), createdById: user.id });
   }
   db.projects.unshift(project);
   return projectDetail(db, project);

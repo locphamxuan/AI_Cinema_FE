@@ -16,6 +16,7 @@ const STATUS_GRADIENTS: Record<MovieStatus, string> = {
   COMPLETED: 'from-success via-teal-600 to-muted',
   STOPPED: 'from-muted via-stone-700 to-muted',
   CANCELLED: 'from-destructive via-red-800 to-muted',
+  REMOVED: 'from-muted via-red-900 to-muted',
 };
 
 const STRIPES = 'repeating-linear-gradient(45deg, transparent, transparent 16px, white 16px, white 18px)';
@@ -95,7 +96,7 @@ export function ProjectGrid({ projects, base }: { projects: ProjectSummary[]; ba
                       {inCharge?.charAt(0) ?? '?'}
                     </span>
                     <span className="truncate">
-                      {'Content Manager: '}
+                      {'Quản lý nội dung: '}
                       <b className="font-semibold">{inCharge ?? 'Chưa giao'}</b>
                     </span>
                   </p>

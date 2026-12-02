@@ -7,7 +7,7 @@ test('ST-WEB-20 the Admin changes a role permission and confirms', async ({ page
   await expect(page.getByText('5 quyền khả dụng')).toBeVisible();
 
   // Staff does not hold project:create yet; grant it, then save the change.
-  const cell = page.getByRole('checkbox', { name: 'Staff: Tạo dự án phim' });
+  const cell = page.getByRole('checkbox', { name: 'Nhân viên hỗ trợ: Tạo dự án phim' });
   await expect(cell).toHaveAttribute('aria-checked', 'false');
   await cell.click();
   await page.getByRole('button', { name: 'Lưu 1 vai trò' }).click();

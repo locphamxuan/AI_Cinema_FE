@@ -22,9 +22,8 @@ const CARD = 'rounded-2xl bg-card ring-1 ring-foreground/10 shadow-xs';
 /** Each stage keeps its dashboard hue on the bar, the filter and the card chip. */
 const FILTERS: { key: QueueFilter; label: string; hue: string }[] = [
   { key: 'all', label: 'Tất cả', hue: 'var(--foreground)' },
-  { key: 'script', label: 'Kịch bản chờ duyệt', hue: 'var(--viz-2)' },
   { key: 'master', label: 'Phim cần duyệt', hue: 'var(--viz-1)' },
-  { key: 'revising', label: 'Studio đang sửa', hue: 'var(--viz-5)' },
+  { key: 'revising', label: 'Hãng phim đang sửa', hue: 'var(--viz-5)' },
   { key: 'approved', label: 'Phim bản cuối', hue: 'var(--viz-3)' },
 ];
 
@@ -37,8 +36,8 @@ function QueueTable({ items }: { items: QueueItem[] }) {
         <thead>
           <tr className="border-b border-border bg-muted/60 text-muted-foreground font-bold text-[11px]">
             <th className="py-3.5 px-4">Dự án & tập phim</th>
-            <th className="py-3.5 px-4">Content Manager</th>
-            <th className="py-3.5 px-4">Studio</th>
+            <th className="py-3.5 px-4">Quản lý nội dung</th>
+            <th className="py-3.5 px-4">Hãng phim</th>
             <th className="py-3.5 px-4">Trạng thái</th>
             <th className="py-3.5 px-4 text-right">Hành động</th>
           </tr>
@@ -68,7 +67,7 @@ function QueueTable({ items }: { items: QueueItem[] }) {
   );
 }
 
-/** The Content Manager's queue of own projects: scripts and films to check, with a way into each and a new project. */
+/** The Content Manager's queue of own projects: films to check and a way into each project. */
 export function ReviewerProjectQueuePage() {
   const params = useSearchParams();
   const router = useRouter();
@@ -86,7 +85,7 @@ export function ReviewerProjectQueuePage() {
   const shown = filterQueue(items, filter, search);
   const { rows, totalPages } = pageOf(shown, page, viewMode === 'grid' ? 6 : 10);
   const countOf = (key: QueueFilter) => (key === 'all' ? items.length : items.filter((i) => i.stage === FILTER_STAGE[key]).length);
-  const pending = countOf('script') + countOf('master');
+  const pending = countOf('master');
 
   const handleFilter = (f: QueueFilter) => {
     setFilter(f);
@@ -101,14 +100,13 @@ export function ReviewerProjectQueuePage() {
     <div className="min-h-screen w-full bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <GreetingCard
-          label="Hồ sơ Content Manager"
-          name={user?.name ?? 'Content Manager'}
-          summary="Dự án bạn phụ trách: kịch bản chờ duyệt, bản phim Studio vừa nộp và những tập cần sửa."
+          label="Hồ sơ Quản lý nội dung"
+          name={user?.name ?? 'Quản lý nội dung'}
+          summary="Dự án bạn phụ trách: bản phim Hãng phim vừa nộp, những tập cần sửa và tiến độ phát hành."
           figures={
             pipelines.data
               ? [
                   { label: 'Chờ bạn xử lý', value: pending },
-                  { label: 'Kịch bản chờ duyệt', value: countOf('script') },
                   { label: 'Phim cần duyệt', value: countOf('master') },
                 ]
               : undefined
@@ -157,7 +155,7 @@ export function ReviewerProjectQueuePage() {
               <div className="flex items-center gap-2">
                 <div className="relative w-full sm:w-64">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
-                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Studio, Content Manager…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
+                  <input type="search" value={search} onChange={(e) => handleSearch(e.target.value)} placeholder="Tìm phim, Hãng phim, Quản lý nội dung…" aria-label="Tìm trong danh sách chờ duyệt" className="w-full pl-9 pr-3 py-2 rounded-2xl bg-card border border-border text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-reel/40" />
                 </div>
                 <div className="flex items-center rounded-2xl bg-card border border-border p-1">
                   {([['grid', LayoutGrid, 'Xem dạng thẻ'], ['table', List, 'Xem dạng bảng']] as const).map(([mode, Icon, label]) => (

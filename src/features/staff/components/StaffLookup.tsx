@@ -3,19 +3,17 @@
 import { useState } from 'react';
 import { useCan } from '@/hooks/useCan';
 import { PERMISSION } from '@/lib/permissions';
-import { Film, Users, Wallet, Coins } from 'lucide-react';
+import { Film, Users, Coins } from 'lucide-react';
 import { StaffFilmsLookup } from './StaffFilmsLookup';
 import { StaffMembersLookup } from './StaffMembersLookup';
-import { StaffSubscriptionsLookup } from './StaffSubscriptionsLookup';
 import { StaffCoinLedgerLookup } from './StaffCoinLedgerLookup';
 
-type LookupTab = 'films' | 'members' | 'subscriptions' | 'coin';
+type LookupTab = 'films' | 'members' | 'coin';
 
 const TABS: { key: LookupTab; label: string; icon: React.ElementType }[] = [
   { key: 'films', label: 'Phim', icon: Film },
   { key: 'members', label: 'Thành viên', icon: Users },
-  { key: 'subscriptions', label: 'Gói thành viên', icon: Wallet },
-  { key: 'coin', label: 'Giao dịch Coin', icon: Coins },
+  { key: 'coin', label: 'Giao dịch Xu', icon: Coins },
 ];
 
 /** Staff read-only lookups: a slim sub-sidebar on the left, one read-only panel per tab. */
@@ -25,7 +23,6 @@ export function StaffLookup() {
 
   const tabs = TABS.filter((t) => {
     if (t.key === 'members') return can(PERMISSION.MEMBER_OPS_READ);
-    if (t.key === 'subscriptions') return can(PERMISSION.BILLING_SUBSCRIPTION_READ);
     if (t.key === 'coin') return can(PERMISSION.COIN_TRANSACTION_READ);
     return true;
   });
@@ -61,8 +58,7 @@ export function StaffLookup() {
         </nav>
         <main className="flex-1 min-w-0 space-y-5">
           {tab === 'films' && <StaffFilmsLookup />}
-          {tab === 'members' && <StaffMembersLookup />}
-          {tab === 'subscriptions' && can(PERMISSION.BILLING_SUBSCRIPTION_READ) && <StaffSubscriptionsLookup />}
+          {tab === 'members' && can(PERMISSION.MEMBER_OPS_READ) && <StaffMembersLookup />}
           {tab === 'coin' && can(PERMISSION.COIN_TRANSACTION_READ) && <StaffCoinLedgerLookup />}
         </main>
       </div>

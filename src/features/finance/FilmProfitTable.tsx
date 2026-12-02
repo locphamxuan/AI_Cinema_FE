@@ -15,7 +15,7 @@ export interface Sort {
 /** Each money column with what it means, shown on hover and in the legend above the table. */
 export const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
   { key: 'productionCostVnd', label: 'Phí sản xuất', hint: 'Tổng chi phí làm phim đã ghi nhận.' },
-  { key: 'episodeSalesVnd', label: 'Bán tập lẻ', hint: 'Coin chính thành viên trả để mở khoá tập, đã trừ Coin hoàn khi tập bị gỡ. Coin thưởng không tính.' },
+  { key: 'episodeSalesVnd', label: 'Bán tập lẻ', hint: 'Xu chính thành viên trả để mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ. Xu thưởng không tính.' },
   { key: 'revenueVnd', label: 'Tổng doanh thu', hint: 'Gồm doanh thu bán tập lẻ và phần phân bổ theo gói Tháng.' },
   { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất.' },
 ];

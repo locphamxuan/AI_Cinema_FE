@@ -8,12 +8,16 @@ import { productionService } from '@/services/productionService';
 import type { AgeRating, Person } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
+import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { GenrePicker } from '../shared/GenrePicker';
+import { IdeaFilesPanel } from './IdeaFilesPanel';
 import { useProject } from './ProjectContext';
 
 /** The Content Manager edits what viewers and the studio read about the film. */
 export function EditProjectModal({ onClose }: { onClose: () => void }) {
-  const { project, reload } = useProject();
+  const { project, caps, reload } = useProject();
+  // Idea and synopsis files are added or removed here while the project is open (owner, 2026-12-01).
+  const filesOpen = caps.manage && isIn(project.status, OPEN_PROJECT);
   const [title, setTitle] = useState(project.title);
   const [idea, setIdea] = useState(project.ideaDescription);
   const [synopsis, setSynopsis] = useState(project.synopsis ?? '');
@@ -31,7 +35,7 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
           ideaDescription: idea.trim(),
           genreIds,
           ...(synopsis.trim() ? { synopsis: synopsis.trim() } : {}),
-          ...(ageRating ? { ageRating } : {}),
+          ...(ageRating !== (project.ageRating ?? '') ? { ageRating: ageRating || null } : {}),
           ...(releaseYear ? { releaseYear: Number(releaseYear) } : {}),
         }),
       'Đã lưu thông tin phim',
@@ -48,7 +52,7 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <FormField label="Tên phim" required>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required className={fieldInputClass} />
         </FormField>
-        <FormField label="Ý tưởng gửi Studio (tối thiểu 20 ký tự)">
+        <FormField label="Ý tưởng gửi Hãng phim (tối thiểu 20 ký tự)">
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} minLength={20} maxLength={20000} className={fieldTextareaClass} />
         </FormField>
         <FormField label="Tóm tắt cho người xem">
@@ -61,9 +65,8 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Độ tuổi">
             <select value={ageRating} onChange={(e) => setAgeRating(e.target.value as AgeRating | '')} className={fieldInputClass}>
-              <option value="">Chưa đặt</option>
-              <option value="T16">T16</option>
-              <option value="T18">T18</option>
+              <option value="">Không giới hạn</option>
+              <option value="T18">T18 - từ 18 tuổi</option>
             </select>
           </FormField>
           <FormField label="Năm phát hành">
@@ -77,6 +80,11 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </form>
+      {/* Outside the form: its buttons upload or remove a file at once, they never save the fields above. */}
+      <div className="mt-5 space-y-4">
+        <IdeaFilesPanel canManage={filesOpen} purpose="IDEA" />
+        <IdeaFilesPanel canManage={filesOpen} purpose="SYNOPSIS" />
+      </div>
     </Modal>
   );
 }
@@ -93,7 +101,7 @@ export function ReassignManagerModal({ current, onClose }: { current: Person; on
     e.preventDefault();
     const done = await run(
       () => productionService.reassignManager(project.id, managerId, reason.trim()),
-      'Đã đổi Content Manager phụ trách',
+      'Đã đổi Quản lý nội dung phụ trách',
     );
     if (done) {
       await reload();
@@ -102,12 +110,12 @@ export function ReassignManagerModal({ current, onClose }: { current: Person; on
   };
 
   return (
-    <Modal open onClose={onClose} title="Đổi Content Manager" subtitle={`Đang phụ trách: ${current.fullName}`}>
+    <Modal open onClose={onClose} title="Đổi Quản lý nội dung" subtitle={`Đang phụ trách: ${current.fullName}`}>
       <form onSubmit={submit} className="space-y-4">
-        <FormField label="Content Manager mới" required>
+        <FormField label="Quản lý nội dung mới" required>
           <select value={managerId} onChange={(e) => setManagerId(e.target.value)} required className={fieldInputClass}>
             <option value="" disabled>
-              {managers.loading ? 'Đang tải…' : 'Chọn Content Manager'}
+              {managers.loading ? 'Đang tải…' : 'Chọn Quản lý nội dung'}
             </option>
             {managers.data
               ?.filter((m) => m.id !== current.id)

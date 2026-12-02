@@ -35,7 +35,7 @@ describe('Studio login check', () => {
     routeFetch({ '/studios/s1/accounts': [] });
     const onCreated = vi.fn();
     render(<StudioLoginWarning studio={studio} onCreated={onCreated} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('chưa có tài khoản đăng nhập Studio Web');
+    expect(screen.getByRole('alert')).toHaveTextContent('chưa có tài khoản đăng nhập Cổng hãng phim');
     await userEvent.click(screen.getByRole('button', { name: /Tạo tài khoản đăng nhập/ }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Studio Mới');
@@ -44,6 +44,6 @@ describe('Studio login check', () => {
   });
 
   it('explains the refusal the backend sends', () => {
-    expect(localizeApiError('no login', 409, { reason: 'STUDIO_HAS_NO_LOGIN' }, '/projects/p1/contracts')).toMatch(/chưa có tài khoản đăng nhập Studio Web/);
+    expect(localizeApiError('no login', 409, { reason: 'STUDIO_HAS_NO_LOGIN' }, '/projects/p1/contracts')).toMatch(/chưa có tài khoản đăng nhập Cổng hãng phim/);
   });
 });

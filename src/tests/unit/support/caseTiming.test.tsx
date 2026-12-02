@@ -64,9 +64,9 @@ describe('CaseMilestones', () => {
     rerender(<CaseMilestones c={{ ...handling, firstStaffReplyAt: ago(20) }} />);
     expect(screen.getByText(/Nhân viên đã trả lời tin mới nhất/)).toBeInTheDocument();
 
-    rerender(<CaseMilestones c={{ ...base, status: 'RESOLVED', resolvedAt: ago(10), resolutionNote: 'Đã hoàn 10 Coin' }} />);
+    rerender(<CaseMilestones c={{ ...base, status: 'RESOLVED', resolvedAt: ago(10), resolutionNote: 'Đã hoàn 10 Xu' }} />);
     expect(screen.getByText(/Đang chờ thành viên xác nhận.*tự đóng lúc/)).toBeInTheDocument();
-    expect(screen.getByText('Ghi chú gửi thành viên: Đã hoàn 10 Coin')).toBeInTheDocument();
+    expect(screen.getByText('Ghi chú gửi thành viên: Đã hoàn 10 Xu')).toBeInTheDocument();
     rerender(<CaseMilestones c={{ ...base, status: 'RESOLVED' }} />);
     expect(screen.getByText(/không phản hồi thì tự đóng\.$/)).toBeInTheDocument();
 

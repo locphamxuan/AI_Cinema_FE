@@ -11,7 +11,12 @@ import type { RewardRule } from '@/types/billing';
 import { MAX_REWARD_BONUS_COINS } from './rewardOdds';
 
 /** The BE ladder runs seven streak days, then starts again at day 1. */
-export const LADDER_LENGTH = 7;
+/** Most days the ladder may run (BE MAX_LADDER_DAYS); its length is the last active day the Admin set. */
+export const MAX_LADDER_DAYS = 31;
+
+/** The days a rung may take: every day of the ladder and the one right after it. */
+export const ladderDays = (takenDays: Set<number>) =>
+  Array.from({ length: Math.min(Math.max(0, ...takenDays) + 1, MAX_LADDER_DAYS) }, (_, i) => i + 1);
 
 /**
  * Creates a ladder day, or edits one; a new rung takes `initialDay` or the first free day. The
@@ -35,11 +40,12 @@ export function RewardRuleModal({
   onDone: () => Promise<void>;
 }) {
   const firstFree =
-    initialDay ?? Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1).find((d) => !takenDays.has(d)) ?? 1;
+    initialDay ?? ladderDays(takenDays).find((d) => !takenDays.has(d)) ?? 1;
   const [form, setForm] = useState({
     name: rule?.name ?? '',
     streakDay: String(rule?.streakDay ?? firstFree),
     bonusCoins: String(rule?.bonusCoins ?? ''),
+    grantsSpin: rule?.grantsSpin ?? false,
     isActive: rule?.isActive ?? true,
   });
   const { busy, run } = useAction();
@@ -56,7 +62,7 @@ export function RewardRuleModal({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const input = { name, streakDay: day, bonusCoins: coins, grantsSpin: day === LADDER_LENGTH };
+    const input = { name, streakDay: day, bonusCoins: coins, grantsSpin: form.grantsSpin };
     const done = rule
       ? await run(() => billingAdminService.updateRewardRule(rule.id, { ...input, isActive: form.isActive }), 'Đã lưu ngày điểm danh')
       : await run(() => billingAdminService.createRewardRule({ ...input, code: suggestCode(day, takenCodes) }), 'Đã thêm ngày điểm danh');
@@ -77,7 +83,7 @@ export function RewardRuleModal({
               disabled={Boolean(rule?.isActive)}
               className={fieldInputClass}
             >
-              {Array.from({ length: LADDER_LENGTH }, (_, i) => i + 1).map((d) => (
+              {ladderDays(takenDays).map((d) => (
                 <option key={d} value={d}>
                   Ngày {d}
                 </option>
@@ -85,7 +91,7 @@ export function RewardRuleModal({
             </select>
           </FormField>
           <FormField
-            label="Số Coin thưởng"
+            label="Số Xu thưởng"
             error={form.bonusCoins && !coinsOk ? `Nhập số nguyên từ 1 đến ${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')}.` : null}
             required
           >
@@ -116,13 +122,23 @@ export function RewardRuleModal({
             Ngày {day} đã có thưởng đang dùng; hãy sửa hoặc tắt thưởng đó trước.
           </p>
         )}
-        <div className="rounded-xl border border-border bg-muted/50 p-3 text-sm text-foreground">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={form.grantsSpin}
+            onChange={(e) => set({ grantsSpin: e.target.checked })}
+            className="mt-0.5 size-4 accent-primary"
+          />
           <span>
-            {day === LADDER_LENGTH
-              ? 'Ngày 7 là ngày cuối chuỗi: ngoài Coin thưởng, thành viên được tặng thêm 1 lượt quay.'
-              : 'Ngày này chỉ tặng Coin thưởng. Lượt quay được tặng vào Ngày 7.'}
+            <span className="block text-sm font-semibold text-foreground">Tặng lượt quay khi điểm danh ngày này</span>
+            <span className="block text-xs text-muted-foreground">
+              {form.grantsSpin
+                ? 'Ngày này tặng thêm 1 lượt quay vòng quay may mắn ngoài Xu thưởng.'
+                : 'Ngày này chỉ tặng Xu thưởng.'}
+            </span>
           </span>
-        </div>
+        </label>
         {rule && (
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
             <input

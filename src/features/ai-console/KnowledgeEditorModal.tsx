@@ -84,7 +84,7 @@ export function KnowledgeEditorModal({
       onClose={onClose}
       maxWidth="max-w-3xl"
       title={articleId ? 'Sửa bài kiến thức' : 'Thêm bài kiến thức'}
-      subtitle="Viết như đang trả lời thành viên. Không cần ghi giá gói hay tỷ giá Coin: AI tự lấy số mới nhất từ hệ thống."
+      subtitle="Viết như đang trả lời thành viên. Không cần ghi giá gói hay tỷ giá Xu: AI tự lấy số mới nhất từ hệ thống."
     >
       {loading && <Loading />}
       {loadError && (
@@ -114,7 +114,7 @@ export function KnowledgeEditorModal({
             </FormField>
           </div>
 
-          <FormField label="Nội dung" hint="Mỗi câu hỏi nên có một dòng tiêu đề riêng bắt đầu bằng ##, ví dụ: ## Coin thưởng có hết hạn không?" required>
+          <FormField label="Nội dung" hint="Mỗi câu hỏi nên có một dòng tiêu đề riêng bắt đầu bằng ##, ví dụ: ## Xu thưởng có hết hạn không?" required>
             <textarea
               required
               rows={14}

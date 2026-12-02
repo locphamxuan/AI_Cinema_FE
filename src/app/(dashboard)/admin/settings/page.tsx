@@ -6,7 +6,7 @@ export default function Page() {
   return (
     <SectionTabs
       title="Cài đặt nền tảng"
-      description="Hạn mức nạp Coin, khoảng giá tập phim, trang chủ và quy định phát hành."
+      description="Hạn mức nạp Xu, khoảng giá tập phim, trang chủ và quy định phát hành."
       tabs={[
         { key: 'general', label: 'Cài đặt chung', permission: PERMISSION.PLATFORM_SETTINGS_MANAGE, content: <PlatformSettingsPanel /> },
       ]}

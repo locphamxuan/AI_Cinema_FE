@@ -30,9 +30,9 @@ export function AdminOverviewKpis({ revenue, previous, periodLabel, projectCount
         icon={Coins}
         label="Doanh thu gói"
         value={formatNumber(revenue?.totals.coins ?? 0)}
-        unit="Coin"
+        unit="Xu"
         trend={revenue ? { delta: percentChange(revenue.totals.coins, previous?.totals.coins), label: vsBefore } : undefined}
-        note={`${formatNumber(revenue?.totals.mainCoins ?? 0)} Coin chính`}
+        note={`${formatNumber(revenue?.totals.mainCoins ?? 0)} Xu chính`}
       />
       <StatCard
         icon={ReceiptText}
@@ -40,7 +40,7 @@ export function AdminOverviewKpis({ revenue, previous, periodLabel, projectCount
         label="Kỳ thanh toán"
         value={formatNumber(revenue?.totals.paidCycles ?? 0)}
         trend={revenue ? { delta: percentChange(revenue.totals.paidCycles, previous?.totals.paidCycles), label: vsBefore } : undefined}
-        note="Kỳ gói đã thu Coin"
+        note="Kỳ gói đã thu Xu"
       />
       <StatCard icon={FolderKanban} accent={2} label="Dự án phim" value={projectCount} note={`${completedProjects} phim đã hoàn tất`} noteTone="good" />
       <StatCard icon={Users} accent={3} label="Tài khoản" value={formatNumber(accountCount)} note="Đang hoạt động trên nền tảng" />
