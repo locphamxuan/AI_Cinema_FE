@@ -2,16 +2,37 @@
 
 import { FinalFilmPanel } from '@/features/production/components/episode/FinalFilmPanel';
 import { PublishPanel } from '@/features/production/components/episode/PublishPanel';
-import { ReviewPanel } from '@/features/production/components/episode/ReviewPanel';
+import { ReviewPanel, ReviewStages } from '@/features/production/components/episode/ReviewPanel';
 import type { ProjectCapabilities } from '@/features/production/lib/capabilities';
 import { DELIVERY_PROJECT, isIn } from '@/features/production/lib/capabilities';
 import type { Episode, MovieStatus, ReviewSheet } from '@/types/production';
 
-/**
- * Right column of the audit desk: the same real actions as the episode page - approve or send back to the studio,
- * AI label, compliance, Coin price and Final Film confirmation. Publishing stays with the Admin.
- */
+/** Right column of the audit desk: the review sheet only - duration, the studio's AI disclosure, approve or send back. */
 export function ReviewerFeedbackPanel({
+  sheet,
+  canAct,
+  onChanged,
+}: {
+  sheet: ReviewSheet | null;
+  canAct: boolean;
+  onChanged: () => Promise<void>;
+}) {
+  return (
+    <aside aria-label="Phiếu duyệt" className="w-full lg:w-[400px] xl:w-[440px] shrink-0 h-full border-t lg:border-t-0 lg:border-l border-border bg-card p-4 sm:p-5 space-y-5 overflow-y-auto">
+      {sheet ? (
+        <ReviewPanel sheet={sheet} canAct={canAct} onChanged={onChanged} withStages={false} />
+      ) : (
+        <p className="text-xs text-muted-foreground">Phiếu duyệt hiện ra khi bản phim đã xử lý xong.</p>
+      )}
+    </aside>
+  );
+}
+
+/**
+ * Below the script on the audit desk: the same real actions as the episode page - AI label, compliance, the Final
+ * Film confirmation, then the Xu price and release.
+ */
+export function ReviewerStagePanels({
   sheet,
   episode,
   projectStatus,
@@ -26,14 +47,10 @@ export function ReviewerFeedbackPanel({
 }) {
   const delivering = isIn(projectStatus, DELIVERY_PROJECT);
   return (
-    <aside aria-label="Phiếu duyệt" className="w-full lg:w-[460px] xl:w-[480px] shrink-0 h-full border-t lg:border-t-0 lg:border-l border-border bg-card p-4 sm:p-5 space-y-5 overflow-y-auto">
-      {sheet ? (
-        <ReviewPanel sheet={sheet} canAct={caps.review && delivering} onChanged={onChanged} />
-      ) : (
-        <p className="text-xs text-muted-foreground">Phiếu duyệt hiện ra khi bản phim đã xử lý xong.</p>
-      )}
+    <div className="space-y-5">
+      {sheet && <ReviewStages sheet={sheet} canAct={caps.review && delivering} onChanged={onChanged} />}
       <FinalFilmPanel episode={episode} canConfirm={caps.review && delivering} canSendBack={caps.publish} onChanged={onChanged} />
       <PublishPanel episode={episode} projectStatus={projectStatus} canPrice={caps.price} canPublish={caps.publish} onChanged={onChanged} />
-    </aside>
+    </div>
   );
 }

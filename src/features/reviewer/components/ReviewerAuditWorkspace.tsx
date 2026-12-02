@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ErrorNote, Loading } from '@/components/data/ui';
-import { projectCapabilities } from '@/features/production/lib/capabilities';
+import { DELIVERY_PROJECT, isIn, projectCapabilities } from '@/features/production/lib/capabilities';
 import { useCan } from '@/hooks/useCan';
 import { useResource } from '@/hooks/useResource';
 import { loadPipelines } from '@/services/pipelineService';
@@ -12,7 +12,7 @@ import { productionService } from '@/services/productionService';
 import { useAppStore } from '@/store/useAppStore';
 import { toQueueItems, type QueueItem } from '../reviewQueue';
 import { ReviewerAuditCanvas } from './ReviewerAuditCanvas';
-import { ReviewerFeedbackPanel } from './ReviewerFeedbackPanel';
+import { ReviewerFeedbackPanel, ReviewerStagePanels } from './ReviewerFeedbackPanel';
 
 /** The film to open: the one in the URL, else the first one waiting for the Reviewer. */
 function pickEpisode(queue: QueueItem[], projectId: string | null, episodeId: string | null): { projectId: string; episodeId: string } | null {
@@ -55,8 +55,14 @@ function AuditDesk({ projectId, episodeId, queue }: { projectId: string; episode
         onPick={setPicked}
         previousHref={position > 0 ? hrefOf(audit[position - 1]) : null}
         nextHref={position >= 0 ? hrefOf(audit[position + 1]) : null}
+      >
+        <ReviewerStagePanels sheet={sheet.data} episode={episode} projectStatus={project.data.status} caps={caps} onChanged={refresh} />
+      </ReviewerAuditCanvas>
+      <ReviewerFeedbackPanel
+        sheet={sheet.data}
+        canAct={caps.review && isIn(project.data.status, DELIVERY_PROJECT)}
+        onChanged={refresh}
       />
-      <ReviewerFeedbackPanel sheet={sheet.data} episode={episode} projectStatus={project.data.status} caps={caps} onChanged={refresh} />
     </>
   );
 }

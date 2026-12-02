@@ -17,7 +17,18 @@ import { CompliancePanel } from './CompliancePanel';
  * Steps 8–11 on one delivered version: the review sheet, approve or send back to the studio (BR-16, BR-18),
  * the AI label (BR-40) and the compliance check (BR-42, CompliancePanel). `canAct` is the Reviewer in charge while the studio works.
  */
-export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; canAct: boolean; onChanged: () => Promise<void> }) {
+export function ReviewPanel({
+  sheet,
+  canAct,
+  onChanged,
+  withStages = true,
+}: {
+  sheet: ReviewSheet;
+  canAct: boolean;
+  onChanged: () => Promise<void>;
+  /** False when the AI label and compliance steps are laid out elsewhere (the audit desk shows them under the script). */
+  withStages?: boolean;
+}) {
   const [requesting, setRequesting] = useState(false);
   const [approving, setApproving] = useState(false);
   const { busy, run } = useAction({ onStale: onChanged });
@@ -92,10 +103,7 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
         )}
       </Panel>
 
-      {(sheet.aiContentLabel || (canAct && reviewed)) && <LabelPanel sheet={sheet} canAct={canAct && reviewed} onChanged={onChanged} />}
-      {(sheet.complianceChecks.length > 0 || (canAct && sheet.isApprovedVersion && status === 'LABELED')) && (
-        <CompliancePanel sheet={sheet} canAct={canAct && sheet.isApprovedVersion && status === 'LABELED'} onChanged={onChanged} />
-      )}
+      {withStages && <ReviewStages sheet={sheet} canAct={canAct} onChanged={onChanged} />}
 
       <ConfirmModal
         open={approving}
@@ -130,4 +138,17 @@ export function ReviewPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; 
 /** Whether the studio signed one of its BR-41 pledges in the delivery. */
 function Pledged({ given }: { given: boolean }) {
   return given ? <span>Hãng phim đã cam kết</span> : <span className="text-destructive font-semibold">Hãng phim chưa cam kết</span>;
+}
+
+/** Steps 10–11 after approval: the AI label (BR-40), then the legal and content-safety check (BR-42). */
+export function ReviewStages({ sheet, canAct, onChanged }: { sheet: ReviewSheet; canAct: boolean; onChanged: () => Promise<void> }) {
+  const status = sheet.episode.status;
+  const reviewed = isIn(status, REVIEWED_EPISODE) && sheet.isApprovedVersion;
+  const checking = canAct && sheet.isApprovedVersion && status === 'LABELED';
+  return (
+    <>
+      {(sheet.aiContentLabel || (canAct && reviewed)) && <LabelPanel sheet={sheet} canAct={canAct && reviewed} onChanged={onChanged} />}
+      {(sheet.complianceChecks.length > 0 || checking) && <CompliancePanel sheet={sheet} canAct={checking} onChanged={onChanged} />}
+    </>
+  );
 }
