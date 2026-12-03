@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppStore } from '@/store/useAppStore';
 import { useCan } from '@/hooks/useCan';
-import { seasonName } from '@/lib/seasonLabel';
+import { seasonLabel } from '@/lib/seasonLabel';
 import { productionService } from '@/services/productionService';
 import { useResource } from '@/hooks/useResource';
 import { isProjectTabVisible, projectCapabilities, type ProjectTabKey } from '../../lib/capabilities';
-import { MOVIE_STATUS, SEASON_STATUS } from '../../lib/labels';
+import { seasonProgress } from '../../lib/seasonProgress';
 import { baseFromPath, productionPaths } from '../../lib/routes';
 import { ErrorNote, Loading, StatusPill } from '@/components/data/ui';
 import { ProjectProvider } from './ProjectContext';
@@ -92,31 +92,35 @@ export function ProjectDetailPage() {
             <div className="flex flex-col gap-4">
               <div className="space-y-2 min-w-0">
                 <h1 className="font-heading text-2xl font-semibold text-foreground leading-tight tracking-tight">{data.title}</h1>
-                <div aria-label="Trạng thái dự án, mùa và tập" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="font-medium text-secondary-foreground">Dự án:</span>
-                    <StatusPill {...MOVIE_STATUS[data.status]} />
-                  </span>
-                  {data.seasons[0] && (
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="font-medium text-secondary-foreground">
-                        {seasonName(data.seasons[0].seasonNumber, data.projectType)}:
-                      </span>
-                      <StatusPill {...SEASON_STATUS[data.seasons[0].status]} />
-                    </span>
-                  )}
-                  <span>·</span>
-                  <span>{data.seasons.length} mùa</span>
-                  <span>·</span>
-                  <span>{totalEpisodes} tập</span>
-                </div>
               </div>
 
-              {/* Facts strip */}
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/60 border border-border">
+              {/* Facts strip: who runs it, with which studio, and each season's real progress. */}
+              <dl className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)] gap-4 p-4 rounded-xl bg-muted/60 border border-border">
                 <Fact label="Quản lý nội dung phụ trách" value={data.manager.fullName} />
                 <Fact label="Hãng phim đối tác" value={data.studio?.name ?? 'Chưa chọn'} />
-                <Fact label="Cấu trúc" value={`${data.seasons.length} mùa · ${totalEpisodes} tập`} />
+                <div className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">
+                    Cấu trúc: {data.seasons.length} mùa · {totalEpisodes} tập
+                  </dt>
+                  <dd>
+                    {data.seasons.length === 0 ? (
+                      <span className="text-sm text-muted-foreground">Chưa có mùa nào</span>
+                    ) : (
+                      <ul aria-label="Tiến độ từng mùa" className="mt-1 space-y-1">
+                        {data.seasons.map((season) => {
+                          const progress = seasonProgress(season);
+                          return (
+                            <li key={season.id} className="flex flex-wrap items-center gap-2 text-sm">
+                              <span className="font-semibold text-foreground">{seasonLabel(season.seasonNumber, data.projectType, season.title)}</span>
+                              <span className="text-xs text-muted-foreground">{season.episodes.length} tập</span>
+                              <StatusPill label={progress.label} tone={progress.tone} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </dd>
+                </div>
               </dl>
             </div>
 
