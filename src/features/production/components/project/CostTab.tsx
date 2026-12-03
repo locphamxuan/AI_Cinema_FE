@@ -102,7 +102,7 @@ function LedgerTable({ ledger }: { ledger: CostLedger }) {
   );
 }
 
-/** The Admin sets the budget once, then corrects it with a reason; it may not drop below what studios hold. */
+/** The Content Manager sets the budget, later types a new one with a reason; it may not drop below what studios hold. */
 function BudgetForm({
   funded,
   budgetVnd,
@@ -119,22 +119,19 @@ function BudgetForm({
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
   const { busy, run } = useAction({ onStale: onSaved });
-  const value = parseVnd(amount);
-  const next = budgetVnd + value;
+  // The Content Manager types the new budget; the ledger records the difference from the current one.
+  const next = parseVnd(amount);
+  const delta = next - budgetVnd;
   // Why the amount cannot be sent yet (BE AddCostEntryRequestDto and production-cost.service), or null.
   const amountProblem = !amount.trim()
     ? null
-    : Number.isNaN(value) || Math.abs(value) > MAX_CONTRACT_VND
-      ? `Số tiền là bội số 1.000 ₫, tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
-      : !funded && value <= 0
-        ? 'Ngân sách phải lớn hơn 0 ₫.'
-        : funded && value === 0
-          ? 'Số tiền điều chỉnh phải khác 0.'
-          : funded && (next <= 0 || next < committedVnd)
-            ? `Ngân sách mới không được thấp hơn phần đã cam kết với Hãng phim (${formatVnd(committedVnd)}).`
-            : next > MAX_CONTRACT_VND
-              ? `Ngân sách mới tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
-              : null;
+    : Number.isNaN(next) || next <= 0 || next > MAX_CONTRACT_VND
+      ? `Ngân sách là bội số 1.000 ₫, lớn hơn 0 và tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
+      : funded && delta === 0
+        ? 'Ngân sách mới đang bằng ngân sách hiện tại.'
+        : next < committedVnd
+          ? `Ngân sách mới không được thấp hơn phần đã cam kết với Hãng phim (${formatVnd(committedVnd)}).`
+          : null;
   const valid = !!amount.trim() && !amountProblem && (!funded || reason.trim().length > 0);
 
   const submit = (e: React.FormEvent) => {
@@ -144,8 +141,8 @@ function BudgetForm({
 
   const save = async () => {
     const entry = funded
-      ? { entryType: 'CORRECTION' as const, amountVnd: value, reason: reason.trim() }
-      : { entryType: 'BUDGET' as const, amountVnd: value, ...(reason.trim() ? { reason: reason.trim() } : {}) };
+      ? { entryType: 'CORRECTION' as const, amountVnd: delta, reason: reason.trim() }
+      : { entryType: 'BUDGET' as const, amountVnd: next, ...(reason.trim() ? { reason: reason.trim() } : {}) };
     if (await run(() => productionService.addCostEntry(project.id, entry), funded ? 'Đã điều chỉnh ngân sách' : 'Đã đặt ngân sách')) {
       setAmount('');
       setReason('');
@@ -157,13 +154,18 @@ function BudgetForm({
   return (
     <Panel
       title={funded ? 'Điều chỉnh ngân sách' : 'Đặt ngân sách sản xuất'}
-      description={funded ? 'Số âm để giảm. Ngân sách không được thấp hơn phần đã cam kết với Hãng phim.' : 'Bội số 1.000 ₫.'}
+      description={funded ? `Nhập ngân sách mới; ngân sách hiện tại ${formatVnd(budgetVnd)}.` : 'Bội số 1.000 ₫.'}
     >
       <form onSubmit={submit} className="space-y-3">
-        <FormField label={funded ? 'Số tiền điều chỉnh (₫)' : 'Ngân sách (₫)'} error={amountProblem} required>
+        <FormField label={funded ? 'Ngân sách mới (₫)' : 'Ngân sách (₫)'} error={amountProblem} required>
           <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required className={fieldInputClass} aria-label="Số tiền" />
         </FormField>
-        {funded && !amountProblem && !Number.isNaN(value) && value !== 0 && <p className="text-[11px] text-muted-foreground">Ngân sách mới: {formatVnd(next)}</p>}
+        {funded && amount.trim() && !amountProblem && (
+          <p className="text-[11px] text-muted-foreground">
+            Chênh lệch so với hiện tại: {delta > 0 ? '+' : ''}
+            {formatVnd(delta)}
+          </p>
+        )}
         <FormField label={funded ? 'Lý do (bắt buộc)' : 'Ghi chú (không bắt buộc)'}>
           <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={2000} className={fieldTextareaClass} />
         </FormField>
@@ -177,7 +179,7 @@ function BudgetForm({
         title={funded ? 'Điều chỉnh ngân sách sản xuất' : 'Đặt ngân sách sản xuất'}
         description={project.title}
         details={[
-          ...(funded ? [['Ngân sách hiện tại', formatVnd(budgetVnd)] as [string, string], ['Điều chỉnh', `${value > 0 ? '+' : ''}${formatVnd(value)}`] as [string, string]] : []),
+          ...(funded ? [['Ngân sách hiện tại', formatVnd(budgetVnd)] as [string, string], ['Chênh lệch', `${delta > 0 ? '+' : ''}${formatVnd(delta)}`] as [string, string]] : []),
           ['Ngân sách mới', formatVnd(next)],
         ]}
         consequence="một dòng mới được ghi vào lịch sử ngân sách, không sửa hay xoá được."

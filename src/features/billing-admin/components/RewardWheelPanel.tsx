@@ -1,4 +1,6 @@
 'use client';
+
+import { Switch } from '@/components/ui/Switch';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
@@ -213,30 +215,12 @@ export function RewardWheelPanel() {
 
 /** On/off switch of one prize: on = it can be won, off = it stays in the list but nobody wins it. */
 function PrizeSwitch({ prize, disabled, onToggle }: { prize: RewardPrize; disabled: boolean; onToggle: () => void }) {
-  const on = Boolean(prize.isActive);
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={`Bật giải ${prize.name} trên vòng quay`}
+    <Switch
+      checked={Boolean(prize.isActive)}
+      onCheckedChange={onToggle}
       disabled={disabled}
-      onClick={onToggle}
-      className="inline-flex cursor-pointer items-center rounded-full p-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      <span
-        className={cn(
-          'relative h-6 w-11 rounded-full ring-1 ring-inset transition-colors',
-          on ? 'bg-success ring-success/40' : 'bg-muted-foreground/25 ring-transparent',
-        )}
-      >
-        <span
-          className={cn(
-            'absolute top-0.5 size-5 rounded-full bg-white shadow-md transition-transform',
-            on ? 'translate-x-[1.375rem]' : 'translate-x-0.5',
-          )}
-        />
-      </span>
-    </button>
+      aria-label={`Bật giải ${prize.name} trên vòng quay`}
+    />
   );
 }

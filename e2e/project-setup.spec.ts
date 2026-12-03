@@ -9,13 +9,12 @@ test('ST-WEB-05 the Content Manager adds a season with deadlines and an idea fil
   await page.getByRole('button', { name: 'Thêm mùa' }).click();
 
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Mùa 2 phát hành từ').fill('2027-01-01');
-  await dialog.getByLabel('Mùa 2 phát hành đến').fill('2027-06-30');
-  await dialog.getByLabel('Tên tập 3').fill('Mùa xuân');
-  await dialog.getByLabel('Hạn giao tập 3').fill('2027-02-01');
+  await dialog.getByLabel('Mùa 2 phát hành vào ngày').fill('2027-01-01');
+  await dialog.getByLabel('Tên tập 1').fill('Mùa xuân');
+  await dialog.getByLabel('Hạn giao tập 1').fill('2027-02-01');
   await dialog.getByRole('button', { name: 'Thêm mùa' }).click();
   await expect(page.getByText('Đã thêm mùa')).toBeVisible();
-  const season = page.getByRole('region', { name: 'Phần 2 (trọn bộ)' });
+  const season = page.getByRole('region', { name: 'Mùa 2' });
   await expect(season.getByRole('link', { name: 'Mùa xuân' })).toBeVisible();
   const [added] = await writes(page, /\/seasons$/);
   expect(added.body).toMatchObject({ releaseStartDate: '2027-01-01', episodes: [{ title: 'Mùa xuân', deliveryDeadline: '2027-02-01' }] });

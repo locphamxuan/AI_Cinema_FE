@@ -18,24 +18,18 @@ const season = (patch: Partial<SeasonDraft> = {}): SeasonDraft => ({
 });
 
 describe('season draft (BR-37, BR-60)', () => {
-  it('needs a sound release window and episodes with a deadline', () => {
+  it('needs episodes with a deadline', () => {
     expect(seasonValid(season())).toBe(true);
-    expect(seasonValid(season({ windowStart: addDays(today, 30), windowEnd: addDays(today, 20) }))).toBe(false);
     expect(seasonValid(season({ episodes: [emptyEpisode(1)] }))).toBe(false);
   });
 
-  it('refuses an episode released outside the window or before its deadline', () => {
-    const window = { windowStart: addDays(today, 20), windowEnd: addDays(today, 40) };
-    const withRelease = (releaseDate: string) =>
-      season({ ...window, episodes: [{ ...emptyEpisode(1), deadline: addDays(today, 10), releaseDate }] });
-    expect(seasonValid(withRelease(addDays(today, 25)))).toBe(true);
-    expect(seasonValid(withRelease(addDays(today, 15)))).toBe(false);
-    expect(seasonValid(withRelease(addDays(today, 50)))).toBe(false);
+  it('numbers a new season from episode 1', () => {
+    expect(emptySeason(2).episodes[0].title).toBe('Tập 1');
   });
 
-  it('sends the window and every episode to the API, never a Token price', () => {
+  it('sends the release day and every episode to the API, never a Token price', () => {
     const input = toSeasonInput(
-      season({ title: ' Mùa 1 ', windowStart: addDays(today, 20), episodes: [{ ...emptyEpisode(1), minutes: 15, deadline: addDays(today, 10) }] }),
+      season({ title: ' Mùa 1 ', releaseDate: addDays(today, 20), episodes: [{ ...emptyEpisode(1), minutes: 15, deadline: addDays(today, 10) }] }),
     );
     expect(input).toMatchObject({
       title: 'Mùa 1',

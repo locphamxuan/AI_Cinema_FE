@@ -30,7 +30,7 @@ const free: AdminPlan = {
   priceCoins: null,
 };
 
-const filled = { ...planFormOf(null), code: 'premium_thang', name: 'Premium Tháng' };
+const filled = { ...planFormOf(null), name: 'Premium Tháng' };
 
 beforeEach(() => {
   localStorage.clear();
@@ -42,7 +42,6 @@ describe('plan form rules', () => {
   it('accepts a monthly plan and sends its limits', () => {
     expect(planFormErrors(filled, { creating: true, isFree: false })).toEqual({});
     expect(planInputOf(filled, null)).toEqual({
-      code: 'premium_thang',
       period: 'MONTHLY',
       name: 'Premium Tháng',
       description: undefined,
@@ -55,10 +54,10 @@ describe('plan form rules', () => {
 
   it('explains every value the BE would refuse', () => {
     const errors = planFormErrors(
-      { ...filled, code: 'gói vip', name: ' ', durationDays: '365', sortOrder: '-1', maxRegisteredDevices: '2', maxConcurrentStreams: '3' },
+      { ...filled, name: ' ', durationDays: '365', sortOrder: '-1', maxRegisteredDevices: '2', maxConcurrentStreams: '3' },
       { creating: true, isFree: false },
     );
-    expect(Object.keys(errors).sort()).toEqual(['code', 'durationDays', 'maxConcurrentStreams', 'name', 'sortOrder']);
+    expect(Object.keys(errors).sort()).toEqual(['durationDays', 'maxConcurrentStreams', 'name', 'sortOrder']);
     expect(errors.maxConcurrentStreams).toBe('Không được nhiều hơn số thiết bị được đăng ký.');
   });
 
@@ -94,13 +93,10 @@ describe('PlansPanel create', () => {
 
     expect(await screen.findByText('2 thiết bị · xem cùng lúc 1 · tối đa 720p')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Thêm gói Tháng/ }));
-    await userEvent.type(screen.getByLabelText('Mã gói'), 'gói vip');
+    expect(screen.queryByLabelText('Mã gói')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Tạo gói' }));
-    expect(screen.getByText('Chỉ dùng chữ không dấu, số, dấu _ hoặc -, không có khoảng trắng.')).toBeInTheDocument();
     expect(screen.getByText('Hãy nhập tên gói.')).toBeInTheDocument();
 
-    await userEvent.clear(screen.getByLabelText('Mã gói'));
-    await userEvent.type(screen.getByLabelText('Mã gói'), 'premium_thang');
     await userEvent.type(screen.getByLabelText('Tên gói'), 'Premium Tháng');
     await userEvent.clear(screen.getByLabelText('Số thiết bị được đăng ký'));
     await userEvent.type(screen.getByLabelText('Số thiết bị được đăng ký'), '4');
@@ -108,8 +104,9 @@ describe('PlansPanel create', () => {
 
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url, init]) => init?.method === 'POST' && String(url).endsWith('/admin/membership-plans'));
-      expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
-        code: 'premium_thang',
+      const body = JSON.parse(String(call?.[1]?.body));
+      expect(body).not.toHaveProperty('code');
+      expect(body).toMatchObject({
         name: 'Premium Tháng',
         features: { maxRegisteredDevices: 4, maxConcurrentStreams: 1 },
       });

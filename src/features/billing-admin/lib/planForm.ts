@@ -5,13 +5,12 @@ export const MONTHLY_DAYS = { min: 28, max: 31 } as const;
 export const MAX_PLAN_DEVICES = 10;
 export const MAX_PLAN_PRICE_COINS = 100_000;
 export const PLAN_QUALITIES = ['360p', '720p', '1080p'] as const;
-const CODE_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 /** What a new plan starts with: the Free plan's limits, so nothing is given away by accident. */
 const NEW_PLAN_FEATURES = { maxRegisteredDevices: 2, maxConcurrentStreams: 1, maxQuality: '720p' };
 
+/** The plan code is not typed: the API generates it from the name. */
 export interface PlanForm {
-  code: string;
   name: string;
   description: string;
   durationDays: string;
@@ -30,7 +29,6 @@ const numberOf = (value: unknown, fallback: number) => (typeof value === 'number
 export function planFormOf(plan: AdminPlan | null): PlanForm {
   const features = (plan?.features ?? {}) as PlanFeatures;
   return {
-    code: plan?.code ?? '',
     name: plan?.name ?? '',
     description: plan?.description ?? '',
     durationDays: String(plan?.durationDays ?? 30),
@@ -49,13 +47,8 @@ const wholeIn = (raw: string, min: number, max: number) => {
 };
 
 /** One message per field that would be refused; empty when the form can be sent. */
-export function planFormErrors(form: PlanForm, { creating, isFree }: { creating: boolean; isFree: boolean }): PlanFormErrors {
+export function planFormErrors(form: PlanForm, { isFree }: { creating?: boolean; isFree: boolean }): PlanFormErrors {
   const errors: PlanFormErrors = {};
-  if (creating) {
-    const code = form.code.trim();
-    if (code.length < 2 || code.length > 50) errors.code = 'Mã gói cần từ 2 đến 50 ký tự.';
-    else if (!CODE_PATTERN.test(code)) errors.code = 'Chỉ dùng chữ không dấu, số, dấu _ hoặc -, không có khoảng trắng.';
-  }
   if (!form.name.trim()) errors.name = 'Hãy nhập tên gói.';
   if (form.description.length > 1000) errors.description = 'Mô tả tối đa 1000 ký tự.';
   if (!isFree && !wholeIn(form.durationDays, MONTHLY_DAYS.min, MONTHLY_DAYS.max)) {
@@ -73,10 +66,10 @@ export function planFormErrors(form: PlanForm, { creating, isFree }: { creating:
   return errors;
 }
 
-/** The request body of a valid form; the code only goes out on create, the length never for the Free plan. */
+/** The request body of a valid form; no code (the API makes it from the name), no length for the Free plan. */
 export function planInputOf(form: PlanForm, plan: AdminPlan | null): PlanInput {
   return {
-    ...(plan ? { isActive: form.isActive } : { code: form.code.trim(), period: 'MONTHLY' }),
+    ...(plan ? { isActive: form.isActive } : { period: 'MONTHLY' as const }),
     name: form.name.trim(),
     description: form.description.trim() || undefined,
     ...(plan?.isFree ? {} : { durationDays: Number(form.durationDays) }),

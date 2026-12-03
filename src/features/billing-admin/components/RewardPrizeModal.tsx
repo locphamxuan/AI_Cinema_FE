@@ -1,5 +1,6 @@
 'use client';
 
+import { Switch } from '@/components/ui/Switch';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
@@ -130,13 +131,7 @@ export function RewardPrizeModal({
         </FormField>
 
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border p-3">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={form.isActive}
-            onChange={(e) => set({ isActive: e.target.checked })}
-            className="size-4 accent-primary"
-          />
+          <Switch checked={form.isActive} onCheckedChange={(on) => set({ isActive: on })} aria-label="Bật giải trên vòng quay" />
           <span className="text-sm font-semibold text-foreground">Bật giải trên vòng quay</span>
         </label>
 

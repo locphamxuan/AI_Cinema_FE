@@ -23,22 +23,22 @@ afterEach(() => vi.unstubAllGlobals());
 describe('CostTab - budget correction (Content Manager in charge)', () => {
   beforeEach(() => signInAs('manager'));
 
-  it('explains why a correction below what studios hold cannot be sent', async () => {
+  it('explains why a new budget below what studios hold cannot be sent', async () => {
     routeFetch({ '/projects/m1/costs': ledger });
     render(withProject(project(), <CostTab />));
 
-    await userEvent.type(await screen.findByLabelText('Số tiền'), '-60000000');
+    await userEvent.type(await screen.findByLabelText('Số tiền'), '140000000');
     await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Hãng phim giảm giá');
     expect(screen.getByText(/không được thấp hơn phần đã cam kết với Hãng phim \(150\.000\.000/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ghi điều chỉnh' })).toBeDisabled();
   });
 
-  it('asks before writing the correction, then sends it and reloads', async () => {
+  it('takes the new budget, asks before writing, then sends the difference and reloads', async () => {
     const calls = routeFetch({ '/projects/m1/costs': ledger });
     const reload = vi.fn(async () => undefined);
     render(withProject(project(), <CostTab />, reload));
 
-    await userEvent.type(await screen.findByLabelText('Số tiền'), '-20000000');
+    await userEvent.type(await screen.findByLabelText('Số tiền'), '180000000');
     await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Hãng phim giảm giá');
     await userEvent.click(screen.getByRole('button', { name: 'Ghi điều chỉnh' }));
     const dialog = await screen.findByRole('dialog');
@@ -58,7 +58,7 @@ describe('CostTab - budget correction (Content Manager in charge)', () => {
     await screen.findByLabelText('Số tiền');
     routeFetch({ '/projects/m1/costs': ledger, '/projects/m1/costs/entries': failWith(409, 'Set the budget first') });
 
-    await userEvent.type(screen.getByLabelText('Số tiền'), '10000000');
+    await userEvent.type(screen.getByLabelText('Số tiền'), '210000000');
     await userEvent.type(screen.getByLabelText(/Lý do \(bắt buộc\)/), 'Thêm cảnh');
     await userEvent.click(screen.getByRole('button', { name: 'Ghi điều chỉnh' }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ghi điều chỉnh' }));

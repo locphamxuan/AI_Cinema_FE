@@ -61,16 +61,11 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
       subtitle={isFree ? 'Gói Thường miễn phí: tài khoản nào cũng có, không cần đặt giá.' : 'Gói trả bằng Xu, tự gia hạn mỗi kỳ.'}
     >
       <form onSubmit={submit} noValidate className="space-y-3">
-        {!plan && (
-          <FormField
-            label="Mã gói"
-            error={errorOf('code')}
-            hint="Dùng để nhận diện gói trong hệ thống, ví dụ premium_thang. Không đổi được sau khi tạo."
-          >
-            <input value={form.code} onChange={(e) => set({ code: e.target.value })} maxLength={50} className={fieldInputClass} />
-          </FormField>
-        )}
-        <FormField label="Tên gói" error={errorOf('name')} hint="Tên thành viên thấy trên trang chọn gói.">
+        <FormField
+          label="Tên gói"
+          error={errorOf('name')}
+          hint={plan ? `Tên thành viên thấy trên trang chọn gói. Mã gói: ${plan.code}.` : 'Tên thành viên thấy trên trang chọn gói; mã gói tự sinh từ tên.'}
+        >
           <input value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={255} className={fieldInputClass} />
         </FormField>
         <FormField label="Mô tả ngắn (không bắt buộc)" error={errorOf('description')}>

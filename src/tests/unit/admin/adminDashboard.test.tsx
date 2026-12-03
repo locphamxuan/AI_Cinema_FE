@@ -124,9 +124,11 @@ describe('AccountsPanel lock', () => {
 });
 
 describe('AdminMoviesPanel', () => {
-  it('shows one genre per tab with hearts, plays and Coin per movie, then per episode', async () => {
+  it('lists every movie with hearts, plays and Xu, filters by genre, then shows each episode', async () => {
     signInAs('admin');
-    routeFetch({
+    const fetchMock = routeFetch({
+      'GET /platform-settings': { body: { episodeCoinPriceMin: 1, episodeCoinPriceMax: 50 } },
+      'PATCH /admin/episodes/e2/coin-price': { body: {} },
       'GET /admin/films/genres': { body: [{ id: 'g1', name: 'Kinh dị', movieCount: 1 }, { id: 'g2', name: 'Cổ trang', movieCount: 2 }] },
       'GET /admin/films': {
         body: [
@@ -135,21 +137,37 @@ describe('AdminMoviesPanel', () => {
             genres: [{ id: 'g1', name: 'Kinh dị' }], likeCount: 12, viewCount: 340, purchases: 9, coinsEarned: 27, refundedCoins: 0,
             episodes: [
               { id: 'e1', episodeNumber: 1, title: 'Tập 1', coinPrice: 0, status: 'PUBLISHED', views: 200, purchases: 0, coinsEarned: 0, refundedCoins: 0 },
-              { id: 'e2', episodeNumber: 2, title: 'Tập 2', coinPrice: 3, status: 'PUBLISHED', views: 140, purchases: 9, coinsEarned: 27, refundedCoins: 0 },
+              { id: 'e2', episodeNumber: 2, title: 'Tập 2', coinPrice: 3, isFreeForMember: false, status: 'PUBLISHED', views: 140, purchases: 9, coinsEarned: 27, refundedCoins: 0 },
             ],
           },
         ],
       },
     });
     render(<AdminMoviesPanel />);
-    expect(await screen.findByRole('tab', { name: /Kinh dị/ })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: /Cổ trang/ })).toBeInTheDocument();
     const link = await screen.findByRole('link', { name: 'Vùng dịch 704' });
     expect(link).toHaveAttribute('href', '/admin/projects/m1?tab=episodes');
-    expect(screen.getByText('340')).toBeInTheDocument();
+    expect(screen.getAllByText('340').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('tab')).toBeNull();
+
+    await userEvent.type(screen.getByLabelText('Tìm tên phim'), 'không có');
+    expect(screen.getByText('Không có phim khớp bộ lọc.')).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText('Tìm tên phim'));
 
     await userEvent.click(screen.getByRole('button', { name: /Xem từng tập của Vùng dịch 704/ }));
-    expect(screen.getByText('Tập 2')).toBeInTheDocument();
-    expect(screen.getByText('3 Coin')).toBeInTheDocument();
+    expect(screen.getAllByText('Tập 2').length).toBeGreaterThan(0);
+    expect(screen.getByText('3 Xu')).toBeInTheDocument();
+
+    // The Admin reprices a released episode right there.
+    const pricing = screen.getByRole('region', { name: 'Giá Xu từng tập' });
+    const updates = within(pricing).getAllByRole('button', { name: 'Cập nhật giá Xu' });
+    const inputs = within(pricing).getAllByLabelText(/Giá Xu/);
+    await userEvent.clear(inputs[1]);
+    await userEvent.type(inputs[1], '4');
+    await userEvent.click(updates[1]);
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(([url, init]) => init?.method === 'PATCH' && String(url).endsWith('/admin/episodes/e2/coin-price')),
+      ).toBe(true),
+    );
   });
 });

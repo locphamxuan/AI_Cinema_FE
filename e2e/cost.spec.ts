@@ -16,7 +16,7 @@ test('ST-WEB-10 the Content Manager sets the budget once and corrects it with a 
   await expect(page.getByRole('region', { name: 'Đặt ngân sách sản xuất' })).toHaveCount(0);
   expect(await callApi(page, 'POST', `${ALLEY}/costs/entries`, { entryType: 'BUDGET', amountVnd: 300_000_000 })).toBe(409);
 
-  await correct.getByLabel('Số tiền').fill('60.000.000');
+  await correct.getByLabel('Số tiền').fill('260.000.000');
   await correct.getByLabel('Lý do (bắt buộc)').fill('Hãng phim cần thêm chi phí dựng cảnh đêm.');
   await correct.getByRole('button', { name: 'Ghi điều chỉnh' }).click();
   await expect(page.getByRole('dialog')).toContainText('260.000.000');
