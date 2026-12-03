@@ -98,7 +98,7 @@ export function PublishPanel({
               onSaveFree={saveFree}
             />
             <p className="text-[11px] text-muted-foreground">
-              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Xu. Không tick: nhập giá Xu; thành viên mua tập
+              Có tick: mọi thành viên xem miễn phí, không cần giá Xu. Không tick: nhập giá Xu; thành viên mua tập
               bằng Xu hoặc xem bằng gói tháng. Tập đã phát hành đổi giá bằng nút Cập nhật giá Xu.
             </p>
           </div>
