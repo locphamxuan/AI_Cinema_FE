@@ -173,22 +173,6 @@ export interface RevenueReport {
   byPlan: { plan: { id: string; code: string; name: string }; cycles: number; coins: number; mainCoins: number; bonusCoins: number }[];
 }
 
-/** GET /admin/reports/churn */
-export interface ChurnReport {
-  from: string;
-  to: string;
-  started: number;
-  renewed: number;
-  ended: number;
-  cancelledByMember: number;
-  cancelledByAdmin: number;
-  expiredForPayment: number;
-  expiredUnused: number;
-  failedRenewals: number;
-  running: number;
-  churnRate: number;
-}
-
 export interface ReportRange {
   from?: string;
   to?: string;

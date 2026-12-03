@@ -73,11 +73,16 @@ export function SeasonSection({
         <div className="flex gap-1">
           {plan && (
             <>
-              <Button size="sm" variant="ghost" onClick={onEditSeason} aria-label={`Sửa mùa ${season.seasonNumber}`}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onEditSeason}
+                aria-label={`Sửa ${seasonName(season.seasonNumber, project.projectType).toLocaleLowerCase('vi')}`}
+              >
                 <Pencil className="w-3.5 h-3.5" />
               </Button>
-              {/* A feature film is one episode. */}
-              {!(project.projectType === 'FEATURE_FILM' && season.episodes.length >= 1) && (
+              {/* A feature film or series adds its episodes from the tab's own button; each season of a multi-season film here. */}
+              {project.projectType === 'MULTI_SEASON' && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -93,7 +98,7 @@ export function SeasonSection({
         </div>
       </header>
       {season.episodes.length === 0 ? (
-        <Empty>Mùa này chưa có tập.</Empty>
+        <Empty>{project.projectType === 'MULTI_SEASON' ? 'Mùa này chưa có tập.' : 'Chưa có tập nào.'}</Empty>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

@@ -52,7 +52,7 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       label: 'Tài chính & người dùng',
       items: [
         { href: '/admin/finance', label: 'Tài chính', icon: Wallet, permission: PERMISSION.FINANCE_REPORT_READ },
-        { href: '/admin/membership-plans', label: 'Gói thành viên & Doanh thu', icon: ScrollText },
+        { href: '/admin/membership-plans', label: 'Gói thành viên', icon: ScrollText },
         { href: '/admin/coin-transactions', label: 'Giao dịch Xu', icon: Coins },
         { href: '/admin/rewards', label: 'Điểm danh & vòng quay', icon: Gift },
         { href: '/admin/profile', label: 'Hồ sơ cá nhân', icon: UserRound },

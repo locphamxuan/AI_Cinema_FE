@@ -9,7 +9,6 @@ import type { AppNotification } from '@/types/production';
 const PROBLEM = new Set([
   'PROJECT_CANCELLED',
   'PROJECT_STOPPED',
-  'BRIEF_EMAIL_FAILED',
   'MEDIA_FAILED',
   'EPISODE_OVERDUE',
   'HLS_LINK_DEAD',

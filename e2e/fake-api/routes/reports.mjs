@@ -8,17 +8,6 @@ on('GET', '/admin/reports/revenue', ({ query }) => ({
   totals: { paidCycles: 0, coins: 0, mainCoins: 0, bonusCoins: 0 },
   byPlan: [],
 }));
-on('GET', '/admin/reports/churn', ({ query }) => ({
-  ...range(query),
-  started: 0,
-  renewed: 0,
-  ended: 0,
-  cancelledByMember: 0,
-  cancelledByAdmin: 0,
-  expiredForPayment: 0,
-  expiredUnused: 0,
-  failedRenewals: 0,
-}));
 const FILMS = [
   {
     movieId: '11111111-1111-4111-8111-000000000001',
@@ -31,8 +20,7 @@ const FILMS = [
     planShareVnd: 20000000,
     revenueVnd: 170000000,
     profitVnd: 70000000,
-    breakEven: 'BROKE_EVEN',
-  },
+      },
   {
     movieId: '11111111-1111-4111-8111-000000000002',
     title: 'Mùa Đông ấm',
@@ -44,8 +32,7 @@ const FILMS = [
     planShareVnd: 0,
     revenueVnd: 50000000,
     profitVnd: 50000000,
-    breakEven: 'NO_COST',
-  },
+      },
 ];
 
 on('GET', '/admin/finance/films', () => ({
@@ -59,7 +46,6 @@ on('GET', '/admin/finance/films', () => ({
     profitVnd: 120000000,
     marginPercent: 54.5,
     costedMovies: 1,
-    brokeEvenMovies: 1,
-  },
+      },
   films: FILMS,
 }));

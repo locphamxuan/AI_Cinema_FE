@@ -3,7 +3,6 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppShell } from '@/components/shell/AppShell';
 import { PlatformSettingsPanel } from '@/features/admin/components/PlatformSettingsPanel';
-import { BillingReportsPanel } from '@/features/billing-admin/components/BillingReportsPanel';
 import { CoinLedgerPanel } from '@/features/billing-admin/components/CoinLedgerPanel';
 import { PlansPanel } from '@/features/billing-admin/components/PlansPanel';
 import { RewardLadderPanel } from '@/features/billing-admin/components/RewardLadderPanel';
@@ -68,7 +67,7 @@ describe('Admin MF-2 sections', () => {
     signInAs('admin');
     render(<AppShell area="admin"><div /></AppShell>);
     const nav = screen.getByRole('navigation', { name: 'Menu Quản trị' });
-    for (const label of ['Gói thành viên & Doanh thu', 'Giao dịch Xu', 'Điểm danh & vòng quay']) {
+    for (const label of ['Gói thành viên', 'Giao dịch Xu', 'Điểm danh & vòng quay']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
   });
@@ -266,32 +265,5 @@ describe('PlatformSettingsPanel (MF-2 fields)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lưu Bên A (1)' }));
 
     await waitFor(() => expect(bodyOf(fetchMock, 'PATCH', '/platform-settings')).toEqual({ contractTaxCode: '0312345678' }));
-  });
-});
-
-describe('BillingReportsPanel', () => {
-  it('asks for whole Vietnam business days, never a UTC end-of-day instant', async () => {
-    signInAs('admin');
-    const fetchMock = mockApi({});
-    render(<BillingReportsPanel />);
-    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/admin/reports/revenue'))).toBe(true));
-    const url = new URL(String(fetchMock.mock.calls.find(([u]) => String(u).includes('/admin/reports/revenue'))?.[0]), 'http://x');
-    expect(url.searchParams.get('to')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(url.searchParams.get('from')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  });
-it('explains plan churn in plain words', async () => {
-    signInAs('admin');
-    mockApi({
-      'GET /admin/reports/churn': {
-        from: '2026-10-01', to: '2026-10-31', started: 10, renewed: 4, ended: 2, cancelledByMember: 1, cancelledByAdmin: 0,
-        expiredForPayment: 1, expiredUnused: 0, failedRenewals: 3, running: 12, churnRate: 0.2,
-      },
-    });
-    render(<BillingReportsPanel />);
-    expect(await screen.findByText('Gói Tháng mới đăng ký')).toBeInTheDocument();
-    expect(screen.getByText('Gói Tháng đã huỷ hoặc hết hạn')).toBeInTheDocument();
-    expect(screen.getByText('= gói huỷ hoặc hết hạn ÷ gói mới đăng ký')).toBeInTheDocument();
-    expect(screen.getByText('20.0%')).toBeInTheDocument();
-    expect(screen.queryByText('Gói vào và ra')).not.toBeInTheDocument();
   });
 });

@@ -171,3 +171,27 @@ describe('AdminMoviesPanel', () => {
     );
   });
 });
+
+describe('AdminMoviesPanel genres', () => {
+  it('lets the Admin delete a genre after confirming, then reloads the films', async () => {
+    signInAs('admin');
+    const fetchMock = routeFetch({
+      'GET /genres': { body: page([{ id: 'g1', name: 'Kinh dị' }, { id: 'g2', name: 'Cổ trang' }]) },
+      'GET /admin/films/genres': { body: [{ id: 'g1', name: 'Kinh dị', movieCount: 3 }] },
+      'DELETE /genres/g1': { status: 204, body: null },
+    });
+    render(<AdminMoviesPanel />);
+    const list = await screen.findByRole('list', { name: 'Danh sách thể loại' });
+    await waitFor(() => expect(within(list).getByText('(3)')).toBeInTheDocument());
+
+    await userEvent.click(within(list).getByRole('button', { name: 'Xoá thể loại Kinh dị' }));
+    expect(screen.getByText('"Kinh dị" đang gắn với 3 phim trên nền tảng.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá' }));
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith('/genres/g1') && init?.method === 'DELETE')).toBe(true),
+    );
+    const filmLoads = () => fetchMock.mock.calls.filter(([url]) => new URL(String(url), 'http://x').pathname.endsWith('/admin/films')).length;
+    await waitFor(() => expect(filmLoads()).toBeGreaterThan(1));
+  });
+});

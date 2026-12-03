@@ -59,6 +59,8 @@ export interface UpdateProjectInput {
   ageRating?: AgeRating | null;
   releaseYear?: number;
   studioId?: string;
+  /** Only before the script is completed; the planned seasons and episodes must fit it. */
+  projectType?: MovieProjectType;
 }
 
 export interface StudioInput {

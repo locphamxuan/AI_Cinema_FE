@@ -9,7 +9,6 @@ export default function Page() {
     <PermissionGate permission={PERMISSION.FINANCE_REPORT_READ}>
     <SectionTabs
       title="Tài chính"
-      description="Lợi nhuận từng phim (gồm tiền bán tập lẻ và phần chia từ gói Tháng). Số liệu lấy trực tiếp từ sổ sách hệ thống."
       tabs={[
         { key: 'profit', label: 'Lợi nhuận từng phim', permission: PERMISSION.FINANCE_REPORT_READ, content: <FilmProfitTab /> },
       ]}
