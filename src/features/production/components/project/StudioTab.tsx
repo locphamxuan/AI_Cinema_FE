@@ -13,7 +13,6 @@ import { Empty, ErrorNote, Facts, Loading, Panel } from '@/components/data/ui';
 import { HandoffCard } from './HandoffCard';
 import { ChangeStudioModal } from './HandoffModals';
 import { useProject } from './ProjectContext';
-import { episodeCountsBySeason } from '@/lib/seasonLabel';
 
 const PAGE_SIZE = 5;
 
@@ -37,7 +36,6 @@ const FILTERS: { key: string; label: string; match: (h: StudioHandoff) => boolea
  */
 export function StudioTab() {
   const { project, caps, base } = useProject();
-  const episodeCounts = episodeCountsBySeason(project.seasons);
   const [changing, setChanging] = useState(false);
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
@@ -86,7 +84,7 @@ export function StudioTab() {
                 key={handoff.id}
                 handoff={handoff}
                 movieId={project.id}
-                episodeCount={handoff.seasonId ? episodeCounts.get(handoff.seasonId) : undefined}
+                projectType={project.projectType}
                 base={base}
                 canDecide={caps.contractManage}
                 onBrief={() => void downloadBrief(handoff)}

@@ -54,7 +54,7 @@ function HandoffFields(props: {
           <option value="">Cả dự án (mọi tập chưa giao)</option>
           {project.seasons.map((season) => (
             <option key={season.id} value={season.id}>
-              {seasonLabel(season.seasonNumber, season.episodes.length, season.title)}
+              {seasonLabel(season.seasonNumber, project.projectType, season.title)}
             </option>
           ))}
         </select>

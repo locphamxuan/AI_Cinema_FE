@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CoinPriceForm } from '../shared/CoinPriceForm';
 
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
@@ -16,7 +17,6 @@ import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { UnpublishModal } from './UnpublishModal';
 
 /** The highest Coin price the API accepts for one episode (SetCoinPriceRequestDto). */
-const MAX_COIN_PRICE = 1_000_000;
 
 /**
  * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-29, BR-47; the API
@@ -40,8 +40,6 @@ export function PublishPanel({
 }) {
   const publications = useResource(`publications:${episode.id}:${episode.status}`, () => productionService.listPublications(episode.id));
   const settings = useResource(mayPrice ? 'settings' : null, productionService.getPlatformSettings);
-  const [price, setPrice] = useState(episode.coinPrice !== null ? String(episode.coinPrice) : '');
-  const [isFreeForMember, setIsFreeForMember] = useState(!!episode.isFreeForMember);
   const [scheduleAt, setScheduleAt] = useState('');
   const [takingDown, setTakingDown] = useState<Publication | null>(null);
   const [confirming, setConfirming] = useState<'now' | 'schedule' | null>(null);
@@ -50,14 +48,6 @@ export function PublishPanel({
 
   const min = settings.data?.episodeCoinPriceMin;
   const max = settings.data?.episodeCoinPriceMax;
-  const priceValue = Number(price);
-  const priceValid = price !== '' && Number.isInteger(priceValue) && priceValue >= 0 && priceValue <= MAX_COIN_PRICE;
-  const outOfRange = priceValid && min !== undefined && max !== undefined && (priceValue < min || priceValue > max);
-  const priceProblem =
-    price === '' ? null
-    : !priceValid ? `Giá Xu phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`
-    : outOfRange ? `Giá Xu phải trong khoảng Quản trị viên cho phép (${min}–${max}).`
-    : null;
   const canPrice = mayPrice && isIn(projectStatus, EDITABLE_PROJECT);
   const canRelease = canPublish && isIn(projectStatus, RELEASING_PROJECT) && isIn(episode.status, RELEASABLE_EPISODE);
   // A freshly checked version needs its Final Film confirmation; a re-release does not (BE publication.service).
@@ -65,26 +55,17 @@ export function PublishPanel({
   const releaseBlocked = episode.coinPrice === null || awaitingFinal;
   const active = publications.data?.find((p) => !p.unpublishedAt);
 
-  // Free for members means no price (owner, 2026-12-01): ticking clears it, unticking asks for one.
-  const saveFree = async (free: boolean) => {
-    const before = isFreeForMember;
-    setIsFreeForMember(free);
-    const done = await run(
-      () => productionService.setAccessFlags(episode.id, { isFreeForMember: free }),
-      free ? 'Tập miễn phí cho thành viên' : 'Tập cần giá Xu trước khi phát hành',
-    );
-    if (!done) return setIsFreeForMember(before);
-    setPrice('');
-    await onChanged();
+  // Free for members means no price (owner, 2026-12-01); the form saves it only when its button is pressed.
+  const saveFree = async () => {
+    const done = await run(() => productionService.setAccessFlags(episode.id, { isFreeForMember: true }), 'Tập miễn phí cho thành viên');
+    if (done) await onChanged();
+    return !!done;
   };
 
-  const savePrice = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const done = await run(
-      () => productionService.setCoinPrice(episode.id, priceValue),
-      'Đã lưu giá Xu',
-    );
+  const savePrice = async (coinPrice: number) => {
+    const done = await run(() => productionService.setCoinPrice(episode.id, coinPrice), 'Đã lưu giá Xu');
     if (done) await onChanged();
+    return !!done;
   };
 
   const publish = async (scheduled: boolean) => {
@@ -106,39 +87,19 @@ export function PublishPanel({
     >
       <div className="space-y-5 text-xs">
         {canPrice ? (
-          <div className="space-y-3">
-            <form onSubmit={savePrice} className="flex flex-wrap items-end gap-2">
-              <FormField label={`Giá Xu${min !== undefined ? ` (khoảng hợp lệ ${min}–${max})` : ''}`} className="w-48" error={isFreeForMember ? null : priceProblem}>
-                <input
-                  type="number"
-                  min={0}
-                  max={MAX_COIN_PRICE}
-                  step={1}
-                  aria-invalid={!isFreeForMember && !!priceProblem}
-                  value={isFreeForMember ? '' : price}
-                  disabled={isFreeForMember}
-                  placeholder={isFreeForMember ? 'Miễn phí' : undefined}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className={fieldInputClass}
-                />
-              </FormField>
-              <Button type="submit" variant="secondary" disabled={busy || isFreeForMember || !priceValid || outOfRange || priceValue === episode.coinPrice}>
-                Lưu giá
-              </Button>
-            </form>
-            <label className="flex items-center gap-2 cursor-pointer select-none pt-1">
-              <input
-                type="checkbox"
-                checked={isFreeForMember}
-                disabled={busy}
-                onChange={(e) => saveFree(e.target.checked)}
-                className="rounded border-input text-primary focus:ring-primary/30"
-              />
-              <span className="text-secondary-foreground">Miễn phí cho thành viên chưa mua gói</span>
-            </label>
+          <div className="space-y-2">
+            <CoinPriceForm
+              key={`${episode.coinPrice}:${episode.isFreeForMember}`}
+              episode={episode}
+              released={isIn(episode.status, ['PUBLISHED', 'SCHEDULED'])}
+              range={min !== undefined && max !== undefined ? { min, max } : undefined}
+              busy={busy}
+              onSavePrice={savePrice}
+              onSaveFree={saveFree}
+            />
             <p className="text-[11px] text-muted-foreground">
-              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Xu. Không tick: phải nhập giá Xu; thành viên mua
-              tập bằng Xu hoặc xem bằng gói tháng.
+              Có tick: mọi thành viên đã đăng nhập xem miễn phí, không cần giá Xu. Không tick: nhập giá Xu; thành viên mua tập
+              bằng Xu hoặc xem bằng gói tháng. Tập đã phát hành đổi giá bằng nút Cập nhật giá Xu.
             </p>
           </div>
         ) : (

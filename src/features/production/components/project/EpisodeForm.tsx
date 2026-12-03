@@ -7,24 +7,17 @@ import { getTodayDateString } from '@/lib/dateUtils';
 import { formatBytes } from '@/lib/format';
 import type { IdeaFile } from '@/types/production';
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES } from '../../lib/attachments';
-import {
-  MAX_EPISODE_MINUTES,
-  deadlineValid,
-  releaseDateValid,
-  type ReleaseWindowDraft,
-} from '../shared/EpisodeRowsEditor';
+import { MAX_EPISODE_MINUTES, deadlineValid } from '../shared/EpisodeRowsEditor';
 
 export interface EpisodeValues {
   title: string;
   minutes: number;
   deadline: string;
-  releaseDate: string;
   script: string;
 }
 
 export function EpisodeForm(props: {
   values: EpisodeValues;
-  window: ReleaseWindowDraft;
   handedOff?: boolean;
   deadlineRequired?: boolean;
   scriptFile: File | null;
@@ -37,36 +30,27 @@ export function EpisodeForm(props: {
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
 }) {
-  const { values, window } = props;
+  const { values } = props;
   const set = (patch: Partial<EpisodeValues>) => props.onChange({ ...values, ...patch });
   const deadlineOk = props.deadlineRequired === false || deadlineValid(values.deadline);
-  const releaseOk = releaseDateValid(values.releaseDate, values.deadline, window);
-  const valid = values.title.trim() && values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES && deadlineOk && releaseOk;
+  const valid = values.title.trim() && values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES && deadlineOk;
 
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
       <FormField label="Tên tập" required>
         <input value={values.title} onChange={(e) => set({ title: e.target.value })} maxLength={255} required className={fieldInputClass} />
       </FormField>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <FormField
           label="Thời lượng mục tiêu (phút)"
           error={values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES ? null : `Từ 1 đến ${MAX_EPISODE_MINUTES} phút.`}
         >
           <input type="number" min={1} max={MAX_EPISODE_MINUTES} value={values.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })} className={fieldInputClass} />
         </FormField>
-        <FormField label="Hạn Hãng phim giao trước" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
+        <FormField label="Hạn Hãng phim phải giao" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
           <input type="date" min={getTodayDateString()} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
         </FormField>
-        <FormField label="Phát hành vào ngày" error={releaseOk ? null : 'Phải nằm trong khoảng phát hành của mùa và không trước hạn giao.'}>
-          <input type="date" min={values.deadline || undefined} value={values.releaseDate} onChange={(e) => set({ releaseDate: e.target.value })} className={`${fieldInputClass} ${releaseOk ? '' : 'border-destructive/50'}`} />
-        </FormField>
       </div>
-      {(window.start || window.end) && (
-        <p className="text-[11px] text-muted-foreground">
-          Khoảng phát hành của mùa: {window.start || '…'} → {window.end || '…'}.
-        </p>
-      )}
       {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
       <FormField label="Kịch bản của tập">
         <textarea

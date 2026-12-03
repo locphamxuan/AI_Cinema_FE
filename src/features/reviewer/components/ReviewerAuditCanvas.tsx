@@ -1,18 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { StatusPill } from '@/components/data/ui';
 import { HlsPreview } from '@/features/production/components/episode/HlsPreview';
 import { AI_PARTS, EPISODE_STATUS, INGEST_STATUS, LABEL_TYPE } from '@/features/production/lib/labels';
+import { episodeOrdinal, seasonName } from '@/lib/seasonLabel';
 import type { Episode, MediaAsset, ProjectDetail } from '@/types/production';
 
 const TAB = 'px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all';
 const tabClass = (active: boolean) => `${TAB} ${active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`;
 const NAV = 'w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:bg-muted';
 
-/** Centre of the audit desk: the delivered version on the player, its versions, the script and the AI disclosure. */
+/** Centre of the audit desk: the delivered version, its versions, the script and AI disclosure, then `children` (the review steps). */
 export function ReviewerAuditCanvas({
   project,
   episode,
@@ -21,6 +22,7 @@ export function ReviewerAuditCanvas({
   onPick,
   previousHref,
   nextHref,
+  children,
 }: {
   project: ProjectDetail;
   episode: Episode;
@@ -29,7 +31,12 @@ export function ReviewerAuditCanvas({
   onPick: (id: string) => void;
   previousHref: string | null;
   nextHref: string | null;
+  children?: ReactNode;
 }) {
+  const season = project.seasons.find((s) => s.id === episode.seasonId);
+  const place = season
+    ? `${project.projectType === 'MULTI_SEASON' ? `${seasonName(season.seasonNumber, project.projectType)} · ` : ''}Tập ${episodeOrdinal(season, episode.id)}`
+    : `Tập ${episode.episodeNumber}`;
   const [tab, setTab] = useState<'script' | 'ai'>('script');
   const episodeScript = episode.script?.trim();
 
@@ -41,7 +48,7 @@ export function ReviewerAuditCanvas({
             {project.title}
           </Link>
           <h1 className="text-xl font-extrabold text-foreground tracking-tight flex flex-wrap items-center gap-2">
-            Tập {episode.episodeNumber}: {episode.title} <StatusPill {...EPISODE_STATUS[episode.status]} />
+            {place}: {episode.title} <StatusPill {...EPISODE_STATUS[episode.status]} />
           </h1>
         </div>
         <div className="flex items-center gap-1.5">
@@ -124,6 +131,8 @@ export function ReviewerAuditCanvas({
             <p className="text-xs text-muted-foreground">Chưa có bản phim để xem khai báo AI.</p>
           ))}
       </section>
+
+      {children}
     </div>
   );
 }

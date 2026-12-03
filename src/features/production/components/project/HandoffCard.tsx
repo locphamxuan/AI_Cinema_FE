@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { seasonLabel } from '@/lib/seasonLabel';
 import type { HandoffMaterial, StudioHandoff } from '@/types/production';
+import type { MovieProjectType } from '@/types/production-enums';
 import { waitingRound } from '../../lib/capabilities';
 import { CONTRACT_STATUS, MATERIAL_KIND, MILESTONE_STATUS } from '../../lib/labels';
 import { formatBytes, formatDateTime, formatVnd } from '@/lib/format';
@@ -18,14 +19,14 @@ const EMAIL_STATUS = {
   FAILED: { label: 'Gửi email lỗi', tone: 'rose' },
 } as const;
 
-const scopeLabel = (h: Pick<StudioHandoff, 'season'>, episodeCount?: number) =>
-  h.season ? seasonLabel(h.season.seasonNumber, episodeCount, h.season.title) : 'Cả dự án';
+const scopeLabel = (h: Pick<StudioHandoff, 'season'>, projectType?: MovieProjectType | null) =>
+  h.season ? seasonLabel(h.season.seasonNumber, projectType, h.season.title) : 'Cả dự án';
 
 /** One hand-off (or studio change) on the Studio timeline: who it went to, what was sent, every milestone and Submission. */
 export function HandoffCard({
   handoff: h,
   movieId,
-  episodeCount,
+  projectType,
   base,
   canDecide = false,
   onBrief,
@@ -34,7 +35,7 @@ export function HandoffCard({
   handoff: StudioHandoff;
   movieId: string;
   /** Episodes of the handed-off season: one episode reads as a whole film. */
-  episodeCount?: number;
+  projectType?: MovieProjectType | null;
   base: ProductionBase;
   /** The Content Manager in charge, who signs or counter-proposes the round the new studio signed (contract:manage). */
   canDecide?: boolean;
@@ -49,7 +50,7 @@ export function HandoffCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-foreground">
-            {h.studio.name} <Badge tone="blue">{scopeLabel(h, episodeCount)}</Badge>
+            {h.studio.name} <Badge tone="blue">{scopeLabel(h, projectType)}</Badge>
           </p>
           <p className="text-muted-foreground">
             Giao ngày {formatDateTime(h.createdAt)} bởi {h.createdBy.fullName} · {h.studio.email} ·{' '}

@@ -16,6 +16,7 @@ import type { SupportCase, SupportPriority, SupportStatus } from '@/types/suppor
 import { CASE_STATUS, ESCALATION, PRIORITY } from '../supportLabels';
 import { queueTiming } from '../caseTiming';
 import { StaffCaseChat } from './StaffCaseChat';
+import { useSupportDeskLive } from '../hooks/useSupportDeskLive';
 
 const SELECT = `${fieldInputClass} py-1.5 text-xs`;
 
@@ -45,6 +46,13 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
   const refresh = async () => {
     await Promise.all([queue.reload(), stats.reload()]);
   };
+  // Bumped when the open case changed elsewhere (a member wrote, another Staff member acted): the chat reads it again.
+  const [caseTick, setCaseTick] = useState(0);
+  useSupportDeskLive((conversationId) => {
+    void queue.reload();
+    void stats.reload();
+    if (!conversationId || conversationId === activeId) setCaseTick((n) => n + 1);
+  });
 
   const s = stats.data;
   const meta = queue.data?.meta;
@@ -162,7 +170,7 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
 
         <section aria-label="Chi tiết yêu cầu" className="flex h-[860px] flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 lg:col-span-7">
           {activeId ? (
-            <StaffCaseChat key={activeId} caseId={activeId} currentUserId={me?.id} isAdmin={isAdmin} onChanged={refresh} />
+            <StaffCaseChat key={activeId} caseId={activeId} currentUserId={me?.id} isAdmin={isAdmin} onChanged={refresh} liveTick={caseTick} />
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
               Chọn một yêu cầu ở hàng chờ để xem hội thoại, bối cảnh thành viên và trả lời.

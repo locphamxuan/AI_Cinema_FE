@@ -100,7 +100,7 @@ export function ProjectDetailPage() {
                   {data.seasons[0] && (
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                       <span className="font-medium text-secondary-foreground">
-                        {seasonName(data.seasons[0].seasonNumber, data.seasons[0].episodes.length)}:
+                        {seasonName(data.seasons[0].seasonNumber, data.projectType)}:
                       </span>
                       <StatusPill {...SEASON_STATUS[data.seasons[0].status]} />
                     </span>

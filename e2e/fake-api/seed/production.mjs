@@ -13,7 +13,7 @@ export const PROJECT = {
 };
 
 function season(movieId, n, seasonNumber) {
-  return { id: uid('33333333', n), movieId, seasonNumber, title: `Mùa ${seasonNumber}`, releaseStartDate: '2026-10-01', releaseEndDate: '2027-12-31' };
+  return { id: uid('33333333', n), movieId, seasonNumber, title: `Mùa ${seasonNumber}`, releaseStartDate: '2026-10-01' };
 }
 
 function episode(movieId, seasonId, n, episodeNumber, title, status, fields = {}) {
@@ -30,7 +30,6 @@ function episode(movieId, seasonId, n, episodeNumber, title, status, fields = {}
     targetDurationSeconds: 1200,
     deliveryDeadline: '2027-01-15',
     dueDate: null,
-    expectedReleaseDate: null,
     approvedMediaAssetId: null,
     coinPrice: null,
     isFreeForMember: false,

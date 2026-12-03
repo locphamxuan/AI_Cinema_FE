@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { ErrorNote, Facts, Loading, StatusPill, TextPromptModal } from '@/components/data/ui';
 import { Button } from '@/components/ui/Button';
@@ -26,14 +26,21 @@ export function StaffCaseChat({
   currentUserId,
   isAdmin,
   onChanged,
+  liveTick,
 }: {
   caseId: string;
   currentUserId?: string;
   isAdmin: boolean;
   onChanged: () => Promise<void>;
+  /** Changes when the case changed elsewhere (useSupportDeskLive): read it again. */
+  liveTick?: number;
 }) {
   const can = useCan();
   const detail = useResource(`staff:support:detail:${caseId}`, () => staffSupportService.getDetail(caseId));
+  const reloadDetail = detail.reload;
+  useEffect(() => {
+    if (liveTick) void reloadDetail();
+  }, [liveTick, reloadDetail]);
   const [view, setView] = useState<View>('chat');
   const [resolving, setResolving] = useState(false);
   const [assigning, setAssigning] = useState(false);

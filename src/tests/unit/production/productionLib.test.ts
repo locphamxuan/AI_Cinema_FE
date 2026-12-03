@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { notificationHref, productionBaseFor, productionPaths } from '@/features/production/lib/routes';
 import { projectCapabilities } from '@/features/production/lib/capabilities';
 import { addDays, formatDay, formatDuration } from '@/lib/format';
-import {
-  deadlineValid,
-  releaseDateValid,
-  spreadDeadlines,
-  toEpisodeInput,
-  windowValid,
-} from '@/features/production/components/shared/EpisodeRowsEditor';
+import { deadlineValid, toEpisodeInput } from '@/features/production/components/shared/EpisodeRowsEditor';
 import { deadlineUsable } from '@/features/production/components/project/DueDateRows';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { PERMISSION, type PermissionKey } from '@/lib/permissions';
@@ -108,33 +102,15 @@ describe('episode schedule', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
 
-  it('spreads delivery deadlines a fixed number of days apart', () => {
-    expect(spreadDeadlines('2026-11-01', 7, 3)).toEqual(['2026-11-01', '2026-11-08', '2026-11-15']);
-  });
-
   it('needs a delivery deadline from today on and sends it with the episode', () => {
     expect(deadlineValid('')).toBe(false);
     expect(deadlineValid(addDays(today, -1))).toBe(false);
     expect(deadlineValid(today)).toBe(true);
-    expect(toEpisodeInput({ title: ' Tập 1 ', minutes: 15, deadline: '2026-11-01', releaseDate: '' })).toEqual({
+    expect(toEpisodeInput({ title: ' Tập 1 ', minutes: 15, deadline: '2026-11-01' })).toEqual({
       title: 'Tập 1',
       targetDurationSeconds: 900,
       deliveryDeadline: '2026-11-01',
     });
-    expect(toEpisodeInput({ title: 'Tập 2', minutes: 10, deadline: '2026-11-01', releaseDate: '2026-11-20' })).toMatchObject({
-      expectedReleaseDate: '2026-11-20',
-    });
-  });
-
-  it('keeps the expected release date in the season window and after the deadline (BR-60)', () => {
-    const window = { start: '2026-11-10', end: '2026-11-30' };
-    expect(releaseDateValid('', '2026-11-01', window)).toBe(true);
-    expect(releaseDateValid('2026-11-20', '2026-11-01', window)).toBe(true);
-    expect(releaseDateValid('2026-11-05', '2026-11-01', window)).toBe(false);
-    expect(releaseDateValid('2026-12-01', '2026-11-01', window)).toBe(false);
-    expect(releaseDateValid('2026-11-15', '2026-11-18', window)).toBe(false);
-    expect(windowValid(window)).toBe(true);
-    expect(windowValid({ start: '2026-12-01', end: '2026-11-01' })).toBe(false);
   });
 
   it('hands a studio only deadlines that are set and not past', () => {

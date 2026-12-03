@@ -12,7 +12,7 @@ function newEpisode(db, movieId, seasonId, input, episodeNumber) {
   const episode = {
     id: id(), movieId, seasonId, episodeNumber, title: input.title.trim(), synopsis: input.synopsis ?? null, script: input.script ?? null,
     thumbnailUrl: null, status: 'DRAFT', targetDurationSeconds: input.targetDurationSeconds, deliveryDeadline: input.deliveryDeadline,
-    dueDate: null, expectedReleaseDate: input.expectedReleaseDate ?? null, approvedMediaAssetId: null, coinPrice: null,
+    dueDate: null, approvedMediaAssetId: null, coinPrice: null,
     isFreeForMember: false, finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
     revisionStartedAt: null, createdAt: now(), updatedAt: now(),
   };
@@ -63,7 +63,7 @@ on('POST', '/projects/:id/seasons', ({ db, user, params, body }) => {
   const seasons = db.seasons.filter((s) => s.movieId === project.id);
   const season = {
     id: id(), movieId: project.id, seasonNumber: seasons.length + 1, title: body.title ?? null,
-    releaseStartDate: body.releaseStartDate ?? null, releaseEndDate: body.releaseEndDate ?? null,
+    releaseStartDate: body.releaseStartDate ?? null,
   };
   if (!(body.episodes ?? []).length) throw refuse(400, 'A season needs at least one episode');
   db.seasons.push(season);
@@ -93,7 +93,7 @@ on('PATCH', '/episodes/:id', ({ db, user, params, body }) => {
   }
   if (typeof body.script === 'string' && body.script.length > 200_000) throw refuse(400, 'The episode script is too long');
 
-  for (const field of ['title', 'synopsis', 'targetDurationSeconds', 'deliveryDeadline', 'expectedReleaseDate', 'script']) {
+  for (const field of ['title', 'synopsis', 'targetDurationSeconds', 'deliveryDeadline', 'script']) {
     if (Object.prototype.hasOwnProperty.call(body, field)) {
       episode[field] = field === 'title' ? String(body[field]).trim() : body[field];
     }

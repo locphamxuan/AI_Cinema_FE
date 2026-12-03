@@ -4,59 +4,45 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import type { NewSeasonInput } from '@/types/production';
-import {
-  DeadlineQuickFill,
-  EpisodeRowsEditor,
-  emptyEpisode,
-  episodesValid,
-  spreadDeadlines,
-  toEpisodeInput,
-  windowValid,
-  type EpisodeDraft,
-} from './EpisodeRowsEditor';
+import { EpisodeRowsEditor, emptyEpisode, episodesValid, toEpisodeInput, type EpisodeDraft } from './EpisodeRowsEditor';
 
-/** A season as the Reviewer plans it: release window and episodes (BR-37, BR-60). */
+/** A season as the Content Manager plans it: the day it is released and its episodes (BR-37, BR-60). */
 export interface SeasonDraft {
   title: string;
-  windowStart: string;
-  windowEnd: string;
+  /** YYYY-MM-DD, optional: the day the season is released. */
+  releaseDate: string;
   episodes: EpisodeDraft[];
 }
 
-export function emptySeason(number: number, firstEpisode = 1): SeasonDraft {
-  return { title: `Mùa ${number}`, windowStart: '', windowEnd: '', episodes: [emptyEpisode(firstEpisode)] };
+export function emptySeason(number: number): SeasonDraft {
+  return { title: `Mùa ${number}`, releaseDate: '', episodes: [emptyEpisode(1)] };
 }
 
 export function seasonValid(season: SeasonDraft): boolean {
-  const window = { start: season.windowStart, end: season.windowEnd };
-  return windowValid(window) && episodesValid(season.episodes, window);
+  return episodesValid(season.episodes);
 }
 
 export function toSeasonInput(season: SeasonDraft): NewSeasonInput {
   return {
     title: season.title.trim() || undefined,
-    ...(season.windowStart ? { releaseStartDate: season.windowStart } : {}),
-    ...(season.windowEnd ? { releaseEndDate: season.windowEnd } : {}),
+    ...(season.releaseDate ? { releaseStartDate: season.releaseDate } : {}),
     episodes: season.episodes.map(toEpisodeInput),
   };
 }
 
-/** Title, release window and episode rows of one season; `onRemove` shows a remove button. */
+/** Title, release day and episode rows of one season; `onRemove` shows a remove button. */
 export function SeasonDraftEditor({
   season,
   number,
-  firstNumber,
   onChange,
   onRemove,
 }: {
   season: SeasonDraft;
   number: number;
-  firstNumber: number;
   onChange: (season: SeasonDraft) => void;
   onRemove?: () => void;
 }) {
   const patch = (changes: Partial<SeasonDraft>) => onChange({ ...season, ...changes });
-  const window = { start: season.windowStart, end: season.windowEnd };
 
   return (
     <div className="rounded-xl border border-primary/25 p-3 space-y-3">
@@ -76,38 +62,18 @@ export function SeasonDraftEditor({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FormField label="Phát hành từ ngày">
-          <input
-            type="date"
-            value={season.windowStart}
-            onChange={(e) => patch({ windowStart: e.target.value })}
-            aria-label={`Mùa ${number} phát hành từ`}
-            className={fieldInputClass}
-          />
-        </FormField>
-        <FormField label="Đến ngày">
-          <input
-            type="date"
-            min={season.windowStart || undefined}
-            value={season.windowEnd}
-            onChange={(e) => patch({ windowEnd: e.target.value })}
-            aria-label={`Mùa ${number} phát hành đến`}
-            className={`${fieldInputClass} ${windowValid(window) ? '' : 'border-destructive/50'}`}
-          />
-        </FormField>
-      </div>
+      <FormField label="Phát hành vào ngày">
+        <input
+          type="date"
+          value={season.releaseDate}
+          onChange={(e) => patch({ releaseDate: e.target.value })}
+          aria-label={`Mùa ${number} phát hành vào ngày`}
+          className={`${fieldInputClass} sm:max-w-[12rem]`}
+        />
+      </FormField>
 
-      <DeadlineQuickFill
-        onApply={(first, gap) => {
-          const days = spreadDeadlines(first, gap, season.episodes.length);
-          patch({ episodes: season.episodes.map((ep, i) => ({ ...ep, deadline: days[i] })) });
-        }}
-      />
       <EpisodeRowsEditor
         episodes={season.episodes}
-        firstNumber={firstNumber}
-        window={window}
         onChange={(episodes) => patch({ episodes })}
       />
     </div>
