@@ -16,7 +16,6 @@ const handoff = (over: Partial<StudioHandoff> = {}) =>
     createdAt: '2026-10-14T03:00:00.000Z',
     createdBy: { fullName: 'Admin' },
     milestoneStatus: 'DELIVERED',
-    emailMessage: null,
     materials: [],
     milestoneEvents: [
       {

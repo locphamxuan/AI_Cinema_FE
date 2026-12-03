@@ -35,12 +35,11 @@ const MANAGER_TABS: NotificationTab[] = [
   {
     key: 'studio',
     label: 'Hãng phim & hợp đồng',
-    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim, trễ hạn và lỗi gửi email.',
+    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim và trễ hạn.',
     sections: [
       section('contract', 'Hãng phim & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
       section('delivery', 'Nộp tập', 'MEDIA_SUBMITTED', 'MEDIA_READY'),
       section('late', 'Trễ hạn', 'EPISODE_OVERDUE'),
-      section('mail', 'Lỗi gửi email', 'BRIEF_EMAIL_FAILED'),
     ],
   },
   {
@@ -77,12 +76,11 @@ const ADMIN_TABS: NotificationTab[] = [
   {
     key: 'projects',
     label: 'Giám sát dự án',
-    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng và email gửi Hãng phim bị lỗi.',
+    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng.',
     sections: [
       section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),
       section('status', 'Tiến độ & sự cố', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
-      section('mail', 'Lỗi gửi email', 'BRIEF_EMAIL_FAILED'),
     ],
   },
   SUPPORT_TAB,

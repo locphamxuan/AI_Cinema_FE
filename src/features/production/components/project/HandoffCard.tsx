@@ -13,12 +13,6 @@ import { formatBytes, formatDateTime, formatVnd } from '@/lib/format';
 import { productionPaths, type ProductionBase } from '../../lib/routes';
 import { StatusPill } from '@/components/data/ui';
 
-const EMAIL_STATUS = {
-  QUEUED: { label: 'Đang gửi', tone: 'amber' },
-  SENT: { label: 'Đã gửi email', tone: 'emerald' },
-  FAILED: { label: 'Gửi email lỗi', tone: 'rose' },
-} as const;
-
 const scopeLabel = (h: Pick<StudioHandoff, 'season'>, projectType?: MovieProjectType | null) =>
   h.season ? seasonLabel(h.season.seasonNumber, projectType, h.season.title) : 'Cả dự án';
 
@@ -59,7 +53,6 @@ export function HandoffCard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill {...status} />
-          {h.emailMessage && <Badge tone={EMAIL_STATUS[h.emailMessage.status].tone}>{EMAIL_STATUS[h.emailMessage.status].label}</Badge>}
         </div>
       </div>
 
@@ -87,7 +80,6 @@ export function HandoffCard({
           Đã đổi sang Hãng phim khác: Hãng phim này giữ lại {formatVnd(h.forfeitedVnd)} (đã chi hoặc đền bù); phần còn lại trả về ngân sách.
         </p>
       )}
-      {h.emailMessage?.errorMessage && <p className="text-destructive">{h.emailMessage.errorMessage}</p>}
 
       <div>
         <p className="font-semibold text-secondary-foreground mb-1">Đã giao những gì</p>

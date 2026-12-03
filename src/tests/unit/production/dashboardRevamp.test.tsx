@@ -77,8 +77,8 @@ describe('notification tabs', () => {
       expect.arrayContaining(['CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
     );
     expect(admin).not.toContain('SCRIPT_UPDATED');
-    // A studio email the Admin sent (final script, contract) that could not be delivered comes back to that Admin.
-    expect(admin).toContain('BRIEF_EMAIL_FAILED');
+    // No email goes to studios any more (03/12/2026): nothing about a failed one is filed.
+    expect(admin).not.toContain('BRIEF_EMAIL_FAILED');
   });
 
   it('gives every filed notification type a plain Vietnamese badge', () => {

@@ -17,7 +17,7 @@ import { useProject } from './ProjectContext';
 const PAGE_SIZE = 5;
 
 /**
- * Sub-tabs of the Studio timeline: each hand-off sits under its milestone, a failed brief email under "Lỗi". The system moves
+ * Sub-tabs of the Studio timeline: each hand-off sits under its milestone (no email goes to studios). The system moves
  * the milestones (contract signed, film delivered, changes requested); older hand-offs may still read accepted or declined.
  */
 const FILTERS: { key: string; label: string; match: (h: StudioHandoff) => boolean }[] = [
@@ -25,7 +25,6 @@ const FILTERS: { key: string; label: string; match: (h: StudioHandoff) => boolea
   { key: 'sent', label: 'Đã gửi bản yêu cầu', match: (h) => h.milestoneStatus === 'BRIEF_SENT' },
   { key: 'progress', label: 'Hãng phim đang làm', match: (h) => h.milestoneStatus === 'IN_PROGRESS' },
   { key: 'delivered', label: 'Hãng phim đã giao', match: (h) => h.milestoneStatus === 'DELIVERED' },
-  { key: 'failed', label: 'Lỗi gửi email', match: (h) => h.emailMessage?.status === 'FAILED' },
   { key: 'superseded', label: 'Đã đổi Hãng phim', match: (h) => h.milestoneStatus === 'SUPERSEDED' },
 ];
 
