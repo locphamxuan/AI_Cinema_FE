@@ -41,7 +41,7 @@ export const PERMISSION_AREA_LABEL: Record<string, string> = {
   publishing: 'Phát hành & Bản quyền',
   catalog: 'Danh mục & Thể loại',
   'episode-access': 'Quyền xem tập & ví thành viên',
-  billing: 'Gói thành viên & Doanh thu',
+  billing: 'Gói thành viên',
   coin: 'Xu & thưởng điểm danh',
   administration: 'Hệ thống & Quản trị',
   operations: 'Vận hành & Hỗ trợ',
@@ -158,10 +158,6 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   'analytics.revenue.read': {
     title: 'Xem báo cáo doanh thu gói',
     desc: 'Xem biểu đồ doanh thu theo gói, số lượt thu phí và tăng trưởng tài chính nền tảng.',
-  },
-  'analytics.churn.read': {
-    title: 'Xem tỉ lệ rời gói',
-    desc: 'Theo dõi tỷ lệ dừng gia hạn và phân tích lý do thành viên huỷ gói.',
   },
 
   // Coin & Reward Rules

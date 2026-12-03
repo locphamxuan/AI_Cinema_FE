@@ -236,7 +236,6 @@ export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
   STUDIO_SELECTED: 'Chọn Hãng phim',
   STUDIO_HANDOFF_SENT: 'Giao việc cho Hãng phim',
   CONTRACT_UPDATED: 'Hợp đồng',
-  BRIEF_EMAIL_FAILED: 'Gửi email lỗi',
   MEDIA_SUBMITTED: 'Hãng phim nộp tập',
   MEDIA_READY: 'Video sẵn sàng',
   MEDIA_FAILED: 'Video bị lỗi',

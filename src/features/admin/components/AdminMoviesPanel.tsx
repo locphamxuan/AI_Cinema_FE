@@ -14,6 +14,7 @@ import { Select } from '@/components/ui/Select';
 import { productionService } from '@/services/productionService';
 import { AdminEpisodePricing } from './AdminEpisodePricing';
 import { fieldInputClass } from '@/components/ui/FormField';
+import { AdminGenresPanel } from './AdminGenresPanel';
 
 const STAT = 'inline-flex items-center gap-1 tabular-nums';
 
@@ -48,6 +49,12 @@ export function AdminMoviesPanel() {
     { value: '', label: `Tất cả thể loại (${films.data?.length ?? 0})` },
     ...(genres.data ?? []).map((g) => ({ value: g.id, label: `${g.name} (${g.movieCount})` })),
   ];
+  const movieCount = new Map((genres.data ?? []).map((g) => [g.id, g.movieCount]));
+  const afterGenreDeleted = async () => {
+    setGenreId('');
+    setPage(1);
+    await Promise.all([genres.reload(), films.reload()]);
+  };
   const refilter = (change: () => void) => {
     change();
     setOpen(null);
@@ -122,6 +129,7 @@ export function AdminMoviesPanel() {
           </div>
         )}
       </Panel>
+      <AdminGenresPanel movieCount={movieCount} onDeleted={afterGenreDeleted} />
     </div>
   );
 }

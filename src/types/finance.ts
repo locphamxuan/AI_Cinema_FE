@@ -1,8 +1,5 @@
 /** MF-5 Financial Dashboard (BE src/modules/platform/finance). Every amount is whole VND. */
 
-/** NO_COST: no production cost recorded yet, so break-even does not apply. */
-export type BreakEvenStatus = 'NO_COST' | 'BROKE_EVEN' | 'NOT_YET';
-
 export interface FilmFinance {
   movieId: string;
   title: string;
@@ -17,7 +14,6 @@ export interface FilmFinance {
   planShareVnd: number;
   revenueVnd: number;
   profitVnd: number;
-  breakEven: BreakEvenStatus;
 }
 
 export interface FilmFinanceReport {
@@ -34,7 +30,6 @@ export interface FilmFinanceReport {
     /** Profit / revenue in percent; null without revenue. */
     marginPercent: number | null;
     costedMovies: number;
-    brokeEvenMovies: number;
   };
   films: FilmFinance[];
 }

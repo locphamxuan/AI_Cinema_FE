@@ -17,10 +17,10 @@ afterEach(() => vi.unstubAllGlobals());
 const FILMS = {
   currentPeriod: '2026-11',
   lastSharedPeriod: '2026-10',
-  totals: { productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, marginPercent: -25, costedMovies: 1, brokeEvenMovies: 0 },
+  totals: { productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, marginPercent: -25, costedMovies: 1 },
   films: [
-    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, refundedVnd: 2_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, breakEven: 'NOT_YET' },
-    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 0, episodeSalesVnd: 0, refundedVnd: 0, planShareVnd: 0, revenueVnd: 0, profitVnd: 0, breakEven: 'NO_COST' },
+    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, refundedVnd: 2_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000 },
+    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 0, episodeSalesVnd: 0, refundedVnd: 0, planShareVnd: 0, revenueVnd: 0, profitVnd: 0 },
   ],
 };
 
@@ -38,28 +38,23 @@ describe('Financial Dashboard formatting', () => {
 });
 
 describe('Profit per film', () => {
-  it('reads finance data and omits the Monthly-plan column and any ROI', async () => {
+  it('shows membership-plan revenue, the total of both sources and profit, with no break-even or ROI', async () => {
     const calls = routeFetch({ '/admin/finance/films': FILMS });
     render(<FilmProfitTab />);
 
     expect(await screen.findByText('Studio Sen · tạo ngày 01/10/2026')).toBeInTheDocument();
     expect(calls[0].path).toBe('/admin/finance/films');
-    for (const name of ['Bán tập lẻ', 'Tổng doanh thu', 'Lợi nhuận']) {
+    for (const name of ['Bán tập lẻ', 'Doanh thu gói thành viên', 'Tổng doanh thu (gói thành viên + bán tập lẻ)', 'Lợi nhuận']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     const table = screen.getByRole('table');
-    expect(within(table).queryByRole('button', { name: 'Từ gói Tháng' })).toBeNull();
+    expect(within(table).getByText('30.000.000 VND')).toBeInTheDocument();
     expect(within(table).queryByRole('button', { name: 'ROI' })).toBeNull();
     expect(screen.queryByText(/ROI/)).toBeNull();
+    expect(screen.queryByText(/hoà vốn/)).toBeNull();
     expect(screen.getByText('đã trừ hoàn 2.000.000 VND')).toBeInTheDocument();
     const loss = screen.getAllByText('-30.000.000 VND');
     expect(loss.some((el) => el.className.includes('text-destructive'))).toBe(true);
-
-    const noCost = screen.getByText('tạo ngày 05/11/2026').closest('tr')!;
-    expect(within(noCost).getByText('Chưa có chi phí')).toBeInTheDocument();
-    expect(within(noCost).queryByText('—')).toBeNull();
-    expect(within(noCost).queryByText('Đã hoà vốn')).toBeNull();
-    expect(screen.getByText('Chưa hoà vốn')).toBeInTheDocument();
   });
 
   it('filters films by name or studio', async () => {

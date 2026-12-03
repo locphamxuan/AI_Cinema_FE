@@ -108,7 +108,6 @@ export interface StudioHandoff {
   respondedAt: string | null;
   createdAt: string;
   createdBy: Person;
-  emailMessage: { status: 'QUEUED' | 'SENT' | 'FAILED'; sentAt: string | null; errorMessage: string | null } | null;
   materials: HandoffMaterial[];
   milestoneEvents: MilestoneEvent[];
   /** Rounds of the contract tied to this hand-off, oldest first; a studio change waits in BRIEF_SENT for its signature. */

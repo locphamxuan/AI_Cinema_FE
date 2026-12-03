@@ -24,19 +24,29 @@ export function ActivityTab() {
       {events.error && <ErrorNote message={events.error} onRetry={events.reload} />}
       {events.loading && !events.data && <Loading />}
       {events.data?.length === 0 && <Empty>Chưa có sự kiện nào.</Empty>}
-      <ol className="relative border-l border-border ml-2 space-y-4">
-        {rows.map((ev) => (
-          <li key={ev.id} className="ml-4 text-xs">
-            <span className="absolute -left-1.5 mt-1 w-3 h-3 rounded-full bg-primary border-2 border-card" />
-            <p className="font-semibold text-foreground">{EVENT_LABEL[ev.action] ?? 'Cập nhật dự án'}</p>
-            <p className="text-muted-foreground">
-              {actorName(ev)} · {formatDateTime(ev.createdAt)}
-            </p>
-            {typeof ev.payload?.reason === 'string' && <p className="text-muted-foreground mt-0.5">{ev.payload.reason}</p>}
-            {typeof ev.payload?.comments === 'string' && <p className="text-muted-foreground mt-0.5">{ev.payload.comments}</p>}
+      {rows.length > 0 && (
+        <ol className="divide-y divide-border rounded-lg border border-border text-xs">
+          <li aria-hidden="true" className="hidden bg-muted/50 px-4 py-2 font-semibold text-muted-foreground sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,14rem)] sm:gap-4">
+            <span>Thời gian</span>
+            <span>Sự kiện</span>
+            <span>Người thực hiện</span>
           </li>
-        ))}
-      </ol>
+          {/* One row per event across the whole width (owner, 03/12/2026): time, what happened and its note, who did it. */}
+          {rows.map((ev) => (
+            <li key={ev.id} className="grid gap-1 px-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,14rem)] sm:items-start sm:gap-4">
+              <time dateTime={ev.createdAt} className="tabular-nums text-muted-foreground">
+                {formatDateTime(ev.createdAt)}
+              </time>
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground">{EVENT_LABEL[ev.action] ?? 'Cập nhật dự án'}</p>
+                {typeof ev.payload?.reason === 'string' && <p className="mt-0.5 break-words text-muted-foreground">{ev.payload.reason}</p>}
+                {typeof ev.payload?.comments === 'string' && <p className="mt-0.5 break-words text-muted-foreground">{ev.payload.comments}</p>}
+              </div>
+              <p className="truncate text-foreground sm:text-right">{actorName(ev)}</p>
+            </li>
+          ))}
+        </ol>
+      )}
       <Pager page={Math.min(page, totalPages)} totalPages={totalPages} onChange={setPage} />
     </Panel>
   );

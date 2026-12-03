@@ -7,7 +7,10 @@ import type { Episode, Season } from '@/types/production';
 import { Empty } from '@/components/data/ui';
 import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { AddEpisodeModal, AddSeasonModal, EditEpisodeModal, EditSeasonModal } from './EpisodeModals';
+import { structureAction } from '@/lib/projectFormat';
+import { MOVIE_PROJECT_TYPE_LABEL } from '@/types/production-enums';
 import { useProject } from './ProjectContext';
+import { ProjectFormatModal } from './ProjectFormatModal';
 import { SeasonSection } from './SeasonSection';
 import { CompleteScriptPanel } from './CompleteScriptPanel';
 
@@ -19,9 +22,14 @@ export function EpisodesTab() {
   const { project, caps } = useProject();
   const [addingSeason, setAddingSeason] = useState(false);
   const [editingSeason, setEditingSeason] = useState<Season | null>(null);
-  const [addingTo, setAddingTo] = useState<Season | null>(null);
+  // `null` season: the first episode of a feature film or series, which brings its single season with it.
+  const [addingTo, setAddingTo] = useState<{ season: Season | null } | null>(null);
+  const [changingFormat, setChangingFormat] = useState(false);
   const [editing, setEditing] = useState<{ episode: Episode; season: Season } | null>(null);
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
+  const action = structureAction(project.projectType, project.seasons);
+  const seasonsFull = project.seasons.length >= MAX_SEASONS;
+  const add = () => (action.kind === 'season' ? setAddingSeason(true) : setAddingTo({ season: project.seasons[0] ?? null }));
 
   return (
     <div className="space-y-4">
@@ -30,30 +38,50 @@ export function EpisodesTab() {
           Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
         </p>
       )}
-      {/* Only a multi-season film adds seasons; a feature film or series keeps its single one (BE assertFormatAllows). */}
-      {plan && (project.projectType === 'MULTI_SEASON' || project.seasons.length === 0) && (
-        <div className="flex justify-end">
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => setAddingSeason(true)}
-            disabled={project.seasons.length >= MAX_SEASONS}
-            title={project.seasons.length >= MAX_SEASONS ? `Một phim có tối đa ${MAX_SEASONS} mùa` : undefined}
-          >
-            Thêm mùa
-          </Button>
-        </div>
-      )}
+      {/*
+        The film format chosen at creation sets what is added (owner, 04/12/2026): seasons for a film of several
+        seasons, episodes for a series, the single episode of a feature film (BE assertFormatAllows).
+      */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          Loại phim:{' '}
+          <span className="font-medium text-foreground">
+            {project.projectType ? MOVIE_PROJECT_TYPE_LABEL[project.projectType] : 'Chưa chọn'}
+          </span>
+        </p>
+        {plan && (
+          <div className="flex gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setChangingFormat(true)}>
+              Sửa cấu trúc dự án
+            </Button>
+            {!action.full && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={add}
+                disabled={action.kind === 'season' && seasonsFull}
+                title={action.kind === 'season' && seasonsFull ? `Một phim có tối đa ${MAX_SEASONS} mùa` : undefined}
+              >
+                {action.label}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
 
       {project.seasons.length === 0 && (
-        <Empty>{plan ? 'Chưa có mùa nào. Thêm mùa, tập và hạn giao trước khi chốt Kịch bản bản cuối.' : 'Quản lý nội dung chưa tạo mùa và tập cho dự án.'}</Empty>
+        <Empty>
+          {plan
+            ? `Chưa có ${action.kind === 'season' ? 'mùa' : 'tập'} nào. ${action.label}, đặt hạn giao trước khi chốt Kịch bản bản cuối.`
+            : 'Quản lý nội dung chưa tạo mùa và tập cho dự án.'}
+        </Empty>
       )}
 
       {project.seasons.map((season) => (
         <SeasonSection
           key={season.id}
           season={season}
-          onAddEpisode={() => setAddingTo(season)}
+          onAddEpisode={() => setAddingTo({ season })}
           onEditSeason={() => setEditingSeason(season)}
           onEditEpisode={(episode) => setEditing({ episode, season })}
         />
@@ -62,7 +90,8 @@ export function EpisodesTab() {
       {caps.manage && project.status === 'DRAFT' && !project.scriptCompletedAt && <CompleteScriptPanel />}
       {addingSeason && <AddSeasonModal nextSeason={project.seasons.length + 1} onClose={() => setAddingSeason(false)} />}
       {editingSeason && <EditSeasonModal season={editingSeason} onClose={() => setEditingSeason(null)} />}
-      {addingTo && <AddEpisodeModal season={addingTo} onClose={() => setAddingTo(null)} />}
+      {addingTo && <AddEpisodeModal season={addingTo.season} onClose={() => setAddingTo(null)} />}
+      {changingFormat && <ProjectFormatModal onClose={() => setChangingFormat(false)} />}
       {editing && <EditEpisodeModal episode={editing.episode} season={editing.season} onClose={() => setEditing(null)} />}
     </div>
   );

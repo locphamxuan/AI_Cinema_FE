@@ -5,7 +5,7 @@ import { PERMISSION } from '@/lib/permissions';
 import { AdminExecutivePortal } from '@/features/admin/components/AdminExecutivePortal';
 import { ReviewerAuditWorkspace } from '@/features/reviewer/components/ReviewerAuditWorkspace';
 import { ReviewerProjectQueuePage } from '@/features/reviewer/components/ReviewerProjectQueuePage';
-import { filterQueue, toQueueItems } from '@/features/reviewer/reviewQueue';
+import { filterQueue, toProjectCards, toQueueItems } from '@/features/reviewer/reviewQueue';
 import { assignedProject, STUDIO } from '@/tests/support/projectContext';
 import { fakeResponse } from '@/tests/support/fakeResponse';
 import { routeFetch } from '@/tests/support/routeFetch';
@@ -57,6 +57,20 @@ describe('review queue', () => {
     expect(filterQueue(items, 'revising', '').map((i) => i.id)).toEqual(['e2']);
     expect(filterQueue(items, 'all', 'lumen')).toHaveLength(5);
     expect(filterQueue(items, 'all', 'không có')).toHaveLength(0);
+  });
+
+  it('shows each project once on the grid, at its most urgent stage, still found by every filter (03/12/2026)', () => {
+    const final = (id: string) => episode('COMPLIANCE_PASSED', { id, finalConfirmedAt: '2026-11-05T00:00:00.000Z' });
+    const cards = toProjectCards(toQueueItems([producing(final('e2'), final('e3')), producing(episode('IN_REVIEW'), episode('CHANGES_REQUESTED', { id: 'e2' }))]));
+    expect(cards).toHaveLength(1);
+    const twoFinals = toProjectCards(toQueueItems([producing(final('e2'), final('e3'))]));
+    expect(twoFinals).toHaveLength(1);
+    expect(twoFinals[0]).toMatchObject({ stage: 'FINAL_CONFIRMED', episodeNumber: null, href: '/manager/projects/m1' });
+    expect(twoFinals[0].stageLabel).toBe('Phim bản cuối chờ phát hành · 2 tập');
+    const mixed = toProjectCards(toQueueItems([producing(episode('IN_REVIEW'), episode('CHANGES_REQUESTED', { id: 'e2' }))]));
+    expect(mixed[0]).toMatchObject({ stage: 'MASTER_AUDIT', href: '/manager?project=m1&episode=e1' });
+    expect(filterQueue(mixed, 'revising', '')).toHaveLength(1);
+    expect(filterQueue(mixed, 'approved', '')).toHaveLength(0);
   });
 
   it('lists projects of the Content Manager without a project-level script review stage', async () => {

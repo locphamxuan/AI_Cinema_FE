@@ -78,7 +78,9 @@ export const productionService = {
   deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
-  addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),
+  /** Answers the new season with its episodes. */
+  addSeason: (movieId: string, input: NewSeasonInput) =>
+    apiClient.post<{ id: string; episodes: Episode[] }>(R.SEASONS(movieId), input),
   addEpisode: (seasonId: string, input: NewEpisodeInput) => apiClient.post<Episode>(R.SEASON_EPISODES(seasonId), input),
   updateSeason: (seasonId: string, input: UpdateSeasonInput) => apiClient.patch<unknown>(R.SEASON(seasonId), input),
   updateEpisode: (episodeId: string, input: UpdateEpisodeInput) => apiClient.patch<Episode>(R.EPISODE(episodeId), input),
@@ -149,6 +151,8 @@ export const productionService = {
     apiClient.get<Page<Genre>>(`${API_ROUTES.GENRES.LIST}${queryString({ page, limit, search: search || undefined })}`),
   /** An existing name (ignoring case) answers with that genre instead of a duplicate. */
   createGenre: (name: string) => apiClient.post<Genre>(API_ROUTES.GENRES.LIST, { name }),
+  /** Admin: delete a genre for good; every film loses it, members are not notified. */
+  deleteGenre: (id: string) => apiClient.delete<null>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}`),
   /** Active Content Managers the Admin can put in charge of a project (needs user:read). */
   listManagers: (search?: string) => listActive('CONTENT_MANAGER', search),
   getPlatformSettings: () => apiClient.get<PlatformSettings>(API_ROUTES.PLATFORM_SETTINGS),

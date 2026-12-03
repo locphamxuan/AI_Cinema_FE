@@ -15,12 +15,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { href: '/admin/movies', label: 'Quản lý phim', permissions: [PERMISSION.PROJECT_READ_ALL] },
   {
     href: '/admin/membership-plans',
-    label: 'Gói thành viên & Doanh thu',
-    permissions: [
-      PERMISSION.BILLING_PLAN_MANAGE,
-      PERMISSION.BILLING_SUBSCRIPTION_READ,
-      PERMISSION.ANALYTICS_REVENUE_READ,
-    ],
+    label: 'Gói thành viên',
+    permissions: [PERMISSION.BILLING_PLAN_MANAGE, PERMISSION.BILLING_SUBSCRIPTION_READ],
   },
   { href: '/admin/coin-transactions', label: 'Giao dịch Xu', permissions: [PERMISSION.COIN_TRANSACTION_READ] },
   { href: '/admin/rewards', label: 'Điểm danh & vòng quay', permissions: [PERMISSION.REWARD_RULE_MANAGE] },

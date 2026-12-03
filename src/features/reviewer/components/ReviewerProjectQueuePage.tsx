@@ -14,7 +14,7 @@ import { PERMISSION } from '@/lib/permissions';
 import { loadPipelines } from '@/services/pipelineService';
 import { CreateProjectModal } from '@/features/production/components/list/CreateProjectModal';
 import { useAppStore } from '@/store/useAppStore';
-import { FILTER_STAGE, filterQueue, toQueueItems, type QueueFilter, type QueueItem } from '../reviewQueue';
+import { atStage, filterQueue, toProjectCards, toQueueItems, type QueueFilter, type QueueItem } from '../reviewQueue';
 import { ReviewerQueueCard, STAGE_STYLE, episodeText } from './ReviewerQueueCard';
 
 const CARD = 'rounded-2xl bg-card ring-1 ring-foreground/10 shadow-xs';
@@ -81,10 +81,10 @@ export function ReviewerProjectQueuePage() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const pipelines = useResource('reviewer-pipelines', () => loadPipelines());
 
-  const items = useMemo(() => toQueueItems(pipelines.data ?? []), [pipelines.data]);
+  const items = useMemo(() => toProjectCards(toQueueItems(pipelines.data ?? [])), [pipelines.data]);
   const shown = filterQueue(items, filter, search);
   const { rows, totalPages } = pageOf(shown, page, viewMode === 'grid' ? 6 : 10);
-  const countOf = (key: QueueFilter) => (key === 'all' ? items.length : items.filter((i) => i.stage === FILTER_STAGE[key]).length);
+  const countOf = (key: QueueFilter) => (key === 'all' ? items.length : items.filter((i) => atStage(i, key)).length);
   const pending = countOf('master');
 
   const handleFilter = (f: QueueFilter) => {

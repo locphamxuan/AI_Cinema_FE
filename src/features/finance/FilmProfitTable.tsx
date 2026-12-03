@@ -2,11 +2,10 @@
 
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
-import { Badge } from '@/components/ui/Badge';
 import type { FilmFinance } from '@/types/finance';
-import { BREAK_EVEN, day, signTone, vnd } from './financeFormat';
+import { day, signTone, vnd } from './financeFormat';
 
-export type SortKey = 'title' | 'productionCostVnd' | 'episodeSalesVnd' | 'revenueVnd' | 'profitVnd';
+export type SortKey = 'title' | 'productionCostVnd' | 'episodeSalesVnd' | 'planShareVnd' | 'revenueVnd' | 'profitVnd';
 export interface Sort {
   key: SortKey;
   desc: boolean;
@@ -16,7 +15,8 @@ export interface Sort {
 export const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
   { key: 'productionCostVnd', label: 'Phí sản xuất', hint: 'Tổng chi phí làm phim đã ghi nhận.' },
   { key: 'episodeSalesVnd', label: 'Bán tập lẻ', hint: 'Xu chính thành viên trả để mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ. Xu thưởng không tính.' },
-  { key: 'revenueVnd', label: 'Tổng doanh thu', hint: 'Gồm doanh thu bán tập lẻ và phần phân bổ theo gói Tháng.' },
+  { key: 'planShareVnd', label: 'Doanh thu gói thành viên', hint: 'Phần doanh thu gói thành viên chia cho phim theo thời lượng xem, tính đến tháng đã chia gần nhất.' },
+  { key: 'revenueVnd', label: 'Tổng doanh thu (gói thành viên + bán tập lẻ)', hint: 'Doanh thu gói thành viên cộng doanh thu bán tập lẻ.' },
   { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất.' },
 ];
 
@@ -35,13 +35,10 @@ export function FilmProfitTable({ rows, sort, onSort }: { rows: FilmFinance[]; s
           {COLUMNS.map((c) => (
             <SortHead key={c.key} label={c.label} hint={c.hint} sortKey={c.key} sort={sort} onSort={onSort} right />
           ))}
-          <TableHead className="text-right">Hoà vốn</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((f) => {
-          const state = BREAK_EVEN[f.breakEven];
-          return (
+        {rows.map((f) => (
             <TableRow key={f.movieId}>
               <TableCell className="max-w-64 whitespace-normal">
                 <p className="font-medium">{f.title}</p>
@@ -54,14 +51,11 @@ export function FilmProfitTable({ rows, sort, onSort }: { rows: FilmFinance[]; s
                 {vnd(f.episodeSalesVnd)}
                 {f.refundedVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(f.refundedVnd)}</p>}
               </TableCell>
+              <Money value={f.planShareVnd} />
               <Money value={f.revenueVnd} strong />
               <Money value={f.profitVnd} className={signTone(f.profitVnd)} strong />
-              <TableCell className="text-right">
-                <Badge tone={state.tone}>{state.label}</Badge>
-              </TableCell>
             </TableRow>
-          );
-        })}
+        ))}
       </TableBody>
     </Table>
   );

@@ -16,7 +16,7 @@ export interface SectionTab {
 }
 
 /** One Admin section made of several pages: the tabs the account may open, the current one kept in `?tab=`. */
-export function SectionTabs({ title, description, tabs }: { title: string; description: string; tabs: SectionTab[] }) {
+export function SectionTabs({ title, description, tabs }: { title: string; description?: string; tabs: SectionTab[] }) {
   return (
     <Suspense>
       <Tabs title={title} description={description} tabs={tabs} />
@@ -24,7 +24,7 @@ export function SectionTabs({ title, description, tabs }: { title: string; descr
   );
 }
 
-function Tabs({ title, description, tabs }: { title: string; description: string; tabs: SectionTab[] }) {
+function Tabs({ title, description, tabs }: { title: string; description?: string; tabs: SectionTab[] }) {
   const pathname = usePathname();
   const requested = useSearchParams().get('tab');
   const can = useCan();

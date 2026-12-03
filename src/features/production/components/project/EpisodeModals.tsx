@@ -8,7 +8,8 @@ import { productionService } from '@/services/productionService';
 import type { Episode, Season } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { addDays, formatDay, toDateInput } from '@/lib/format';
-import { episodeOrdinal } from '@/lib/seasonLabel';
+import { episodeOrdinal, seasonName } from '@/lib/seasonLabel';
+import { structureAction } from '@/lib/projectFormat';
 import { toEpisodeInput } from '../shared/EpisodeRowsEditor';
 import { SeasonDraftEditor, emptySeason, seasonValid, toSeasonInput, type SeasonDraft } from '../shared/SeasonDraftEditor';
 import { downloadFile } from '../../lib/download';
@@ -46,7 +47,7 @@ export function AddSeasonModal({ nextSeason, onClose }: { nextSeason: number; on
 }
 /** Title and release day of a season. */
 export function EditSeasonModal({ season, onClose }: { season: Season; onClose: () => void }) {
-  const { reload } = useProject();
+  const { project, reload } = useProject();
   const [title, setTitle] = useState(season.title ?? '');
   const [releaseDate, setReleaseDate] = useState(toDateInput(season.releaseStartDate));
   const { busy, run } = useAction({ onStale: reload });
@@ -76,7 +77,7 @@ export function EditSeasonModal({ season, onClose }: { season: Season; onClose: 
   };
 
   return (
-    <Modal open onClose={onClose} title={`Sửa mùa ${season.seasonNumber}`} maxWidth="max-w-xl">
+    <Modal open onClose={onClose} title={`Sửa ${seasonName(season.seasonNumber, project.projectType).toLocaleLowerCase('vi')}`} maxWidth="max-w-xl">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] items-start gap-3">
           <FormField label="Tên mùa">
@@ -106,19 +107,26 @@ export function EditSeasonModal({ season, onClose }: { season: Season; onClose: 
   );
 }
 
-export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: () => void }) {
+/**
+ * Adds an episode at the end of a season. A feature film or series that has none yet gets its single season with
+ * this first episode, so the Content Manager never has to add a season the format does not show (owner, 04/12/2026).
+ */
+export function AddEpisodeModal({ season, onClose }: { season: Season | null; onClose: () => void }) {
   const { project, reload } = useProject();
+  const action = structureAction(project.projectType, project.seasons);
   const [values, setValues] = useState({ title: '', minutes: 20, deadline: '', script: '' });
   const [scriptFile, setScriptFile] = useState<File | null>(null);
   const { busy, run } = useAction({ onStale: reload });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const created = await run(() =>
-      productionService.addEpisode(season.id, {
-        ...toEpisodeInput(values),
-        ...(values.script.trim() ? { script: values.script.trim() } : {}),
-      }),
+    const input = { ...toEpisodeInput(values), ...(values.script.trim() ? { script: values.script.trim() } : {}) };
+    const created = await run<Episode>(
+      async () => {
+        if (season) return productionService.addEpisode(season.id, input);
+        const res = await productionService.addSeason(project.id, { episodes: [input] });
+        return { ...res, data: res.data?.episodes[0] };
+      },
       'Đã thêm tập',
     );
     if (!created) return;
@@ -138,16 +146,22 @@ export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: 
   };
 
   return (
-    <Modal open onClose={onClose} maxWidth="max-w-2xl" title={`Thêm tập vào mùa ${season.seasonNumber}`} subtitle="Tập mới đứng cuối mùa; chi phí thêm xin ở tab Chi phí sản xuất.">
+    <Modal
+      open
+      onClose={onClose}
+      maxWidth="max-w-2xl"
+      title={project.projectType === 'MULTI_SEASON' && season ? `Thêm tập vào mùa ${season.seasonNumber}` : action.label}
+      subtitle="Tập mới đứng cuối danh sách; chi phí thêm xin ở tab Chi phí sản xuất."
+    >
       <EpisodeForm
         values={values}
         deadlineRequired
-        releaseDate={toDateInput(season.releaseStartDate) || undefined}
+        releaseDate={toDateInput(season?.releaseStartDate ?? null) || undefined}
         scriptFile={scriptFile}
         onScriptFileChange={setScriptFile}
         onChange={setValues}
         busy={busy}
-        submitLabel="Thêm tập"
+        submitLabel={action.label}
         onSubmit={submit}
         onCancel={onClose}
       />

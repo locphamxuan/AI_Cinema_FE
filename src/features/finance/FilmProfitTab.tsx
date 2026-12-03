@@ -13,7 +13,7 @@ import { pageOf, percent, vnd } from './financeFormat';
 
 const PAGE_SIZE = 20;
 
-/** One profit view per film: production cost, total revenue and profit, with the break-even state. */
+/** One profit view per film: production cost, membership-plan revenue, episode sales, total revenue and profit. */
 export function FilmProfitTab() {
   const report = useResource('finance:films', financeService.films);
   const [search, setSearch] = useState('');
@@ -38,24 +38,18 @@ export function FilmProfitTab() {
       {report.error && <ErrorNote message={report.error} onRetry={report.reload} />}
       {report.loading && !data && <Loading />}
       {t && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard label="Phí sản xuất" value={vnd(t.productionCostVnd)} note={`${t.costedMovies} phim đã có chi phí`} />
           <StatCard
-            label="Tổng doanh thu"
+            label="Tổng doanh thu (gói thành viên + bán tập lẻ)"
             value={vnd(t.revenueVnd)}
-            note={`Bán tập lẻ ${vnd(t.episodeSalesVnd)} · Gói Tháng ${vnd(t.planShareVnd)}`}
+            note={`Gói thành viên ${vnd(t.planShareVnd)} · Bán tập lẻ ${vnd(t.episodeSalesVnd)}`}
           />
           <StatCard
             label="Lợi nhuận"
             value={vnd(t.profitVnd)}
             noteTone={t.profitVnd < 0 ? 'bad' : t.profitVnd > 0 ? 'good' : 'muted'}
             note={`Biên lợi nhuận ${percent(t.marginPercent)}`}
-          />
-          <StatCard
-            label="Phim đã hoà vốn"
-            value={t.brokeEvenMovies}
-            unit={`/ ${t.costedMovies} phim`}
-            note={t.costedMovies === 0 ? 'Chưa phim nào có chi phí' : 'Chỉ tính phim đã có chi phí'}
           />
         </div>
       )}
@@ -65,7 +59,7 @@ export function FilmProfitTab() {
           title="Lợi nhuận từng phim"
           description={
             <>
-              Tổng doanh thu gồm doanh thu bán tập và phần phân bổ theo gói Tháng. Lợi nhuận = Tổng doanh thu − Phí sản xuất.
+              Tổng doanh thu = Doanh thu gói thành viên + Bán tập lẻ. Lợi nhuận = Tổng doanh thu − Phí sản xuất.
             </>
           }
           actions={
@@ -85,7 +79,7 @@ export function FilmProfitTab() {
           }
         >
           <dl className="mb-4 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
-            {COLUMNS.filter((c) => c.key === 'episodeSalesVnd').map((c) => (
+            {COLUMNS.filter((c) => c.key === 'episodeSalesVnd' || c.key === 'planShareVnd').map((c) => (
               <div key={c.key} className="flex gap-1.5">
                 <dt className="shrink-0 font-medium">{c.label}:</dt>
                 <dd className="text-muted-foreground">{c.hint}</dd>
