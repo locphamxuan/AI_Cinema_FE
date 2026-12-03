@@ -37,3 +37,24 @@ export function seasonProgress(season: Pick<Season, 'status' | 'episodes'>): Sea
   if (delivered === 0) return { ...base, label: 'Chờ Hãng phim giao', tone: 'neutral' };
   return { ...base, label: `Đang duyệt · ${accepted}/${total} tập đã duyệt`, tone: 'purple' };
 }
+
+/** Statuses of an episode that no longer holds a release back (BE publication.service, 03/12/2026). */
+const DONE: EpisodeStatus[] = ['COMPLIANCE_PASSED', 'SCHEDULED', 'PUBLISHED', 'UNPUBLISHED'];
+
+/**
+ * Owner, 03/12/2026: nothing of a project goes out before every episode is finished. The other episodes still
+ * unfinished, as "Mùa S · Tập N" labels; empty when the episode may be released.
+ */
+export function unfinishedEpisodes(
+  seasons: Pick<Season, 'seasonNumber' | 'episodes'>[],
+  exceptEpisodeId: string,
+  seasonName: (seasonNumber: number) => string,
+): string[] {
+  return seasons.flatMap((season) =>
+    season.episodes
+      .map((ep, i) => ({ ep, n: i + 1 }))
+      .filter(({ ep }) => ep.id !== exceptEpisodeId)
+      .filter(({ ep }) => !DONE.includes(ep.status) || (ep.status === 'COMPLIANCE_PASSED' && !ep.finalConfirmedAt))
+      .map(({ n }) => `${seasonName(season.seasonNumber)} · Tập ${n}`),
+  );
+}

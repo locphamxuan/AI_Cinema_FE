@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { seasonName } from '@/lib/seasonLabel';
+import { unfinishedEpisodes } from '../../lib/seasonProgress';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 
@@ -162,6 +164,7 @@ export function EpisodePage() {
           projectStatus={project.data.status}
           canPrice={caps.price}
           canPublish={caps.publish}
+          unfinished={unfinishedEpisodes(project.data?.seasons ?? [], episode.id, (n) => seasonName(n, project.data?.projectType))}
           onChanged={refreshAll}
         />
       </div>

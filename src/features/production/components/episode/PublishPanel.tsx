@@ -28,6 +28,7 @@ export function PublishPanel({
   projectStatus,
   canPrice: mayPrice,
   canPublish,
+  unfinished = [],
   onChanged,
 }: {
   episode: Episode;
@@ -36,6 +37,8 @@ export function PublishPanel({
   canPrice: boolean;
   /** The Content Manager in charge (episode:publish). */
   canPublish: boolean;
+  /** Other episodes of the project still unfinished: nothing is released before they are done (03/12/2026). */
+  unfinished?: string[];
   onChanged: () => Promise<void>;
 }) {
   const publications = useResource(`publications:${episode.id}:${episode.status}`, () => productionService.listPublications(episode.id));
@@ -52,7 +55,7 @@ export function PublishPanel({
   const canRelease = canPublish && isIn(projectStatus, RELEASING_PROJECT) && isIn(episode.status, RELEASABLE_EPISODE);
   // A freshly checked version needs its Final Film confirmation; a re-release does not (BE publication.service).
   const awaitingFinal = episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt;
-  const releaseBlocked = episode.coinPrice === null || awaitingFinal;
+  const releaseBlocked = episode.coinPrice === null || awaitingFinal || unfinished.length > 0;
   const active = publications.data?.find((p) => !p.unpublishedAt);
 
   // Free for members means no price (owner, 2026-12-01); the form saves it only when its button is pressed.
@@ -113,6 +116,13 @@ export function PublishPanel({
           <div className="space-y-2 rounded-xl border border-primary/25 p-3">
             {episode.coinPrice === null && <p className="text-warning">Cần đặt giá Xu trước khi phát hành.</p>}
             {awaitingFinal && <p className="text-warning">Cần xác nhận Phim bản cuối trước khi phát hành.</p>}
+            {unfinished.length > 0 && (
+              <p className="text-warning">
+                Dự án chưa xong: chỉ phát hành hoặc lên lịch khi mọi tập đã xác nhận Phim bản cuối. Còn {unfinished.length} tập:{' '}
+                {unfinished.slice(0, 6).join(', ')}
+                {unfinished.length > 6 ? '…' : ''}.
+              </p>
+            )}
             <div className="flex flex-wrap items-end gap-2">
               <Button disabled={busy || releaseBlocked} onClick={() => setConfirming('now')}>
                 Phát hành ngay
