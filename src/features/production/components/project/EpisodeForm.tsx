@@ -57,7 +57,15 @@ export function EpisodeForm(props: {
           error={values.deadline ? deadlineProblem : null}
           hint={props.releaseDate ? `Trước ngày phát hành ${formatDay(props.releaseDate)}` : undefined}
         >
-          <input type="date" min={getTodayDateString()} max={lastDeadline(props.releaseDate)} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
+          <input
+            type="date"
+            min={props.deadlineRequired === false ? undefined : getTodayDateString()}
+            max={props.deadlineRequired === false ? undefined : lastDeadline(props.releaseDate)}
+            value={values.deadline}
+            onChange={(e) => set({ deadline: e.target.value })}
+            required={props.deadlineRequired !== false}
+            className={fieldInputClass}
+          />
         </FormField>
       </div>
       {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
