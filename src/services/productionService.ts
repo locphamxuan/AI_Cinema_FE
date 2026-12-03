@@ -78,7 +78,9 @@ export const productionService = {
   deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),
   listEvents: (movieId: string) => apiClient.get<ProjectEvent[]>(R.EVENTS(movieId)),
 
-  addSeason: (movieId: string, input: NewSeasonInput) => apiClient.post<unknown>(R.SEASONS(movieId), input),
+  /** Answers the new season with its episodes. */
+  addSeason: (movieId: string, input: NewSeasonInput) =>
+    apiClient.post<{ id: string; episodes: Episode[] }>(R.SEASONS(movieId), input),
   addEpisode: (seasonId: string, input: NewEpisodeInput) => apiClient.post<Episode>(R.SEASON_EPISODES(seasonId), input),
   updateSeason: (seasonId: string, input: UpdateSeasonInput) => apiClient.patch<unknown>(R.SEASON(seasonId), input),
   updateEpisode: (episodeId: string, input: UpdateEpisodeInput) => apiClient.patch<Episode>(R.EPISODE(episodeId), input),
