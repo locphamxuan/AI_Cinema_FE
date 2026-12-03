@@ -7,7 +7,8 @@ import { getTodayDateString } from '@/lib/dateUtils';
 import { formatBytes } from '@/lib/format';
 import type { IdeaFile } from '@/types/production';
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES } from '../../lib/attachments';
-import { MAX_EPISODE_MINUTES, deadlineValid } from '../shared/EpisodeRowsEditor';
+import { formatDay } from '@/lib/format';
+import { MAX_EPISODE_MINUTES, deadlineError, lastDeadline } from '../shared/EpisodeRowsEditor';
 
 export interface EpisodeValues {
   title: string;
@@ -20,6 +21,8 @@ export function EpisodeForm(props: {
   values: EpisodeValues;
   handedOff?: boolean;
   deadlineRequired?: boolean;
+  /** YYYY-MM-DD release day of the season: the deadline falls before it. */
+  releaseDate?: string;
   scriptFile: File | null;
   scriptFiles?: IdeaFile[];
   onScriptFileChange: (file: File | null) => void;
@@ -32,29 +35,35 @@ export function EpisodeForm(props: {
 }) {
   const { values } = props;
   const set = (patch: Partial<EpisodeValues>) => props.onChange({ ...values, ...patch });
-  const deadlineOk = props.deadlineRequired === false || deadlineValid(values.deadline);
+  const deadlineProblem = props.deadlineRequired === false ? null : deadlineError(values.deadline, props.releaseDate);
+  const deadlineOk = deadlineProblem === null;
   const valid = values.title.trim() && values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES && deadlineOk;
 
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
-      <FormField label="Tên tập" required>
-        <input value={values.title} onChange={(e) => set({ title: e.target.value })} maxLength={255} required className={fieldInputClass} />
-      </FormField>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_8rem_11rem] items-start gap-3">
+        <FormField label="Tên tập" required>
+          <input value={values.title} onChange={(e) => set({ title: e.target.value })} maxLength={255} required className={fieldInputClass} />
+        </FormField>
         <FormField
-          label="Thời lượng mục tiêu (phút)"
+          label="Thời lượng (phút)"
           error={values.minutes > 0 && values.minutes <= MAX_EPISODE_MINUTES ? null : `Từ 1 đến ${MAX_EPISODE_MINUTES} phút.`}
         >
           <input type="number" min={1} max={MAX_EPISODE_MINUTES} value={values.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })} className={fieldInputClass} />
         </FormField>
-        <FormField label="Hạn Hãng phim phải giao" error={values.deadline && !deadlineOk ? 'Hạn giao không được trước hôm nay.' : null}>
-          <input type="date" min={getTodayDateString()} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
+        <FormField
+          label="Hạn Hãng phim giao"
+          required={props.deadlineRequired !== false}
+          error={values.deadline ? deadlineProblem : null}
+          hint={props.releaseDate ? `Trước ngày phát hành ${formatDay(props.releaseDate)}` : undefined}
+        >
+          <input type="date" min={getTodayDateString()} max={lastDeadline(props.releaseDate)} value={values.deadline} onChange={(e) => set({ deadline: e.target.value })} required={props.deadlineRequired !== false} className={fieldInputClass} />
         </FormField>
       </div>
       {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
       <FormField label="Kịch bản của tập">
         <textarea
-          rows={7}
+          rows={6}
           value={values.script}
           onChange={(e) => set({ script: e.target.value })}
           maxLength={200_000}
@@ -107,7 +116,7 @@ export function EpisodeForm(props: {
           </ul>
         ) : null}
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t border-border pt-4">
         <Button type="button" variant="secondary" onClick={props.onCancel}>
           Huỷ
         </Button>
