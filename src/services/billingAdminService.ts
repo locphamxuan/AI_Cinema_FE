@@ -4,7 +4,6 @@ import type {
   AdminPlan,
   AdminSubscription,
   AdminWallet,
-  ChurnReport,
   LedgerLine,
   PaymentRefund,
   PlanInput,
@@ -55,5 +54,4 @@ export const billingAdminService = {
 
   revenue: ({ from, to }: ReportRange = {}) =>
     apiClient.get<RevenueReport>(`/admin/reports/revenue${queryString({ from, to })}`),
-  churn: ({ from, to }: ReportRange = {}) => apiClient.get<ChurnReport>(`/admin/reports/churn${queryString({ from, to })}`),
 };
