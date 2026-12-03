@@ -52,9 +52,9 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thous
   await expect(second.getByText('Đã ký đủ 2 bên')).toBeVisible();
   await expect(first.getByText('Đã thay bằng vòng mới')).toBeVisible();
   await expect(second.getByText('Đã tự động giao việc cho Hãng phim')).toBeVisible();
-  await expect(page.getByLabel('Trạng thái dự án, mùa và tập').getByText('Hãng phim đang sản xuất')).toBeVisible();
+  await expect(page.getByLabel('Tiến độ từng mùa').getByText('Chờ Hãng phim giao')).toBeVisible();
   await page.getByRole('tab', { name: 'Mùa & tập phim' }).click();
-  await expect(page.getByText('Chờ Hãng phim giao')).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: 'Chờ Hãng phim giao' })).toHaveCount(2);
 });
 
 test('ST-WEB-12 the Admin reads the rounds and signed PDFs but cannot decide; another Content Manager cannot reach them', async ({ page }) => {

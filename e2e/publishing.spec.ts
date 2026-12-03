@@ -5,10 +5,23 @@ const MONSOON = '/projects/11111111-1111-4111-8111-000000000004';
 const episode = (n: number) => `44444444-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const title = (page: import('@playwright/test').Page, name: string) => page.getByRole('heading', { name }).locator('..');
 
-test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, schedules another, and cannot publish before confirmation', async ({ page }) => {
+test('ST-WEB-17 the Content Manager prices inside the Admin range, and publishes or schedules only once the whole project is confirmed', async ({ page }) => {
   await signIn(page, 'manager');
+  // Episode 1 passed the checks but its Final Film is not confirmed: it holds back every release of the project (409).
   await page.goto(`/manager${MONSOON}/episodes/${episode(8)}`);
   const release = page.getByRole('region', { name: 'Định giá & phát hành' });
+  await expect(release.getByText(/Dự án chưa xong/)).toContainText('Tập 1');
+  await expect(release.getByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
+  await page.goto(`/manager${MONSOON}/episodes/${episode(7)}`);
+  await expect(page.getByText('Cần xác nhận Phim bản cuối trước khi phát hành.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
+  expect(await callApi(page, 'POST', `/episodes/${episode(7)}/publications`)).toBe(409);
+  expect(await callApi(page, 'POST', `/episodes/${episode(8)}/publications`)).toBe(409);
+  await page.getByRole('region', { name: 'Phim bản cuối' }).getByRole('button', { name: 'Xác nhận Phim bản cuối' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Xác nhận Phim bản cuối' }).click();
+  await expect(page.getByText('Đã xác nhận Phim bản cuối', { exact: true })).toBeVisible();
+
+  await page.goto(`/manager${MONSOON}/episodes/${episode(8)}`);
   const price = release.getByLabel(/Giá Xu \(khoảng hợp lệ 1–100\)/);
   // A price outside the range the Admin set is refused on the screen and by the API (400 PRICE_OUT_OF_RANGE).
   await price.fill('500');
@@ -28,7 +41,7 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, sc
   await expect(page.getByText('Tập đã phát hành')).toBeVisible();
   await expect(title(page, 'Tập 2: Mưa rào')).toContainText('Đã phát hành');
   // Only the refused API call carried 500; the screen sent the valid price, the free tick (which clears it) and the release.
-  expect((await writes(page, /\/episodes\//)).map((c) => c.body)).toEqual([{ coinPrice: 500 }, { coinPrice: 20 }, { isFreeForMember: true }, {}]);
+  expect((await writes(page, new RegExp(`/episodes/${episode(8)}/`))).map((c) => c.body)).toEqual([{}, { coinPrice: 500 }, { coinPrice: 20 }, { isFreeForMember: true }, {}]);
 
   await page.goto(`/manager${MONSOON}/episodes/${episode(9)}`);
   await page.getByLabel('Lên lịch lúc').fill('2027-03-01T20:00');
@@ -37,12 +50,6 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, publishes, sc
   await expect(page.getByText('Đã lên lịch phát hành')).toBeVisible();
   await expect(title(page, 'Tập 3: Nắng lên')).toContainText('Đã lên lịch');
   expect((await writes(page, /\/publications$/)).at(-1)?.body).toEqual({ scheduledAt: '2027-03-01T13:00:00.000Z' });
-
-  // Episode 1 passed the checks but its Final Film is not confirmed: no release here, and the API answers 409.
-  await page.goto(`/manager${MONSOON}/episodes/${episode(7)}`);
-  await expect(page.getByText('Cần xác nhận Phim bản cuối trước khi phát hành.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Phát hành ngay' })).toBeDisabled();
-  expect(await callApi(page, 'POST', `/episodes/${episode(7)}/publications`)).toBe(409);
 
   // The Admin follows the release as oversight, and has no way to publish an episode itself.
   await signIn(page, 'admin');

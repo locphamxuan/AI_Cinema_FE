@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 
 export type SelectTone = 'neutral' | 'amber' | 'emerald' | 'blue' | 'purple' | 'rose';
@@ -61,6 +62,8 @@ export function Select<T extends string = string>({
   const [open, setOpen] = useState(false);
   const listboxId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
 
   const selectedOption = options.find((o) => o.value === value);
 
@@ -68,7 +71,8 @@ export function Select<T extends string = string>({
   useEffect(() => {
     if (!open) return;
     const handleOutside = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (!containerRef.current?.contains(target) && !menuRef.current?.contains(target)) {
         setOpen(false);
       }
     };
@@ -81,6 +85,37 @@ export function Select<T extends string = string>({
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  // The menu lives in a portal with fixed position, so a card with overflow hidden or a scrolling table never clips it.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const trigger = containerRef.current?.getBoundingClientRect();
+      if (!trigger) return;
+      const menu = menuRef.current;
+      const width = Math.max(trigger.width, 170, menu?.scrollWidth ?? 0);
+      const height = menu?.offsetHeight ?? 0;
+      const below = window.innerHeight - trigger.bottom;
+      const up = height > below - 8 && trigger.top > below;
+      const left = Math.max(8, Math.min(trigger.left, window.innerWidth - width - 8));
+      setMenuStyle({
+        position: 'fixed',
+        left,
+        minWidth: trigger.width,
+        maxWidth: 'min(22rem, calc(100vw - 16px))',
+        ...(up ? { bottom: window.innerHeight - trigger.top + 6 } : { top: trigger.bottom + 6 }),
+      });
+    };
+    place();
+    const frame = requestAnimationFrame(place);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
     };
   }, [open]);
 
@@ -146,12 +181,14 @@ export function Select<T extends string = string>({
       </button>
 
       {/* Floating Menu Popover */}
-      {open && (
+      {open && createPortal(
         <div
+          ref={menuRef}
           id={listboxId}
           role="listbox"
           tabIndex={-1}
-          className={`absolute left-0 top-full mt-1.5 w-full min-w-[170px] z-50 rounded-xl border border-border bg-card backdrop-blur-md shadow-xl shadow-black/20 dark:shadow-black/40 py-1.5 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 ${menuClassName}`}
+          style={menuStyle}
+          className={`w-max min-w-[170px] z-[60] rounded-xl border border-border bg-card backdrop-blur-md shadow-xl shadow-black/20 dark:shadow-black/40 py-1.5 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 ${menuClassName}`}
         >
           <div className="max-h-60 overflow-y-auto space-y-0.5 px-1 scrollbar-thin">
             {options.map((opt) => {
@@ -187,7 +224,8 @@ export function Select<T extends string = string>({
               );
             })}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

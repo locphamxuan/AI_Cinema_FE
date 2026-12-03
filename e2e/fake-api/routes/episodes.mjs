@@ -165,6 +165,10 @@ on('POST', '/episodes/:id/publications', ({ db, user, params, body }) => {
   assertStatus(episode.status, RELEASABLE, 'publish an episode');
   if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
   if (episode.coinPrice === null) throw refuse(409, 'Set the Coin price of the episode first');
+  // BE publication.service (03/12/2026): nothing of a project goes out while another episode is unfinished.
+  const unfinished = db.episodes.filter((e) => e.movieId === episode.movieId && e.id !== episode.id
+    && (!['COMPLIANCE_PASSED', 'SCHEDULED', 'PUBLISHED', 'UNPUBLISHED'].includes(e.status) || (e.status === 'COMPLIANCE_PASSED' && !e.finalConfirmedAt)));
+  if (unfinished.length) throw refuse(409, 'Every episode of the project must be finished before any of them is released');
   const scheduledAt = body.scheduledAt ?? null;
   const publication = {
     id: id(), episodeId: episode.id, mediaAssetId: episode.approvedMediaAssetId, scheduledAt, publishedAt: scheduledAt ? null : now(), unpublishedAt: null,

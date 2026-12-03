@@ -133,13 +133,12 @@ describe('ProjectDetailPage', () => {
     expect(screen.queryByRole('button', { name: /Bàn giao cho Hãng phim/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Chi phí sản xuất' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();
-    const tiers = screen.getByLabelText('Trạng thái dự án, mùa và tập');
-    expect(tiers).toHaveTextContent('Dự án');
+    const tiers = screen.getByLabelText('Tiến độ từng mùa');
     // A multi-season film names every season "Mùa N", even one with a single episode.
     expect(tiers).toHaveTextContent('Mùa 1');
   });
 
-  it('shows the season release day and, per episode, prices and the studio deadline, with no Creator column', async () => {
+  it('shows the season release day and, per episode, the studio deadline, and no Token price column while unpriced', async () => {
     open('tab=episodes');
     signInAs('manager');
     routeFetch({ '/projects/m1': project() });
@@ -149,7 +148,7 @@ describe('ProjectDetailPage', () => {
     expect(season).toHaveTextContent('Phát hành vào 01/01/2027');
     expect(season).not.toHaveTextContent('Token');
     expect(within(season).queryByRole('columnheader', { name: 'Creator phụ trách' })).not.toBeInTheDocument();
-    expect(within(season).getByRole('columnheader', { name: 'Giá Xu' })).toBeInTheDocument();
+    expect(within(season).queryByRole('columnheader', { name: 'Giá Xu' })).not.toBeInTheDocument();
     expect(within(season).getByRole('columnheader', { name: 'Hạn Hãng phim phải giao' })).toBeInTheDocument();
     expect(within(season).queryByRole('columnheader', { name: 'Thời hạn' })).not.toBeInTheDocument();
     expect(within(season).getByText('31/12/2026')).toBeInTheDocument();
