@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Search, LayoutGrid, List } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { fieldInputClass } from '@/components/ui/FormField';
+import { cn } from '@/lib/utils';
 import { useCan } from '@/hooks/useCan';
 import { PERMISSION } from '@/lib/permissions';
 import { productionService } from '@/services/productionService';
@@ -80,8 +81,12 @@ export function ProjectListPage() {
         </div>
       </div>
 
-      <div className="px-6 lg:px-8 py-3 border-y border-border bg-card flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div role="tablist" aria-label="Lọc theo trạng thái" className="flex flex-wrap items-center gap-1.5">
+      <div className="px-6 lg:px-8 py-3 border-y border-border bg-card flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Lọc theo trạng thái"
+          className="flex items-center gap-1 min-w-0 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {FILTERS.map(({ key, label }) => (
             <button
               key={key}
@@ -92,7 +97,7 @@ export function ProjectListPage() {
                 setFilter(key);
                 setPage(1);
               }}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border ${
+              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border ${
                 filter === key
                   ? 'bg-primary text-primary-foreground font-semibold'
                   : 'text-muted-foreground hover:bg-muted'
@@ -103,7 +108,7 @@ export function ProjectListPage() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <select
             aria-label="Lọc theo loại phim"
             value={projectType ?? ''}
@@ -111,7 +116,7 @@ export function ProjectListPage() {
               setProjectType(isMovieProjectType(e.target.value) ? e.target.value : null);
               setPage(1);
             }}
-            className={`${fieldInputClass} py-2 w-40 shrink-0`}
+            className={cn(fieldInputClass, 'w-40 shrink-0')}
           >
             <option value="">Mọi loại phim</option>
             {MOVIE_PROJECT_TYPES.map((type) => (
@@ -120,7 +125,7 @@ export function ProjectListPage() {
           </select>
           <form
             role="search"
-            className="relative w-full md:w-64"
+            className="relative min-w-0 flex-1 2xl:w-64 2xl:flex-none"
             onSubmit={(e) => {
               e.preventDefault();
               setSearch(searchDraft);

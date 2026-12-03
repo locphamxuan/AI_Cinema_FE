@@ -39,4 +39,11 @@ describe('season draft (BR-37, BR-60)', () => {
     expect(input).not.toHaveProperty('releaseEndDate');
     expect(input).not.toHaveProperty('episodeProductionCost');
   });
+
+  it('needs every delivery deadline before the release day', () => {
+    const ep = (deadline: string) => [{ ...emptyEpisode(1), deadline }];
+    expect(seasonValid(season({ releaseDate: addDays(today, 6), episodes: ep(addDays(today, 5)) }))).toBe(true);
+    expect(seasonValid(season({ releaseDate: addDays(today, 6), episodes: ep(addDays(today, 6)) }))).toBe(false);
+    expect(seasonValid(season({ releaseDate: addDays(today, 6), episodes: ep(addDays(today, 9)) }))).toBe(false);
+  });
 });

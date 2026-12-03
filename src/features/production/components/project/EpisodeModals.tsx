@@ -7,7 +7,7 @@ import { Modal } from '@/components/ui/Modal';
 import { productionService } from '@/services/productionService';
 import type { Episode, Season } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
-import { toDateInput } from '@/lib/format';
+import { addDays, formatDay, toDateInput } from '@/lib/format';
 import { episodeOrdinal } from '@/lib/seasonLabel';
 import { toEpisodeInput } from '../shared/EpisodeRowsEditor';
 import { SeasonDraftEditor, emptySeason, seasonValid, toSeasonInput, type SeasonDraft } from '../shared/SeasonDraftEditor';
@@ -32,7 +32,7 @@ export function AddSeasonModal({ nextSeason, onClose }: { nextSeason: number; on
     <Modal open onClose={onClose} title={`Thêm mùa ${nextSeason}`} maxWidth="max-w-3xl">
       <form onSubmit={submit} className="space-y-4">
         <SeasonDraftEditor season={season} number={nextSeason} onChange={setSeason} />
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-border pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Huỷ
           </Button>
@@ -50,6 +50,14 @@ export function EditSeasonModal({ season, onClose }: { season: Season; onClose: 
   const [title, setTitle] = useState(season.title ?? '');
   const [releaseDate, setReleaseDate] = useState(toDateInput(season.releaseStartDate));
   const { busy, run } = useAction({ onStale: reload });
+  // Every episode is delivered before the season is released (03/12/2026).
+  const latestDeadline = season.episodes.reduce((latest, ep) => {
+    const day = toDateInput(ep.deliveryDeadline);
+    return day > latest ? day : latest;
+  }, '');
+  const releaseError = releaseDate && latestDeadline && releaseDate <= latestDeadline
+    ? `Phải sau hạn giao muộn nhất (${formatDay(latestDeadline)}).`
+    : null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,19 +76,28 @@ export function EditSeasonModal({ season, onClose }: { season: Season; onClose: 
   };
 
   return (
-    <Modal open onClose={onClose} title={`Sửa mùa ${season.seasonNumber}`}>
+    <Modal open onClose={onClose} title={`Sửa mùa ${season.seasonNumber}`} maxWidth="max-w-xl">
       <form onSubmit={submit} className="space-y-4">
-        <FormField label="Tên mùa">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} className={fieldInputClass} />
-        </FormField>
-        <FormField label="Phát hành vào ngày">
-          <input type="date" value={releaseDate} onChange={(e) => setReleaseDate(e.target.value)} className={fieldInputClass} />
-        </FormField>
-        <div className="flex justify-end gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] items-start gap-3">
+          <FormField label="Tên mùa">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} className={fieldInputClass} />
+          </FormField>
+          <FormField label="Phát hành vào ngày" error={releaseError}>
+            <input
+              type="date"
+              min={latestDeadline ? addDays(latestDeadline, 1) : undefined}
+              value={releaseDate}
+              onChange={(e) => setReleaseDate(e.target.value)}
+              aria-invalid={!!releaseError}
+              className={fieldInputClass}
+            />
+          </FormField>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Huỷ
           </Button>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || !!releaseError}>
             Lưu
           </Button>
         </div>
@@ -121,10 +138,11 @@ export function AddEpisodeModal({ season, onClose }: { season: Season; onClose: 
   };
 
   return (
-    <Modal open onClose={onClose} title={`Thêm tập vào mùa ${season.seasonNumber}`} subtitle="Tập mới đứng cuối mùa; chi phí thêm xin ở tab Chi phí sản xuất.">
+    <Modal open onClose={onClose} maxWidth="max-w-2xl" title={`Thêm tập vào mùa ${season.seasonNumber}`} subtitle="Tập mới đứng cuối mùa; chi phí thêm xin ở tab Chi phí sản xuất.">
       <EpisodeForm
         values={values}
         deadlineRequired
+        releaseDate={toDateInput(season.releaseStartDate) || undefined}
         scriptFile={scriptFile}
         onScriptFileChange={setScriptFile}
         onChange={setValues}
@@ -176,11 +194,12 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
   };
 
   return (
-    <Modal open onClose={onClose} title={`Sửa tập ${episodeOrdinal(season, episode.id)}`} subtitle="Đổi thời lượng mục tiêu và hạn giao được tới khi tập được duyệt.">
+    <Modal open onClose={onClose} maxWidth="max-w-2xl" title={`Sửa tập ${episodeOrdinal(season, episode.id)}`} subtitle="Đổi thời lượng mục tiêu và hạn giao được tới khi tập được duyệt.">
       <EpisodeForm
         values={values}
         handedOff={!!episode.dueDate}
         deadlineRequired={moved}
+        releaseDate={toDateInput(season.releaseStartDate) || undefined}
         scriptFile={scriptFile}
         scriptFiles={scriptFiles}
         onScriptFileChange={setScriptFile}

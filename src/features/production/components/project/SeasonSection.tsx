@@ -10,7 +10,8 @@ import type { Episode, Season } from '@/types/production';
 import { useResource } from '@/hooks/useResource';
 import { BEFORE_APPROVAL_EPISODE, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDay, formatDuration, formatNumber } from '@/lib/format';
-import { EPISODE_STATUS, INGEST_STATUS, SEASON_STATUS } from '../../lib/labels';
+import { EPISODE_STATUS, INGEST_STATUS } from '../../lib/labels';
+import { seasonProgress } from '../../lib/seasonProgress';
 import { productionPaths } from '../../lib/routes';
 import { CARD, Empty, StatusPill } from '@/components/data/ui';
 import { MAX_EPISODES_PER_SEASON } from '../shared/EpisodeRowsEditor';
@@ -53,6 +54,9 @@ export function SeasonSection({
   const [open, setOpen] = useState<string | null>(null);
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const today = getTodayDateString();
+  const progress = seasonProgress(season);
+  // A Token price only matters once the Admin prices an episode; while the project is being made it is noise.
+  const priced = season.episodes.some((ep) => ep.coinPrice != null);
 
   return (
     <section className={`${CARD} overflow-hidden`} aria-label={seasonName(season.seasonNumber, project.projectType)}>
@@ -60,7 +64,7 @@ export function SeasonSection({
         <div className="min-w-0 space-y-1">
           <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
             {seasonLabel(season.seasonNumber, project.projectType, season.title)}
-            <StatusPill {...SEASON_STATUS[season.status]} />
+            <StatusPill label={progress.label} tone={progress.tone} />
           </h2>
           <p className="text-[11px] text-muted-foreground">
             {season.releaseStartDate ? `Phát hành vào ${formatDay(season.releaseStartDate)}` : 'Chưa đặt ngày phát hành'}
@@ -98,7 +102,7 @@ export function SeasonSection({
                 <th className="px-3 py-2 font-medium w-10">#</th>
                 <th className="px-3 py-2 font-medium">Tập</th>
                 <th className="px-3 py-2 font-medium">Trạng thái</th>
-                <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Xu</th>
+                {priced && <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Xu</th>}
                 <th className="px-3 py-2 font-medium hidden md:table-cell">Hạn Hãng phim phải giao</th>
                 <th className="px-2 py-2 w-24" />
               </tr>
@@ -123,7 +127,7 @@ export function SeasonSection({
                           <span className="block mt-0.5 text-[11px] text-success">Phim bản cuối, sẵn sàng phát hành</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 hidden sm:table-cell text-right text-muted-foreground">{formatNumber(ep.coinPrice)}</td>
+                      {priced && <td className="px-3 py-2.5 hidden sm:table-cell text-right text-muted-foreground">{formatNumber(ep.coinPrice)}</td>}
                       <td className={`px-3 py-2.5 hidden md:table-cell ${overdue ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>
                         {overdue && 'Quá hạn: '}
                         {ep.deliveryDeadline ? formatDay(ep.deliveryDeadline) : <span className="text-warning">Chưa đặt</span>}

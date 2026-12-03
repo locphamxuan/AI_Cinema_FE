@@ -19,7 +19,7 @@ export function emptySeason(number: number): SeasonDraft {
 }
 
 export function seasonValid(season: SeasonDraft): boolean {
-  return episodesValid(season.episodes);
+  return episodesValid(season.episodes, season.releaseDate);
 }
 
 export function toSeasonInput(season: SeasonDraft): NewSeasonInput {
@@ -45,37 +45,41 @@ export function SeasonDraftEditor({
   const patch = (changes: Partial<SeasonDraft>) => onChange({ ...season, ...changes });
 
   return (
-    <div className="rounded-xl border border-primary/25 p-3 space-y-3">
-      <div className="flex items-center gap-2">
-        <input
-          value={season.title}
-          onChange={(e) => patch({ title: e.target.value })}
-          aria-label={`Tên mùa ${number}`}
-          placeholder={`Mùa ${number}`}
-          maxLength={255}
-          className={`${fieldInputClass} py-1.5 font-semibold`}
-        />
+    <div className={onRemove ? 'rounded-xl border border-border p-4 space-y-4' : 'space-y-4'}>
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem_auto] items-end gap-3">
+        <FormField label="Tên mùa">
+          <input
+            value={season.title}
+            onChange={(e) => patch({ title: e.target.value })}
+            aria-label={`Tên mùa ${number}`}
+            placeholder={`Mùa ${number}`}
+            maxLength={255}
+            className={fieldInputClass}
+          />
+        </FormField>
+        <FormField label="Phát hành vào ngày">
+          <input
+            type="date"
+            value={season.releaseDate}
+            onChange={(e) => patch({ releaseDate: e.target.value })}
+            aria-label={`Mùa ${number} phát hành vào ngày`}
+            className={fieldInputClass}
+          />
+        </FormField>
         {onRemove && (
-          <Button type="button" size="sm" variant="ghost" onClick={onRemove} aria-label={`Bỏ mùa ${number}`}>
-            <Trash2 className="w-3.5 h-3.5" />
+          <Button type="button" variant="ghost" onClick={onRemove} aria-label={`Bỏ mùa ${number}`}>
+            <Trash2 className="w-4 h-4" />
           </Button>
         )}
       </div>
 
-      <FormField label="Phát hành vào ngày">
-        <input
-          type="date"
-          value={season.releaseDate}
-          onChange={(e) => patch({ releaseDate: e.target.value })}
-          aria-label={`Mùa ${number} phát hành vào ngày`}
-          className={`${fieldInputClass} sm:max-w-[12rem]`}
+      <div className="rounded-lg border border-border bg-muted/40 p-3">
+        <EpisodeRowsEditor
+          episodes={season.episodes}
+          releaseDate={season.releaseDate || undefined}
+          onChange={(episodes) => patch({ episodes })}
         />
-      </FormField>
-
-      <EpisodeRowsEditor
-        episodes={season.episodes}
-        onChange={(episodes) => patch({ episodes })}
-      />
+      </div>
     </div>
   );
 }
