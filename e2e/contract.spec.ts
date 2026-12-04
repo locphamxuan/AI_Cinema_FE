@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
-import { apiAs, callApi, expect, signIn, SIGNATURE_PNG_PATH, test, writes } from './fixtures';
+import { apiAs, callApi, expect, signIn, SIGNATURE_PNG_PATH, test, withSignature, writes } from './fixtures';
 
 const ALLEY = '/projects/11111111-1111-4111-8111-000000000005';
 const LIGHT = '/projects/11111111-1111-4111-8111-000000000001';
@@ -21,6 +21,7 @@ const rounds = (page: Page) => page.getByRole('region', { name: 'Hợp đồng v
 test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thousands, both sign and production starts', async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, { costVnd: '180000000' }, true);
+  await withSignature(request, 'manager');
 
   await signIn(page, 'manager');
   await page.goto(`/manager${ALLEY}?tab=contract`);
@@ -36,14 +37,16 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thous
   await expect(price).toBeFocused();
   await expect(first.getByRole('button', { name: 'Gửi giá cho Hãng phim' })).toBeDisabled();
   await price.fill('150.000.000');
-  await first.getByLabel('Ảnh chữ ký AI Cinema cho giá mới').setInputFiles(SIGNATURE_PNG_PATH);
+  await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng.')).toBeVisible();
   await first.getByRole('button', { name: 'Gửi giá cho Hãng phim' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Ký và gửi giá' }).click();
   await expect(page.getByText('Đã gửi mức giá mới cho Hãng phim')).toBeVisible();
   const second = rounds(page).filter({ hasText: 'Vòng 2' });
   await expect(second.getByText('Quản lý nội dung đề xuất giá mới, chờ Hãng phim')).toBeVisible();
   const [counter] = await writes(page, /\/counter$/);
-  expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: '150000000', files: [{ field: 'file', contentType: 'image/png' }] } });
+  // The signature image comes from the profile (04/12/2026): the request carries only the price.
+  expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: 150_000_000 } });
+  expect(counter.body).not.toHaveProperty('files');
 
   // The studio signs the Content Manager's price on Studio Web: the round carries both signatures.
   const [, next] = await (await apiAs(request, 'manager'))('GET', `${ALLEY}/contracts`);
@@ -72,7 +75,7 @@ test('ST-WEB-12 the Admin reads the rounds and signed PDFs but cannot decide; an
   expect(await callApi(page, 'GET', `${LIGHT}/contracts`)).toBe(404);
 });
 
-test('ST-WEB-13 a studio change sends the new studio only the brief and supersedes the open round', async ({ page }) => {
+test('ST-WEB-13 a studio change names the new studio on the project and supersedes the open round', async ({ page }) => {
   await signIn(page, 'manager');
   const change = async (name: string, email: string, reason: string) => {
     await page.getByRole('button', { name: 'Đổi Hãng phim', exact: true }).click();
@@ -87,15 +90,11 @@ test('ST-WEB-13 a studio change sends the new studio only the brief and supersed
   await page.goto(`/manager${LIGHT}?tab=studio`);
   await change('Nova Studio', 'nova@studio.vn', 'Lumen chậm tiến độ hai tuần.');
 
-  const timeline = page.getByRole('region', { name: 'Dòng thời gian Hãng phim' });
-  const nova = timeline.getByRole('listitem').filter({ hasText: 'nova@studio.vn' });
-  await expect(nova.getByText('Đã gửi bản yêu cầu').first()).toBeVisible();
-  await expect(nova.getByText('Lý do đổi Hãng phim: Lumen chậm tiến độ hai tuần.')).toBeVisible();
-  // The new studio gets the brief PDF and nothing else; the old studio's materials stay with its hand-off.
-  await expect(nova.getByRole('button', { name: 'Tải bản yêu cầu' })).toBeVisible();
-  await expect(nova.getByRole('button', { name: /^Tải / })).toHaveCount(1);
-  const lumen = timeline.getByRole('listitem').filter({ hasText: 'studio@aicinema.vn' });
-  await expect(lumen.getByText('Đã đổi Hãng phim')).toBeVisible();
+  // The tab shows only the project's studio now (04/12/2026): no studio timeline nor hand-off downloads.
+  const studio = page.getByRole('region', { name: 'Hãng phim của dự án' });
+  await expect(studio.getByText('Nova Studio')).toBeVisible();
+  await expect(studio.getByText('nova@studio.vn')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Dòng thời gian Hãng phim' })).toHaveCount(0);
 
   // Changing again before Nova signed closes Nova's open round.
   await change('Sao Studio', 'sao@studio.vn', 'Nova không nhận lịch sản xuất.');
@@ -105,7 +104,7 @@ test('ST-WEB-13 a studio change sends the new studio only the brief and supersed
   await expect(page.getByRole('region', { name: 'Hợp đồng với Hãng phim Sao Studio' }).getByText('Đã gửi Hãng phim, chờ Hãng phim ký')).toBeVisible();
 });
 
-test('ST-WEB-33 the Content Manager countersigns with a signature image after a PDF is refused before sending', async ({ page, request }) => {
+test('ST-WEB-33 the Content Manager saves a signature image in the profile, a PDF refused, then countersigns with it', async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, {}, true);
 
@@ -113,23 +112,35 @@ test('ST-WEB-33 the Content Manager countersigns with a signature image after a 
   await page.goto(`/manager${ALLEY}?tab=contract`);
   const round = rounds(page).filter({ hasText: 'Vòng 1' });
   await expect(round.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
-  const signature = round.getByLabel('Ảnh chữ ký AI Cinema (ký theo giá Hãng phim)');
-  await signature.setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
-  await expect(round.getByRole('alert')).toHaveText('Ảnh chữ ký phải là file PNG hoặc JPG.');
+  // No signature image in the profile yet: signing is off and the round points to the profile.
+  await expect(round.getByText('Bạn chưa có ảnh chữ ký.', { exact: false })).toBeVisible();
   await expect(round.getByRole('button', { name: 'Đồng ý và ký' })).toBeDisabled();
 
+  await round.getByRole('link', { name: 'Tải ảnh chữ ký trong Hồ sơ' }).click();
+  await expect(page).toHaveURL(/\/manager\/profile$/);
+  const signature = page.getByLabel('Tải ảnh chữ ký');
+  await signature.setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+  await expect(page.getByRole('alert').filter({ hasText: 'Ảnh chữ ký phải là file PNG hoặc JPG.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu ảnh chữ ký' })).toBeDisabled();
   await signature.setInputFiles(SIGNATURE_PNG_PATH);
-  await expect(round.getByRole('img', { name: 'Xem trước chữ ký' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Xem trước chữ ký' })).toBeVisible();
+  await page.getByRole('button', { name: 'Lưu ảnh chữ ký' }).click();
+  await expect(page.getByRole('img', { name: 'Ảnh chữ ký hiện tại' })).toBeVisible();
+
+  await page.goto(`/manager${ALLEY}?tab=contract`);
   await round.getByRole('button', { name: 'Đồng ý và ký' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý và ký' }).click();
   await expect(page.getByText('Đã ký, hợp đồng hoàn tất')).toBeVisible();
   await expect(round.getByText('Đã ký đủ 2 bên')).toBeVisible();
 
-  // Only the PNG was sent; the round now offers the studio's copy, AI Cinema's and the one with both signatures.
+  // Only the profile image went up, once; signing sends no file, and the round offers all three signed copies.
+  const uploads = (await writes(page, /^\/me\/signature$/)).filter((w) => w.user === 'manager@aicinema.vn');
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0].body).toMatchObject({ files: [{ field: 'file', fileName: 'signature.png', contentType: 'image/png' }] });
   const signs = await writes(page, /\/contracts\/[^/]+\/sign$/);
   expect(signs).toHaveLength(1);
   expect(signs[0].user).toBe('manager@aicinema.vn');
-  expect(signs[0].body).toMatchObject({ files: [{ field: 'file', fileName: 'signature.png', contentType: 'image/png' }] });
+  expect(signs[0].body).not.toHaveProperty('files');
   for (const copy of ['Bản Hãng phim đã ký', 'Bản AI Cinema ký', 'Bản hoàn tất (đủ 2 chữ ký)']) {
     await expect(round.getByRole('button', { name: copy })).toBeVisible();
   }

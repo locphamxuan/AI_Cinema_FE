@@ -19,17 +19,21 @@ test('ST-WEB-05 the Content Manager adds a season with deadlines and an idea fil
   const [added] = await writes(page, /\/seasons$/);
   expect(added.body).toMatchObject({ releaseStartDate: '2027-03-01', episodes: [{ title: 'Mùa xuân', deliveryDeadline: '2027-02-01' }] });
 
-  // An idea file goes up from the edit dialog; an executable is refused by the API and never listed.
+  // An idea file goes up from the "Đính kèm tệp" button under the idea; an executable is refused by the API, never listed.
   await page.getByRole('tab', { name: 'Tổng quan & Ý tưởng' }).click();
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
-  const ideas = page.getByRole('dialog').getByRole('region', { name: 'Tệp ý tưởng gửi Hãng phim' });
-  const input = ideas.locator('input[type="file"]');
-  await input.setInputFiles({ name: 'y-tuong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 idea') });
-  await expect(ideas.getByText('y-tuong.pdf')).toBeVisible();
-  await input.setInputFiles({ name: 'cong-cu.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
+  const dialog2 = page.getByRole('dialog');
+  const attach = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
+    const chooser = page.waitForEvent('filechooser');
+    await dialog2.getByRole('button', { name: 'Đính kèm tệp ý tưởng' }).click();
+    await (await chooser).setFiles(file);
+  };
+  await attach({ name: 'y-tuong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 idea') });
+  await expect(dialog2.getByText('y-tuong.pdf')).toBeVisible();
+  await attach({ name: 'cong-cu.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
   await expect(page.getByText('Không thực hiện được')).toBeVisible();
   await expect(page.getByText(/Tệp phải là .* và nội dung phải khớp đuôi tệp/)).toBeVisible();
-  await expect(ideas.getByText('cong-cu.exe')).toHaveCount(0);
+  await expect(dialog2.getByText('cong-cu.exe')).toHaveCount(0);
 });
 
 test('ST-WEB-06 the Admin hands a project to another Content Manager, who then works on it alone', async ({ page }) => {

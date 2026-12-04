@@ -4,18 +4,10 @@
 import { id, notify, now, on, refuse } from '../core.mjs';
 import { adminIds, contractView, findProject, projectFor, touch } from '../production.mjs';
 import { sendTemplate } from './script.mjs';
+import { profileSignatureOf } from './signature.mjs';
 
 const NEGOTIATING = ['DRAFT', 'IN_PRODUCTION', 'UNDER_REVISION'];
 const PDF = '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n';
-
-/** The signature image the request carries: PNG or JPEG in the "file" field (signature-image.ts). */
-function signatureOf(body) {
-  const file = body.files?.find((f) => f.field === 'file');
-  if (!file?.size || !['image/png', 'image/jpeg'].includes(file.contentType)) {
-    throw refuse(400, 'Attach the signature image (PNG or JPEG) in the "file" field');
-  }
-  return file;
-}
 
 function contractFor(db, contractId, studioId, user, need) {
   const contract = db.contracts.find((c) => c.id === contractId && (!studioId || c.studioId === studioId));
@@ -90,10 +82,10 @@ on('POST', '/projects/:id/contracts', ({ db, user, params, body }) => {
   return contractView(db, sendTemplate(db, project, user, body.terms));
 }, ['CONTENT_MANAGER']);
 
-on('POST', '/contracts/:id/sign', ({ db, user, params, body }) => {
+on('POST', '/contracts/:id/sign', ({ db, user, params }) => {
   const { contract, project } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED'], 'sign');
-  signatureOf(body);
+  profileSignatureOf(db, user);
   Object.assign(contract, { adminSignedAt: now(), adminSignedById: user.id });
   sign(contract, 'ADMIN');
   complete(db, contract, project);
@@ -104,7 +96,7 @@ on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   const { contract } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED', 'SENT'], 'counter');
   const costVnd = wholeCost(body.costVnd, contract);
-  signatureOf(body);
+  profileSignatureOf(db, user);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
   sign(next, 'ADMIN');
   return contractView(db, next);
@@ -130,7 +122,7 @@ function tellManager(project, message) {
 on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) => {
   const { contract, project } = contractFor(db, params.id, studioOf(db, user)?.id);
   expect(contract, ['SENT'], 'sign');
-  signatureOf(body);
+  profileSignatureOf(db, user);
   const costVnd = body.costVnd ? wholeCost(body.costVnd, contract) : contract.ceilingVnd;
   if (!(costVnd > 0) || costVnd > contract.ceilingVnd) {
     throw refuse(409, 'The cost is above the production budget left');
@@ -141,10 +133,10 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   return contractView(db, contract);
 }, ['STUDIO']);
 
-on('POST', '/studio-portal/contracts/:id/sign', ({ db, user, params, body }) => {
+on('POST', '/studio-portal/contracts/:id/sign', ({ db, user, params }) => {
   const { contract, project } = contractFor(db, params.id, studioOf(db, user)?.id);
   expect(contract, ['ADMIN_COUNTERED'], 'sign');
-  signatureOf(body);
+  profileSignatureOf(db, user);
   contract.studioSignedAt = now();
   sign(contract, 'STUDIO');
   complete(db, contract, project);
@@ -155,7 +147,7 @@ on('POST', '/studio-portal/contracts/:id/counter', ({ db, user, params, body }) 
   const { contract, project } = contractFor(db, params.id, studioOf(db, user)?.id);
   expect(contract, ['ADMIN_COUNTERED'], 'answer with another price');
   const costVnd = wholeCost(body.costVnd, contract);
-  signatureOf(body);
+  profileSignatureOf(db, user);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
   sign(next, 'STUDIO');
   tellManager(project, `Hãng phim đề xuất giá ${costVnd} ₫, chờ Quản lý nội dung.`);
