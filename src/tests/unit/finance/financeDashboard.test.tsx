@@ -17,10 +17,10 @@ afterEach(() => vi.unstubAllGlobals());
 const FILMS = {
   currentPeriod: '2026-11',
   lastSharedPeriod: '2026-10',
-  totals: { productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, marginPercent: -25, costedMovies: 1 },
+  totals: { productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, marginPercent: -25, costedMovies: 1 },
   films: [
-    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, refundedVnd: 2_000_000, planShareVnd: 30_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000 },
-    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 0, episodeSalesVnd: 0, refundedVnd: 0, planShareVnd: 0, revenueVnd: 0, profitVnd: 0 },
+    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, refundedVnd: 2_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000 },
+    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 0, episodeSalesVnd: 0, refundedVnd: 0, revenueVnd: 0, profitVnd: 0 },
   ],
 };
 
