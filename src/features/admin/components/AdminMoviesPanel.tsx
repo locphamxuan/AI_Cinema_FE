@@ -3,7 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, Film } from 'lucide-react';
-import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
+import { CARD, Empty, ErrorNote, Loading } from '@/components/data/ui';
 import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { productionPaths } from '@/features/production/lib/routes';
@@ -19,7 +19,7 @@ import { AdminGenresPanel } from './AdminGenresPanel';
 const STAT = 'inline-flex items-center gap-1 tabular-nums';
 
 /**
- * Film management: every movie on the platform with its hearts, plays, purchases and the Xu Members paid, then the
+ * Film management: every movie on the platform with its likes, plays, purchases and the Xu Members paid, then the
  * same figures episode by episode. A genre filter and a title search narrow the list; the totals follow the filter.
  */
 export function AdminMoviesPanel() {
@@ -66,69 +66,68 @@ export function AdminMoviesPanel() {
       <div>
         <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Quản lý phim</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Mọi phim đang có trên nền tảng: số tim, lượt xem, lượt mua và Xu thành viên đã trả, chi tiết tới từng tập.
+          Mọi phim đang có trên nền tảng: lượt thích, lượt xem, lượt mua và Xu thành viên đã trả, chi tiết tới từng tập.
         </p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Tổng theo bộ lọc">
-        <Figure label="Tim" value={total('likeCount')} />
+        <Figure label="Lượt thích" value={total('likeCount')} />
         <Figure label="Lượt xem" value={total('viewCount')} />
         <Figure label="Lượt mua" value={total('purchases')} />
         <Figure label="Xu nhận được" value={total('coinsEarned')} />
       </div>
-      <Panel
-        title={`${rows.length} phim`}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => refilter(() => setQuery(e.target.value))}
-              placeholder="Tìm tên phim"
-              aria-label="Tìm tên phim"
-              className={`${fieldInputClass} py-1.5 w-48`}
-            />
-            <Select
-              value={genreId}
-              onChange={(value) => refilter(() => setGenreId(value))}
-              options={genreOptions}
-              size="sm"
-              className="w-56"
-              aria-label="Lọc theo thể loại"
-            />
-          </div>
-        }
-      >
-        {(films.error || genres.error) && <ErrorNote message={films.error ?? genres.error ?? ''} onRetry={films.error ? films.reload : genres.reload} />}
-        {films.loading && !films.data && <Loading />}
-        {films.data && rows.length === 0 && <Empty>{films.data.length ? 'Không có phim khớp bộ lọc.' : 'Chưa có phim nào trên nền tảng.'}</Empty>}
-        {rows.length > 0 && (
-          <div className="overflow-x-auto -mx-6 -my-6">
-            <table className="w-full text-xs">
-              <thead className="text-[11px] text-muted-foreground text-left bg-muted/60 border-b border-border">
-                <tr>
-                  <th className="py-2.5 px-4 font-semibold">Phim</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Tim</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Lượt xem</th>
-                  <th className="py-2.5 px-3 font-semibold text-right">Lượt mua</th>
-                  <th className="py-2.5 px-4 font-semibold text-right">Xu nhận được</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {paged.rows.map((film) => (
-                  <FilmRow
-                    key={film.id}
-                    film={film}
-                    expanded={open === film.id}
-                    onToggle={() => setOpen(open === film.id ? null : film.id)}
-                    pricing={<AdminEpisodePricing episodes={film.episodes} range={range} onSaved={reloadFilms} />}
-                  />
-                ))}
-              </tbody>
-            </table>
-            <Pager page={page} totalPages={paged.totalPages} onChange={setPage} className="px-4 pb-4" />
-          </div>
-        )}
-      </Panel>
+      <section className={CARD} aria-label="Danh sách phim">
+        {/* Search on the left, genre on the right, on one line (owner, 04/12/2026). */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => refilter(() => setQuery(e.target.value))}
+            placeholder="Tìm tên phim"
+            aria-label="Tìm tên phim"
+            className={`${fieldInputClass} py-1.5 w-full sm:w-72`}
+          />
+          <Select
+            value={genreId}
+            onChange={(value) => refilter(() => setGenreId(value))}
+            options={genreOptions}
+            size="sm"
+            className="w-56"
+            aria-label="Lọc theo thể loại"
+          />
+        </div>
+        <div className="px-6 py-5">
+          {(films.error || genres.error) && <ErrorNote message={films.error ?? genres.error ?? ''} onRetry={films.error ? films.reload : genres.reload} />}
+          {films.loading && !films.data && <Loading />}
+          {films.data && rows.length === 0 && <Empty>{films.data.length ? 'Không có phim khớp bộ lọc.' : 'Chưa có phim nào trên nền tảng.'}</Empty>}
+          {rows.length > 0 && (
+            <div className="overflow-x-auto -mx-6 -my-6">
+              <table className="w-full text-xs">
+                <thead className="text-[11px] text-muted-foreground text-left bg-muted/60 border-b border-border">
+                  <tr>
+                    <th className="py-2.5 px-4 font-semibold">Phim</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Lượt thích</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Lượt xem</th>
+                    <th className="py-2.5 px-3 font-semibold text-right">Lượt mua</th>
+                    <th className="py-2.5 px-4 font-semibold text-right">Xu nhận được</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {paged.rows.map((film) => (
+                    <FilmRow
+                      key={film.id}
+                      film={film}
+                      expanded={open === film.id}
+                      onToggle={() => setOpen(open === film.id ? null : film.id)}
+                      pricing={<AdminEpisodePricing episodes={film.episodes} range={range} onSaved={reloadFilms} />}
+                    />
+                  ))}
+                </tbody>
+              </table>
+              <Pager page={page} totalPages={paged.totalPages} onChange={setPage} className="px-4 pb-4" />
+            </div>
+          )}
+        </div>
+      </section>
       <AdminGenresPanel movieCount={movieCount} onDeleted={afterGenreDeleted} />
     </div>
   );

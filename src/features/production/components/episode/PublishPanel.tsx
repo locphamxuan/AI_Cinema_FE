@@ -164,7 +164,7 @@ export function PublishPanel({
                   </p>
                 )}
                 {canPublish && p === active && isIn(episode.status, ['PUBLISHED', 'SCHEDULED']) && (
-                  <Button size="sm" variant="ghost" className="!px-0 text-destructive" onClick={() => setTakingDown(p)}>
+                  <Button size="sm" variant="danger" className="mt-1.5" onClick={() => setTakingDown(p)}>
                     {p.publishedAt ? 'Gỡ tập' : 'Huỷ lịch'}
                   </Button>
                 )}

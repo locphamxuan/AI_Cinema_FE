@@ -60,13 +60,13 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
       {sheet.complianceChecks.length > 0 && (
         <ul className="space-y-1.5 text-xs mb-4">
           {sheet.complianceChecks.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-secondary-foreground">
+            <li key={c.id} className="flex items-start justify-between gap-3">
+              <span className="min-w-0 flex-1 text-secondary-foreground">
                 {COMPLIANCE_CHECK[c.checkType]}
                 <span className="text-muted-foreground"> · theo {c.policy.name}</span>
+                {c.failureReason && <span className="mt-0.5 block text-destructive">{c.failureReason}</span>}
               </span>
-              <span className="flex items-center gap-2">
-                {c.failureReason && <span className="text-destructive">{c.failureReason}</span>}
+              <span className="shrink-0">
                 <StatusPill {...COMPLIANCE_RESULT[c.result]} />
               </span>
             </li>
