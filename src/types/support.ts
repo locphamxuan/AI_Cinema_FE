@@ -55,17 +55,6 @@ export interface SupportCaseDetail {
   messages: SupportMessage[];
 }
 
-/** BE `support-stats.service`: counts of the whole platform. */
-export interface SupportQueueStats {
-  byStatus: Partial<Record<SupportStatus, number>>;
-  waiting: number;
-  oldestWaiting: { conversationId: string; priority: SupportPriority; waitingMinutes: number } | null;
-  escalatedToday: number;
-  resolvedToday: number;
-  aiResolvedRate: number;
-  topEscalationReasons?: { reason: SupportEscalationReason; count: number }[];
-}
-
 export interface AiSource {
   articleId: string;
   title: string;
@@ -179,8 +168,6 @@ export interface PlaygroundAnswer {
   latencyMs: number;
 }
 
-export type AiFeedback = 'HELPFUL' | 'NOT_HELPFUL';
-
 export interface AiAnswerLog {
   id: string;
   conversationId: string;
@@ -191,10 +178,6 @@ export interface AiAnswerLog {
   model: string | null;
   sources: AiSource[];
   toolsUsed: string[];
-  feedback: AiFeedback | null;
-  feedbackNote: string | null;
-  feedbackAt: string | null;
-  feedbackBy: { id: string; fullName: string } | null;
   conversation: {
     id: string;
     status: SupportStatus;
@@ -206,9 +189,6 @@ export interface AiAnswerLog {
 
 export interface AiAnswerSummary {
   totalAnswers: number;
-  helpful: number;
-  notHelpful: number;
-  unrated: number;
   handedOffToStaff: number;
   averageSatisfaction: number | null;
 }
