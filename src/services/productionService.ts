@@ -84,6 +84,8 @@ export const productionService = {
   addEpisode: (seasonId: string, input: NewEpisodeInput) => apiClient.post<Episode>(R.SEASON_EPISODES(seasonId), input),
   updateSeason: (seasonId: string, input: UpdateSeasonInput) => apiClient.patch<unknown>(R.SEASON(seasonId), input),
   updateEpisode: (episodeId: string, input: UpdateEpisodeInput) => apiClient.patch<Episode>(R.EPISODE(episodeId), input),
+  /** Only while the structure is planned (before the script is completed); later episodes move up one number. */
+  deleteEpisode: (episodeId: string) => apiClient.delete<null>(R.EPISODE(episodeId)),
   uploadPoster(movieId: string, file: File) {
     const form = new FormData();
     form.append('file', file);

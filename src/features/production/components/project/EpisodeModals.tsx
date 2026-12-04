@@ -115,16 +115,19 @@ export function AddEpisodeModal({ season, onClose }: { season: Season | null; on
   const { project, reload } = useProject();
   const action = structureAction(project.projectType, project.seasons);
   const [values, setValues] = useState({ title: '', minutes: 20, deadline: '', script: '' });
+  // The single season the first episode brings with it gets its release day here, like a new season does.
+  const [newReleaseDate, setNewReleaseDate] = useState('');
   const [scriptFile, setScriptFile] = useState<File | null>(null);
   const { busy, run } = useAction({ onStale: reload });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const input = { ...toEpisodeInput(values), ...(values.script.trim() ? { script: values.script.trim() } : {}) };
+    const release = newReleaseDate ? { releaseStartDate: newReleaseDate } : {};
     const created = await run<Episode>(
       async () => {
         if (season) return productionService.addEpisode(season.id, input);
-        const res = await productionService.addSeason(project.id, { episodes: [input] });
+        const res = await productionService.addSeason(project.id, { ...release, episodes: [input] });
         return { ...res, data: res.data?.episodes[0] };
       },
       'Đã thêm tập',
@@ -151,12 +154,12 @@ export function AddEpisodeModal({ season, onClose }: { season: Season | null; on
       onClose={onClose}
       maxWidth="max-w-2xl"
       title={project.projectType === 'MULTI_SEASON' && season ? `Thêm tập vào mùa ${season.seasonNumber}` : action.label}
-      subtitle="Tập mới đứng cuối danh sách; chi phí thêm xin ở tab Chi phí sản xuất."
     >
       <EpisodeForm
         values={values}
         deadlineRequired
-        releaseDate={toDateInput(season?.releaseStartDate ?? null) || undefined}
+        releaseDate={season ? toDateInput(season.releaseStartDate) || undefined : newReleaseDate || undefined}
+        onReleaseDateChange={season ? undefined : setNewReleaseDate}
         scriptFile={scriptFile}
         onScriptFileChange={setScriptFile}
         onChange={setValues}
