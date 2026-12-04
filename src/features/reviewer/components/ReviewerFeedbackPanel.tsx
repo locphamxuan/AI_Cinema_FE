@@ -37,12 +37,15 @@ export function ReviewerStagePanels({
   episode,
   projectStatus,
   caps,
+  unfinished,
   onChanged,
 }: {
   sheet: ReviewSheet | null;
   episode: Episode;
   projectStatus: MovieStatus;
   caps: ProjectCapabilities;
+  /** Other episodes still unfinished: the release waits for them here as on the episode page (04/12/2026). */
+  unfinished: string[];
   onChanged: () => Promise<void>;
 }) {
   const delivering = isIn(projectStatus, DELIVERY_PROJECT);
@@ -50,7 +53,14 @@ export function ReviewerStagePanels({
     <div className="space-y-5">
       {sheet && <ReviewStages sheet={sheet} canAct={caps.review && delivering} onChanged={onChanged} />}
       <FinalFilmPanel episode={episode} canConfirm={caps.review && delivering} canSendBack={caps.publish} onChanged={onChanged} />
-      <PublishPanel episode={episode} projectStatus={projectStatus} canPrice={caps.price} canPublish={caps.publish} onChanged={onChanged} />
+      <PublishPanel
+        episode={episode}
+        projectStatus={projectStatus}
+        canPrice={caps.price}
+        canPublish={caps.publish}
+        unfinished={unfinished}
+        onChanged={onChanged}
+      />
     </div>
   );
 }
