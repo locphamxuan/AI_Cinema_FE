@@ -10,13 +10,14 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { GenrePicker } from '../shared/GenrePicker';
-import { IdeaFilesPanel } from './IdeaFilesPanel';
+import { IdeaFileAttachments } from './IdeaFileAttachments';
 import { useProject } from './ProjectContext';
 
 /** The Content Manager edits what viewers and the studio read about the film. */
 export function EditProjectModal({ onClose }: { onClose: () => void }) {
   const { project, caps, reload } = useProject();
-  // Idea and synopsis files are added or removed here while the project is open (owner, 2026-12-01).
+  // Idea and synopsis files are attached under their fields while the project is open (owner, 2026-12-04);
+  // the attach buttons upload or remove a file at once, they never submit the form.
   const filesOpen = caps.manage && isIn(project.status, OPEN_PROJECT);
   const [title, setTitle] = useState(project.title);
   const [idea, setIdea] = useState(project.ideaDescription);
@@ -55,9 +56,11 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <FormField label="Ý tưởng gửi Hãng phim (tối thiểu 20 ký tự)">
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} minLength={20} maxLength={20000} className={fieldTextareaClass} />
         </FormField>
+        <IdeaFileAttachments canManage={filesOpen} purpose="IDEA" />
         <FormField label="Tóm tắt cho người xem">
           <textarea rows={3} value={synopsis} onChange={(e) => setSynopsis(e.target.value)} maxLength={5000} className={fieldTextareaClass} />
         </FormField>
+        <IdeaFileAttachments canManage={filesOpen} purpose="SYNOPSIS" />
         <div>
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại</span>
           <GenrePicker value={genreIds} onChange={setGenreIds} />
@@ -80,11 +83,6 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
           </Button>
         </div>
       </form>
-      {/* Outside the form: its buttons upload or remove a file at once, they never save the fields above. */}
-      <div className="mt-5 space-y-4">
-        <IdeaFilesPanel canManage={filesOpen} purpose="IDEA" />
-        <IdeaFilesPanel canManage={filesOpen} purpose="SYNOPSIS" />
-      </div>
     </Modal>
   );
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from '@/components/ui/Toast';
-import { IdeaFilesPanel } from '@/features/production/components/project/IdeaFilesPanel';
+import { IdeaFileAttachments } from '@/features/production/components/project/IdeaFileAttachments';
 import { assignedProject, withProject } from '@/tests/support/projectContext';
 import { failWith, routeFetch } from '@/tests/support/routeFetch';
 import type { IdeaFile } from '@/types/production';
@@ -24,7 +24,7 @@ const project = () =>
   assignedProject({ ideaFiles: [file({}), file({ id: 'f2', fileName: 'tom-tat.docx', purpose: 'SYNOPSIS', version: 1 })] });
 
 const panel = (canManage: boolean, reload = vi.fn(async () => undefined), purpose: 'IDEA' | 'SYNOPSIS' = 'IDEA') =>
-  withProject(project(), <IdeaFilesPanel canManage={canManage} purpose={purpose} />, reload);
+  withProject(project(), <IdeaFileAttachments canManage={canManage} purpose={purpose} />, reload);
 
 beforeEach(() => {
   vi.mocked(toast.error).mockClear();
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('IdeaFilesPanel', () => {
+describe('IdeaFileAttachments', () => {
   it('lists only the files of its purpose, with their version', () => {
     routeFetch({});
     render(panel(false));
@@ -45,7 +45,7 @@ describe('IdeaFilesPanel', () => {
     routeFetch({});
     render(panel(false));
     expect(screen.getByRole('button', { name: 'Tải y-tuong.pdf' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Tải lên' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Đính kèm/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Xoá / })).not.toBeInTheDocument();
   });
 

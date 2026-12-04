@@ -47,10 +47,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('EditProjectModal', () => {
-  it('lists the idea and synopsis files under the form, to add or remove them while the project is open', async () => {
+  it('puts one attach button under the idea and one under the synopsis, with the files attached', async () => {
     editModal(film({ ideaFiles: [{ id: 'f1', fileName: 'y-tuong.pdf', purpose: 'IDEA', version: 1, sizeBytes: 2048, createdAt: '2026-11-01T00:00:00.000Z' }] as ProjectDetail['ideaFiles'] }));
-    expect(screen.getByText('Tệp ý tưởng gửi Hãng phim')).toBeInTheDocument();
-    expect(screen.getByText('Tệp tóm tắt cho người xem')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đính kèm tệp ý tưởng' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đính kèm tệp tóm tắt' })).toBeInTheDocument();
+    expect(screen.queryByText('Tệp ý tưởng gửi Hãng phim')).not.toBeInTheDocument();
     expect(screen.getByText(/y-tuong\.pdf/)).toBeInTheDocument();
   });
 
