@@ -49,7 +49,8 @@ describe('ProjectDetailPage', () => {
     routeFetch({ '/projects/m1': project(), '/projects/m1/handoffs': [] });
     render(<ProjectDetailPage />);
 
-    expect(await screen.findByText(/Hợp đồng ký đủ hai bên thì hệ thống tự động giao việc cho Hãng phim/)).toBeInTheDocument();
+    expect(await screen.findByText(/Tự động giao việc cho Hãng phim khi hợp đồng có đủ chữ ký/)).toBeInTheDocument();
+    expect(screen.queryByText('Dòng thời gian Hãng phim')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Bàn giao cho Hãng phim/ })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Chi phí sản xuất' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Hợp đồng' })).toBeInTheDocument();

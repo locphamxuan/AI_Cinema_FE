@@ -44,9 +44,6 @@ export const studioService = {
   // ---- Hand-off: opened by the signed contract; the Admin changes studio ----
   changeStudio: (movieId: string, input: ChangeStudioInput) =>
     apiClient.postForm<StudioHandoff[]>(R.STUDIO_CHANGE(movieId), handoffForm(input)),
-  /** Studio timeline: every hand-off with its materials and milestone events, newest first. */
+  /** Every hand-off of the project, newest first: the Admin changes studio only once one is open. */
   listHandoffs: (movieId: string) => apiClient.get<StudioHandoff[]>(R.HANDOFFS(movieId)),
-  downloadBrief: (movieId: string, handoffId: string) => apiClient.getBlob(R.BRIEF(movieId, handoffId)),
-  downloadMaterial: (movieId: string, handoffId: string, materialId: string) =>
-    apiClient.getBlob(R.MATERIAL(movieId, handoffId, materialId)),
 };

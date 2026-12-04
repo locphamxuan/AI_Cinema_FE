@@ -2,14 +2,12 @@ import type {
   ComplianceCheckType,
   ComplianceResult,
   EpisodeStatus,
-  HandoffMaterialKind,
   LabelLocation,
   LabelType,
   MediaIngestStatus,
   MediaSourceMethod,
   MovieStatus,
   SeasonStatus,
-  StudioMilestoneStatus,
   UnpublishMode,
   UnpublishReason,
 } from '@/types/production';
@@ -118,23 +116,6 @@ export const CONTRACT_STATUS: Record<ContractStatus, Label> = {
   SUPERSEDED: { label: 'Đã thay bằng vòng mới', tone: 'neutral' },
 };
 
-/** Where a hand-off stands with the studio (BR-58). */
-export const MILESTONE_STATUS: Record<StudioMilestoneStatus, Label> = {
-  BRIEF_SENT: { label: 'Đã gửi bản yêu cầu', tone: 'blue' },
-  STUDIO_ACCEPTED: { label: 'Hãng phim đã nhận', tone: 'purple' },
-  IN_PROGRESS: { label: 'Hãng phim đang làm', tone: 'amber' },
-  DELIVERED: { label: 'Hãng phim đã giao', tone: 'emerald' },
-  STUDIO_DECLINED: { label: 'Hãng phim từ chối', tone: 'rose' },
-  SUPERSEDED: { label: 'Đã đổi Hãng phim', tone: 'neutral' },
-};
-
-export const MATERIAL_KIND: Record<HandoffMaterialKind, string> = {
-  BRIEF: 'Brief',
-  SCRIPT: 'Kịch bản',
-  REFERENCE: 'Tài liệu tham khảo',
-  OTHER: 'Khác',
-};
-
 export const UNPUBLISH_MODE: Record<UnpublishMode, { label: string; hint: string }> = {
   REVISION: {
     label: 'Gỡ để sửa',
@@ -171,6 +152,7 @@ export const EVENT_LABEL: Record<string, string> = {
   IDEA_FILE_REMOVED: 'Xoá file ý tưởng',
   SEASON_UPDATED: 'Sửa thông tin mùa phim',
   EPISODE_UPDATED: 'Sửa thông tin tập phim',
+  EPISODE_DELETED: 'Xoá tập phim',
   EPISODE_FLAGS_SET: 'Đổi tập miễn phí / cần mở khoá',
   PRICE_CHANGE_ASKED: 'Đề nghị đổi giá Xu',
   COST_BUDGET_SET: 'Đặt ngân sách sản xuất',
