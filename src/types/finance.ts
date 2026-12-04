@@ -10,8 +10,6 @@ export interface FilmFinance {
   /** Main Coin spent unlocking episodes, refunds already taken off; bonus Coin is not revenue. */
   episodeSalesVnd: number;
   refundedVnd: number;
-  /** Share of the monthly-plan revenue, months already shared only. */
-  planShareVnd: number;
   revenueVnd: number;
   profitVnd: number;
 }
@@ -24,7 +22,6 @@ export interface FilmFinanceReport {
   totals: {
     productionCostVnd: number;
     episodeSalesVnd: number;
-    planShareVnd: number;
     revenueVnd: number;
     profitVnd: number;
     /** Profit / revenue in percent; null without revenue. */

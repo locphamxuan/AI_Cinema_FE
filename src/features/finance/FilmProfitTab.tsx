@@ -43,7 +43,7 @@ export function FilmProfitTab() {
           <StatCard
             label="Tổng doanh thu (gói thành viên + bán tập lẻ)"
             value={vnd(t.revenueVnd)}
-            note={`Gói thành viên ${vnd(t.planShareVnd)} · Bán tập lẻ ${vnd(t.episodeSalesVnd)}`}
+             note={`Bán tập lẻ ${vnd(t.episodeSalesVnd)}`}
           />
           <StatCard
             label="Lợi nhuận"
@@ -59,7 +59,7 @@ export function FilmProfitTab() {
           title="Lợi nhuận từng phim"
           description={
             <>
-              Tổng doanh thu = Doanh thu gói thành viên + Bán tập lẻ. Lợi nhuận = Tổng doanh thu − Phí sản xuất.
+               Tổng doanh thu = Bán tập lẻ. Lợi nhuận = Tổng doanh thu − Phí sản xuất.
             </>
           }
           actions={
@@ -79,7 +79,7 @@ export function FilmProfitTab() {
           }
         >
           <dl className="mb-4 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
-            {COLUMNS.filter((c) => c.key === 'episodeSalesVnd' || c.key === 'planShareVnd').map((c) => (
+            {COLUMNS.filter((c) => c.key === 'episodeSalesVnd').map((c) => (
               <div key={c.key} className="flex gap-1.5">
                 <dt className="shrink-0 font-medium">{c.label}:</dt>
                 <dd className="text-muted-foreground">{c.hint}</dd>
