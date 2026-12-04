@@ -27,7 +27,6 @@ const CASE: SupportCase = {
   lastMessageAt: '2026-11-14T00:00:00Z', escalatedAt: '2026-11-14T00:00:00Z', claimedAt: null, resolvedAt: null, closedAt: null,
   resolutionNote: null, satisfactionRating: null, satisfactionComment: null, aiTurns: 3, createdAt: '2026-11-14T00:00:00Z', updatedAt: '2026-11-14T00:00:00Z',
 };
-const STATS = { byStatus: { WAITING_FOR_STAFF: 1, STAFF_HANDLING: 4 }, waiting: 1, oldestWaiting: { conversationId: 'c1', priority: 'HIGH', waitingMinutes: 12 }, escalatedToday: 3, resolvedToday: 2, aiResolvedRate: 0.625 };
 const MESSAGES = [
   { id: 'm1', senderType: 'MEMBER', content: 'Tôi bị trừ Xu hai lần', isInternal: false, aiMetadata: null, createdAt: '2026-11-14T00:00:00Z' },
   { id: 'm2', senderType: 'AI_CHATBOT', content: 'Mình chuyển bạn cho nhân viên.', isInternal: false, aiMetadata: null, createdAt: '2026-11-14T00:01:00Z' },
@@ -41,10 +40,9 @@ describe('Support queue', () => {
     expect(q.get('filter.assignedAgentId')).toBe('$null');
   });
 
-  it('shows the backend stats and the member name of each case, then claims, drafts with AI and replies', async () => {
+  it('shows the member name of each case, then claims, drafts with AI and replies', async () => {
     signInAs('staff');
     const calls = routeFetch({
-      '/admin/support/stats': STATS,
       '/admin/support/conversations': page([CASE]),
       '/admin/support/conversations/c1': { conversation: CASE, messages: MESSAGES },
       '/admin/support/conversations/c1/claim': { ...CASE, status: 'STAFF_HANDLING' },
@@ -53,8 +51,6 @@ describe('Support queue', () => {
     });
     render(<StaffSupportWorkspace />);
 
-    expect(await screen.findByText('Lâu nhất 12 phút')).toBeInTheDocument();
-    expect(screen.getByText('63%')).toBeInTheDocument();
     const queue = screen.getByRole('region', { name: 'Hàng chờ hỗ trợ' });
     await userEvent.click(await within(queue).findByText('Nguyễn An'));
 
@@ -81,7 +77,6 @@ describe('Support queue', () => {
     signInAs('staff');
     const handled = { ...CASE, status: 'STAFF_HANDLING', assignedAgentId: useAppStore.getState().user?.id ?? null };
     const calls = routeFetch({
-      '/admin/support/stats': STATS,
       '/admin/support/conversations': page([handled]),
       '/admin/support/conversations/c1': { conversation: handled, messages: MESSAGES },
       '/admin/support/conversations/c1/resolve': { ...handled, status: 'RESOLVED' },
@@ -111,7 +106,6 @@ describe('Support queue', () => {
     signInAs('staff');
     const handled = { ...CASE, status: 'STAFF_HANDLING', assignedAgentId: useAppStore.getState().user?.id ?? null };
     const calls = routeFetch({
-      '/admin/support/stats': STATS,
       '/admin/support/conversations': page([handled]),
       '/admin/support/conversations/c1': { conversation: handled, messages: MESSAGES },
       '/admin/support/conversations/c1/release': { ...handled, status: 'WAITING_FOR_STAFF', assignedAgentId: null },
@@ -129,7 +123,6 @@ describe('Support queue', () => {
     signInAs('admin');
     search = new URLSearchParams({ case: 'c1' });
     routeFetch({
-      '/admin/support/stats': STATS,
       '/admin/support/conversations': page([CASE]),
       '/admin/support/conversations/c1': { conversation: CASE, messages: MESSAGES },
     });
