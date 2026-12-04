@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { MAX_CONTRACT_VND, contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
-import { SignatureImageInput } from './SignatureImageInput';
+import Link from 'next/link';
+import { signatureService } from '@/services/signatureService';
 import type { Contract } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
@@ -35,8 +36,6 @@ export function ContractCard({
   const [countering, setCountering] = useState(false);
   const [confirming, setConfirming] = useState<'sign' | 'counter' | null>(null);
   const [price, setPrice] = useState('');
-  const [signFile, setSignFile] = useState<File | null>(null);
-  const [counterFile, setCounterFile] = useState<File | null>(null);
   const { busy, run } = useAction({ onStale: onChanged });
   const priceVnd = parseVnd(price);
   const docs = useResource(canDownload ? `contract-docs:${c.id}` : null, () => contractService.documents(c.id));
@@ -51,8 +50,11 @@ export function ContractCard({
           : null;
 
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
-  // BE ADMIN_OFFER_FROM: the Admin may propose a cost before the studio filled one (SENT) or after it signed.
+  // BE MANAGER_OFFER_FROM: the Content Manager may propose a cost before the studio filled one (SENT) or after it signed.
   const canCounter = canDecide && (c.status === 'SENT' || c.status === 'STUDIO_SIGNED');
+  // Signing draws the signature image of the profile (04/12/2026): without one there is nothing to sign with.
+  const signature = useResource(canSign || canCounter ? 'account:signature' : null, signatureService.get);
+  const hasSignature = signature.data?.hasSignature === true;
   const priceOk = priceVnd > 0 && priceVnd <= MAX_CONTRACT_VND && priceVnd !== c.costVnd;
   const downloadTemplate = async () => {
     if (!(await contractService.downloadTemplate(c))) toast.error('Không tải được hợp đồng', 'Thử lại sau.');
@@ -62,20 +64,18 @@ export function ContractCard({
   };
 
   const sign = async () => {
-    if (!signFile) return;
-    if (await run(() => contractService.sign(c.id, signFile), 'Đã ký, hợp đồng hoàn tất')) {
+    if (await run(() => contractService.sign(c.id), 'Đã ký, hợp đồng hoàn tất')) {
       setConfirming(null);
       await docs.reload();
       await onChanged?.();
     }
   };
   const counter = async () => {
-    if (!priceOk || !counterFile) return;
-    if (await run(() => contractService.counter(c.id, priceVnd, counterFile), 'Đã gửi mức giá mới cho Hãng phim')) {
+    if (!priceOk) return;
+    if (await run(() => contractService.counter(c.id, priceVnd), 'Đã gửi mức giá mới cho Hãng phim')) {
       setConfirming(null);
       setCountering(false);
       setPrice('');
-      setCounterFile(null);
       await docs.reload();
       await onChanged?.();
     }
@@ -98,7 +98,7 @@ export function ContractCard({
       {c.terms && <p className="whitespace-pre-line text-muted-foreground">Điều khoản: {c.terms}</p>}
       <p className="text-muted-foreground">
         {c.studioSignedAt && `Hãng phim ký lúc ${formatDateTime(c.studioSignedAt)}. `}
-        {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Quản trị viên) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
+        {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Quản lý nội dung) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
         {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Hãng phim ký trên Cổng hãng phim (giá in sẵn là ngân sách sản xuất, Hãng phim được đề xuất giá khác).'}
       </p>
       {c.status === 'SIGNED' && c.handoff && (
@@ -134,14 +134,14 @@ export function ContractCard({
 
       {(canSign || canCounter) && !countering && (
         <div className="space-y-2.5 border-t border-border pt-2.5">
-          {canSign && <SignatureImageInput label="Ảnh chữ ký AI Cinema (ký theo giá Hãng phim)" onChange={setSignFile} />}
+          <SignatureNote loaded={Boolean(signature.data)} hasSignature={hasSignature} />
           <div className="flex flex-wrap gap-2">
             {canSign && (
               <Button
                 type="button"
                 size="sm"
                 onClick={() => setConfirming('sign')}
-                disabled={busy || !signFile}
+                disabled={busy || !hasSignature}
               >
                 Đồng ý và ký
               </Button>
@@ -159,8 +159,8 @@ export function ContractCard({
             <FormField label="Giá mới (₫)" hint="Bội số của 1.000 ₫." error={priceProblem}>
               <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={fieldInputClass} aria-label="Giá mới" />
             </FormField>
-            <SignatureImageInput label="Ảnh chữ ký AI Cinema cho giá mới" onChange={setCounterFile} />
           </div>
+          <SignatureNote loaded={Boolean(signature.data)} hasSignature={hasSignature} />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(false)} disabled={busy}>
               Huỷ
@@ -169,7 +169,7 @@ export function ContractCard({
               type="button"
               size="sm"
               onClick={() => setConfirming('counter')}
-              disabled={busy || !priceOk || !counterFile}
+              disabled={busy || !priceOk || !hasSignature}
             >
               Gửi giá cho Hãng phim
             </Button>
@@ -179,7 +179,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với giá mới"
-        description="Hệ thống đặt ảnh chữ ký AI Cinema vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        description="Hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
@@ -194,7 +194,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'sign'}
         title="Đồng ý giá và ký hợp đồng"
-        description="Hệ thống đặt ảnh chữ ký AI Cinema vào ô Bên A của bản hợp đồng Hãng phim đã ký."
+        description="Hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào ô Bên A của bản hợp đồng Hãng phim đã ký."
         details={[
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
@@ -207,5 +207,21 @@ export function ContractCard({
         onConfirm={() => void sign()}
       />
     </li>
+  );
+}
+
+/** Signing draws the profile signature image; this says which one, or where to add it first. */
+function SignatureNote({ loaded, hasSignature }: { loaded: boolean; hasSignature: boolean }) {
+  if (!loaded) return null;
+  return hasSignature ? (
+    <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng.</p>
+  ) : (
+    <p className="text-warning">
+      Bạn chưa có ảnh chữ ký.{' '}
+      <Link href="/manager/profile" className="font-medium underline underline-offset-2">
+        Tải ảnh chữ ký trong Hồ sơ
+      </Link>{' '}
+      trước khi ký.
+    </p>
   );
 }
