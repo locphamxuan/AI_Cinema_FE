@@ -8,7 +8,7 @@ import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
-import { COLUMNS, FilmProfitTable, compare, type Sort, type SortKey } from './FilmProfitTable';
+import { FilmProfitTable, compare, type Sort, type SortKey } from './FilmProfitTable';
 import { pageOf, percent, vnd } from './financeFormat';
 
 const PAGE_SIZE = 20;
@@ -41,9 +41,9 @@ export function FilmProfitTab() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard label="Phí sản xuất" value={vnd(t.productionCostVnd)} note={`${t.costedMovies} phim đã có chi phí`} />
           <StatCard
-            label="Tổng doanh thu (gói thành viên + bán tập lẻ)"
+            label="Tổng doanh thu theo tập phim"
             value={vnd(t.revenueVnd)}
-             note={`Bán tập lẻ ${vnd(t.episodeSalesVnd)}`}
+            note="Đã trừ Xu hoàn khi tập bị gỡ"
           />
           <StatCard
             label="Lợi nhuận"
@@ -57,11 +57,7 @@ export function FilmProfitTab() {
       {data && (
         <Panel
           title="Lợi nhuận từng phim"
-          description={
-            <>
-               Tổng doanh thu = Bán tập lẻ. Lợi nhuận = Tổng doanh thu − Phí sản xuất.
-            </>
-          }
+          description="Lợi nhuận = Tổng doanh thu − Phí sản xuất."
           actions={
             <div className="relative w-64">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -78,14 +74,6 @@ export function FilmProfitTab() {
             </div>
           }
         >
-          <dl className="mb-4 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
-            {COLUMNS.filter((c) => c.key === 'episodeSalesVnd').map((c) => (
-              <div key={c.key} className="flex gap-1.5">
-                <dt className="shrink-0 font-medium">{c.label}:</dt>
-                <dd className="text-muted-foreground">{c.hint}</dd>
-              </div>
-            ))}
-          </dl>
           {rows.length === 0 ? (
             <Empty>{search ? 'Không có phim nào khớp tìm kiếm này.' : 'Chưa có phim nào.'}</Empty>
           ) : (
