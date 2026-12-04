@@ -78,7 +78,7 @@ function FeeField({ value, maxVnd, onChange }: { value: string; maxVnd: number; 
       <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} required className={fieldInputClass} aria-label="Phí đề xuất" />
       <span className={`block mt-1 text-[11px] ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
         Mức đề xuất ghi trong brief, trọn gói, không chia doanh thu; phí chính thức là giá ký trong hợp đồng. Tối đa {formatVnd(maxVnd)} (ngân sách còn lại).
-        {over && ' Vượt ngân sách: điều chỉnh ngân sách sản xuất ở tab Chi phí sản xuất trước.'}
+        {over && ' Vượt phần ngân sách còn lại: ngân sách đã chốt theo hợp đồng đã ký nên không cấp thêm được.'}
       </span>
     </FormField>
   );

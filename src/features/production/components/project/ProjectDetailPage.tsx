@@ -76,6 +76,9 @@ export function ProjectDetailPage() {
   const data = project.data;
   const caps = projectCapabilities(data, userId, can);
   const totalEpisodes = data.seasons.reduce((n, s) => n + s.episodes.length, 0);
+  // 04/12/2026: a signed contract (it opens the hand-off) means the studio agreed to the budget; the cost tab goes.
+  const shownTabs = tabs.filter((item) => !(item.key === 'fee' && data.handedOffAt));
+  const current = shownTabs.some((item) => item.key === tab) ? tab : 'overview';
 
   return (
     <ProjectProvider value={{ project: data, caps, base, reload: project.reload }}>
@@ -126,8 +129,8 @@ export function ProjectDetailPage() {
 
             {/* Tab navigation */}
             <nav role="tablist" aria-label="Phần của dự án" className="flex gap-2 overflow-x-auto pt-2 -mb-5 border-b border-transparent">
-              {tabs.map((item) => {
-                const active = tab === item.key;
+              {shownTabs.map((item) => {
+                const active = current === item.key;
                 return (
                   <button
                     key={item.key}
@@ -180,12 +183,12 @@ export function ProjectDetailPage() {
 
         {/* ── Tab panel ── */}
         <div role="tabpanel" className="px-6 lg:px-8 py-6">
-          {tab === 'overview' && <OverviewTab />}
-          {tab === 'episodes' && <EpisodesTab />}
-          {tab === 'studio' && <StudioTab />}
-          {tab === 'fee' && <CostTab />}
-          {tab === 'contract' && <ContractTab />}
-          {tab === 'activity' && <ActivityTab />}
+          {current === 'overview' && <OverviewTab />}
+          {current === 'episodes' && <EpisodesTab />}
+          {current === 'studio' && <StudioTab />}
+          {current === 'fee' && <CostTab />}
+          {current === 'contract' && <ContractTab />}
+          {current === 'activity' && <ActivityTab />}
         </div>
       </main>
     </ProjectProvider>

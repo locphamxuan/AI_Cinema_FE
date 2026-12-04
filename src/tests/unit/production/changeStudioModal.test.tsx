@@ -73,12 +73,12 @@ describe('ChangeStudioModal', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Hãng phim mới nhận bản yêu cầu kèm hợp đồng mẫu để ký (có thể đề xuất giá khác) trên Cổng hãng phim');
   });
 
-  it('blocks a fee above what the budget allows and says the Reviewer must ask for more', async () => {
+  it('blocks a fee above what the budget allows and says the signed budget is fixed', async () => {
     routeFetch({});
     render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
 
     await fill({ fee: '160000000' });
-    expect(screen.getByText(/Vượt ngân sách/)).toBeInTheDocument();
+    expect(screen.getByText(/Vượt phần ngân sách còn lại: ngân sách đã chốt theo hợp đồng đã ký/)).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
   });
 
