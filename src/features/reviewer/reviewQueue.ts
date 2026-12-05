@@ -11,6 +11,8 @@ export interface QueueItem {
   /** Null on a project-level item with nothing to review yet. */
   episodeId: string | null;
   episodeNumber: number | null;
+  /** How people name the episode: "Mùa 3 · Tập 2" in a multi-season film, "Tập 2 / 12" otherwise; null on a project item. */
+  episodeLabel: string | null;
   totalEpisodes: number;
   genre: string;
   managerName: string;
@@ -44,6 +46,13 @@ function episodeStage(episode: PipelineEpisode): { stage: QueueStage; label: str
   return label ? { stage: 'MASTER_AUDIT', label } : null;
 }
 
+/** Episodes are numbered across the film; people count them within their season. */
+function episodeLabelOf(project: ProjectPipeline, episode: PipelineEpisode): string {
+  const place = `Tập ${episode.seasonEpisodeNumber ?? episode.episodeNumber}`;
+  if (project.projectType === 'MULTI_SEASON' && episode.seasonNumber) return `Mùa ${episode.seasonNumber} · ${place}`;
+  return `${place} / ${project.episodes.length}`;
+}
+
 /** Every item the Content Manager can act on; a project with none still gets one, so each project stays reachable. */
 export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
   return rows.flatMap((project) => {
@@ -67,6 +76,7 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
         id: episode.id,
         episodeId: episode.id,
         episodeNumber: episode.episodeNumber,
+        episodeLabel: episodeLabelOf(project, episode),
         stage: state.stage,
         stageLabel: state.label,
         updatedAt: episode.updatedAt,
@@ -79,6 +89,7 @@ export function toQueueItems(rows: ProjectPipeline[]): QueueItem[] {
         id: `project-${project.id}`,
         episodeId: null,
         episodeNumber: null,
+        episodeLabel: null,
         stage: 'PROJECT',
         stageLabel: 'Chưa có việc cần duyệt',
         updatedAt: project.updatedAt,
@@ -114,6 +125,7 @@ export function toProjectCards(items: QueueItem[]): QueueItem[] {
       ...(same > 1 && {
         episodeId: null,
         episodeNumber: null,
+        episodeLabel: null,
         stageLabel: `${first.stageLabel} · ${same} tập`,
         href: `/manager/projects/${first.projectId}`,
       }),

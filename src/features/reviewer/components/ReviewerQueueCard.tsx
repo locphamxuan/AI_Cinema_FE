@@ -11,7 +11,7 @@ export const STAGE_STYLE: Record<QueueStage, { badge: string; action: string; bu
   PROJECT: { badge: 'bg-muted text-secondary-foreground border-border', action: 'Mở dự án', button: 'border border-input hover:bg-muted/60 text-secondary-foreground' },
 };
 
-export const episodeText = (item: QueueItem) => (item.episodeNumber === null ? `${item.totalEpisodes} tập` : `Tập ${item.episodeNumber} / ${item.totalEpisodes}`);
+export const episodeText = (item: QueueItem) => item.episodeLabel ?? `${item.totalEpisodes} tập`;
 
 /** One piece of the Reviewer's work: the film, who made it, and the way in. */
 export function ReviewerQueueCard({ item }: { item: QueueItem }) {

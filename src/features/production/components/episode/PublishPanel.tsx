@@ -1,5 +1,6 @@
 'use client';
 
+import { episodeHeading } from '@/lib/seasonLabel';
 import { useState } from 'react';
 import { CoinPriceForm } from '../shared/CoinPriceForm';
 
@@ -25,6 +26,7 @@ import { UnpublishModal } from './UnpublishModal';
  */
 export function PublishPanel({
   episode,
+  heading = episodeHeading(`Tập ${episode.episodeNumber}`, episode.title),
   projectStatus,
   canPrice: mayPrice,
   canPublish,
@@ -32,6 +34,8 @@ export function PublishPanel({
   onChanged,
 }: {
   episode: Episode;
+  /** How the episode is named on this screen ("Mùa 3 · Tập 2: …"); defaults to its film-wide number. */
+  heading?: string;
   projectStatus: MovieStatus;
   /** The Content Manager in charge (episode:price). */
   canPrice: boolean;
@@ -177,7 +181,7 @@ export function PublishPanel({
       <ConfirmModal
         open={confirming !== null}
         title={confirming === 'schedule' ? 'Lên lịch phát hành tập' : 'Phát hành tập ngay'}
-        description={`Tập ${episode.episodeNumber}${episode.title ? ` - ${episode.title}` : ''} sẽ hiện với khán giả trên ứng dụng.`}
+        description={`${heading} sẽ hiện với khán giả trên ứng dụng.`}
         details={[
           ['Giá Xu', formatNumber(episode.coinPrice)],
           ['Miễn phí cho thành viên', episode.isFreeForMember ? 'Có' : 'Không'],

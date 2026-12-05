@@ -35,6 +35,7 @@ export function ReviewerFeedbackPanel({
 export function ReviewerStagePanels({
   sheet,
   episode,
+  heading,
   projectStatus,
   caps,
   unfinished,
@@ -42,6 +43,8 @@ export function ReviewerStagePanels({
 }: {
   sheet: ReviewSheet | null;
   episode: Episode;
+  /** "Mùa 3 · Tập 2: …", as the audit desk names the episode. */
+  heading: string;
   projectStatus: MovieStatus;
   caps: ProjectCapabilities;
   /** Other episodes still unfinished: the release waits for them here as on the episode page (04/12/2026). */
@@ -52,9 +55,10 @@ export function ReviewerStagePanels({
   return (
     <div className="space-y-5">
       {sheet && <ReviewStages sheet={sheet} canAct={caps.review && delivering} onChanged={onChanged} />}
-      <FinalFilmPanel episode={episode} canConfirm={caps.review && delivering} canSendBack={caps.publish} onChanged={onChanged} />
+      <FinalFilmPanel episode={episode} heading={heading} canConfirm={caps.review && delivering} canSendBack={caps.publish} onChanged={onChanged} />
       <PublishPanel
         episode={episode}
+        heading={heading}
         projectStatus={projectStatus}
         canPrice={caps.price}
         canPublish={caps.publish}

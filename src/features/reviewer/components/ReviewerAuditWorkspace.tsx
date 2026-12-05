@@ -11,7 +11,7 @@ import { loadPipelines } from '@/services/pipelineService';
 import { productionService } from '@/services/productionService';
 import { useAppStore } from '@/store/useAppStore';
 import { unfinishedEpisodes } from '@/features/production/lib/seasonProgress';
-import { seasonName } from '@/lib/seasonLabel';
+import { episodeHeading, episodePlace, seasonName } from '@/lib/seasonLabel';
 import { toQueueItems, type QueueItem } from '../reviewQueue';
 import { ReviewerAuditCanvas } from './ReviewerAuditCanvas';
 import { ReviewerFeedbackPanel, ReviewerStagePanels } from './ReviewerFeedbackPanel';
@@ -61,6 +61,7 @@ function AuditDesk({ projectId, episodeId, queue }: { projectId: string; episode
         <ReviewerStagePanels
           sheet={sheet.data}
           episode={episode}
+          heading={episodeHeading(episodePlace(project.data, episode), episode.title)}
           projectStatus={project.data.status}
           caps={caps}
           unfinished={unfinishedEpisodes(project.data.seasons, episode.id, (n) => seasonName(n, project.data?.projectType))}

@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { StatusPill } from '@/components/data/ui';
 import { HlsPreview } from '@/features/production/components/episode/HlsPreview';
 import { AI_PARTS, EPISODE_STATUS, INGEST_STATUS, LABEL_TYPE } from '@/features/production/lib/labels';
-import { episodeOrdinal, seasonName } from '@/lib/seasonLabel';
+import { episodeHeading, episodePlace } from '@/lib/seasonLabel';
 import type { Episode, MediaAsset, ProjectDetail } from '@/types/production';
 
 const TAB = 'px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-all';
@@ -33,10 +33,7 @@ export function ReviewerAuditCanvas({
   nextHref: string | null;
   children?: ReactNode;
 }) {
-  const season = project.seasons.find((s) => s.id === episode.seasonId);
-  const place = season
-    ? `${project.projectType === 'MULTI_SEASON' ? `${seasonName(season.seasonNumber, project.projectType)} · ` : ''}Tập ${episodeOrdinal(season, episode.id)}`
-    : `Tập ${episode.episodeNumber}`;
+  const heading = episodeHeading(episodePlace(project, episode), episode.title);
   const [tab, setTab] = useState<'script' | 'ai'>('script');
   const episodeScript = episode.script?.trim();
 
@@ -48,7 +45,7 @@ export function ReviewerAuditCanvas({
             {project.title}
           </Link>
           <h1 className="text-xl font-extrabold text-foreground tracking-tight flex flex-wrap items-center gap-2">
-            {place}: {episode.title} <StatusPill {...EPISODE_STATUS[episode.status]} />
+            {heading} <StatusPill {...EPISODE_STATUS[episode.status]} />
           </h1>
         </div>
         <div className="flex items-center gap-1.5">

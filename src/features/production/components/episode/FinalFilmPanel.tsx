@@ -1,5 +1,6 @@
 'use client';
 
+import { episodeHeading } from '@/lib/seasonLabel';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { productionService } from '@/services/productionService';
@@ -29,12 +30,15 @@ function stateOf(episode: Episode): string {
  */
 export function FinalFilmPanel({
   episode,
+  heading = episodeHeading(`Tập ${episode.episodeNumber}`, episode.title),
   canConfirm,
   canSendBack,
   poster,
   onChanged,
 }: {
   episode: Episode;
+  /** How the episode is named on this screen ("Mùa 3 · Tập 2: …"); defaults to its film-wide number. */
+  heading?: string;
   /** The Content Manager in charge while the studio works. */
   canConfirm: boolean;
   /** The Content Manager in charge (episode:publish). */
@@ -100,7 +104,7 @@ export function FinalFilmPanel({
         title="Xác nhận Phim bản cuối"
         description="Bản đã duyệt, đã gắn nhãn AI và đã qua kiểm tra pháp lý của tập này trở thành Phim bản cuối."
         details={[
-          ['Tập', `Tập ${episode.episodeNumber}: ${episode.title}`],
+          ['Tập', heading],
           ['Trạng thái mới', 'Phim bản cuối chờ phát hành'],
           ...(poster ? [['Ảnh bìa', poster.set ? 'Đã có' : 'Chưa có'] as [string, string]] : []),
         ]}
@@ -113,7 +117,7 @@ export function FinalFilmPanel({
       <TextPromptModal
         open={sendingBack}
         title="Trả lại Phim bản cuối"
-        subtitle={`Tập ${episode.episodeNumber}: ${episode.title}`}
+        subtitle={heading}
         label="Lý do (dùng để yêu cầu Hãng phim sửa)"
         confirmLabel="Trả lại"
         danger
