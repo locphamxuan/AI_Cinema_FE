@@ -99,7 +99,7 @@ describe('ProjectDetailPage', () => {
     expect(within(season).queryByRole('button', { name: 'Sửa tập 1' })).not.toBeInTheDocument();
   });
 
-  it('lets the Admin reassign the Content Manager and cancel before publish, but not edit directly (BR-55)', async () => {
+  it('lets the Admin reassign the Content Manager and stop the project, but not edit directly (BR-55)', async () => {
     open();
     signInAs('admin');
     routeFetch({ '/projects/m1': project() });
@@ -107,7 +107,8 @@ describe('ProjectDetailPage', () => {
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getAllByText('Manager Một').length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dừng dự án' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Đổi Quản lý nội dung' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
 
@@ -117,7 +118,7 @@ describe('ProjectDetailPage', () => {
     expect(screen.queryByRole('tab', { name: /Đề xuất/ })).not.toBeInTheDocument();
   });
 
-  it('lets the Content Manager in charge edit and cancel the project, but not hand it to another manager', async () => {
+  it('lets the Content Manager in charge edit and stop the project, but not hand it to another manager', async () => {
     open();
     signInAs('manager');
     routeFetch({ '/projects/m1': project() });
@@ -125,7 +126,8 @@ describe('ProjectDetailPage', () => {
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getByRole('button', { name: 'Sửa' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Huỷ dự án/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dừng dự án' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 
@@ -137,11 +139,11 @@ describe('ProjectDetailPage', () => {
 
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Huỷ dự án/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dừng dự án' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 
-  it('stops a project that already has a published episode, with the reason', async () => {
+  it('stops a project, published episode or not, with the reason; there is no separate cancel (05/12/2026)', async () => {
     open();
     signInAs('manager');
     const base = project({ status: 'IN_PRODUCTION' });
@@ -178,7 +180,7 @@ describe('ProjectDetailPage', () => {
     await screen.findByRole('heading', { name: 'Mưa Sài Gòn' });
     expect(screen.getByText('Dự án đã dừng')).toBeInTheDocument();
     expect(screen.getByText(/Hãng phim rút lui/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Huỷ dự án|Dừng dự án/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dừng dự án' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đổi Quản lý nội dung' })).not.toBeInTheDocument();
   });
 

@@ -95,13 +95,13 @@ describe('EditProjectModal', () => {
   });
 
   it('keeps the dialog open and shows the refusal of the API', async () => {
-    routeFetch({ '/genres': GENRES, '/projects/m1': failWith(409, 'Cannot edit an episode while the project is CANCELLED') });
+    routeFetch({ '/genres': GENRES, '/projects/m1': failWith(409, 'Cannot edit an episode while the project is STOPPED') });
     const { onClose, reload } = editModal();
 
     await screen.findByRole('button', { name: 'Kinh dị' });
     await userEvent.click(save());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Không thể sửa tập khi dự án đang ở trạng thái Đã huỷ. Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Không thể sửa tập khi dự án đang ở trạng thái Đã dừng. Màn hình đã được tải lại.'));
     expect(onClose).not.toHaveBeenCalled();
     // 409: the project changed meanwhile, so it is loaded again.
     expect(reload).toHaveBeenCalled();

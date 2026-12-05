@@ -175,7 +175,7 @@ describe('Support notifications', () => {
   it('gives Staff and the Admin a support tab, and support stays out of the Content Manager inbox', () => {
     const support = ['SUPPORT_CASE_ESCALATED', 'SUPPORT_CASE_ASSIGNED', 'SUPPORT_MEMBER_REPLIED'];
     expect(notificationTabsFor('staff').flatMap(typesOf)).toEqual(support);
-    expect(notificationTabsFor('admin').flatMap(typesOf)).toEqual(expect.arrayContaining([...support, 'PROJECT_CANCELLED']));
+    expect(notificationTabsFor('admin').flatMap(typesOf)).toEqual(expect.arrayContaining([...support, 'PROJECT_STOPPED']));
     const manager = notificationTabsFor('manager').flatMap(typesOf);
     expect(manager).toEqual(expect.arrayContaining(['STUDIO_SELECTED', 'EPISODE_RELEASE_FAILED']));
     for (const type of support) expect(manager).not.toContain(type);

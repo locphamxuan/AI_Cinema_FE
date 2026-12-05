@@ -91,7 +91,7 @@ describe('IdeaFileAttachments', () => {
   });
 
   it('shows the refusal, reloads the stale project and keeps the dialog when the delete fails', async () => {
-    routeFetch({ '/projects/m1/idea-files/f1': failWith(409, 'Cannot remove idea files while the project is CANCELLED') });
+    routeFetch({ '/projects/m1/idea-files/f1': failWith(409, 'Cannot remove idea files while the project is STOPPED') });
     const reload = vi.fn(async () => undefined);
     render(panel(true, reload));
 
@@ -101,7 +101,7 @@ describe('IdeaFileAttachments', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
         'Không thực hiện được',
-        'Không thể xoá tệp ý tưởng khi dự án đang ở trạng thái Đã huỷ. Màn hình đã được tải lại.',
+        'Không thể xoá tệp ý tưởng khi dự án đang ở trạng thái Đã dừng. Màn hình đã được tải lại.',
       ),
     );
     // The project changed meanwhile (409): it is loaded again so the screen shows its real state.

@@ -74,7 +74,7 @@ describe('notification tabs', () => {
   it('files the oversight notifications the backend sends the Admin, and no project work', () => {
     const admin = typesOf(notificationTabsFor('admin')[0]);
     expect(admin).toEqual(
-      expect.arrayContaining(['CONTRACT_UPDATED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
+      expect.arrayContaining(['CONTRACT_UPDATED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
     );
     expect(admin).not.toContain('SCRIPT_UPDATED');
     // No email goes to studios any more (03/12/2026): nothing about a failed one is filed.
