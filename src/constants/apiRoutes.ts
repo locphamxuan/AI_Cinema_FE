@@ -19,6 +19,9 @@ export const API_ROUTES = {
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/me',
     CHANGE_PASSWORD: '/auth/me/password',
+    /** The signature image of the account, drawn into the contracts it signs. */
+    SIGNATURE: '/me/signature',
+    SIGNATURE_CONTENT: '/me/signature/content',
   },
   // Movies & Video
   MOVIES: {
@@ -54,7 +57,6 @@ export const API_ROUTES = {
     PROJECT_PIPELINE: '/projects/pipeline',
     PROJECT: (movieId: string) => `/projects/${movieId}`,
     MANAGER: (movieId: string) => `/projects/${movieId}/manager`,
-    CANCEL: (movieId: string) => `/projects/${movieId}/cancel`,
     STOP: (movieId: string) => `/projects/${movieId}/stop`,
     EVENTS: (movieId: string) => `/projects/${movieId}/events`,
     SCRIPT_COMPLETE: (movieId: string) => `/projects/${movieId}/script/complete`,
@@ -72,9 +74,6 @@ export const API_ROUTES = {
     COST_ENTRIES: (movieId: string) => `/projects/${movieId}/costs/entries`,
     STUDIO_CHANGE: (movieId: string) => `/projects/${movieId}/studio-change`,
     HANDOFFS: (movieId: string) => `/projects/${movieId}/handoffs`,
-    BRIEF: (movieId: string, handoffId: string) => `/projects/${movieId}/handoffs/${handoffId}/brief`,
-    MATERIAL: (movieId: string, handoffId: string, materialId: string) =>
-      `/projects/${movieId}/handoffs/${handoffId}/materials/${materialId}/content`,
     EPISODE_MEDIA: (episodeId: string) => `/episodes/${episodeId}/media`,
     REVIEW_SHEET: (id: string) => `/media-assets/${id}/review-sheet`,
     REVIEWS: (id: string) => `/media-assets/${id}/reviews`,
@@ -97,7 +96,6 @@ export const API_ROUTES = {
   // MF-5: the support desk of Staff / Admin and the AI Chatbox console of the Admin
   ADMIN_SUPPORT: {
     CONVERSATIONS: '/admin/support/conversations',
-    STATS: '/admin/support/stats',
     CONVERSATION: (id: string) => `/admin/support/conversations/${id}`,
     MEMBER_CONTEXT: (id: string) => `/admin/support/conversations/${id}/member-context`,
     CLAIM: (id: string) => `/admin/support/conversations/${id}/claim`,
@@ -115,7 +113,6 @@ export const API_ROUTES = {
     AI_PREVIEW_CHAT: '/admin/support/ai/preview-chat',
     AI_ANSWERS: '/admin/support/ai/answers',
     AI_ANSWERS_SUMMARY: '/admin/support/ai/answers/summary',
-    AI_ANSWER_FEEDBACK: (messageId: string) => `/admin/support/ai/answers/${messageId}/feedback`,
   },
   // MF-5: the Financial Dashboard of the Admin (BR-48 monthly-plan revenue share)
   FINANCE: {

@@ -9,7 +9,6 @@ import type {
   SupportCaseDetail,
   SupportMessage,
   SupportPriority,
-  SupportQueueStats,
   SupportStatus,
 } from '@/types/support';
 
@@ -38,7 +37,6 @@ export const staffSupportService = {
     return apiClient.get<Page<SupportCase>>(`${S.CONVERSATIONS}?${queueQuery(page, limit, filters)}`);
   },
 
-  getStats: () => apiClient.get<SupportQueueStats>(S.STATS),
 
   /** The case with its transcript, internal notes included (read for Staff when opened). */
   getDetail: (id: string) => apiClient.get<SupportCaseDetail>(S.CONVERSATION(id)),

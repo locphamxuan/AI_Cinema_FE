@@ -15,7 +15,6 @@ const STATUS_GRADIENTS: Record<MovieStatus, string> = {
   UNDER_REVISION: 'from-warning via-orange-600 to-muted',
   COMPLETED: 'from-success via-teal-600 to-muted',
   STOPPED: 'from-muted via-stone-700 to-muted',
-  CANCELLED: 'from-destructive via-red-800 to-muted',
   REMOVED: 'from-muted via-red-900 to-muted',
 };
 

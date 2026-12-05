@@ -1,6 +1,5 @@
 import { PERMISSION, type PermissionKey } from '@/lib/permissions';
-import type { ContractStatus } from '@/types/contract';
-import type { EpisodeStatus, MovieStatus, StudioHandoff } from '@/types/production';
+import type { EpisodeStatus, MovieStatus } from '@/types/production';
 
 /** Same groups as the backend's project-rules.ts, so buttons only show when the API would accept them. */
 export const OPEN_PROJECT: MovieStatus[] = ['DRAFT', 'IN_PRODUCTION'];
@@ -8,23 +7,11 @@ export const DELIVERY_PROJECT: MovieStatus[] = ['IN_PRODUCTION', 'UNDER_REVISION
 export const EDITABLE_PROJECT: MovieStatus[] = [...OPEN_PROJECT, 'COMPLETED', 'UNDER_REVISION'];
 export const RELEASING_PROJECT: MovieStatus[] = [...DELIVERY_PROJECT, 'COMPLETED'];
 /** What the Admin may delete (BE ProjectDeletionService): never released, or every episode taken down for good. */
-export const DELETABLE_PROJECT: MovieStatus[] = ['DRAFT', 'CANCELLED', 'STOPPED', 'REMOVED'];
+export const DELETABLE_PROJECT: MovieStatus[] = ['DRAFT', 'STOPPED', 'REMOVED'];
 
 export const BEFORE_APPROVAL_EPISODE: EpisodeStatus[] = ['DRAFT', 'AWAITING_MEDIA', 'PROCESSING', 'IN_REVIEW', 'CHANGES_REQUESTED'];
 export const REVIEWED_EPISODE: EpisodeStatus[] = ['APPROVED', 'LABELED', 'COMPLIANCE_PASSED'];
 export const RELEASABLE_EPISODE: EpisodeStatus[] = ['COMPLIANCE_PASSED', 'UNPUBLISHED', 'SCHEDULED'];
-
-/** Contract rounds still being negotiated (BE OPEN_CONTRACT_STATUSES); a project has at most one at a time. */
-const OPEN_CONTRACT: ContractStatus[] = ['SENT', 'STUDIO_SIGNED', 'ADMIN_COUNTERED'];
-
-/**
- * The round a hand-off waits on: after a studio change the new hand-off stays BRIEF_SENT until its contract is
- * signed (BE contract-handoff.service). Null once it started, or for a hand-off with no open round.
- */
-export function waitingRound(handoff: Pick<StudioHandoff, 'milestoneStatus' | 'contracts'>) {
-  if (handoff.milestoneStatus !== 'BRIEF_SENT') return null;
-  return [...(handoff.contracts ?? [])].reverse().find((c) => isIn(c.status, OPEN_CONTRACT)) ?? null;
-}
 
 export interface ProjectCapabilities {
   /** The Content Manager in charge of the project (2026-11-28: one per project, end to end). */
@@ -33,7 +20,7 @@ export interface ProjectCapabilities {
   manage: boolean;
   /** Create projects: a Content Manager. */
   create: boolean;
-  /** Reassign the Content Manager or cancel the project as oversight: the Admin. */
+  /** Reassign the Content Manager or stop the project as oversight: the Admin. */
   oversee: boolean;
   /** Set and correct the production budget (VND): the Content Manager in charge. */
   costAdjust: boolean;
@@ -54,7 +41,7 @@ export interface ProjectCapabilities {
   /** Publish, schedule, take down or send back the Final Film. */
   publish: boolean;
   /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-39). */
-  canCancel: boolean;
+  canStop: boolean;
   /** Permanently delete the project and its movie (sensitive): the Admin. */
   canDelete: boolean;
   status: MovieStatus;
@@ -82,7 +69,7 @@ export function projectCapabilities(
     review: mine(PERMISSION.CONTENT_REVIEW),
     price: mine(PERMISSION.EPISODE_PRICE),
     publish: mine(PERMISSION.EPISODE_PUBLISH),
-    canCancel: mine(PERMISSION.PROJECT_MANAGE) || oversee,
+    canStop: mine(PERMISSION.PROJECT_MANAGE) || oversee,
     canDelete: can(PERMISSION.MOVIE_DELETE),
     status: project.status,
   };

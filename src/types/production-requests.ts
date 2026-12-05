@@ -69,7 +69,6 @@ export interface StudioInput {
   contactName?: string;
   phone?: string;
   note?: string;
-  isActive?: boolean;
 }
 
 /** A studio change: the new studio, the season (default: the whole project) and its fee. */

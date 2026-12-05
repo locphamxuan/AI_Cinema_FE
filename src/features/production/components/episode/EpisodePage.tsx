@@ -13,7 +13,7 @@ import type { MediaAsset } from '@/types/production';
 import { useResource } from '@/hooks/useResource';
 import { DELIVERY_PROJECT, isIn, projectCapabilities } from '../../lib/capabilities';
 import { EPISODE_STATUS } from '../../lib/labels';
-import { formatDay, formatDuration, formatNumber } from '@/lib/format';
+import { formatDay, formatDuration } from '@/lib/format';
 import { baseFromPath, productionPaths } from '../../lib/routes';
 import { ErrorNote, Facts, Loading, Panel, StatusPill } from '@/components/data/ui';
 import { FinalFilmPanel } from './FinalFilmPanel';
@@ -129,7 +129,6 @@ export function EpisodePage() {
               items={[
                 ['Thời lượng mục tiêu', formatDuration(episode.targetDurationSeconds)],
                 ['Hạn Hãng phim phải giao', formatDay(episode.deliveryDeadline)],
-                ['Giá Xu', episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)],
                 ['Hãng phim', project.data.studio?.name ?? '-'],
               ]}
             />

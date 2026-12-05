@@ -8,11 +8,15 @@ import { useAction } from '@/hooks/useAction';
 import { formatDateTime } from '@/lib/format';
 import { Panel, TextPromptModal } from '@/components/data/ui';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
+import { isIn } from '../../lib/capabilities';
+
+/** The statuses an episode reaches only after its version passed the four compliance checks. */
+const AFTER_COMPLIANCE = ['COMPLIANCE_PASSED', 'SCHEDULED', 'PUBLISHED', 'UNPUBLISHED'] as const;
 
 /** Where the episode stands on the way to the Final Film, in words. */
 function stateOf(episode: Episode): string {
   if (episode.status !== 'COMPLIANCE_PASSED') {
-    return 'Phim bản cuối được xác nhận sau khi duyệt bản Hãng phim nộp, gắn nhãn AI và đạt 4 mục kiểm tra tuân thủ.';
+    return episode.finalConfirmedAt ? `Đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}.` : 'Phim bản cuối của tập đã được phát hành.';
   }
   if (episode.finalConfirmedAt) return `Đã xác nhận Phim bản cuối lúc ${formatDateTime(episode.finalConfirmedAt)}; chờ đặt giá Xu và phát hành.`;
   return 'Đã đạt kiểm tra tuân thủ; xác nhận Phim bản cuối để đặt giá Xu và phát hành.';
@@ -43,6 +47,8 @@ export function FinalFilmPanel({
   const [confirming, setConfirming] = useState(false);
   const { busy, run } = useAction({ onStale: onChanged });
   const checked = episode.status === 'COMPLIANCE_PASSED';
+  // The card shows once the version passed the legal check (owner, 04/12/2026); before that there is nothing to confirm.
+  if (!isIn(episode.status, AFTER_COMPLIANCE)) return null;
   const confirmable = canConfirm && checked && !episode.finalConfirmedAt;
   const returnable = canSendBack && checked && !!episode.finalConfirmedAt;
 

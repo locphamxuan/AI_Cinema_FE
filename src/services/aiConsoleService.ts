@@ -5,7 +5,6 @@ import type { Page } from '@/types/production';
 import type {
   AiAnswerLog,
   AiAnswerSummary,
-  AiFeedback,
   KnowledgeArticle,
   KnowledgeArticleDetail,
   KnowledgeFilters,
@@ -17,9 +16,6 @@ import type {
 
 const S = API_ROUTES.ADMIN_SUPPORT;
 
-/** The answer-log filters the console offers: all, not rated yet, rated "not good". */
-export type AnswerFilter = 'ALL' | 'UNRATED' | 'NOT_HELPFUL';
-
 export function knowledgeQuery(page: number, limit: number, f: KnowledgeFilters = {}): string {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sortBy: 'updatedAt:DESC' });
   if (f.search?.trim()) params.set('search', f.search.trim());
@@ -29,11 +25,9 @@ export function knowledgeQuery(page: number, limit: number, f: KnowledgeFilters 
   return params.toString();
 }
 
-export function answersQuery(page: number, limit: number, filter: AnswerFilter, search?: string): string {
+export function answersQuery(page: number, limit: number, search?: string): string {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (search?.trim()) params.set('search', search.trim());
-  if (filter === 'UNRATED') params.set('filter.aiFeedback', '$null');
-  if (filter === 'NOT_HELPFUL') params.set('filter.aiFeedback', '$eq:NOT_HELPFUL');
   return params.toString();
 }
 
@@ -62,11 +56,6 @@ export const aiConsoleService = {
     ),
 
   answerSummary: () => apiClient.get<AiAnswerSummary>(S.AI_ANSWERS_SUMMARY),
-  listAnswers: (page: number, limit: number, filter: AnswerFilter, search?: string) =>
-    apiClient.get<Page<AiAnswerLog>>(`${S.AI_ANSWERS}?${answersQuery(page, limit, filter, search)}`),
-  rateAnswer: (messageId: string, rating: AiFeedback, note?: string) =>
-    apiClient.post<{ id: string; aiFeedback: AiFeedback; aiFeedbackNote: string | null; aiFeedbackAt: string }>(
-      S.AI_ANSWER_FEEDBACK(messageId),
-      { rating, ...(note?.trim() ? { note: note.trim() } : {}) },
-    ),
+  listAnswers: (page: number, limit: number, search?: string) =>
+    apiClient.get<Page<AiAnswerLog>>(`${S.AI_ANSWERS}?${answersQuery(page, limit, search)}`),
 };

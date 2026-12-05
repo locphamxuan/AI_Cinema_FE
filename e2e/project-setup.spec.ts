@@ -19,17 +19,21 @@ test('ST-WEB-05 the Content Manager adds a season with deadlines and an idea fil
   const [added] = await writes(page, /\/seasons$/);
   expect(added.body).toMatchObject({ releaseStartDate: '2027-03-01', episodes: [{ title: 'Mùa xuân', deliveryDeadline: '2027-02-01' }] });
 
-  // An idea file goes up from the edit dialog; an executable is refused by the API and never listed.
+  // An idea file goes up from the "Đính kèm tệp" button under the idea; an executable is refused by the API, never listed.
   await page.getByRole('tab', { name: 'Tổng quan & Ý tưởng' }).click();
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
-  const ideas = page.getByRole('dialog').getByRole('region', { name: 'Tệp ý tưởng gửi Hãng phim' });
-  const input = ideas.locator('input[type="file"]');
-  await input.setInputFiles({ name: 'y-tuong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 idea') });
-  await expect(ideas.getByText('y-tuong.pdf')).toBeVisible();
-  await input.setInputFiles({ name: 'cong-cu.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
+  const dialog2 = page.getByRole('dialog');
+  const attach = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
+    const chooser = page.waitForEvent('filechooser');
+    await dialog2.getByRole('button', { name: 'Đính kèm tệp ý tưởng' }).click();
+    await (await chooser).setFiles(file);
+  };
+  await attach({ name: 'y-tuong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 idea') });
+  await expect(dialog2.getByText('y-tuong.pdf')).toBeVisible();
+  await attach({ name: 'cong-cu.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('MZ') });
   await expect(page.getByText('Không thực hiện được')).toBeVisible();
   await expect(page.getByText(/Tệp phải là .* và nội dung phải khớp đuôi tệp/)).toBeVisible();
-  await expect(ideas.getByText('cong-cu.exe')).toHaveCount(0);
+  await expect(dialog2.getByText('cong-cu.exe')).toHaveCount(0);
 });
 
 test('ST-WEB-06 the Admin hands a project to another Content Manager, who then works on it alone', async ({ page }) => {
@@ -62,27 +66,29 @@ test('ST-WEB-06 the Admin hands a project to another Content Manager, who then w
   expect(await callApi(page, 'POST', `${WINTER}/seasons`, { episodes: [] })).toBe(404);
 });
 
-test('ST-WEB-07 a Content Manager cancels an own project, the Admin cancels another; nobody else may', async ({ page }) => {
+test('ST-WEB-07 a Content Manager stops an own project, the Admin stops another; nobody else may; there is no cancel', async ({ page }) => {
   await signIn(page, 'manager');
   await page.goto(`/manager${WINTER}`);
-  await page.getByRole('button', { name: 'Huỷ dự án' }).click();
-  let dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Lý do huỷ').fill('Đối tác rút vốn đầu tư.');
-  await dialog.getByRole('button', { name: 'Huỷ dự án' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Dự án đã bị huỷ' })).toContainText('Đối tác rút vốn đầu tư.');
   await expect(page.getByRole('button', { name: 'Huỷ dự án' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Dừng dự án' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Lý do dừng').fill('Đối tác rút vốn đầu tư.');
+  await dialog.getByRole('button', { name: 'Dừng dự án' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Dự án đã dừng' })).toContainText('Đối tác rút vốn đầu tư.');
+  await expect(page.getByRole('button', { name: 'Dừng dự án' })).toHaveCount(0);
 
-  // Another Content Manager cannot cancel a project it does not own: the API hides it (404).
+  // Another Content Manager cannot stop a project it does not own: the API hides it (404).
   await signIn(page, 'manager2');
-  expect(await callApi(page, 'POST', `${MONSOON}/cancel`, { reason: 'Manager Hai thử huỷ dự án.' })).toBe(404);
+  expect(await callApi(page, 'POST', `${MONSOON}/stop`, { reason: 'Manager Hai thử dừng dự án.' })).toBe(404);
 
-  // The Admin cancels any open project with no published episode, as oversight.
+  // The Admin stops any open project, as oversight.
   await signIn(page, 'admin');
   await page.goto(`/admin${MONSOON}`);
-  await page.getByRole('button', { name: 'Huỷ dự án' }).click();
+  await page.getByRole('button', { name: 'Dừng dự án' }).click();
   dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Lý do huỷ').fill('Kịch bản vi phạm bản quyền.');
-  await dialog.getByRole('button', { name: 'Huỷ dự án' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Dự án đã bị huỷ' })).toContainText('Kịch bản vi phạm bản quyền.');
-  expect((await writes(page, /\/cancel$/)).map((c) => c.user)).toEqual(['manager@aicinema.vn', 'manager2@aicinema.vn', 'admin@aicinema.vn']);
+  await dialog.getByLabel('Lý do dừng').fill('Kịch bản vi phạm bản quyền.');
+  await dialog.getByRole('button', { name: 'Dừng dự án' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Dự án đã dừng' })).toContainText('Kịch bản vi phạm bản quyền.');
+  expect((await writes(page, /\/stop$/)).map((c) => c.user)).toEqual(['manager@aicinema.vn', 'manager2@aicinema.vn', 'admin@aicinema.vn']);
+  expect(await writes(page, /\/cancel$/)).toHaveLength(0);
 });

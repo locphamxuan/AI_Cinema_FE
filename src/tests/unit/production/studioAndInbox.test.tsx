@@ -102,7 +102,7 @@ describe('StudiosPage (BR-59)', () => {
     expect(JSON.parse(updated!.body as string)).not.toHaveProperty('phone');
   });
 
-  it('asks before deleting or deactivating a studio, and pages a long catalog', async () => {
+  it('asks before deleting a studio, offers no deactivation, and pages a long catalog', async () => {
     nav.pathname = '/admin/studios';
     signInAs('admin');
     const many = Array.from({ length: 16 }, (_, i) => studio({ id: `s${i}`, name: `Studio ${String(i).padStart(2, '0')}`, email: `s${i}@x.vn` }));
@@ -117,11 +117,8 @@ describe('StudiosPage (BR-59)', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá Hãng phim' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.path === '/studios/s0')).toBe(true));
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Ngừng dùng' })[0]);
-    expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
-    expect(await screen.findByRole('dialog')).toHaveTextContent('không được chọn cho dự án mới');
-
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Huỷ' }));
+    expect(screen.queryByRole('button', { name: 'Ngừng dùng' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Trạng thái')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Trang 2' }));
     expect(await screen.findByText('Studio 15')).toBeInTheDocument();
   });
@@ -143,16 +140,16 @@ describe('StudiosPage (BR-59)', () => {
     expect(screen.queryByRole('button', { name: 'Trang 2' })).not.toBeInTheDocument();
   });
 
-  it('sends one change while deactivating, however often the button is pressed', async () => {
+  it('sends one delete, however often the button is pressed', async () => {
     nav.pathname = '/admin/studios';
     signInAs('admin');
     let answer: (value: unknown) => void = () => undefined;
-    const patches: string[] = [];
+    const deletes: string[] = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
-        if (init?.method === 'PATCH') {
-          patches.push(url);
+        if (init?.method === 'DELETE') {
+          deletes.push(url);
           return new Promise((resolve) => (answer = resolve));
         }
         return fakeResponse([studio()]);
@@ -160,13 +157,13 @@ describe('StudiosPage (BR-59)', () => {
     );
     render(<StudiosPage />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ngừng dùng' }));
-    const confirm = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ngừng dùng' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá Studio Ánh Trăng' }));
+    const confirm = within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xoá Hãng phim' });
     await userEvent.click(confirm);
     await userEvent.click(confirm);
-    expect(patches).toHaveLength(1);
+    expect(deletes).toHaveLength(1);
     expect(confirm).toBeDisabled();
-    answer(fakeResponse({ ...studio(), isActive: false }));
+    answer(fakeResponse({}));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

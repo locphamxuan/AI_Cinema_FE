@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
 import { useCan } from '@/hooks/useCan';
 import { PERMISSION } from '@/lib/permissions';
 import { studioService } from '@/services/studioService';
@@ -23,7 +20,7 @@ import { StudioModal } from './StudioModal';
 const PAGE_SIZE = 15;
 
 /**
- * Catalog of partner studios (BR-59): add, edit, deactivate and remove the studios a project can be ordered from;
+ * Catalog of partner studios (BR-59): add, edit and remove the studios a project can be ordered from;
  * the Admin also opens each studio's STUDIO login accounts for Studio Web.
  */
 export function StudiosPage() {
@@ -36,33 +33,16 @@ export function StudiosPage() {
   const [profileOf, setProfileOf] = useState<Studio | null>(null);
   const studios = useResource('studios:all', () => studioService.list());
   const [editing, setEditing] = useState<Studio | 'new' | null>(null);
-  const [busyProjects, setBusyProjects] = useState<{ studioName: string; projects: { id: string; title: string }[] } | null>(null);
-  const [asking, setAsking] = useState<{ studio: Studio; action: 'deactivate' | 'remove' } | null>(null);
+  const [removing, setRemoving] = useState<Studio | null>(null);
   const [page, setPage] = useState(1);
   const { busy, run } = useAction({ onStale: studios.reload });
   const { rows, totalPages } = pageOf(studios.data ?? [], page, PAGE_SIZE);
   // After the last studio of the last page goes, step back to the page that still exists.
   if (studios.data && page > totalPages) setPage(totalPages);
 
-  const toggle = async (studio: Studio) => {
-    const nextActive = !studio.isActive;
-    const done = await run(
-      () => studioService.update(studio.id, { isActive: nextActive }),
-      nextActive ? 'Đã dùng lại Hãng phim' : 'Đã ngừng dùng Hãng phim',
-      (res) => {
-        // The studio still makes films: list those projects so the Admin can change their studio first.
-        const raw = res.rawDetails as { code?: string; projects?: { id: string; title: string }[] } | undefined;
-        if (res.statusCode !== 409 || !(raw?.code === 'STUDIO_HAS_ACTIVE_PROJECTS' || raw?.projects?.length)) return false;
-        setBusyProjects({ studioName: studio.name, projects: raw?.projects ?? [] });
-        return true;
-      },
-    );
-    setAsking(null);
-    if (done) await studios.reload();
-  };
   const remove = async (studio: Studio) => {
     if (await run(() => studioService.remove(studio.id), 'Đã xoá Hãng phim')) {
-      setAsking(null);
+      setRemoving(null);
       await studios.reload();
     }
   };
@@ -98,7 +78,6 @@ export function StudiosPage() {
                   <th className="px-4 py-2.5 font-medium">Hãng phim</th>
                   <th className="px-4 py-2.5 font-medium hidden md:table-cell">Liên hệ</th>
                   <th className="px-4 py-2.5 font-medium hidden sm:table-cell text-right">Dự án</th>
-                  <th className="px-4 py-2.5 font-medium">Trạng thái</th>
                   <th className="px-4 py-2.5 w-52" />
                 </tr>
               </thead>
@@ -122,9 +101,6 @@ export function StudiosPage() {
                         {studio.phone && <p className="text-muted-foreground">{studio.phone}</p>}
                       </td>
                       <td className="px-4 py-3 hidden sm:table-cell text-right text-muted-foreground">{studio._count?.projects ?? 0}</td>
-                      <td className="px-4 py-3">
-                        <Badge tone={studio.isActive ? 'emerald' : 'neutral'}>{studio.isActive ? 'Đang hoạt động' : 'Ngừng dùng'}</Badge>
-                      </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <Button size="sm" variant="ghost" onClick={() => setProfileOf(studio)} aria-label={`Hồ sơ pháp lý của ${studio.name}`}>
                           Hồ sơ
@@ -139,11 +115,8 @@ export function StudiosPage() {
                             <Button size="sm" variant="ghost" onClick={() => setEditing(studio)} aria-label={`Sửa ${studio.name}`}>
                               <Pencil className="w-3.5 h-3.5" />
                             </Button>
-                            <Button size="sm" variant="ghost" disabled={busy} onClick={() => (studio.isActive ? setAsking({ studio, action: 'deactivate' }) : void toggle(studio))}>
-                              {studio.isActive ? 'Ngừng dùng' : 'Dùng lại'}
-                            </Button>
                             {!used && (
-                              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAsking({ studio, action: 'remove' })} aria-label={`Xoá ${studio.name}`}>
+                              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRemoving(studio)} aria-label={`Xoá ${studio.name}`}>
                                 <Trash2 className="w-3.5 h-3.5 text-destructive" />
                               </Button>
                             )}
@@ -161,55 +134,19 @@ export function StudiosPage() {
       <Pager page={page} totalPages={totalPages} onChange={setPage} />
 
       <ConfirmModal
-        open={!!asking}
-        title={asking?.action === 'remove' ? 'Xoá Hãng phim' : 'Ngừng dùng Hãng phim'}
-        description={
-          asking?.action === 'remove'
-            ? `Xoá ${asking.studio.name} khỏi danh mục. Chỉ xoá được Hãng phim chưa từng nhận dự án; không hoàn tác được.`
-            : `${asking?.studio.name ?? ''} không được chọn cho dự án mới nữa. Có thể dùng lại sau.`
-        }
-        confirmLabel={asking?.action === 'remove' ? 'Xoá Hãng phim' : 'Ngừng dùng'}
+        open={!!removing}
+        title="Xoá Hãng phim"
+        description={`Xoá ${removing?.name ?? ''} khỏi danh mục. Chỉ xoá được Hãng phim chưa từng nhận dự án; không hoàn tác được.`}
+        confirmLabel="Xoá Hãng phim"
         danger
         busy={busy}
-        onClose={() => setAsking(null)}
-        onConfirm={() => asking && void (asking.action === 'remove' ? remove(asking.studio) : toggle(asking.studio))}
+        onClose={() => setRemoving(null)}
+        onConfirm={() => removing && void remove(removing)}
       />
 
       {profileOf && <StudioLegalProfileModal studio={profileOf} onClose={() => setProfileOf(null)} />}
       {accountsOf && <StudioAccountsModal studio={accountsOf} onClose={() => setAccountsOf(null)} />}
       {editing && <StudioModal studio={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={studios.reload} />}
-      {busyProjects && (
-        <Modal
-          open
-          onClose={() => setBusyProjects(null)}
-          title="Không thể ngừng dùng Hãng phim"
-          subtitle={`Hãng phim ${busyProjects.studioName} đang có ${busyProjects.projects.length} dự án sản xuất chưa hoàn tất`}
-        >
-          <div className="space-y-4 text-xs">
-            <p className="text-muted-foreground">
-              Vui lòng đổi Hãng phim cho các dự án sau trước khi ngừng dùng Hãng phim này:
-            </p>
-            <ul className="divide-y divide-border rounded-2xl border border-border overflow-hidden bg-muted/60">
-              {busyProjects.projects.map((p) => (
-                <li key={p.id} className="p-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-foreground">{p.title}</span>
-                  <Link
-                    href={`/admin/projects/${p.id}?tab=studio`}
-                    className="text-xs font-semibold text-primary hover:underline shrink-0"
-                  >
-                    Đổi Hãng phim
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="flex justify-end pt-2">
-              <Button variant="secondary" onClick={() => setBusyProjects(null)}>
-                Đóng
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </main>
   );
 }

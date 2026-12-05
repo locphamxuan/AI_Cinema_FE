@@ -47,10 +47,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('EditProjectModal', () => {
-  it('lists the idea and synopsis files under the form, to add or remove them while the project is open', async () => {
+  it('puts one attach button under the idea and one under the synopsis, with the files attached', async () => {
     editModal(film({ ideaFiles: [{ id: 'f1', fileName: 'y-tuong.pdf', purpose: 'IDEA', version: 1, sizeBytes: 2048, createdAt: '2026-11-01T00:00:00.000Z' }] as ProjectDetail['ideaFiles'] }));
-    expect(screen.getByText('Tệp ý tưởng gửi Hãng phim')).toBeInTheDocument();
-    expect(screen.getByText('Tệp tóm tắt cho người xem')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đính kèm tệp ý tưởng' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đính kèm tệp tóm tắt' })).toBeInTheDocument();
+    expect(screen.queryByText('Tệp ý tưởng gửi Hãng phim')).not.toBeInTheDocument();
     expect(screen.getByText(/y-tuong\.pdf/)).toBeInTheDocument();
   });
 
@@ -94,13 +95,13 @@ describe('EditProjectModal', () => {
   });
 
   it('keeps the dialog open and shows the refusal of the API', async () => {
-    routeFetch({ '/genres': GENRES, '/projects/m1': failWith(409, 'Cannot edit an episode while the project is CANCELLED') });
+    routeFetch({ '/genres': GENRES, '/projects/m1': failWith(409, 'Cannot edit an episode while the project is STOPPED') });
     const { onClose, reload } = editModal();
 
     await screen.findByRole('button', { name: 'Kinh dị' });
     await userEvent.click(save());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Không thể sửa tập khi dự án đang ở trạng thái Đã huỷ. Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Không thể sửa tập khi dự án đang ở trạng thái Đã dừng. Màn hình đã được tải lại.'));
     expect(onClose).not.toHaveBeenCalled();
     // 409: the project changed meanwhile, so it is loaded again.
     expect(reload).toHaveBeenCalled();

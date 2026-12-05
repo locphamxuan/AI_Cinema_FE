@@ -5,17 +5,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { FilmFinance } from '@/types/finance';
 import { day, signTone, vnd } from './financeFormat';
 
-export type SortKey = 'title' | 'productionCostVnd' | 'episodeSalesVnd' | 'revenueVnd' | 'profitVnd';
+export type SortKey = 'title' | 'productionCostVnd' | 'revenueVnd' | 'profitVnd';
 export interface Sort {
   key: SortKey;
   desc: boolean;
 }
 
-/** Each money column with what it means, shown on hover and in the legend above the table. */
-export const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
+/** Each money column with what it means, shown on hover. */
+const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
   { key: 'productionCostVnd', label: 'Phí sản xuất', hint: 'Tổng chi phí làm phim đã ghi nhận.' },
-  { key: 'episodeSalesVnd', label: 'Bán tập lẻ', hint: 'Xu chính thành viên trả để mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ. Xu thưởng không tính.' },
-  { key: 'revenueVnd', label: 'Tổng doanh thu (gói thành viên + bán tập lẻ)', hint: 'Doanh thu gói thành viên cộng doanh thu bán tập lẻ.' },
+  { key: 'revenueVnd', label: 'Tổng doanh thu theo tập phim', hint: 'Doanh thu các tập của phim (Xu chính mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ, cùng phần doanh thu gói thành viên của phim).' },
   { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất.' },
 ];
 
@@ -47,10 +46,9 @@ export function FilmProfitTable({ rows, sort, onSort }: { rows: FilmFinance[]; s
               </TableCell>
                <Money value={f.productionCostVnd} />
                <TableCell className="text-right tabular-nums">
-                 {vnd(f.episodeSalesVnd)}
+                 {vnd(f.revenueVnd)}
                  {f.refundedVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(f.refundedVnd)}</p>}
                </TableCell>
-               <Money value={f.revenueVnd} strong />
               <Money value={f.profitVnd} className={signTone(f.profitVnd)} strong />
             </TableRow>
         ))}
@@ -67,7 +65,7 @@ function SortHead({ label, hint, sortKey, sort, onSort, right = false }: { label
   const active = sort.key === sortKey;
   const Icon = sort.desc ? ArrowDown : ArrowUp;
   return (
-    <TableHead className={right ? 'text-right' : ''} aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+    <TableHead className={`whitespace-nowrap ${right ? 'text-right' : ''}`} aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
       <button
         type="button"
         title={hint}

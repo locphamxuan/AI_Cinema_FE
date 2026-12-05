@@ -2,12 +2,14 @@
 
 import { Fragment, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight, Pencil } from 'lucide-react';
+import { ChevronDown, ChevronRight, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { episodeOrdinal, seasonLabel, seasonName } from '@/lib/seasonLabel';
 import type { Episode, Season } from '@/types/production';
+import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
+import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { BEFORE_APPROVAL_EPISODE, OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { formatDay, formatDuration, formatNumber } from '@/lib/format';
 import { EPISODE_STATUS, INGEST_STATUS } from '../../lib/labels';
@@ -50,13 +52,22 @@ export function SeasonSection({
   onEditSeason: () => void;
   onEditEpisode: (episode: Episode) => void;
 }) {
-  const { project, caps, base } = useProject();
+  const { project, caps, base, reload } = useProject();
   const [open, setOpen] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<Episode | null>(null);
+  const { busy, run } = useAction({ onStale: reload });
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const today = getTodayDateString();
   const progress = seasonProgress(season);
   // A Token price only matters once the Admin prices an episode; while the project is being made it is noise.
   const priced = season.episodes.some((ep) => ep.coinPrice != null);
+  // An episode added by mistake goes while the structure is still planned (owner, 04/12/2026).
+  const remove = async (episode: Episode) => {
+    if (await run(() => productionService.deleteEpisode(episode.id), 'Đã xoá tập')) {
+      setRemoving(null);
+      await reload();
+    }
+  };
 
   return (
     <section className={`${CARD} overflow-hidden`} aria-label={seasonName(season.seasonNumber, project.projectType)}>
@@ -152,6 +163,11 @@ export function SeasonSection({
                             <Pencil className="w-3.5 h-3.5" />
                           </Button>
                         )}
+                        {plan && (
+                          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRemoving(ep)} aria-label={`Xoá tập ${ep.episodeNumber}`}>
+                            <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                          </Button>
+                        )}
                       </td>
                     </tr>
                     {expanded && (
@@ -170,6 +186,16 @@ export function SeasonSection({
           </table>
         </div>
       )}
+      <ConfirmModal
+        open={!!removing}
+        title="Xoá tập"
+        description={removing ? `Xoá "${removing.title}" khỏi ${seasonName(season.seasonNumber, project.projectType).toLocaleLowerCase('vi')}. Các tập sau được đánh số lại; không hoàn tác được.` : ''}
+        confirmLabel="Xoá tập"
+        danger
+        busy={busy}
+        onClose={() => setRemoving(null)}
+        onConfirm={() => removing && void remove(removing)}
+      />
     </section>
   );
 }

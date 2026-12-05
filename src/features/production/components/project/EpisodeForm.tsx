@@ -23,6 +23,11 @@ export function EpisodeForm(props: {
   deadlineRequired?: boolean;
   /** YYYY-MM-DD release day of the season: the deadline falls before it. */
   releaseDate?: string;
+  /**
+   * Set when the episode brings its season with it (the first episode of a feature film or series): the release day
+   * is then entered here, as "Thêm mùa" does for a film of several seasons (owner, 04/12/2026).
+   */
+  onReleaseDateChange?: (releaseDate: string) => void;
   scriptFile: File | null;
   scriptFiles?: IdeaFile[];
   onScriptFileChange: (file: File | null) => void;
@@ -68,6 +73,18 @@ export function EpisodeForm(props: {
           />
         </FormField>
       </div>
+      {props.onReleaseDateChange && (
+        <FormField label="Phát hành vào ngày" hint="Không bắt buộc; hạn giao phải trước ngày này.">
+          <input
+            type="date"
+            min={values.deadline || getTodayDateString()}
+            value={props.releaseDate ?? ''}
+            onChange={(e) => props.onReleaseDateChange?.(e.target.value)}
+            aria-label="Phát hành vào ngày"
+            className={`${fieldInputClass} sm:w-52`}
+          />
+        </FormField>
+      )}
       {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
       <FormField label="Kịch bản của tập">
         <textarea

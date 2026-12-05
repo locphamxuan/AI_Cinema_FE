@@ -11,7 +11,7 @@ import { useAction } from '@/hooks/useAction';
 const EMAIL = /^\S+@\S+\.\S+$/;
 const PHONE = /^[0-9+().\s-]{6,30}$/;
 
-type Draft = Required<Omit<StudioInput, 'isActive'>>;
+type Draft = Required<StudioInput>;
 
 const draftOf = (studio: Studio | null): Draft => ({
   name: studio?.name ?? '',

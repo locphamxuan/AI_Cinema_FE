@@ -73,8 +73,8 @@ export const APPLICATION_MESSAGES = {
   },
   MSG16: {
     type: 'Toast',
-    scenario: 'A project is cancelled successfully.',
-    message: 'Đã huỷ dự án thành công.',
+    scenario: 'A project is stopped successfully.',
+    message: 'Đã dừng dự án thành công.',
   },
   MSG17: {
     type: 'Toast',
