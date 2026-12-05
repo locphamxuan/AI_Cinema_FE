@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from '@/components/ui/Toast';
-import { IdeaFilesPanel } from '@/features/production/components/project/IdeaFilesPanel';
+import { IdeaFileAttachments } from '@/features/production/components/project/IdeaFileAttachments';
 import { assignedProject, withProject } from '@/tests/support/projectContext';
 import { failWith, routeFetch } from '@/tests/support/routeFetch';
 import type { IdeaFile } from '@/types/production';
@@ -24,7 +24,7 @@ const project = () =>
   assignedProject({ ideaFiles: [file({}), file({ id: 'f2', fileName: 'tom-tat.docx', purpose: 'SYNOPSIS', version: 1 })] });
 
 const panel = (canManage: boolean, reload = vi.fn(async () => undefined), purpose: 'IDEA' | 'SYNOPSIS' = 'IDEA') =>
-  withProject(project(), <IdeaFilesPanel canManage={canManage} purpose={purpose} />, reload);
+  withProject(project(), <IdeaFileAttachments canManage={canManage} purpose={purpose} />, reload);
 
 beforeEach(() => {
   vi.mocked(toast.error).mockClear();
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('IdeaFilesPanel', () => {
+describe('IdeaFileAttachments', () => {
   it('lists only the files of its purpose, with their version', () => {
     routeFetch({});
     render(panel(false));
@@ -45,7 +45,7 @@ describe('IdeaFilesPanel', () => {
     routeFetch({});
     render(panel(false));
     expect(screen.getByRole('button', { name: 'Tải y-tuong.pdf' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Tải lên' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Đính kèm/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Xoá / })).not.toBeInTheDocument();
   });
 
@@ -91,7 +91,7 @@ describe('IdeaFilesPanel', () => {
   });
 
   it('shows the refusal, reloads the stale project and keeps the dialog when the delete fails', async () => {
-    routeFetch({ '/projects/m1/idea-files/f1': failWith(409, 'Cannot remove idea files while the project is CANCELLED') });
+    routeFetch({ '/projects/m1/idea-files/f1': failWith(409, 'Cannot remove idea files while the project is STOPPED') });
     const reload = vi.fn(async () => undefined);
     render(panel(true, reload));
 
@@ -101,7 +101,7 @@ describe('IdeaFilesPanel', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
         'Không thực hiện được',
-        'Không thể xoá tệp ý tưởng khi dự án đang ở trạng thái Đã huỷ. Màn hình đã được tải lại.',
+        'Không thể xoá tệp ý tưởng khi dự án đang ở trạng thái Đã dừng. Màn hình đã được tải lại.',
       ),
     );
     // The project changed meanwhile (409): it is loaded again so the screen shows its real state.

@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Bot, Headset, Inbox, RotateCw, Sparkles } from 'lucide-react';
-import { StatCard } from '@/components/data/StatCard';
+import { RotateCw } from 'lucide-react';
 import { DataPagination } from '@/components/data/DataPagination';
 import { Empty, ErrorNote, Loading, StatusPill } from '@/components/data/ui';
 import { Button } from '@/components/ui/Button';
@@ -36,7 +35,6 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
   // A notification opens its case directly (?case=<id>).
   const [activeId, setActiveId] = useState<string | null>(useSearchParams().get('case'));
 
-  const stats = useResource('staff:support:stats', staffSupportService.getStats);
   const queue = useResource(`staff:support:queue:${JSON.stringify(filters)}:${page}`, () => staffSupportService.listQueue(page, PAGE_SIZE, filters));
 
   const set = (patch: QueueFilters) => {
@@ -44,29 +42,19 @@ export function StaffSupportWorkspace({ isAdmin = false }: { isAdmin?: boolean }
     setPage(1);
   };
   const refresh = async () => {
-    await Promise.all([queue.reload(), stats.reload()]);
+    await queue.reload();
   };
   // Bumped when the open case changed elsewhere (a member wrote, another Staff member acted): the chat reads it again.
   const [caseTick, setCaseTick] = useState(0);
   useSupportDeskLive((conversationId) => {
     void queue.reload();
-    void stats.reload();
     if (!conversationId || conversationId === activeId) setCaseTick((n) => n + 1);
   });
 
-  const s = stats.data;
   const meta = queue.data?.meta;
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Inbox} accent={1} label="Chờ người nhận" value={s?.waiting ?? '—'} note={s?.oldestWaiting ? `Lâu nhất ${s.oldestWaiting.waitingMinutes} phút` : 'Không có yêu cầu chờ'} noteTone={s?.oldestWaiting ? 'warn' : 'muted'} />
-        <StatCard icon={Headset} accent={3} label="Nhân viên đang xử lý" value={s?.byStatus.STAFF_HANDLING ?? '—'} note={s ? `Chờ thành viên xác nhận: ${s.byStatus.RESOLVED ?? 0}` : undefined} />
-        <StatCard icon={Bot} accent={0} label="AI chuyển cho nhân viên hôm nay" value={s?.escalatedToday ?? '—'} note={s ? `Đã giải quyết hôm nay: ${s.resolvedToday}` : undefined} />
-        <StatCard icon={Sparkles} accent={2} label="AI tự giải quyết" value={s ? `${Math.round(s.aiResolvedRate * 100)}%` : '—'} note="Tỉ lệ trên các yêu cầu đã kết thúc gần đây" />
-      </div>
-      {stats.error && <ErrorNote message={stats.error} onRetry={stats.reload} />}
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <section aria-label="Hàng chờ hỗ trợ" className="flex h-[860px] flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 lg:col-span-5">
           <header className="space-y-2.5 border-b border-border p-4">

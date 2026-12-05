@@ -34,10 +34,8 @@ describe('AI console queries', () => {
     });
   });
 
-  it('filters answers not rated yet with $null and weak ones with $eq:NOT_HELPFUL', () => {
-    expect(new URLSearchParams(answersQuery(1, 20, 'UNRATED')).get('filter.aiFeedback')).toBe('$null');
-    expect(new URLSearchParams(answersQuery(1, 20, 'NOT_HELPFUL')).get('filter.aiFeedback')).toBe('$eq:NOT_HELPFUL');
-    expect(new URLSearchParams(answersQuery(1, 20, 'ALL')).has('filter.aiFeedback')).toBe(false);
+  it('asks the chat history by page and search, with no rating filter', () => {
+    expect(Object.fromEntries(new URLSearchParams(answersQuery(2, 20, ' xu ')))).toEqual({ page: '2', limit: '20', search: 'xu' });
   });
 
   it('turns the article and AI reading states into one plain state', () => {
@@ -203,33 +201,29 @@ describe('Playground tab', () => {
 describe('Answers tab', () => {
   const log = {
     id: 'msg1', conversationId: 'c1', question: 'Đổi email?', answer: 'Chưa rõ.', confidence: 0.4, resolution: 'UNCERTAIN', model: 'm',
-    sources: [], toolsUsed: [], feedback: null, feedbackNote: null, feedbackAt: null, feedbackBy: null,
+    sources: [], toolsUsed: [],
     conversation: { id: 'c1', status: 'WAITING_FOR_STAFF', satisfactionRating: null, member: { id: 'u1', fullName: 'Nguyễn An', email: 'an@test.vn' } },
     createdAt: '2026-11-14T00:00:00Z',
   };
 
-  it('rates an answer "Chưa tốt" with a note, and filters the unrated ones', async () => {
-    const calls = routeFetch({
-      '/admin/support/ai/answers/summary': { totalAnswers: 1, helpful: 0, notHelpful: 0, unrated: 1, handedOffToStaff: 1, averageSatisfaction: null },
+  it('shows the chat history with no rating, and drafts an article from a question', async () => {
+    routeFetch({
+      '/admin/support/ai/answers/summary': { totalAnswers: 1, handedOffToStaff: 1, averageSatisfaction: null },
       '/admin/support/ai/answers': page([log]),
-      '/admin/support/ai/answers/msg1/feedback': { id: 'msg1', aiFeedback: 'NOT_HELPFUL' },
     });
-    render(<AnswersTab onDraftArticle={vi.fn()} />);
+    const onDraft = vi.fn();
+    render(<AnswersTab onDraftArticle={onDraft} />);
 
     expect(await screen.findByText('Đổi email?')).toBeInTheDocument();
     expect(screen.getByText('Đã chuyển cho nhân viên')).toBeInTheDocument();
     expect(screen.queryByText(/an@test.vn/)).toBeNull();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Chưa tốt' }));
-    const dialog = screen.getByRole('dialog');
-    await userEvent.type(within(dialog).getByLabelText('Bài kiến thức cần bổ sung gì?'), 'Thiếu bước đổi email');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Lưu đánh giá' }));
-    await waitFor(() => {
-      const sent = calls.find((c) => c.path === '/admin/support/ai/answers/msg1/feedback')!;
-      expect(JSON.parse(sent.body as string)).toEqual({ rating: 'NOT_HELPFUL', note: 'Thiếu bước đổi email' });
-    });
+    expect(screen.getByText('Lịch sử trò chuyện')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tốt' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Chưa tốt' })).toBeNull();
+    expect(screen.queryByText(/chưa đánh giá/i)).toBeNull();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Chưa đánh giá' }));
-    await waitFor(() => expect(calls.some((c) => c.path === '/admin/support/ai/answers' && c.search.get('filter.aiFeedback') === '$null')).toBe(true));
+    await userEvent.click(screen.getByRole('button', { name: 'Viết bài kiến thức cho câu này' }));
+    expect(onDraft).toHaveBeenCalledWith({ title: 'Đổi email?', contentMarkdown: '## Đổi email?\n\n' });
   });
 });

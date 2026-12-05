@@ -12,6 +12,7 @@ import { accountService, PHONE_PATTERN, type AccountDetails } from '@/services/a
 import { productionService } from '@/services/productionService';
 import { useAppStore } from '@/store/useAppStore';
 import type { AuthRole } from '@/types/auth';
+import { SignaturePanel } from './SignaturePanel';
 
 const ROLE_LABEL: Record<AuthRole, string> = {
   MEMBER: 'Thành viên',
@@ -27,7 +28,9 @@ const passwordValid = (p: string) => p.length >= 8 && p.length <= 72 && /[A-Za-z
 /** The account page of internal roles: details, own edits and password. */
 export function AccountProfilePage() {
   const account = useResource('account:me', accountService.get);
-  const projects = useResource('account:projects', () => productionService.listProjects({ limit: 1 }));
+  const role = account.data?.role;
+  // Only a Content Manager owns projects; the count means nothing on other accounts.
+  const projects = useResource(role === 'CONTENT_MANAGER' ? 'account:projects' : null, () => productionService.listProjects({ limit: 1 }));
 
   return (
     <main className="w-full px-6 lg:px-8 py-6 space-y-6">
@@ -56,12 +59,13 @@ export function AccountProfilePage() {
                 ['Số điện thoại', account.data.phoneNumber ?? '-'],
                 ['Trạng thái', account.data.isActive ? 'Đang hoạt động' : 'Đã khoá'],
                 ['Tham gia', formatDateTime(account.data.createdAt)],
-                ['Dự án phim', projects.data ? String(projects.data.meta.totalItems) : '-'],
+                ...(role === 'CONTENT_MANAGER' ? [['Dự án phim', projects.data ? String(projects.data.meta.totalItems) : '-'] as [string, string]] : []),
               ]}
             />
           </Panel>
           <div className="lg:col-span-2 space-y-5">
             <EditDetails account={account.data} onSaved={account.reload} />
+            {(role === 'CONTENT_MANAGER' || role === 'ADMIN') && <SignaturePanel />}
             <ChangePassword />
           </div>
         </div>

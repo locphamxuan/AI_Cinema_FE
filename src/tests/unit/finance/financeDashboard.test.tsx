@@ -44,9 +44,12 @@ describe('Profit per film', () => {
 
     expect(await screen.findByText('Studio Sen · tạo ngày 01/10/2026')).toBeInTheDocument();
     expect(calls[0].path).toBe('/admin/finance/films');
-    for (const name of ['Bán tập lẻ', 'Tổng doanh thu (gói thành viên + bán tập lẻ)', 'Lợi nhuận']) {
+    for (const name of ['Phí sản xuất', 'Tổng doanh thu theo tập phim', 'Lợi nhuận']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
+    expect(screen.queryByRole('button', { name: /gói thành viên/ })).toBeNull();
+    expect(screen.queryByText(/Xu thưởng không tính/)).toBeNull();
+    expect(screen.getByText('Lợi nhuận = Tổng doanh thu − Phí sản xuất.')).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).queryByRole('button', { name: 'ROI' })).toBeNull();
     expect(screen.queryByText(/ROI/)).toBeNull();

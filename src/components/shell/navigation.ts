@@ -92,7 +92,7 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
       label: 'Vận hành',
       items: [
         { href: '/staff', label: 'Hỗ trợ khách hàng', icon: Headset, permission: PERMISSION.SUPPORT_CASE_READ },
-        { href: '/staff/lookup', label: 'Tra cứu (chỉ đọc)', icon: Search },
+        { href: '/staff/lookup', label: 'Tra cứu', icon: Search },
       ],
     },
     { label: 'Tài khoản', items: [{ href: '/staff/notifications', label: 'Thông báo', icon: Bell }, { href: '/staff/profile', label: 'Hồ sơ', icon: UserRound }] },

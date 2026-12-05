@@ -2,14 +2,12 @@ import type {
   ComplianceCheckType,
   ComplianceResult,
   EpisodeStatus,
-  HandoffMaterialKind,
   LabelLocation,
   LabelType,
   MediaIngestStatus,
   MediaSourceMethod,
   MovieStatus,
   SeasonStatus,
-  StudioMilestoneStatus,
   UnpublishMode,
   UnpublishReason,
 } from '@/types/production';
@@ -29,7 +27,6 @@ export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
   STOPPED: { label: 'Đã dừng', tone: 'neutral' },
-  CANCELLED: { label: 'Đã huỷ', tone: 'rose' },
   REMOVED: { label: 'Đã gỡ', tone: 'rose' },
 };
 
@@ -118,23 +115,6 @@ export const CONTRACT_STATUS: Record<ContractStatus, Label> = {
   SUPERSEDED: { label: 'Đã thay bằng vòng mới', tone: 'neutral' },
 };
 
-/** Where a hand-off stands with the studio (BR-58). */
-export const MILESTONE_STATUS: Record<StudioMilestoneStatus, Label> = {
-  BRIEF_SENT: { label: 'Đã gửi bản yêu cầu', tone: 'blue' },
-  STUDIO_ACCEPTED: { label: 'Hãng phim đã nhận', tone: 'purple' },
-  IN_PROGRESS: { label: 'Hãng phim đang làm', tone: 'amber' },
-  DELIVERED: { label: 'Hãng phim đã giao', tone: 'emerald' },
-  STUDIO_DECLINED: { label: 'Hãng phim từ chối', tone: 'rose' },
-  SUPERSEDED: { label: 'Đã đổi Hãng phim', tone: 'neutral' },
-};
-
-export const MATERIAL_KIND: Record<HandoffMaterialKind, string> = {
-  BRIEF: 'Brief',
-  SCRIPT: 'Kịch bản',
-  REFERENCE: 'Tài liệu tham khảo',
-  OTHER: 'Khác',
-};
-
 export const UNPUBLISH_MODE: Record<UnpublishMode, { label: string; hint: string }> = {
   REVISION: {
     label: 'Gỡ để sửa',
@@ -171,6 +151,7 @@ export const EVENT_LABEL: Record<string, string> = {
   IDEA_FILE_REMOVED: 'Xoá file ý tưởng',
   SEASON_UPDATED: 'Sửa thông tin mùa phim',
   EPISODE_UPDATED: 'Sửa thông tin tập phim',
+  EPISODE_DELETED: 'Xoá tập phim',
   EPISODE_FLAGS_SET: 'Đổi tập miễn phí / cần mở khoá',
   PRICE_CHANGE_ASKED: 'Đề nghị đổi giá Xu',
   COST_BUDGET_SET: 'Đặt ngân sách sản xuất',
@@ -203,7 +184,6 @@ export const EVENT_LABEL: Record<string, string> = {
   EPISODE_ASSIGNED: 'Giao tập cho Creator',
   EPISODE_DELEGATED: 'Creator uỷ quyền tập',
   EPISODE_NOTE_SENT: 'Ghi chú về tập',
-  PROJECT_CANCELLED: 'Huỷ dự án',
   PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',
   PROJECT_UNDER_REVISION: 'Dự án có tập đang sửa',
@@ -229,7 +209,6 @@ export const EVENT_LABEL: Record<string, string> = {
 /** Every notification type the backend sends a back-office account (Admin, Content Manager, Staff), as the inbox badges it. */
 export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
   PROJECT_ASSIGNED: 'Giao dự án',
-  PROJECT_CANCELLED: 'Dự án bị huỷ',
   PROJECT_STOPPED: 'Dự án đã dừng',
   SCRIPT_UPDATED: 'Kịch bản',
   COST_BUDGET_CHANGED: 'Ngân sách',

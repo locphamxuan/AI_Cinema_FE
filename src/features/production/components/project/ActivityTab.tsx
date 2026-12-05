@@ -29,7 +29,7 @@ export function ActivityTab() {
           <li aria-hidden="true" className="hidden bg-muted/50 px-4 py-2 font-semibold text-muted-foreground sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)_minmax(0,14rem)] sm:gap-4">
             <span>Thời gian</span>
             <span>Sự kiện</span>
-            <span>Người thực hiện</span>
+            <span className="text-center">Người thực hiện</span>
           </li>
           {/* One row per event across the whole width (owner, 03/12/2026): time, what happened and its note, who did it. */}
           {rows.map((ev) => (
@@ -42,7 +42,7 @@ export function ActivityTab() {
                 {typeof ev.payload?.reason === 'string' && <p className="mt-0.5 break-words text-muted-foreground">{ev.payload.reason}</p>}
                 {typeof ev.payload?.comments === 'string' && <p className="mt-0.5 break-words text-muted-foreground">{ev.payload.comments}</p>}
               </div>
-              <p className="truncate text-foreground sm:text-right">{actorName(ev)}</p>
+              <p className="truncate text-foreground sm:text-center">{actorName(ev)}</p>
             </li>
           ))}
         </ol>

@@ -103,7 +103,7 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
 
   it('shows the price read-only once the project is no longer editable', async () => {
     routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings });
-    show(episode(), { canPrice: true }, 'CANCELLED');
+    show(episode(), { canPrice: true }, 'STOPPED');
     expect(await screen.findByText('Giá Xu: 5')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Lưu giá' })).not.toBeInTheDocument();
   });

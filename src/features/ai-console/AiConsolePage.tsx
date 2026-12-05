@@ -11,7 +11,7 @@ import { AnswersTab } from './AnswersTab';
 const TABS = [
   { key: 'knowledge', label: 'Bài kiến thức', hint: 'Nội dung AI đọc để trả lời thành viên: thêm, sửa, tạm ẩn hoặc xoá bài.' },
   { key: 'playground', label: 'Hỏi thử AI', hint: 'Tự hỏi AI một câu để xem AI trả lời ra sao trước khi thành viên hỏi.' },
-  { key: 'answers', label: 'Câu trả lời của AI', hint: 'Xem AI đã trả lời thành viên những gì và đánh dấu câu tốt, câu chưa tốt.' },
+  { key: 'answers', label: 'Lịch sử trò chuyện', hint: 'Xem AI đã trả lời thành viên những gì, mở cả cuộc trò chuyện khi cần.' },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];

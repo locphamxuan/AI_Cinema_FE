@@ -13,6 +13,7 @@ import './routes/script.mjs';
 import './routes/costs.mjs';
 import './routes/episodes.mjs';
 import './routes/contracts.mjs';
+import './routes/signature.mjs';
 import './routes/platform.mjs';
 import './routes/policies.mjs';
 import './routes/rewards.mjs';

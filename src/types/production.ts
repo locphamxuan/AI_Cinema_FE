@@ -134,13 +134,11 @@ export interface ProjectDetail {
   managerId: string;
   manager: Person;
   studio: Studio | null;
-  cancelReason: string | null;
-  /** Why the project was stopped after its contract was signed; null when it was not. */
+  /** Why the project was stopped early (before or after its contract was signed); null when it was not. */
   stopReason?: string | null;
   stoppedAt?: string | null;
   handedOffAt: string | null;
   completedAt: string | null;
-  cancelledAt: string | null;
   /** When "Hoàn tất kịch bản" sent the studio its contract; null before. */
   scriptCompletedAt?: string | null;
   createdAt: string;

@@ -50,7 +50,7 @@ export function ContractTab() {
           title={`Hợp đồng với Hãng phim ${studio.name}`}
           description={
             caps.contractManage
-              ? `Hãng phim tải hợp đồng (giá trị bằng ngân sách sản xuất), ký đúng giá đó hoặc đề xuất giá khác trên Cổng hãng phim; bạn ký Bên A để hoàn tất hoặc đề xuất lại. Ký ở giá cao hơn thì ngân sách tự tăng theo. Ngân sách còn lại: ${formatVnd(project.cost.remainingVnd)}.`
+              ? `Hãng phim tải hợp đồng (giá trị bằng ngân sách sản xuất), ký đúng giá đó hoặc đề xuất giá khác trên Cổng hãng phim; bạn ký Bên A để hoàn tất hoặc đề xuất lại. Ký ở giá cao hơn thì ngân sách tự tăng theo. Ngân sách sản xuất ${formatVnd(project.cost.budgetVnd)}, đã cam kết cho Hãng phim theo hợp đồng đã ký ${formatVnd(project.cost.committedVnd)}, còn lại ${formatVnd(project.cost.remainingVnd)}.`
               : 'Hãng phim tải hợp đồng và ký trên Cổng hãng phim; Quản lý nội dung phụ trách ký Bên A để hoàn tất hoặc đề xuất giá khác. Bạn chỉ xem các vòng thương lượng.'
           }
         >

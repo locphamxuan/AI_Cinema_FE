@@ -46,7 +46,7 @@ describe('apiClient', () => {
     const answer = fakeResponse(undefined, 204);
     const text = vi.spyOn(answer, 'text');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer));
-    await expect(apiClient.post('/projects/m1/cancel')).resolves.toMatchObject({ success: true, data: null });
+    await expect(apiClient.post('/projects/m1/stop')).resolves.toMatchObject({ success: true, data: null });
     expect(text).not.toHaveBeenCalled();
   });
 

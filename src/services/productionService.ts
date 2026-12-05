@@ -72,7 +72,6 @@ export const productionService = {
   /** Oversight (2026-11-28): the Admin hands the project to another Content Manager, with a reason. */
   reassignManager: (movieId: string, managerId: string, reason: string) =>
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
-  cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
   stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
   /** Admin (sensitive): permanently delete the project and its catalog movie; the API refuses a published or financially-entangled one. */
   deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),
@@ -84,6 +83,8 @@ export const productionService = {
   addEpisode: (seasonId: string, input: NewEpisodeInput) => apiClient.post<Episode>(R.SEASON_EPISODES(seasonId), input),
   updateSeason: (seasonId: string, input: UpdateSeasonInput) => apiClient.patch<unknown>(R.SEASON(seasonId), input),
   updateEpisode: (episodeId: string, input: UpdateEpisodeInput) => apiClient.patch<Episode>(R.EPISODE(episodeId), input),
+  /** Only while the structure is planned (before the script is completed); later episodes move up one number. */
+  deleteEpisode: (episodeId: string) => apiClient.delete<null>(R.EPISODE(episodeId)),
   uploadPoster(movieId: string, file: File) {
     const form = new FormData();
     form.append('file', file);

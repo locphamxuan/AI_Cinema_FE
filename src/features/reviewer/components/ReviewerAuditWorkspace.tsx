@@ -10,6 +10,8 @@ import { useResource } from '@/hooks/useResource';
 import { loadPipelines } from '@/services/pipelineService';
 import { productionService } from '@/services/productionService';
 import { useAppStore } from '@/store/useAppStore';
+import { unfinishedEpisodes } from '@/features/production/lib/seasonProgress';
+import { seasonName } from '@/lib/seasonLabel';
 import { toQueueItems, type QueueItem } from '../reviewQueue';
 import { ReviewerAuditCanvas } from './ReviewerAuditCanvas';
 import { ReviewerFeedbackPanel, ReviewerStagePanels } from './ReviewerFeedbackPanel';
@@ -56,7 +58,14 @@ function AuditDesk({ projectId, episodeId, queue }: { projectId: string; episode
         previousHref={position > 0 ? hrefOf(audit[position - 1]) : null}
         nextHref={position >= 0 ? hrefOf(audit[position + 1]) : null}
       >
-        <ReviewerStagePanels sheet={sheet.data} episode={episode} projectStatus={project.data.status} caps={caps} onChanged={refresh} />
+        <ReviewerStagePanels
+          sheet={sheet.data}
+          episode={episode}
+          projectStatus={project.data.status}
+          caps={caps}
+          unfinished={unfinishedEpisodes(project.data.seasons, episode.id, (n) => seasonName(n, project.data?.projectType))}
+          onChanged={refresh}
+        />
       </ReviewerAuditCanvas>
       <ReviewerFeedbackPanel
         sheet={sheet.data}

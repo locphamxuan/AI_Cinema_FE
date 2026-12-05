@@ -75,18 +75,15 @@ export async function callApi(page: Page, method: string, path: string, body: Re
 
 /**
  * A step done outside this back office or set up before the scenario: signs `who` in to the API and returns a caller.
- * The studio's steps are what Studio Web sends (/studio-portal); `signed` adds its signature image as a multipart form.
+ * The studio's steps are what Studio Web sends (/studio-portal); `signed` first saves the signature image in the
+ * profile of `who`, which every signing step draws in (04/12/2026).
  */
 export async function apiAs(request: APIRequestContext, who: Account) {
   const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
   const headers = { Authorization: `Bearer ${(await login.json()).accessToken}` };
   return async (method: 'GET' | 'POST' | 'PATCH', path: string, fields: Record<string, unknown> = {}, signed = false) => {
-    const multipart = { ...(fields as Record<string, string>), file: { name: 'signature.png', mimeType: 'image/png', buffer: SIGNATURE_PNG } };
-    const res = await request.fetch(`${FAKE_API_URL}${path}`, {
-      method,
-      headers,
-      ...(method === 'GET' ? {} : signed ? { multipart } : { data: fields }),
-    });
+    if (signed) await saveSignature(request, headers);
+    const res = await request.fetch(`${FAKE_API_URL}${path}`, { method, headers, ...(method === 'GET' ? {} : { data: fields }) });
     expect(res.ok(), `${method} ${path}: ${await res.text()}`).toBe(true);
     return res.status() === 204 ? null : res.json();
   };
@@ -95,6 +92,19 @@ export async function apiAs(request: APIRequestContext, who: Account) {
 /** A 200x60 white PNG: a signature image the size checks of the back office accept. */
 export const SIGNATURE_PNG_PATH = join(__dirname, 'assets', 'signature.png');
 const SIGNATURE_PNG = readFileSync(SIGNATURE_PNG_PATH);
+
+/** `who` saves the PNG above as the signature image of the profile, as on the profile page. */
+export async function withSignature(request: APIRequestContext, who: Account) {
+  const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
+  await saveSignature(request, { Authorization: `Bearer ${(await login.json()).accessToken}` });
+}
+
+/** Saves the PNG above as the signature image of the profile behind `headers`. */
+async function saveSignature(request: APIRequestContext, headers: Record<string, string>) {
+  const file = { name: 'signature.png', mimeType: 'image/png', buffer: SIGNATURE_PNG };
+  const res = await request.post(`${FAKE_API_URL}/me/signature`, { headers, multipart: { file } });
+  expect(res.ok(), `POST /me/signature: ${await res.text()}`).toBe(true);
+}
 
 /** Every test starts from the seed of the fake API. */
 export const test = base.extend({

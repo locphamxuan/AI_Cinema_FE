@@ -6,14 +6,6 @@ import type {
   StudioMilestoneStatus,
 } from './production-enums';
 
-/** A note between the Creator holding an episode and the lead Creator (BR-67). */
-export interface EpisodeNote {
-  id: string;
-  message: string;
-  createdAt: string;
-  author: { id: string; fullName: string } | null;
-}
-
 /** A STUDIO login the Admin opened for a partner studio; it signs in to Studio Web only. */
 export interface StudioAccount {
   id: string;
@@ -29,13 +21,6 @@ export interface Person {
   id: string;
   fullName: string;
   email?: string;
-}
-
-/** The project a production row belongs to, as lists show it: who owns it and the movie title. */
-export interface ProjectRef {
-  id: string;
-  managerId: string;
-  movie: { title: string };
 }
 
 /** A partner studio (BR-59); since MF-1 07/11/2026 it signs in to Studio Web with STUDIO accounts. */
