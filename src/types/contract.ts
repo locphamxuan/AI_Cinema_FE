@@ -16,9 +16,10 @@ export interface ContractDocument {
 }
 
 /**
- * One round of the negotiation: the system sends the studio a template with no cost when the Admin approves the
- * Final Script (round 1); the studio fills it in and signs; the Admin signs to agree or counter-proposes a new
- * cost, opening the next round, until one round carries both signatures (SIGNED) - which hands the project off.
+ * One round of the negotiation: the system sends the studio the contract priced at the production budget when the
+ * Content Manager completes the scripts (round 1, AI Cinema's offer); the studio signs it at that price or with a price
+ * of its own; the Content Manager signs to agree or, only against a price the studio named, counter-proposes,
+ * opening the next round, until one round carries both signatures (SIGNED) - which hands the project off.
  */
 export interface Contract {
   id: string;
@@ -29,6 +30,8 @@ export interface Contract {
   round: number;
   previousId: string | null;
   costVnd: number | null;
+  /** The budget ceiling printed on the round, fixed when its first side signed. */
+  ceilingVnd?: number | null;
   proposedBy: ContractProposedBy | null;
   status: ContractStatus;
   terms: string;
@@ -42,4 +45,19 @@ export interface Contract {
   adminSignedBy: Person | null;
   /** The signed copies of the round the system rendered (metadata only); the download needs CONTRACT_DOCUMENT_READ. */
   documents?: Omit<ContractDocument, 'uploadedById'>[];
+}
+
+/**
+ * Owner, 05/12/2026: the template already is AI Cinema's offer at the budget, so the Content Manager proposes another
+ * price only against a price the studio named itself (BE studioNamedPrice), never on the template or a signed budget.
+ */
+export function studioNamedPrice(c: Pick<Contract, 'status' | 'proposedBy' | 'round' | 'costVnd' | 'ceilingVnd'>): boolean {
+  if (c.status !== 'STUDIO_SIGNED' || c.proposedBy !== 'STUDIO') return false;
+  return !(c.round === 1 && c.costVnd !== null && c.costVnd === c.ceilingVnd);
+}
+
+/** Who put the price of a round on the table; the template is AI Cinema's offer at the production budget. */
+export function proposerOf(c: Pick<Contract, 'costVnd' | 'proposedBy'>): string {
+  if (c.costVnd === null || c.proposedBy === 'ADMIN') return 'AI Cinema (Quản lý nội dung)';
+  return 'Hãng phim';
 }

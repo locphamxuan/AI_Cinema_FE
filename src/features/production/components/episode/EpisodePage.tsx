@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { seasonName } from '@/lib/seasonLabel';
+import { episodeHeading, episodePlace, seasonName } from '@/lib/seasonLabel';
 import { unfinishedEpisodes } from '../../lib/seasonProgress';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
@@ -73,6 +73,7 @@ export function EpisodePage() {
   }
 
   const caps = projectCapabilities(project.data, userId, can);
+  const heading = episodeHeading(episodePlace(project.data, episode), episode.title);
   const delivering = isIn(project.data.status, DELIVERY_PROJECT);
   const refreshAll = async () => {
     await Promise.all([project.reload(), media.reload(), sheet.reload()]);
@@ -86,7 +87,7 @@ export function EpisodePage() {
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">
-            Tập {episode.episodeNumber}: {episode.title}
+            {heading}
           </h1>
           <StatusPill {...EPISODE_STATUS[episode.status]} />
         </div>
@@ -153,6 +154,7 @@ export function EpisodePage() {
         {sheet.data && <ReviewPanel sheet={sheet.data} canAct={caps.review && delivering} onChanged={refreshAll} />}
         <FinalFilmPanel
           episode={episode}
+          heading={heading}
           canConfirm={caps.review && delivering}
           canSendBack={caps.publish}
           poster={{ set: !!project.data.posterUrl, fromStudio: !!project.data.studioPoster }}
@@ -160,6 +162,7 @@ export function EpisodePage() {
         />
         <PublishPanel
           episode={episode}
+          heading={heading}
           projectStatus={project.data.status}
           canPrice={caps.price}
           canPublish={caps.publish}

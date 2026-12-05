@@ -44,6 +44,18 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('review queue', () => {
+  it('names an episode of a multi-season film by its season, never by its film-wide number', () => {
+    const multi = row({
+      status: 'IN_PRODUCTION',
+      projectType: 'MULTI_SEASON',
+      episodes: [episode('IN_REVIEW', { id: 'e10', episodeNumber: 10, title: 'Tập 10', seasonNumber: 3, seasonEpisodeNumber: 2 } as Partial<Episode>)],
+    });
+    const [item] = toQueueItems([multi]);
+    expect(item.episodeLabel).toBe('Mùa 3 · Tập 2');
+    const [series] = toQueueItems([producing(episode('IN_REVIEW', { seasonNumber: 1, seasonEpisodeNumber: 1 } as Partial<Episode>), episode('DRAFT', { id: 'e2' }))]);
+    expect(series.episodeLabel).toBe('Tập 1 / 2');
+  });
+
   it('turns films into work items and keeps an idle project reachable', () => {
     const items = toQueueItems([
       row({ id: 'a' }),

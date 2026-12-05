@@ -139,6 +139,8 @@ export const productionService = {
   listPublications: (episodeId: string) => apiClient.get<Publication[]>(R.PUBLICATIONS(episodeId)),
   publish: (episodeId: string, scheduledAt?: string) =>
     apiClient.post<Publication>(R.PUBLICATIONS(episodeId), scheduledAt ? { scheduledAt } : {}),
+  /** "Phát hành tất cả": releases every confirmed Final Film of the project once all its episodes are done. */
+  publishAll: (projectId: string) => apiClient.post<{ released: number[] }>(R.PROJECT_PUBLICATIONS(projectId), {}),
   unpublish: (publicationId: string, input: { mode?: UnpublishMode; reason: UnpublishReason; note: string }) =>
     apiClient.post<Publication>(R.UNPUBLISH(publicationId), input),
 

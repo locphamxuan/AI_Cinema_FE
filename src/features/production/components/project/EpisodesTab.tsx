@@ -13,6 +13,7 @@ import { useProject } from './ProjectContext';
 import { ProjectFormatModal } from './ProjectFormatModal';
 import { SeasonSection } from './SeasonSection';
 import { CompleteScriptPanel } from './CompleteScriptPanel';
+import { ReleaseAllPanel } from './ReleaseAllPanel';
 
 /** BR-37: a movie holds at most 20 seasons (project-structure.service). */
 const MAX_SEASONS = 20;
@@ -38,6 +39,7 @@ export function EpisodesTab() {
           Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
         </p>
       )}
+      <ReleaseAllPanel />
       {/*
         The film format chosen at creation sets what is added (owner, 04/12/2026): seasons for a film of several
         seasons, episodes for a series, the single episode of a feature film (BE assertFormatAllows).
