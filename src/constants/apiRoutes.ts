@@ -84,6 +84,7 @@ export const API_ROUTES = {
     FINAL_CONFIRMATION: (episodeId: string) => `/episodes/${episodeId}/final-confirmation`,
     FINAL_REJECTION: (episodeId: string) => `/episodes/${episodeId}/final-rejection`,
     PUBLICATIONS: (episodeId: string) => `/episodes/${episodeId}/publications`,
+    PROJECT_PUBLICATIONS: (projectId: string) => `/projects/${projectId}/publications`,
     UNPUBLISH: (publicationId: string) => `/publications/${publicationId}/unpublish`,
     CONTRACTS: (movieId: string) => `/projects/${movieId}/contracts`,
     CONTRACT_SIGN: (id: string) => `/contracts/${id}/sign`,

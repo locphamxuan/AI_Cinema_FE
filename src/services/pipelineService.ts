@@ -10,7 +10,11 @@ import type { Episode, Genre, MovieStatus, Page, ProjectSummary } from '@/types/
 
 const PIPELINE_LIMIT = 50;
 
-export type PipelineEpisode = Pick<Episode, 'id' | 'episodeNumber' | 'title' | 'status' | 'finalConfirmedAt' | 'coinPrice' | 'updatedAt'>;
+export type PipelineEpisode = Pick<Episode, 'id' | 'episodeNumber' | 'title' | 'status' | 'finalConfirmedAt' | 'coinPrice' | 'updatedAt'> & {
+  /** The season the episode belongs to and its place in it: a multi-season film names it "Mùa 3 · Tập 2". */
+  seasonNumber?: number;
+  seasonEpisodeNumber?: number;
+};
 
 export interface ProjectPipeline extends ProjectSummary {
   genres: Genre[];

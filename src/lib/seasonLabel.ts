@@ -27,3 +27,30 @@ export function episodeOrdinal(season: { episodes: { id: string; episodeNumber: 
   const sorted = [...season.episodes].sort((a, b) => a.episodeNumber - b.episodeNumber);
   return sorted.findIndex((episode) => episode.id === episodeId) + 1;
 }
+
+/** "Tập 10" is the name the system gives a new episode by its film-wide number; it says nothing next to the place. */
+export function isPlaceholderEpisodeTitle(title: string | null | undefined): boolean {
+  return !title?.trim() || /^tập\s*\d+$/i.test(title.trim());
+}
+
+interface SeasonOfEpisodes {
+  id: string;
+  seasonNumber: number;
+  episodes: { id: string; episodeNumber: number }[];
+}
+
+/** Where an episode sits as people count it: "Mùa 3 · Tập 2" in a multi-season film, else "Tập 2". */
+export function episodePlace(
+  project: { projectType: MovieProjectType | null | undefined; seasons: SeasonOfEpisodes[] },
+  episode: { id: string; seasonId?: string; episodeNumber: number },
+): string {
+  const season = project.seasons.find((s) => s.id === episode.seasonId);
+  if (!season) return `Tập ${episode.episodeNumber}`;
+  const place = `Tập ${episodeOrdinal(season, episode.id)}`;
+  return project.projectType === 'MULTI_SEASON' ? `Mùa ${season.seasonNumber} · ${place}` : place;
+}
+
+/** The place, followed by the episode's own title when it has a real one. */
+export function episodeHeading(place: string, title: string | null | undefined): string {
+  return isPlaceholderEpisodeTitle(title) ? place : `${place}: ${title!.trim()}`;
+}
