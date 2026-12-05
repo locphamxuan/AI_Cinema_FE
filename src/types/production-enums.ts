@@ -4,7 +4,7 @@
 export type UserRole = 'MEMBER' | 'CONTENT_MANAGER' | 'STUDIO' | 'STAFF' | 'ADMIN';
 
 /** DELETED never reaches the web: the API leaves a deleted movie out of every answer. */
-export type MovieStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'CANCELLED' | 'REMOVED';
+export type MovieStatus = 'DRAFT' | 'IN_PRODUCTION' | 'COMPLETED' | 'UNDER_REVISION' | 'STOPPED' | 'REMOVED';
 export const MOVIE_PROJECT_TYPES = ['FEATURE_FILM', 'EPISODIC_SERIES', 'MULTI_SEASON'] as const;
 export type MovieProjectType = (typeof MOVIE_PROJECT_TYPES)[number];
 

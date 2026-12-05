@@ -72,7 +72,6 @@ export const productionService = {
   /** Oversight (2026-11-28): the Admin hands the project to another Content Manager, with a reason. */
   reassignManager: (movieId: string, managerId: string, reason: string) =>
     apiClient.post<null>(R.MANAGER(movieId), { managerId, reason }),
-  cancelProject: (movieId: string, reason: string) => apiClient.post<null>(R.CANCEL(movieId), { reason }),
   stopProject: (movieId: string, reason: string) => apiClient.post<null>(R.STOP(movieId), { reason }),
   /** Admin (sensitive): permanently delete the project and its catalog movie; the API refuses a published or financially-entangled one. */
   deleteProject: (movieId: string) => apiClient.delete<null>(R.PROJECT(movieId)),

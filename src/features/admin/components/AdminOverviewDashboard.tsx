@@ -26,7 +26,7 @@ const RANGES = [
 type RangeKey = (typeof RANGES)[number]['key'];
 
 /** Each entity keeps one hue of the dashboard palette on every chart: Coin chính violet, Coin thưởng amber… */
-const HUE = { main: 'var(--viz-1)', bonus: 'var(--viz-2)', done: 'var(--viz-3)', member: 'var(--viz-4)', cancelled: 'var(--viz-5)' };
+const HUE = { main: 'var(--viz-1)', bonus: 'var(--viz-2)', done: 'var(--viz-3)', member: 'var(--viz-4)', closed: 'var(--viz-5)' };
 
 const endOfDay = (ymd: string) => `${ymd}T23:59:59.999Z`;
 const shortTitle = (p: ProjectSummary, i: number) => {
@@ -64,7 +64,7 @@ export function AdminOverviewDashboard() {
     { label: 'Đang sản xuất', value: counts?.projects.producing ?? 0, color: HUE.main },
     { label: 'Lên kế hoạch', value: counts?.projects.planning ?? 0, color: HUE.bonus },
     { label: 'Hoàn tất', value: counts?.projects.completed ?? 0, color: HUE.done },
-    { label: 'Đã huỷ / dừng', value: counts?.projects.closed ?? 0, color: HUE.cancelled },
+    { label: 'Đã dừng / gỡ', value: counts?.projects.closed ?? 0, color: HUE.closed },
   ];
 
   const withEpisodes = projects.filter((p) => (p._count?.episodes ?? 0) > 0 || p.status === 'IN_PRODUCTION').slice(0, 6);

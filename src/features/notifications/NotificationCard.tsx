@@ -7,7 +7,6 @@ import type { AppNotification } from '@/types/production';
 
 /** Something broke or was turned back: shown in the destructive tone. */
 const PROBLEM = new Set([
-  'PROJECT_CANCELLED',
   'PROJECT_STOPPED',
   'MEDIA_FAILED',
   'EPISODE_OVERDUE',

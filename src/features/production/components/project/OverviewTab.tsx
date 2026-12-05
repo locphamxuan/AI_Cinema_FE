@@ -19,26 +19,16 @@ export function OverviewTab() {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [assigning, setAssigning] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { busy, run } = useAction({ onStale: reload });
   const canEdit = caps.manage && isIn(project.status, EDITABLE_PROJECT);
   const open = isIn(project.status, OPEN_PROJECT);
-  const hasPublished = project.seasons.some((s) => s.episodes.some((e) => e.status === 'PUBLISHED'));
-  const canCancel = caps.canCancel && open && !hasPublished;
-  // Once an episode is out the project can no longer be cancelled (BR-39): it is stopped, with the reason kept.
-  const canStop = caps.canCancel && open && hasPublished;
+  // One way to end an open project early (05/12/2026: "Huỷ dự án" merged into it): it is stopped, with the reason kept.
+  const canStop = caps.canStop && open;
   // Only the Admin, and only a movie nobody can watch any more: never released, or every episode taken down for good.
   const watchable = project.seasons.some((s) => s.episodes.some((e) => e.status === 'PUBLISHED' || e.revisionStartedAt));
   const canDelete = caps.canDelete && isIn(project.status, DELETABLE_PROJECT) && !watchable;
-
-  const cancel = async (reason: string) => {
-    if (await run(() => productionService.cancelProject(project.id, reason), 'Đã huỷ dự án')) {
-      setCancelling(false);
-      await reload();
-    }
-  };
 
   const stop = async (reason: string) => {
     if (await run(() => productionService.stopProject(project.id, reason), 'Đã dừng dự án')) {
@@ -163,7 +153,7 @@ export function OverviewTab() {
               </div>
             </div>
 
-            {caps.oversee && project.status !== 'CANCELLED' && project.status !== 'STOPPED' && (
+            {caps.oversee && project.status !== 'STOPPED' && (
               <Button size="sm" className="w-full mt-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full" onClick={() => setAssigning(true)}>
                 Đổi Quản lý nội dung
               </Button>
@@ -171,25 +161,13 @@ export function OverviewTab() {
           </div>
         </div>
 
-        {canCancel && (
-          <div className="rounded-2xl border border-destructive/25 bg-destructive/10 overflow-hidden">
-            <div className="px-5 py-4">
-              <div className="flex items-center gap-2 mb-1.5">
-                <p className="text-sm font-bold text-destructive">Huỷ dự án</p>
-              </div>
-              <p className="text-[11px] text-destructive mb-3">Rút cả các lịch phát hành đang chờ. Không hoàn tác được.</p>
-              <Button size="sm" variant="danger" className="w-full" onClick={() => setCancelling(true)}>
-                Huỷ dự án
-              </Button>
-            </div>
-          </div>
-        )}
         {canStop && (
           <div className="rounded-2xl border border-warning/25 bg-warning/10 overflow-hidden">
             <div className="px-5 py-4">
               <p className="mb-1.5 text-sm font-bold text-warning">Dừng dự án</p>
               <p className="mb-3 text-[11px] text-warning">
-                Dự án chuyển sang Đã dừng, lý do được lưu và các lịch phát hành đang chờ bị rút. Tập đã phát hành không bị gỡ tự động.
+                Dự án chuyển sang Đã dừng, lý do được lưu; các vòng hợp đồng đang mở và lịch phát hành đang chờ bị rút. Tập đã phát hành
+                không bị gỡ tự động. Không hoàn tác được.
               </p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setStopping(true)}>
                 Dừng dự án
@@ -215,17 +193,6 @@ export function OverviewTab() {
 
       {editing && <EditProjectModal onClose={() => setEditing(false)} />}
       {assigning && <ReassignManagerModal current={project.manager} onClose={() => setAssigning(false)} />}
-      <TextPromptModal
-        open={cancelling}
-        title="Huỷ dự án"
-        subtitle={project.title}
-        label="Lý do huỷ"
-        confirmLabel="Huỷ dự án"
-        danger
-        busy={busy}
-        onClose={() => setCancelling(false)}
-        onConfirm={cancel}
-      />
       <TextPromptModal
         open={stopping}
         title="Dừng dự án"

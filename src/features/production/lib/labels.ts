@@ -27,7 +27,6 @@ export const MOVIE_STATUS: Record<MovieStatus, Label> = {
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
   STOPPED: { label: 'Đã dừng', tone: 'neutral' },
-  CANCELLED: { label: 'Đã huỷ', tone: 'rose' },
   REMOVED: { label: 'Đã gỡ', tone: 'rose' },
 };
 
@@ -185,7 +184,6 @@ export const EVENT_LABEL: Record<string, string> = {
   EPISODE_ASSIGNED: 'Giao tập cho Creator',
   EPISODE_DELEGATED: 'Creator uỷ quyền tập',
   EPISODE_NOTE_SENT: 'Ghi chú về tập',
-  PROJECT_CANCELLED: 'Huỷ dự án',
   PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',
   PROJECT_UNDER_REVISION: 'Dự án có tập đang sửa',
@@ -211,7 +209,6 @@ export const EVENT_LABEL: Record<string, string> = {
 /** Every notification type the backend sends a back-office account (Admin, Content Manager, Staff), as the inbox badges it. */
 export const NOTIFICATION_TYPE_LABEL: Record<string, string> = {
   PROJECT_ASSIGNED: 'Giao dự án',
-  PROJECT_CANCELLED: 'Dự án bị huỷ',
   PROJECT_STOPPED: 'Dự án đã dừng',
   SCRIPT_UPDATED: 'Kịch bản',
   COST_BUDGET_CHANGED: 'Ngân sách',

@@ -27,7 +27,7 @@ const MANAGER_TABS: NotificationTab[] = [
     label: 'Dự án',
     description: 'Dự án được giao hoặc chuyển đi, kịch bản, ngân sách và dự án bị huỷ hoặc dừng.',
     sections: [
-      section('assign', 'Giao dự án', 'PROJECT_ASSIGNED', 'PROJECT_CANCELLED', 'PROJECT_STOPPED'),
+      section('assign', 'Giao dự án', 'PROJECT_ASSIGNED', 'PROJECT_STOPPED'),
       section('script', 'Kịch bản', 'SCRIPT_UPDATED'),
       section('budget', 'Ngân sách sản xuất', 'COST_BUDGET_CHANGED'),
     ],
@@ -80,7 +80,7 @@ const ADMIN_TABS: NotificationTab[] = [
     sections: [
       section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),
-      section('status', 'Tiến độ & sự cố', 'PROJECT_CANCELLED', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
+      section('status', 'Tiến độ & sự cố', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
     ],
   },
   SUPPORT_TAB,

@@ -150,17 +150,7 @@ export function ProjectDetailPage() {
             </nav>
           </div>
 
-          {/* Banner: project was cancelled */}
-          {data.status === 'CANCELLED' && (
-            <div role="status" className="flex items-start gap-2 bg-destructive/10 border-t border-destructive/25 px-6 py-3 text-xs text-destructive">
-              <span>
-                <b>Dự án đã bị huỷ</b>
-                {data.cancelReason && `: ${data.cancelReason}`}
-              </span>
-            </div>
-          )}
-
-          {/* Banner: project was stopped after its contract was signed */}
+          {/* Banner: project was stopped early, before or after its contract was signed */}
           {data.status === 'STOPPED' && (
             <div role="status" className="flex items-start gap-2 bg-muted border-t border-border px-6 py-3 text-xs text-muted-foreground">
               <span>

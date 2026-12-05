@@ -31,7 +31,6 @@
 ["An account with this email already exists", "Đã có tài khoản dùng email này."],
 ["An adjustment needs a main or a bonus amount", "Điều chỉnh cần có số Xu chính hoặc Xu thưởng."],
 ["An episode is not in this project", "Tập này không thuộc dự án."],
-["An episode of this project was already published (BR-39)", "Dự án đã có tập được phát hành."],
 ["Assign the lead Content Creator first", "Hãy giao Creator chính trước."],
 ["Attach a file in the \"file\" field", "Hãy đính kèm tệp."],
 ["Attach an MP4 video in the \"file\" field", "Hãy đính kèm video MP4."],

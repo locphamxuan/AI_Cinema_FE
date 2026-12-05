@@ -57,7 +57,6 @@ export const API_ROUTES = {
     PROJECT_PIPELINE: '/projects/pipeline',
     PROJECT: (movieId: string) => `/projects/${movieId}`,
     MANAGER: (movieId: string) => `/projects/${movieId}/manager`,
-    CANCEL: (movieId: string) => `/projects/${movieId}/cancel`,
     STOP: (movieId: string) => `/projects/${movieId}/stop`,
     EVENTS: (movieId: string) => `/projects/${movieId}/events`,
     SCRIPT_COMPLETE: (movieId: string) => `/projects/${movieId}/script/complete`,
