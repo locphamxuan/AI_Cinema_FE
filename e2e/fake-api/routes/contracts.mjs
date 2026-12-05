@@ -94,7 +94,10 @@ on('POST', '/contracts/:id/sign', ({ db, user, params }) => {
 
 on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   const { contract } = contractFor(db, params.id, null, user, 'manager');
-  expect(contract, ['STUDIO_SIGNED', 'SENT'], 'counter');
+  expect(contract, ['STUDIO_SIGNED'], 'counter');
+  // Owner, 05/12/2026 (BE studioNamedPrice): another price only answers a price the studio named itself.
+  const named = contract.proposedBy === 'STUDIO' && !(contract.round === 1 && contract.costVnd === contract.ceilingVnd);
+  if (!named) throw refuse(409, 'Another price is proposed only after the studio proposed one of its own');
   const costVnd = wholeCost(body.costVnd, contract);
   profileSignatureOf(db, user);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
@@ -127,9 +130,11 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   if (!(costVnd > 0) || costVnd > contract.ceilingVnd) {
     throw refuse(409, 'The cost is above the production budget left');
   }
-  Object.assign(contract, { costVnd, proposedBy: 'STUDIO', studioSignedAt: now(), status: 'STUDIO_SIGNED' });
+  // Signing the budget printed on the template keeps it AI Cinema's offer (05/12/2026).
+  const proposedBy = costVnd === contract.ceilingVnd ? 'ADMIN' : 'STUDIO';
+  Object.assign(contract, { costVnd, proposedBy, studioSignedAt: now(), status: 'STUDIO_SIGNED' });
   sign(contract, 'STUDIO');
-  tellManager(project, `Hãng phim báo giá ${costVnd} ₫ và đã ký hợp đồng, chờ Quản lý nội dung.`);
+  tellManager(project, `Hãng phim ${proposedBy === 'STUDIO' ? `đề xuất giá ${costVnd} ₫ và ` : ''}đã ký hợp đồng, chờ Quản lý nội dung.`);
   return contractView(db, contract);
 }, ['STUDIO']);
 

@@ -206,7 +206,7 @@ describe('ContractTab', () => {
     expect(calls.some((c) => c.path === '/contracts/c1/documents')).toBe(false);
     expect(screen.queryByRole('button', { name: 'Bản Hãng phim đã ký' })).not.toBeInTheDocument();
     // Without contract documents nor the right to negotiate, the round shows no price.
-    expect(screen.queryByText(/Hãng phim báo giá/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Bên đề xuất giá/)).not.toBeInTheDocument();
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 

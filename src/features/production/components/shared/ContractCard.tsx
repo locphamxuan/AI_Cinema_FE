@@ -7,7 +7,7 @@ import { MAX_CONTRACT_VND, contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
 import Link from 'next/link';
 import { signatureService } from '@/services/signatureService';
-import type { Contract } from '@/types/contract';
+import { proposerOf, studioNamedPrice, type Contract } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { CONTRACT_STATUS } from '../../lib/labels';
@@ -25,7 +25,7 @@ export function ContractCard({
   onChanged,
 }: {
   contract: Contract;
-  /** Admin may sign (agree) or counter-propose (disagree) a round the studio just signed. */
+  /** The Content Manager in charge signs a round the studio signed, and counter-proposes only a price the studio named. */
   canDecide?: boolean;
   /** Admin and Reviewer may download the signed copies (BE CONTRACT_DOCUMENT_READ). */
   canDownload?: boolean;
@@ -50,8 +50,8 @@ export function ContractCard({
           : null;
 
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
-  // BE MANAGER_OFFER_FROM: the Content Manager may propose a cost before the studio filled one (SENT) or after it signed.
-  const canCounter = canDecide && (c.status === 'SENT' || c.status === 'STUDIO_SIGNED');
+  // Owner, 05/12/2026: never on the template (already AI Cinema's offer at the budget), only against the studio's own price.
+  const canCounter = canDecide && studioNamedPrice(c);
   // Signing draws the signature image of the profile (04/12/2026): without one there is nothing to sign with.
   const signature = useResource(canSign || canCounter ? 'account:signature' : null, signatureService.get);
   const hasSignature = signature.data?.hasSignature === true;
@@ -89,10 +89,11 @@ export function ContractCard({
         </p>
         <StatusPill {...CONTRACT_STATUS[c.status]} />
       </div>
-      {showCost && c.costVnd !== null && (
+      {showCost && (
         <p>
-          Chi phí {c.proposedBy === 'ADMIN' ? 'Quản lý nội dung đề xuất' : 'Hãng phim báo giá'}:{' '}
-          <span className="font-semibold text-foreground">{formatVnd(c.costVnd)}</span>
+          Bên đề xuất giá: <span className="font-semibold text-foreground">{proposerOf(c)}</span>
+          {' · '}Giá:{' '}
+          <span className="font-semibold text-foreground">{c.costVnd !== null ? formatVnd(c.costVnd) : 'bằng ngân sách sản xuất'}</span>
         </p>
       )}
       {c.terms && <p className="whitespace-pre-line text-muted-foreground">Điều khoản: {c.terms}</p>}
@@ -146,9 +147,11 @@ export function ContractCard({
                 Đồng ý và ký
               </Button>
             )}
-            <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(true)} disabled={busy}>
-              Đề xuất giá khác
-            </Button>
+            {canCounter && (
+              <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(true)} disabled={busy}>
+                Đề xuất giá khác
+              </Button>
+            )}
           </div>
         </div>
       )}

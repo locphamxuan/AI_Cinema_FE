@@ -27,7 +27,7 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thous
   await page.goto(`/manager${ALLEY}?tab=contract`);
   const first = rounds(page).filter({ hasText: 'Vòng 1' });
   await expect(first.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
-  await expect(first.getByText(/Chi phí Hãng phim báo giá: 180\.000\.000/)).toBeVisible();
+  await expect(first.getByText(/Bên đề xuất giá: Hãng phim · Giá: 180\.000\.000/)).toBeVisible();
   await first.getByRole('button', { name: 'Đề xuất giá khác' }).click();
 
   // An amount that is not whole thousands is flagged under the field while the cursor stays in it.
@@ -65,7 +65,7 @@ test('ST-WEB-12 the Admin reads the rounds and signed PDFs but cannot decide; an
   await page.goto(`/admin${LIGHT}?tab=contract`);
   const signed = rounds(page).filter({ hasText: 'Vòng 1' });
   await expect(signed.getByText('Đã ký đủ 2 bên')).toBeVisible();
-  await expect(signed.getByText(/Chi phí Hãng phim báo giá: 100\.000\.000/)).toBeVisible();
+  await expect(signed.getByText(/Giá: 100\.000\.000/)).toBeVisible();
   await expect(signed.getByRole('button', { name: 'Bản hoàn tất (đủ 2 chữ ký)' })).toBeVisible();
   await expect(signed.getByRole('button', { name: 'Bản Hãng phim đã ký' })).toBeVisible();
   await expect(page.getByText('Bạn chỉ xem các vòng thương lượng.', { exact: false })).toBeVisible();
