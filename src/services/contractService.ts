@@ -43,9 +43,9 @@ export const contractService = {
   forProject: (movieId: string) => apiClient.get<Contract[]>(R.CONTRACTS(movieId)),
   /** Admin: send the project's studio its template contract again (normally sent on the Final Script). */
   create: (movieId: string, terms?: string) => apiClient.post<Contract>(R.CONTRACTS(movieId), terms?.trim() ? { terms: terms.trim() } : {}),
-  /** Content Manager: agree with the studio's cost; the BE draws the profile signature image in (400 without one). */
+  /** Content Manager: agree with the studio's cost; the BE draws the Admin's AI Cinema signature image in (400 without one). */
   sign: (id: string) => apiClient.post<Contract>(R.CONTRACT_SIGN(id), {}),
-  /** Content Manager: propose a different cost and sign the contract for it with the profile signature image. */
+  /** Content Manager: propose a different cost and sign the contract for it with the Admin's AI Cinema signature image. */
   counter: (id: string, costVnd: number) => apiClient.post<Contract>(R.CONTRACT_COUNTER(id), { costVnd }),
   /** The signed copies of a round the system rendered (ADMIN, STUDIO, FINAL). */
   documents: (id: string) => apiClient.get<ContractDocument[]>(R.CONTRACT_DOCUMENTS(id)),
