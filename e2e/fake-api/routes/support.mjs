@@ -1,4 +1,4 @@
-// Hỗ trợ & trợ lý AI (support / AI console): knowledge base, health, playground and answer log.
+// Hỗ trợ & trợ lý AI (support / AI console): knowledge base, playground and answer log.
 import { id, now, on, paged, refuse } from '../core.mjs';
 
 const detail = (a) => ({
@@ -12,17 +12,6 @@ const detail = (a) => ({
   ...a,
 });
 
-on('GET', '/admin/support/ai/health', () => ({
-  mode: 'live',
-  chatModel: 'fake-chat',
-  chatConfigured: true,
-  embeddingModel: 'fake-embed',
-  embeddingConfigured: true,
-  indexedChunks: 0,
-  failedArticles: 0,
-  pendingArticles: 0,
-  lastIndexedAt: null,
-}));
 on('GET', '/admin/support/knowledge', ({ db, query }) => {
   const type = query.get('filter.status');
   const cat = query.get('filter.category');

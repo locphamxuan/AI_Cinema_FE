@@ -157,6 +157,7 @@
 ["Support case cannot move from {} to {}", "Yêu cầu hỗ trợ không chuyển được từ {1} sang {2}."],
 ["Support case not found", "Không tìm thấy yêu cầu hỗ trợ."],
 ["Support conversation not found", "Không tìm thấy cuộc trò chuyện hỗ trợ."],
+["The Admin has not uploaded the AI Cinema signature image yet", "Admin chưa tải ảnh chữ ký của AI Cinema lên Hồ sơ; hãy báo Admin tải ảnh chữ ký rồi ký lại."],
 ["The prizes switched on would add up to {}%, not 100%", "Tổng tỉ lệ trúng của các giải đang bật sẽ là {1}%, phải đúng 100%. Hãy dùng \"Chia lại tỉ lệ\" để chỉnh cùng lúc."],
 ["TXT idea files must contain valid UTF-8 plain text", "Tệp ý tưởng TXT phải là văn bản thuần mã hoá UTF-8."],
 ["That Creator is not on this project", "Creator này không thuộc dự án."],

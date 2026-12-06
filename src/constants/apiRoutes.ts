@@ -19,7 +19,7 @@ export const API_ROUTES = {
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/me',
     CHANGE_PASSWORD: '/auth/me/password',
-    /** The signature image of the account, drawn into the contracts it signs. */
+    /** The Admin's AI Cinema signature image, drawn into the contracts a Content Manager signs. */
     SIGNATURE: '/me/signature',
     SIGNATURE_CONTENT: '/me/signature/content',
   },
@@ -110,7 +110,6 @@ export const API_ROUTES = {
     KNOWLEDGE_ARCHIVE: (id: string) => `/admin/support/knowledge/${id}/archive`,
     KNOWLEDGE_REINDEX: (id: string) => `/admin/support/knowledge/${id}/reindex`,
     KNOWLEDGE_REINDEX_ALL: '/admin/support/knowledge/reindex-all',
-    AI_HEALTH: '/admin/support/ai/health',
     AI_PREVIEW_CHAT: '/admin/support/ai/preview-chat',
     AI_ANSWERS: '/admin/support/ai/answers',
     AI_ANSWERS_SUMMARY: '/admin/support/ai/answers/summary',

@@ -76,7 +76,7 @@ export async function callApi(page: Page, method: string, path: string, body: Re
 /**
  * A step done outside this back office or set up before the scenario: signs `who` in to the API and returns a caller.
  * The studio's steps are what Studio Web sends (/studio-portal); `signed` first saves the signature image in the
- * profile of `who`, which every signing step draws in (04/12/2026).
+ * profile of `who` (a studio), which its signing steps draw in (04/12/2026).
  */
 export async function apiAs(request: APIRequestContext, who: Account) {
   const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
@@ -93,7 +93,7 @@ export async function apiAs(request: APIRequestContext, who: Account) {
 export const SIGNATURE_PNG_PATH = join(__dirname, 'assets', 'signature.png');
 const SIGNATURE_PNG = readFileSync(SIGNATURE_PNG_PATH);
 
-/** `who` saves the PNG above as the signature image of the profile, as on the profile page. */
+/** `who` (the Admin, or a studio) saves the PNG above as the signature image of the profile, as on the profile page. */
 export async function withSignature(request: APIRequestContext, who: Account) {
   const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
   await saveSignature(request, { Authorization: `Bearer ${(await login.json()).accessToken}` });

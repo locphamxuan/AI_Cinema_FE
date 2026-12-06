@@ -1,15 +1,27 @@
-// The signature image each account keeps in its profile (my-signature.service): signing a contract draws it in,
-// so the signing routes carry no file since 04/12/2026.
+// The signature image the Admin and each studio account keep in the profile (my-signature.service): signing a
+// contract draws it in, so the signing routes carry no file since 04/12/2026. Since 06/12/2026 the Content Manager
+// keeps none: AI Cinema's side carries the image an active Admin uploaded last.
 import { now, on, refuse } from '../core.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64');
-const ROLES = ['ADMIN', 'CONTENT_MANAGER', 'STUDIO'];
+const ROLES = ['ADMIN', 'STUDIO'];
 const view = (db, user) => {
   const saved = (db.signatures ??= {})[user.id];
   return { hasSignature: Boolean(saved), updatedAt: saved?.updatedAt ?? null };
 };
 
-/** Throws the 400 of the API when the signer has no signature image in the profile. */
+/** AI Cinema's image for a Content Manager's signing: the latest an active Admin uploaded (forPlatformSigning). */
+export function platformSignatureOf(db) {
+  const saved = db.users
+    .filter((u) => u.role === 'ADMIN' && u.isActive !== false)
+    .map((u) => (db.signatures ??= {})[u.id])
+    .filter(Boolean)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  if (!saved) throw refuse(400, 'The Admin has not uploaded the AI Cinema signature image yet', { reason: 'PLATFORM_SIGNATURE_MISSING' });
+  return saved;
+}
+
+/** Throws the 400 of the API when the studio signer has no signature image in the profile. */
 export function profileSignatureOf(db, user) {
   const saved = (db.signatures ??= {})[user.id];
   if (!saved) throw refuse(400, 'Upload your signature image in the profile before signing');

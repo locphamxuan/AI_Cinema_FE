@@ -24,8 +24,6 @@ export interface FilmFinanceReport {
     episodeSalesVnd: number;
     revenueVnd: number;
     profitVnd: number;
-    /** Profit / revenue in percent; null without revenue. */
-    marginPercent: number | null;
     costedMovies: number;
   };
   films: FilmFinance[];

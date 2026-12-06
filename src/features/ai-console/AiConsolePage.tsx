@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/data/PageHeader';
-import { AiHealthCard } from './AiHealthCard';
 import { KnowledgeTab, type KnowledgeFocus } from './KnowledgeTab';
 import { PlaygroundTab } from './PlaygroundTab';
 import { AnswersTab } from './AnswersTab';
@@ -44,7 +43,6 @@ export function AiConsolePage() {
         title="Trợ lý AI"
         description="Trợ lý AI trả lời câu hỏi của thành viên trong ứng dụng. Tại đây bạn quản lý nội dung AI dùng và kiểm tra cách AI trả lời."
       />
-      <AiHealthCard />
       <nav aria-label="Trợ lý AI" className="grid max-w-xl grid-cols-3 gap-1 rounded-lg bg-muted p-1">
         {TABS.map((t) => (
           <button

@@ -21,7 +21,7 @@ const rounds = (page: Page) => page.getByRole('region', { name: 'Hợp đồng v
 test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thousands, both sign and production starts', async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, { costVnd: '180000000' }, true);
-  await withSignature(request, 'manager');
+  await withSignature(request, 'admin');
 
   await signIn(page, 'manager');
   await page.goto(`/manager${ALLEY}?tab=contract`);
@@ -37,14 +37,14 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters in whole thous
   await expect(price).toBeFocused();
   await expect(first.getByRole('button', { name: 'Gửi giá cho Hãng phim' })).toBeDisabled();
   await price.fill('150.000.000');
-  await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng.')).toBeVisible();
+  await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.')).toBeVisible();
   await first.getByRole('button', { name: 'Gửi giá cho Hãng phim' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Ký và gửi giá' }).click();
   await expect(page.getByText('Đã gửi mức giá mới cho Hãng phim')).toBeVisible();
   const second = rounds(page).filter({ hasText: 'Vòng 2' });
   await expect(second.getByText('Quản lý nội dung đề xuất giá mới, chờ Hãng phim')).toBeVisible();
   const [counter] = await writes(page, /\/counter$/);
-  // The signature image comes from the profile (04/12/2026): the request carries only the price.
+  // AI Cinema's signature image is the Admin's (06/12/2026): the request carries only the price.
   expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: 150_000_000 } });
   expect(counter.body).not.toHaveProperty('files');
 
@@ -104,20 +104,18 @@ test('ST-WEB-13 a studio change names the new studio on the project and supersed
   await expect(page.getByRole('region', { name: 'Hợp đồng với Hãng phim Sao Studio' }).getByText('Đã gửi Hãng phim, chờ Hãng phim ký')).toBeVisible();
 });
 
-test('ST-WEB-33 the Content Manager saves a signature image in the profile, a PDF refused, then countersigns with it', async ({ page, request }) => {
+test("ST-WEB-33 the Admin saves AI Cinema's signature image, a PDF refused, and the Content Manager countersigns with it", async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, {}, true);
 
+  // The Content Manager keeps no signature image (06/12/2026): no panel in the profile, the API refuses.
   await signIn(page, 'manager');
-  await page.goto(`/manager${ALLEY}?tab=contract`);
-  const round = rounds(page).filter({ hasText: 'Vòng 1' });
-  await expect(round.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
-  // No signature image in the profile yet: signing is off and the round points to the profile.
-  await expect(round.getByText('Bạn chưa có ảnh chữ ký.', { exact: false })).toBeVisible();
-  await expect(round.getByRole('button', { name: 'Đồng ý và ký' })).toBeDisabled();
+  await page.goto('/manager/profile');
+  await expect(page.getByLabel('Tải ảnh chữ ký')).toHaveCount(0);
+  expect(await callApi(page, 'GET', '/me/signature')).toBe(403);
 
-  await round.getByRole('link', { name: 'Tải ảnh chữ ký trong Hồ sơ' }).click();
-  await expect(page).toHaveURL(/\/manager\/profile$/);
+  await signIn(page, 'admin');
+  await page.goto('/admin/profile');
   const signature = page.getByLabel('Tải ảnh chữ ký');
   await signature.setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(page.getByRole('alert').filter({ hasText: 'Ảnh chữ ký phải là file PNG hoặc JPG.' })).toBeVisible();
@@ -127,14 +125,18 @@ test('ST-WEB-33 the Content Manager saves a signature image in the profile, a PD
   await page.getByRole('button', { name: 'Lưu ảnh chữ ký' }).click();
   await expect(page.getByRole('img', { name: 'Ảnh chữ ký hiện tại' })).toBeVisible();
 
+  await signIn(page, 'manager');
   await page.goto(`/manager${ALLEY}?tab=contract`);
+  const round = rounds(page).filter({ hasText: 'Vòng 1' });
+  await expect(round.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
+  await expect(round.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên', { exact: false })).toBeVisible();
   await round.getByRole('button', { name: 'Đồng ý và ký' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý và ký' }).click();
   await expect(page.getByText('Đã ký, hợp đồng hoàn tất')).toBeVisible();
   await expect(round.getByText('Đã ký đủ 2 bên')).toBeVisible();
 
-  // Only the profile image went up, once; signing sends no file, and the round offers all three signed copies.
-  const uploads = (await writes(page, /^\/me\/signature$/)).filter((w) => w.user === 'manager@aicinema.vn');
+  // Only the Admin's image went up, once; signing sends no file, and the round offers all three signed copies.
+  const uploads = (await writes(page, /^\/me\/signature$/)).filter((w) => w.user === 'admin@aicinema.vn');
   expect(uploads).toHaveLength(1);
   expect(uploads[0].body).toMatchObject({ files: [{ field: 'file', fileName: 'signature.png', contentType: 'image/png' }] });
   const signs = await writes(page, /\/contracts\/[^/]+\/sign$/);

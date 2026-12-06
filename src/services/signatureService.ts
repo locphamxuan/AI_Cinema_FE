@@ -1,4 +1,4 @@
-/** The signature image an Admin or Content Manager keeps in the profile; signing a contract draws it in (04/12/2026). */
+/** AI Cinema's signature image, kept by the Admin in the profile; a Content Manager's signing draws it in (06/12/2026). */
 import { API_ROUTES } from '@/constants/apiRoutes';
 import { apiClient } from './apiClient';
 
