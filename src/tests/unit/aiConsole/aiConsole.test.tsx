@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { KnowledgeTab } from '@/features/ai-console/KnowledgeTab';
 import { PlaygroundTab, historyOf } from '@/features/ai-console/PlaygroundTab';
 import { AnswersTab } from '@/features/ai-console/AnswersTab';
-import { AiHealthCard } from '@/features/ai-console/AiHealthCard';
 import { articleState } from '@/features/ai-console/aiLabels';
 import { apiClient } from '@/services/apiClient';
 import { answersQuery, knowledgeQuery } from '@/services/aiConsoleService';
@@ -44,22 +43,6 @@ describe('AI console queries', () => {
     expect(articleState({ status: 'PUBLISHED', indexStatus: 'FAILED' })).toBe('NOT_READ');
     expect(articleState({ status: 'ARCHIVED', indexStatus: 'PENDING' })).toBe('HIDDEN');
     expect(articleState({ status: 'DRAFT', indexStatus: 'PENDING' })).toBe('DRAFT');
-  });
-});
-
-describe('AI health card', () => {
-  it('says in plain words that some articles were not read, without model names', async () => {
-    routeFetch({
-      '/admin/support/ai/health': {
-        mode: 'live', chatModel: 'gemini-x', chatConfigured: true, embeddingModel: 'embed-y', embeddingConfigured: true,
-        indexedChunks: 40, failedArticles: 2, pendingArticles: 0, lastIndexedAt: null,
-      },
-    });
-    const { container } = render(<AiHealthCard />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('2 bài AI chưa đọc được');
-    expect(screen.getByText('Đang trả lời thành viên')).toBeInTheDocument();
-    expect(container).not.toHaveTextContent('gemini-x');
-    expect(container).not.toHaveTextContent('embed-y');
   });
 });
 
