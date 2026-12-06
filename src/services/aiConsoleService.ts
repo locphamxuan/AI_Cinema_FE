@@ -1,4 +1,4 @@
-/** MF-5 AI Chatbox console of the Admin: knowledge base, AI health, Playground and the answer log. */
+/** MF-5 AI Chatbox console of the Admin: knowledge base, Playground and the answer log. */
 import { apiClient } from './apiClient';
 import { API_ROUTES } from '@/constants/apiRoutes';
 import type { Page } from '@/types/production';
@@ -11,7 +11,6 @@ import type {
   KnowledgeInput,
   PlaygroundAnswer,
   PlaygroundTurn,
-  SupportAiHealth,
 } from '@/types/support';
 
 const S = API_ROUTES.ADMIN_SUPPORT;
@@ -32,8 +31,6 @@ export function answersQuery(page: number, limit: number, search?: string): stri
 }
 
 export const aiConsoleService = {
-  health: () => apiClient.get<SupportAiHealth>(S.AI_HEALTH),
-
   listKnowledge: (page: number, limit: number, filters?: KnowledgeFilters) =>
     apiClient.get<Page<KnowledgeArticle>>(`${S.KNOWLEDGE}?${knowledgeQuery(page, limit, filters)}`),
   getKnowledge: (id: string) => apiClient.get<KnowledgeArticleDetail>(S.KNOWLEDGE_DETAIL(id)),

@@ -26,7 +26,6 @@ const round = {
   studio: { id: 'st1', name: 'Lumen Studio' },
   handoff: null,
 };
-const SIGNATURE = { '/me/signature': { hasSignature: true, updatedAt: '2026-12-04T00:00:00.000Z' } };
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.unstubAllGlobals());
@@ -36,7 +35,7 @@ describe('contract price proposer', () => {
   it('never offers another price on the template, already the offer of AI Cinema at the budget (05/12/2026)', async () => {
     signInAs('manager');
     const template = { ...round, status: 'SENT', costVnd: null, proposedBy: null, studioSignedAt: null };
-    routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [template] });
+    routeFetch({ '/projects/m1/contracts': [template] });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByText('AI Cinema (Quản lý nội dung)')).toBeInTheDocument();
@@ -47,7 +46,7 @@ describe('contract price proposer', () => {
   it('only countersigns a studio that signed the budget printed on the template', async () => {
     signInAs('manager');
     const accepted = { ...round, costVnd: 200_000_000, ceilingVnd: 200_000_000, proposedBy: 'ADMIN' };
-    routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [accepted] });
+    routeFetch({ '/projects/m1/contracts': [accepted] });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByRole('button', { name: 'Đồng ý và ký' })).toBeInTheDocument();
@@ -57,7 +56,7 @@ describe('contract price proposer', () => {
 
   it('offers another price once the studio named its own', async () => {
     signInAs('manager');
-    routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [round] });
+    routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByRole('button', { name: 'Đề xuất giá khác' })).toBeInTheDocument();

@@ -115,16 +115,13 @@ describe('ContractTab', () => {
     studio: { id: 'st1', name: 'Lumen Studio' },
     handoff: null,
   };
-  /** The Content Manager keeps a signature image in the profile, which signing draws in. */
-  const SIGNATURE = { '/me/signature': { hasSignature: true, updatedAt: '2026-12-04T00:00:00.000Z' } };
-
   it('lets the Content Manager in charge sign the round the studio signed, with no hand-off yet', async () => {
     signInAs('manager');
-    const calls = routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [round], '/contracts/c1/sign': round });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': round });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/)).toBeInTheDocument();
-    expect(await screen.findByText(/tự ghép ảnh chữ ký trong hồ sơ/)).toBeInTheDocument();
+    expect(await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/)).toBeInTheDocument();
     const sign = screen.getByRole('button', { name: /Đồng ý/ });
     await userEvent.click(sign);
     // Signing completes the contract and hands the project off: it asks once first.
@@ -136,18 +133,19 @@ describe('ContractTab', () => {
     });
   });
 
-  it('asks for a signature image in the profile before the Content Manager can sign', async () => {
+  it("signs with the Admin's AI Cinema signature image: the Content Manager keeps none (06/12/2026)", async () => {
     signInAs('manager');
-    routeFetch({ '/me/signature': { hasSignature: false, updatedAt: null }, '/projects/m1/contracts': [round] });
+    const calls = routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
-    expect(await screen.findByRole('link', { name: 'Tải ảnh chữ ký trong Hồ sơ' })).toHaveAttribute('href', '/manager/profile');
-    expect(screen.getByRole('button', { name: /Đồng ý/ })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: /Đồng ý/ })).toBeEnabled();
+    expect(screen.queryByRole('link', { name: /Tải ảnh chữ ký/ })).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/me/signature')).toBe(false);
   });
 
   it('lets the Content Manager in charge counter-propose a cost in whole thousands', async () => {
     signInAs('manager');
-    const calls = routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [round], '/contracts/c1/counter': round });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
@@ -222,7 +220,7 @@ describe('ContractTab', () => {
 
   it('refuses a counter-offer at the price the studio already signed', async () => {
     signInAs('manager');
-    routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [round] });
+    routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
@@ -235,10 +233,10 @@ describe('ContractTab', () => {
     signInAs('manager');
     vi.mocked(toast.error).mockClear();
     const missing = "The other side's signature image of this round is missing; the round must be sent again";
-    const calls = routeFetch({ ...SIGNATURE, '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/tự ghép ảnh chữ ký trong hồ sơ/);
+    await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/);
     await userEvent.click(screen.getByRole('button', { name: /Đồng ý/ }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đồng ý và ký' }));
 

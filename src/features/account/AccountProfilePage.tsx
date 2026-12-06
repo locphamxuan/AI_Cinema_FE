@@ -65,7 +65,7 @@ export function AccountProfilePage() {
           </Panel>
           <div className="lg:col-span-2 space-y-5">
             <EditDetails account={account.data} onSaved={account.reload} />
-            {(role === 'CONTENT_MANAGER' || role === 'ADMIN') && <SignaturePanel />}
+            {role === 'ADMIN' && <SignaturePanel />}
             <ChangePassword />
           </div>
         </div>

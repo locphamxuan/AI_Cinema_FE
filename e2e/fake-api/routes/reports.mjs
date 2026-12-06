@@ -44,7 +44,6 @@ on('GET', '/admin/finance/films', () => ({
     planShareVnd: 20000000,
     revenueVnd: 220000000,
     profitVnd: 120000000,
-    marginPercent: 54.5,
     costedMovies: 1,
       },
   films: FILMS,

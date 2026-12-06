@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { MAX_CONTRACT_VND, contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
-import Link from 'next/link';
-import { signatureService } from '@/services/signatureService';
 import { proposerOf, studioNamedPrice, type Contract } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
@@ -52,9 +50,6 @@ export function ContractCard({
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
   // Owner, 05/12/2026: never on the template (already AI Cinema's offer at the budget), only against the studio's own price.
   const canCounter = canDecide && studioNamedPrice(c);
-  // Signing draws the signature image of the profile (04/12/2026): without one there is nothing to sign with.
-  const signature = useResource(canSign || canCounter ? 'account:signature' : null, signatureService.get);
-  const hasSignature = signature.data?.hasSignature === true;
   const priceOk = priceVnd > 0 && priceVnd <= MAX_CONTRACT_VND && priceVnd !== c.costVnd;
   const downloadTemplate = async () => {
     if (!(await contractService.downloadTemplate(c))) toast.error('Không tải được hợp đồng', 'Thử lại sau.');
@@ -135,14 +130,14 @@ export function ContractCard({
 
       {(canSign || canCounter) && !countering && (
         <div className="space-y-2.5 border-t border-border pt-2.5">
-          <SignatureNote loaded={Boolean(signature.data)} hasSignature={hasSignature} />
+          <SignatureNote />
           <div className="flex flex-wrap gap-2">
             {canSign && (
               <Button
                 type="button"
                 size="sm"
                 onClick={() => setConfirming('sign')}
-                disabled={busy || !hasSignature}
+                disabled={busy}
               >
                 Đồng ý và ký
               </Button>
@@ -163,7 +158,7 @@ export function ContractCard({
               <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={fieldInputClass} aria-label="Giá mới" />
             </FormField>
           </div>
-          <SignatureNote loaded={Boolean(signature.data)} hasSignature={hasSignature} />
+          <SignatureNote />
           <div className="flex justify-end gap-2">
             <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(false)} disabled={busy}>
               Huỷ
@@ -172,7 +167,7 @@ export function ContractCard({
               type="button"
               size="sm"
               onClick={() => setConfirming('counter')}
-              disabled={busy || !priceOk || !hasSignature}
+              disabled={busy || !priceOk}
             >
               Gửi giá cho Hãng phim
             </Button>
@@ -182,7 +177,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với giá mới"
-        description="Hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
@@ -197,7 +192,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'sign'}
         title="Đồng ý giá và ký hợp đồng"
-        description="Hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào ô Bên A của bản hợp đồng Hãng phim đã ký."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của bản hợp đồng Hãng phim đã ký."
         details={[
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
@@ -213,18 +208,7 @@ export function ContractCard({
   );
 }
 
-/** Signing draws the profile signature image; this says which one, or where to add it first. */
-function SignatureNote({ loaded, hasSignature }: { loaded: boolean; hasSignature: boolean }) {
-  if (!loaded) return null;
-  return hasSignature ? (
-    <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký trong hồ sơ của bạn vào hợp đồng.</p>
-  ) : (
-    <p className="text-warning">
-      Bạn chưa có ảnh chữ ký.{' '}
-      <Link href="/manager/profile" className="font-medium underline underline-offset-2">
-        Tải ảnh chữ ký trong Hồ sơ
-      </Link>{' '}
-      trước khi ký.
-    </p>
-  );
+/** Signing draws AI Cinema's signature image, which the Admin uploads (06/12/2026); the Content Manager keeps none. */
+function SignatureNote() {
+  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.</p>;
 }

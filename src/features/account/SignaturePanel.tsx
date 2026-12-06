@@ -9,7 +9,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime } from '@/lib/format';
 import { signatureService } from '@/services/signatureService';
 
-/** The signature image of the account: kept here once, drawn into Bên A of every contract it signs. */
+/** AI Cinema's signature image, kept by the Admin: drawn into Bên A of every contract a Content Manager signs (06/12/2026). */
 export function SignaturePanel() {
   const signature = useResource('account:signature', signatureService.get);
   const [file, setFile] = useState<File | null>(null);
@@ -45,7 +45,7 @@ export function SignaturePanel() {
   };
 
   return (
-    <Panel title="Ảnh chữ ký" description="Khi bạn bấm ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ và ngày ký.">
+    <Panel title="Ảnh chữ ký AI Cinema" description="Khi Quản lý nội dung ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ người đại diện và ngày ký.">
       <div className="space-y-4">
         {signature.error && <ErrorNote message={signature.error} onRetry={signature.reload} />}
         {signature.data?.hasSignature ? (
@@ -57,7 +57,7 @@ export function SignaturePanel() {
             <figcaption className="mt-2 border-t border-border pt-2 text-center">Cập nhật lúc {updatedAt ? formatDateTime(updatedAt) : '-'}</figcaption>
           </figure>
         ) : (
-          signature.data && <p className="text-xs text-warning">Chưa có ảnh chữ ký: bạn cần tải lên trước khi ký hợp đồng.</p>
+          signature.data && <p className="text-xs text-warning">Chưa có ảnh chữ ký: Quản lý nội dung chưa thể ký hợp đồng cho đến khi bạn tải ảnh lên.</p>
         )}
         <SignatureImageInput key={inputKey} label={signature.data?.hasSignature ? 'Thay ảnh chữ ký' : 'Tải ảnh chữ ký'} onChange={setFile} />
         <div className="flex justify-end gap-2">

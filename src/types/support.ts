@@ -133,19 +133,7 @@ export interface KnowledgeFilters {
   failedOnly?: boolean;
 }
 
-// ---- AI health, Playground, answer log (Admin) ----
-
-export interface SupportAiHealth {
-  mode: 'live' | 'disabled';
-  chatModel: string | null;
-  chatConfigured: boolean;
-  embeddingModel: string | null;
-  embeddingConfigured: boolean;
-  indexedChunks: number;
-  failedArticles: number;
-  pendingArticles: number;
-  lastIndexedAt: string | null;
-}
+// ---- Playground, answer log (Admin) ----
 
 export type AiResolution = 'ANSWERED' | 'RESOLVED_SUGGESTED' | 'NEEDS_HUMAN' | 'UNCERTAIN';
 

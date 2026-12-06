@@ -4,7 +4,7 @@
 import { id, notify, now, on, refuse } from '../core.mjs';
 import { adminIds, contractView, findProject, projectFor, touch } from '../production.mjs';
 import { sendTemplate } from './script.mjs';
-import { profileSignatureOf } from './signature.mjs';
+import { platformSignatureOf, profileSignatureOf } from './signature.mjs';
 
 const NEGOTIATING = ['DRAFT', 'IN_PRODUCTION', 'UNDER_REVISION'];
 const PDF = '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n';
@@ -85,7 +85,7 @@ on('POST', '/projects/:id/contracts', ({ db, user, params, body }) => {
 on('POST', '/contracts/:id/sign', ({ db, user, params }) => {
   const { contract, project } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED'], 'sign');
-  profileSignatureOf(db, user);
+  platformSignatureOf(db);
   Object.assign(contract, { adminSignedAt: now(), adminSignedById: user.id });
   sign(contract, 'ADMIN');
   complete(db, contract, project);
@@ -99,7 +99,7 @@ on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   const named = contract.proposedBy === 'STUDIO' && !(contract.round === 1 && contract.costVnd === contract.ceilingVnd);
   if (!named) throw refuse(409, 'Another price is proposed only after the studio proposed one of its own');
   const costVnd = wholeCost(body.costVnd, contract);
-  profileSignatureOf(db, user);
+  platformSignatureOf(db);
   const next = nextRound(db, contract, { costVnd, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
   sign(next, 'ADMIN');
   return contractView(db, next);
