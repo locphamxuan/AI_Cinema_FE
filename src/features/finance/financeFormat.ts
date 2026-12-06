@@ -11,11 +11,6 @@ export function vnd(n: number | null | undefined): string {
   return n === null || n === undefined ? '—' : `${NUMBER.format(n)} VND`;
 }
 
-/** "-20%"; "—" while there is nothing to divide by (no revenue). */
-export function percent(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : `${NUMBER.format(value)}%`;
-}
-
 /** Green for a gain, red for a loss, plain for zero or nothing. */
 export function signTone(n: number | null | undefined): string {
   if (n === null || n === undefined || n === 0) return '';
