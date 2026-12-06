@@ -134,6 +134,11 @@ describe('Support queue', () => {
       within(detail).queryByRole('button', { name: /Nhận yêu cầu|Đã giải quyết xong|Giao cho người khác|Trả về hàng chờ|Gợi ý bằng AI/ }),
     ).not.toBeInTheDocument();
     expect(within(detail).getByText(/theo dõi yêu cầu này ở chế độ chỉ đọc/)).toBeInTheDocument();
+    // Owner, 06/12/2026: no queue title nor quick views on the Admin's desk; the filters stay.
+    const queue = screen.getByRole('region', { name: 'Hàng chờ hỗ trợ' });
+    expect(within(queue).queryByRole('heading', { name: /Hàng chờ/ })).not.toBeInTheDocument();
+    expect(within(queue).queryByRole('group', { name: 'Hàng chờ nhanh' })).not.toBeInTheDocument();
+    expect(within(queue).getByLabelText('Lọc theo trạng thái')).toBeInTheDocument();
   });
 });
 
