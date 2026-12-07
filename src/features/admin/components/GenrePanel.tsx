@@ -82,10 +82,7 @@ export function GenrePanel() {
   };
 
   return (
-    <Panel
-      title="Thể loại phim"
-      description="Danh sách thể loại dùng chung, tối đa 5 thể loại cho mỗi phim. Sửa tên thì phim tự hiện tên mới. Thể loại đã gắn với phim không bị gỡ khỏi phim: hãy Ngừng dùng (phim giữ nguyên, không chọn mới được nữa) hoặc Gộp vào thể loại khác. Chỉ xoá được thể loại chưa có phim nào."
-    >
+    <Panel title="Thể loại phim">
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_10rem_1fr]">
         <input
           value={search}
