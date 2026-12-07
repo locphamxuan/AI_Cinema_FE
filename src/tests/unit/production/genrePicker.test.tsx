@@ -34,5 +34,7 @@ describe('GenrePicker', () => {
     expect(archived).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(archived);
     expect(onChange).toHaveBeenCalledWith(['g1']);
+    // Only the Admin adds genres, on the genre page: the project form offers no way to create one.
+    expect(screen.queryByLabelText('Tên thể loại mới')).not.toBeInTheDocument();
   });
 });

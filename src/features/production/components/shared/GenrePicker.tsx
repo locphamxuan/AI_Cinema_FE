@@ -1,20 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-
-import { Button } from '@/components/ui/Button';
-import { fieldInputClass } from '@/components/ui/FormField';
-import { useCan } from '@/hooks/useCan';
-import { PERMISSION } from '@/lib/permissions';
 import { productionService } from '@/services/productionService';
-import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import type { Genre } from '@/types/production';
 
 const MAX_GENRES = 5;
 
 /**
- * Toggle chips over the active genre catalog; at most MAX_GENRES (BR-12). `current` is what the film already has: a
+ * Toggle chips over the active genre catalog; at most MAX_GENRES (BR-12). Only the Admin adds genres, on the Thể loại
+ * page; whoever creates a project picks from the list. `current` is what the film already has: a
  * genre the Admin archived since stays on the film, shown as "ngừng dùng", and can only be taken off.
  */
 export function GenrePicker({
@@ -27,9 +21,6 @@ export function GenrePicker({
   current?: Genre[];
 }) {
   const genres = useResource('genres', productionService.listGenres);
-  const canAdd = useCan()(PERMISSION.GENRE_MANAGE);
-  const [newName, setNewName] = useState('');
-  const { busy, run } = useAction();
 
   if (genres.loading && !genres.data) return <p className="text-xs text-muted-foreground">Đang tải thể loại…</p>;
 
@@ -38,18 +29,12 @@ export function GenrePicker({
   const toggle = (id: string) =>
     onChange(value.includes(id) ? value.filter((v) => v !== id) : value.length < MAX_GENRES ? [...value, id] : value);
 
-  const add = async () => {
-    const genre = await run(() => productionService.createGenre(newName.trim()));
-    if (!genre) return;
-    setNewName('');
-    await genres.reload();
-    if (!value.includes(genre.id) && value.length < MAX_GENRES) onChange([...value, genre.id]);
-  };
-
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Thể loại">
-        {!genres.data?.length && <span className="text-xs text-muted-foreground">Chưa có thể loại nào.</span>}
+        {!genres.data?.length && (
+          <span className="text-xs text-muted-foreground">Chưa có thể loại nào. Nhờ Quản trị viên thêm ở trang Thể loại.</span>
+        )}
         {archived.map((g) => (
           <button
             key={g.id}
@@ -82,27 +67,6 @@ export function GenrePicker({
           );
         })}
       </div>
-      {canAdd && (
-        <div className="flex items-center gap-2 max-w-sm">
-          <input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                if (newName.trim()) void add();
-              }
-            }}
-            placeholder="Thể loại chưa có trong danh sách…"
-            aria-label="Tên thể loại mới"
-            maxLength={100}
-            className={`${fieldInputClass} py-1.5`}
-          />
-          <Button type="button" size="sm" variant="secondary" disabled={!newName.trim() || busy} onClick={add}>
-            Thêm
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
