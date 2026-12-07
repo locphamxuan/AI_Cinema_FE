@@ -4,20 +4,20 @@ import { useState } from 'react';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { MetaPager } from '@/components/data/MetaPager';
 import { ErrorNote, Panel } from '@/components/data/ui';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
-import { Badge } from '@/components/ui/Badge';
+import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { fieldInputClass } from '@/components/ui/FormField';
-import { Select } from '@/components/ui/Select';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
+import { cn } from '@/lib/utils';
 import { productionService } from '@/services/productionService';
 import type { Genre, GenreStatus } from '@/types/production';
 import { GenreEditModal } from './GenreEditModal';
 import { GenreMergeModal } from './GenreMergeModal';
+import { GenreRow, type GenreAction } from './GenreRow';
 
 const PAGE_SIZE = 20;
-const STATUS_OPTIONS: { value: GenreStatus; label: string }[] = [
+const STATUS_TABS: { value: GenreStatus; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'active', label: 'Đang dùng' },
   { value: 'archived', label: 'Ngừng dùng' },
@@ -75,6 +75,12 @@ export function GenrePanel() {
       return saved;
     });
   };
+  const onAction = (genre: Genre) => (action: GenreAction) => {
+    if (action === 'edit') setEditing(genre);
+    else if (action === 'merge') setMerging(genre);
+    else if (action === 'restore') void restore(genre);
+    else setPending({ kind: action, genre });
+  };
   const merge = (targetId: string) => {
     const source = merging;
     setMerging(null);
@@ -83,28 +89,41 @@ export function GenrePanel() {
 
   return (
     <Panel title="Thể loại phim">
-      <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_10rem_1fr]">
-        <input
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(1);
-          }}
-          placeholder="Tìm thể loại theo tên"
-          aria-label="Tìm thể loại"
-          className={fieldInputClass}
-        />
-        <Select
-          value={status}
-          onChange={(value) => {
-            setStatus(value);
-            setPage(1);
-          }}
-          options={STATUS_OPTIONS}
-          aria-label="Trạng thái thể loại"
-        />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Tìm thể loại theo tên"
+            aria-label="Tìm thể loại"
+            className={cn(fieldInputClass, 'pl-9')}
+          />
+        </div>
+        <div role="group" aria-label="Trạng thái thể loại" className="inline-flex shrink-0 rounded-xl border border-border bg-muted/50 p-1">
+          {STATUS_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={status === tab.value}
+              onClick={() => {
+                setStatus(tab.value);
+                setPage(1);
+              }}
+              className={cn(
+                'cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                status === tab.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
         <form
-          className="flex items-center gap-2"
+          className="flex min-w-64 flex-1 items-center gap-2 lg:max-w-sm"
           onSubmit={(event) => {
             event.preventDefault();
             void add();
@@ -118,7 +137,8 @@ export function GenrePanel() {
             maxLength={100}
             className={fieldInputClass}
           />
-          <Button type="submit" size="sm" disabled={busy || !name.trim()}>
+          <Button type="submit" size="sm" className="shrink-0" disabled={busy || !name.trim()}>
+            <Plus className="size-4" aria-hidden="true" />
             Thêm
           </Button>
         </form>
@@ -127,65 +147,16 @@ export function GenrePanel() {
       {genres.error && <ErrorNote message={genres.error} onRetry={genres.reload} />}
       {genres.loading && !genres.data && <p className="text-sm text-muted-foreground">Đang tải thể loại…</p>}
       {genres.data && shown.length === 0 && (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
           {needle ? 'Không có thể loại nào khớp.' : 'Chưa có thể loại nào.'}
         </p>
       )}
       {shown.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Tên thể loại</TableHead>
-              <TableHead>Mô tả</TableHead>
-              <TableHead className="text-right">Số phim</TableHead>
-              <TableHead>Trạng thái</TableHead>
-              <TableHead className="text-right">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {shown.map((genre) => {
-              const used = genre.movieCount ?? 0;
-              return (
-                <TableRow key={genre.id}>
-                  <TableCell className="font-medium">{genre.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{genre.description ?? '—'}</TableCell>
-                  <TableCell className="text-right tabular-nums">{used}</TableCell>
-                  <TableCell>
-                    {genre.archivedAt ? <Badge>Ngừng dùng</Badge> : <Badge tone="emerald">Đang dùng</Badge>}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-1.5">
-                      <Button size="sm" variant="secondary" disabled={busy} onClick={() => setEditing(genre)}>
-                        Sửa
-                      </Button>
-                      {genre.archivedAt ? (
-                        <Button size="sm" variant="secondary" disabled={busy} onClick={() => void restore(genre)}>
-                          Khôi phục
-                        </Button>
-                      ) : (
-                        <Button size="sm" variant="secondary" disabled={busy} onClick={() => setPending({ kind: 'archive', genre })}>
-                          Ngừng dùng
-                        </Button>
-                      )}
-                      <Button size="sm" variant="secondary" disabled={busy} onClick={() => setMerging(genre)}>
-                        Gộp
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        disabled={busy || used > 0}
-                        title={used > 0 ? `Đang gắn với ${used} phim; hãy Ngừng dùng hoặc Gộp` : undefined}
-                        onClick={() => setPending({ kind: 'delete', genre })}
-                      >
-                        Xoá
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        <ul aria-label="Danh sách thể loại" className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+          {shown.map((genre) => (
+            <GenreRow key={genre.id} genre={genre} busy={busy} onAction={onAction(genre)} />
+          ))}
+        </ul>
       )}
       {genres.data && <MetaPager meta={genres.data.meta} onPage={setPage} />}
 
