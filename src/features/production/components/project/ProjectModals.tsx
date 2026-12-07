@@ -63,7 +63,7 @@ export function EditProjectModal({ onClose }: { onClose: () => void }) {
         <IdeaFileAttachments canManage={filesOpen} purpose="SYNOPSIS" />
         <div>
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại</span>
-          <GenrePicker value={genreIds} onChange={setGenreIds} />
+          <GenrePicker value={genreIds} onChange={setGenreIds} current={project.genres} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="Độ tuổi">
