@@ -157,6 +157,9 @@ export const productionService = {
     ),
   /** An existing name (ignoring case) answers with that genre; an archived one answers 409. */
   createGenre: (name: string) => apiClient.post<Genre>(API_ROUTES.GENRES.LIST, { name }),
+  /** Admin: rename a genre or edit its description (an empty description clears it); films keep the genre. */
+  updateGenre: (id: string, input: { name: string; description: string }) =>
+    apiClient.patch<Genre>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}`, input),
   /** Admin: stop offering a genre in the pickers; films that have it keep it. */
   archiveGenre: (id: string) => apiClient.post<Genre>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}/archive`),
   restoreGenre: (id: string) => apiClient.post<Genre>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}/restore`),

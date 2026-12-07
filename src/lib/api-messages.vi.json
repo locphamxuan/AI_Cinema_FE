@@ -1,5 +1,6 @@
 [
 ["A Coin payment must be more than 0", "Số Xu thanh toán phải lớn hơn 0."],
+["A genre named \"{}\" already exists; merge into it instead", "Đã có thể loại tên \"{1}\"; hãy gộp vào thể loại đó."],
 ["A prize is listed twice", "Một giải bị liệt kê hai lần."],
 ["A Studio login keeps its role; lock it instead", "Tài khoản Hãng phim không đổi được vai trò; hãy khoá tài khoản thay vì đổi vai trò."],
 ["A contract is only sent while the project is ASSIGNED, not {}", "Chỉ gửi hợp đồng khi dự án đang ở trạng thái Đã giao, hiện là {1}."],

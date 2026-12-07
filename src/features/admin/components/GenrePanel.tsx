@@ -13,6 +13,7 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { productionService } from '@/services/productionService';
 import type { Genre, GenreStatus } from '@/types/production';
+import { GenreEditModal } from './GenreEditModal';
 import { GenreMergeModal } from './GenreMergeModal';
 
 const PAGE_SIZE = 20;
@@ -35,6 +36,7 @@ export function GenrePanel() {
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<Pending>(null);
   const [merging, setMerging] = useState<Genre | null>(null);
+  const [editing, setEditing] = useState<Genre | null>(null);
   const needle = search.trim();
   const genres = useResource(`admin:genres:${status}:${page}:${needle}`, () =>
     productionService.pageGenres(page, PAGE_SIZE, needle, status),
@@ -64,6 +66,15 @@ export function GenrePanel() {
   };
   const restore = (genre: Genre) =>
     act(() => run(() => productionService.restoreGenre(genre.id), `Đã khôi phục "${genre.name}"`));
+  const save = (input: { name: string; description: string }) => {
+    const genre = editing;
+    if (!genre) return;
+    void act(async () => {
+      const saved = await run(() => productionService.updateGenre(genre.id, input), 'Đã lưu thể loại');
+      if (saved) setEditing(null);
+      return saved;
+    });
+  };
   const merge = (targetId: string) => {
     const source = merging;
     setMerging(null);
@@ -73,7 +84,7 @@ export function GenrePanel() {
   return (
     <Panel
       title="Thể loại phim"
-      description="Danh sách thể loại dùng chung, tối đa 5 thể loại cho mỗi phim. Thể loại đã gắn với phim không bị gỡ khỏi phim: hãy Ngừng dùng (phim giữ nguyên, không chọn mới được nữa) hoặc Gộp vào thể loại khác. Chỉ xoá được thể loại chưa có phim nào."
+      description="Danh sách thể loại dùng chung, tối đa 5 thể loại cho mỗi phim. Sửa tên thì phim tự hiện tên mới. Thể loại đã gắn với phim không bị gỡ khỏi phim: hãy Ngừng dùng (phim giữ nguyên, không chọn mới được nữa) hoặc Gộp vào thể loại khác. Chỉ xoá được thể loại chưa có phim nào."
     >
       <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_10rem_1fr]">
         <input
@@ -147,6 +158,9 @@ export function GenrePanel() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1.5">
+                      <Button size="sm" variant="secondary" disabled={busy} onClick={() => setEditing(genre)}>
+                        Sửa
+                      </Button>
                       {genre.archivedAt ? (
                         <Button size="sm" variant="secondary" disabled={busy} onClick={() => void restore(genre)}>
                           Khôi phục
@@ -193,6 +207,7 @@ export function GenrePanel() {
         onClose={() => setPending(null)}
         onConfirm={confirm}
       />
+      <GenreEditModal genre={editing} busy={busy} onClose={() => setEditing(null)} onSave={save} />
       <GenreMergeModal source={merging} busy={busy} onClose={() => setMerging(null)} onMerge={merge} />
     </Panel>
   );

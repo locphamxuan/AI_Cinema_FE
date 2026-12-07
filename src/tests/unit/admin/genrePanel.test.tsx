@@ -84,4 +84,31 @@ describe('GenrePanel', () => {
       expect(fetchMock.mock.calls.some(([url, i]) => String(url).endsWith('/genres/g2') && i?.method === 'DELETE')).toBe(true),
     );
   });
+
+  it('renames a genre and sends the trimmed name and description', async () => {
+    signInAs('admin');
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') return fakeResponse({ id: 'g1', name: 'Tâm lý' }, 200);
+      return fakeResponse(page([{ id: 'g1', name: 'Tâm lí', description: 'cũ', movieCount: 2, archivedAt: null }]), 200);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<GenrePanel />);
+
+    const row = (await screen.findByText('Tâm lí')).closest('tr') as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'Sửa' }));
+    const dialog = screen.getByRole('dialog');
+    const name = within(dialog).getByLabelText('Tên thể loại');
+    expect(name).toHaveValue('Tâm lí');
+    await user.clear(name);
+    await user.type(name, ' Tâm lý ');
+    await user.clear(within(dialog).getByLabelText('Mô tả thể loại'));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+
+    await waitFor(() => {
+      const patch = fetchMock.mock.calls.find(([, i]) => i?.method === 'PATCH');
+      expect(String(patch?.[0])).toMatch(/\/genres\/g1$/);
+      expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ name: 'Tâm lý', description: '' });
+    });
+  });
 });
