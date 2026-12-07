@@ -22,7 +22,14 @@ export interface Genre {
   id: string;
   name: string;
   description?: string | null;
+  /** Set once the Admin stops offering the genre; films that have it keep it. */
+  archivedAt?: string | null;
+  /** Films (any status) carrying the genre; sent by GET /genres. */
+  movieCount?: number;
 }
+
+/** Which genres GET /genres lists: active (pickers, the default), archived, or all (the Admin catalog). */
+export type GenreStatus = 'active' | 'archived' | 'all';
 
 /** nestjs-paginate page. */
 export interface Page<T> {

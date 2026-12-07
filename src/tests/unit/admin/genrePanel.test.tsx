@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GenrePanel } from '@/features/admin/components/GenrePanel';
 import { signInAs } from '@/tests/support/signIn';
@@ -46,6 +46,69 @@ describe('GenrePanel', () => {
       const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
       expect(post).toBeTruthy();
       expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: 'Kinh dị' });
+    });
+  });
+
+  it('archives a genre films carry, offers no delete for it, and deletes an unused one', async () => {
+    signInAs('admin');
+    const genres = [
+      { id: 'g1', name: 'Hành động', movieCount: 3, archivedAt: null },
+      { id: 'g2', name: 'Cũ', movieCount: 0, archivedAt: '2026-12-07T00:00:00Z' },
+    ];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      const path = new URL(url, 'http://x').pathname.replace(/^\/api/, '');
+      if (init?.method === 'POST' || init?.method === 'DELETE') return fakeResponse(null, 200);
+      expect(path).toBe('/genres');
+      return fakeResponse(page(genres), 200);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<GenrePanel />);
+
+    const used = (await screen.findByText('Hành động')).closest('tr') as HTMLElement;
+    expect(new URL(fetchMock.mock.calls[0][0], 'http://x').searchParams.get('status')).toBe('all');
+    expect(within(used).getByRole('button', { name: 'Xoá' })).toBeDisabled();
+    await user.click(within(used).getByRole('button', { name: 'Ngừng dùng' }));
+    expect(screen.getByText('"Hành động" đang gắn với 3 phim.')).toBeInTheDocument();
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Ngừng dùng' }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url, i]) => String(url).endsWith('/genres/g1/archive') && i?.method === 'POST')).toBe(true),
+    );
+
+    const unused = screen.getByText('Cũ').closest('tr') as HTMLElement;
+    await user.click(within(unused).getByRole('button', { name: 'Khôi phục' }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/genres/g2/restore'))).toBe(true));
+    await user.click(within(unused).getByRole('button', { name: 'Xoá' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Xoá' }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url, i]) => String(url).endsWith('/genres/g2') && i?.method === 'DELETE')).toBe(true),
+    );
+  });
+
+  it('renames a genre and sends the trimmed name and description', async () => {
+    signInAs('admin');
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') return fakeResponse({ id: 'g1', name: 'Tâm lý' }, 200);
+      return fakeResponse(page([{ id: 'g1', name: 'Tâm lí', description: 'cũ', movieCount: 2, archivedAt: null }]), 200);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<GenrePanel />);
+
+    const row = (await screen.findByText('Tâm lí')).closest('tr') as HTMLElement;
+    await user.click(within(row).getByRole('button', { name: 'Sửa' }));
+    const dialog = screen.getByRole('dialog');
+    const name = within(dialog).getByLabelText('Tên thể loại');
+    expect(name).toHaveValue('Tâm lí');
+    await user.clear(name);
+    await user.type(name, ' Tâm lý ');
+    await user.clear(within(dialog).getByLabelText('Mô tả thể loại'));
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+
+    await waitFor(() => {
+      const patch = fetchMock.mock.calls.find(([, i]) => i?.method === 'PATCH');
+      expect(String(patch?.[0])).toMatch(/\/genres\/g1$/);
+      expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ name: 'Tâm lý', description: '' });
     });
   });
 });
