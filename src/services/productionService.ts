@@ -11,6 +11,7 @@ import type {
   Episode,
   CostLedger,
   Genre,
+  GenreStatus,
   MediaAsset,
   MovieStatus,
   NewEpisodeInput,
@@ -150,11 +151,19 @@ export const productionService = {
     return { ...res, data: res.success ? res.data.data : [] };
   },
   /** One page of the genre catalog, sorted by name; `search` matches the name or the description. */
-  pageGenres: (page: number, limit: number, search?: string) =>
-    apiClient.get<Page<Genre>>(`${API_ROUTES.GENRES.LIST}${queryString({ page, limit, search: search || undefined })}`),
-  /** An existing name (ignoring case) answers with that genre instead of a duplicate. */
+  pageGenres: (page: number, limit: number, search?: string, status: GenreStatus = 'active') =>
+    apiClient.get<Page<Genre>>(
+      `${API_ROUTES.GENRES.LIST}${queryString({ page, limit, search: search || undefined, status })}`,
+    ),
+  /** An existing name (ignoring case) answers with that genre; an archived one answers 409. */
   createGenre: (name: string) => apiClient.post<Genre>(API_ROUTES.GENRES.LIST, { name }),
-  /** Admin: delete a genre for good; every film loses it, members are not notified. */
+  /** Admin: stop offering a genre in the pickers; films that have it keep it. */
+  archiveGenre: (id: string) => apiClient.post<Genre>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}/archive`),
+  restoreGenre: (id: string) => apiClient.post<Genre>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}/restore`),
+  /** Admin: move the films and member preferences of a genre to `targetId`, then delete it. */
+  mergeGenre: (id: string, targetId: string) =>
+    apiClient.post<null>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}/merge`, { targetId }),
+  /** Admin: delete a genre no film carries; one still on films answers 409. */
   deleteGenre: (id: string) => apiClient.delete<null>(`${API_ROUTES.GENRES.LIST}/${encodeURIComponent(id)}`),
   /** Active Content Managers the Admin can put in charge of a project (needs user:read). */
   listManagers: (search?: string) => listActive('CONTENT_MANAGER', search),
