@@ -112,8 +112,8 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
 
   // Catalog
   'genre:manage': {
-    title: 'Quản lý thể loại & Phân loại phim',
-    desc: 'Thêm mới, sửa đổi và sắp xếp cây phân loại thể loại phim trên nền tảng.',
+    title: 'Quản lý thể loại phim',
+    desc: 'Thêm, sửa tên, ngừng dùng, gộp và xoá thể loại trong danh sách dùng chung. Người lập dự án chỉ chọn thể loại có sẵn.',
   },
 
   // Episode Access & Member
