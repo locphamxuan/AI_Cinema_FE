@@ -39,6 +39,19 @@ describe('LabelPanel (BR-40)', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path === '/media-assets/a1/ai-content-labels')).toBe(true);
   });
 
+  it('refuses a label text that does not say the content is AI-made (Điều 44 Luật 134/2025/QH15)', async () => {
+    routeFetch({});
+    render(<LabelPanel sheet={sheet('APPROVED', null)} canAct onChanged={async () => undefined} />);
+
+    const input = screen.getByDisplayValue('Nội dung được tạo bởi AI');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Phim hoạt hình mới');
+    expect(screen.getByText(/phải nói rõ phim do AI tạo/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Gắn nhãn/ })).toBeDisabled();
+    await userEvent.type(input, ' do trí tuệ nhân tạo dựng');
+    expect(screen.getByRole('button', { name: /Gắn nhãn/ })).toBeEnabled();
+  });
+
   it('lets the Reviewer change an applied label, warning that the legal check must be redone', async () => {
     routeFetch({});
     render(<LabelPanel sheet={sheet('COMPLIANCE_PASSED', applied)} canAct onChanged={async () => undefined} />);

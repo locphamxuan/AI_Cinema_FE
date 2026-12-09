@@ -7,7 +7,7 @@ import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { productionService } from '@/services/productionService';
 import type { LabelLocation, LabelType, ReviewSheet } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
-import { LABEL_DEFAULT_TEXT, LABEL_LOCATION, LABEL_TYPE } from '../../lib/labels';
+import { LABEL_DEFAULT_TEXT, LABEL_LOCATION, LABEL_TYPE, labelTextError } from '../../lib/labels';
 import { formatDateTime } from '@/lib/format';
 import { Facts, Panel } from '@/components/data/ui';
 
@@ -120,13 +120,13 @@ export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; c
               </select>
             </FormField>
           </div>
-          <FormField label="Nội dung nhãn" error={text.trim().length < 5 ? 'Nội dung nhãn cần ít nhất 5 ký tự.' : null}>
+          <FormField label="Nội dung nhãn" error={labelTextError(text)}>
             <input value={text} onChange={(e) => setText(e.target.value)} minLength={5} maxLength={500} className={fieldInputClass} />
           </FormField>
           <LabelPreview text={text.trim() || '…'} location={location} />
           {recheck && <p className="text-[11px] text-warning">Đổi nhãn sẽ đưa tập về “Đã gắn nhãn AI” và phải kiểm tra pháp lý lại.</p>}
           <div className="flex gap-2">
-            <Button type="submit" disabled={busy || text.trim().length < 5}>
+            <Button type="submit" disabled={busy || labelTextError(text) !== null}>
               {label ? 'Lưu nhãn' : 'Gắn nhãn'}
             </Button>
             {label && (

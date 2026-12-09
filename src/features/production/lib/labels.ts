@@ -80,6 +80,17 @@ export const LABEL_DEFAULT_TEXT: Record<LabelType, string> = {
   AI_ASSISTED: 'Nội dung có sự hỗ trợ của AI',
 };
 
+/** Same rule as the BE (ai-label-rules.ts): a label tells the viewer the content is AI-made (Điều 44 Luật 134/2025/QH15). */
+const AI_WORDING = /(^|[^\p{L}\p{N}])AI($|[^\p{L}\p{N}])|trí tuệ nhân tạo/iu;
+
+/** Why the label text cannot be saved, or null when it can. */
+export function labelTextError(text: string): string | null {
+  const t = text.trim();
+  if (t.length < 5) return 'Nội dung nhãn cần ít nhất 5 ký tự.';
+  if (!AI_WORDING.test(t)) return 'Nội dung nhãn phải nói rõ phim do AI tạo (có chữ “AI” hoặc “trí tuệ nhân tạo”).';
+  return null;
+}
+
 export const LABEL_LOCATION: Record<LabelLocation, string> = {
   TOP_RIGHT: 'Góc trên phải',
   TOP_LEFT: 'Góc trên trái',
