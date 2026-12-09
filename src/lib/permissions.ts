@@ -41,6 +41,8 @@ export const PERMISSION = {
   SUPPORT_CASE_ASSIGN: 'support:case.assign',
   SUPPORT_KNOWLEDGE_MANAGE: 'support:knowledge.manage',
   FINANCE_REPORT_READ: 'finance:report.read',
+  // Điều 44 Luật 134/2025/QH15: the AI label audit trail, Admin only
+  COMPLIANCE_REPORT_READ: 'compliance:report.read',
   // Administration
   MEMBER_OPS_READ: 'member:ops.read',
   USER_READ: 'user:read',

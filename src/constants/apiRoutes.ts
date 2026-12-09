@@ -118,5 +118,10 @@ export const API_ROUTES = {
   FINANCE: {
     FILMS: '/admin/finance/films',
   },
+  // Điều 44 Luật 134/2025/QH15: the regulatory AI label report of the Admin
+  COMPLIANCE: {
+    AI_LABELS: '/admin/compliance/ai-labels',
+    AI_LABELS_CSV: '/admin/compliance/ai-labels.csv',
+  },
 } as const;
 
