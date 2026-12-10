@@ -1,0 +1,35 @@
+/** GET /admin/members/:userId/devices - one member's devices as the back office sees them (MF-4). */
+export interface MemberDevices {
+  member: { id: string; fullName: string; email: string };
+  limits: { maxRegisteredDevices: number; maxConcurrentStreams: number };
+  devices: { id: string; name: string; platform: string; createdAt: string; lastSeenAt: string }[];
+  activeSessions: {
+    id: string;
+    deviceId: string | null;
+    startedAt: string;
+    lastHeartbeatAt: string | null;
+    positionSeconds: number;
+    durationSeconds: number | null;
+    episode: { id: string; title: string; episodeNumber: number; movieTitle: string };
+  }[];
+  activity: DeviceActivity & { windowDays: number };
+}
+
+/** Device events of the last `windowDays` days and why they look like a shared account. */
+export interface DeviceActivity {
+  newDevices: number;
+  removedDevices: number;
+  limitRefusals: number;
+  signals: SharingSignal[];
+}
+
+export type SharingSignal = 'LIMIT_REFUSALS' | 'DEVICE_CHURN';
+
+/** GET /admin/devices/overview - platform totals and the accounts that look shared (Admin). */
+export interface DeviceOverview {
+  windowDays: number;
+  registeredDevices: number;
+  membersWithDevices: number;
+  liveStreams: number;
+  flaggedAccounts: (DeviceActivity & { member: MemberDevices['member'] })[];
+}
