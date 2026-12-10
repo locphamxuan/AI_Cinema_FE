@@ -6,7 +6,7 @@ const PAST = '2026-01-01T00:00:00Z';
 export function memberDevices(overrides: Partial<MemberDevices> = {}): MemberDevices {
   return {
     member: { id: 'u1', fullName: 'An', email: 'an@test.vn' },
-    limits: { maxRegisteredDevices: 4, maxConcurrentStreams: 2 },
+    limits: { maxRegisteredDevices: 4, maxConcurrentStreams: 2, maxNewDevicesPer30Days: 6 },
     devices: [
       { id: 'd1', name: 'Galaxy A55', platform: 'ANDROID', createdAt: PAST, lastSeenAt: PAST },
       { id: 'd2', name: 'Pixel 8', platform: 'ANDROID', createdAt: PAST, lastSeenAt: PAST },

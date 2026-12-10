@@ -1,7 +1,8 @@
 /** GET /admin/members/:userId/devices - one member's devices as the back office sees them (MF-4). */
 export interface MemberDevices {
   member: { id: string; fullName: string; email: string };
-  limits: { maxRegisteredDevices: number; maxConcurrentStreams: number };
+  /** `maxNewDevicesPer30Days` is null when the member's plan sets no such limit. */
+  limits: { maxRegisteredDevices: number; maxConcurrentStreams: number; maxNewDevicesPer30Days: number | null };
   devices: { id: string; name: string; platform: string; createdAt: string; lastSeenAt: string }[];
   activeSessions: {
     id: string;

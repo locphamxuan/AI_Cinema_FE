@@ -72,7 +72,27 @@ describe('plan form rules', () => {
 
   it('sums up what a plan allows', () => {
     expect(featuresSummary(free.features)).toBe('2 thiết bị · xem cùng lúc 1 · tối đa 720p');
+    expect(featuresSummary({ ...free.features, maxNewDevicesPer30Days: 4 })).toBe(
+      '2 thiết bị · xem cùng lúc 1 · 4 máy mới/30 ngày · tối đa 720p',
+    );
     expect(featuresSummary(null)).toBe('');
+  });
+
+  it('sends the new-device limit the Admin types, and none when the box is empty (BR-34)', () => {
+    expect(planInputOf({ ...filled, maxNewDevicesPer30Days: ' 4 ' }, null).features).toEqual({
+      maxRegisteredDevices: 2,
+      maxConcurrentStreams: 1,
+      maxNewDevicesPer30Days: 4,
+      maxQuality: '720p',
+    });
+    expect(planInputOf(filled, null).features).not.toHaveProperty('maxNewDevicesPer30Days');
+    expect(planFormOf({ ...free, features: { ...free.features, maxNewDevicesPer30Days: 5 } }).maxNewDevicesPer30Days).toBe('5');
+    expect(planFormErrors({ ...filled, maxNewDevicesPer30Days: '1' }, { isFree: false }).maxNewDevicesPer30Days).toBe(
+      'Không được ít hơn số thiết bị được đăng ký.',
+    );
+    expect(planFormErrors({ ...filled, maxNewDevicesPer30Days: '31' }, { isFree: false }).maxNewDevicesPer30Days).toMatch(
+      /Nhập từ 1 đến 30 máy/,
+    );
   });
 
   it('refuses a price out of range or starting in the past', () => {

@@ -43,8 +43,9 @@ export function MemberDevicesView({ data, actions }: { data: MemberDevices; acti
         {limits.maxConcurrentStreams}
       </p>
       <p className="text-muted-foreground">
-        {activity.windowDays} ngày qua: thêm {activity.newDevices} máy, gỡ {activity.removedDevices} máy, bị chặn vì
-        giới hạn {activity.limitRefusals} lần.
+        {activity.windowDays} ngày qua: thêm {activity.newDevices}
+        {limits.maxNewDevicesPer30Days ? `/${limits.maxNewDevicesPer30Days}` : ''} máy mới, gỡ {activity.removedDevices}{' '}
+        máy, bị chặn vì giới hạn {activity.limitRefusals} lần.
       </p>
       {activity.signals.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

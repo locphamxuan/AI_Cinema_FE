@@ -84,6 +84,8 @@ describe('Device monitor (MF-4, Admin)', () => {
     render(<AccountDetailModal account={{ ...account, role: 'MEMBER' }} onClose={() => undefined} />);
 
     expect(await screen.findByText('Đang xem: Phim A · Tập 3 · 12:34 / 45:00')).toBeInTheDocument();
+    // The plan's new-device limit next to what the member added in the window.
+    expect(screen.getByText(/thêm 2\/6 máy mới/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Dừng phát' }));
     const confirm = await screen.findByRole('dialog', { name: 'Dừng phiên xem này?' });
     await userEvent.click(within(confirm).getByRole('button', { name: 'Dừng phát' }));
