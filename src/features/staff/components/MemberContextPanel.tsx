@@ -6,7 +6,9 @@ import { useResource } from '@/hooks/useResource';
 import { COIN_ENTRY_LABEL, signed } from '@/lib/coinEntry';
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format';
 import { staffSupportService } from '@/services/staffSupportService';
+import { MemberDevicesView } from '@/features/devices/MemberDevicesView';
 import type { CoinEntryType } from '@/types/billing';
+import type { MemberDevices } from '@/types/devices';
 import type { MemberContextSection, MemberContextSectionKey } from '@/types/support';
 
 /* The shapes of BE member-context.service, read only. */
@@ -40,8 +42,6 @@ function watchedAt(w: Pick<Watched, 'positionSeconds' | 'durationSeconds' | 'com
   return w.durationSeconds ? `Dừng ở ${formatDuration(w.positionSeconds)} / ${formatDuration(w.durationSeconds)}` : `Dừng ở ${formatDuration(w.positionSeconds)}`;
 }
 
-type Devices = { devices: { name: string | null; platform: string; lastSeenAt: string | null }[]; sessions: { status: string; startedAt: string }[] };
-
 const TITLES: Record<MemberContextSectionKey, string> = {
   Account: 'Tài khoản',
   Subscription: 'Gói thành viên',
@@ -74,10 +74,8 @@ function body(key: MemberContextSectionKey, data: unknown): ReactNode {
       return rows((data as Tx[]).map((t) => [`${COIN_ENTRY_LABEL[t.entryType as CoinEntryType] ?? t.entryType}: ${amount(t.mainAmount)} chính · ${amount(t.bonusAmount)} thưởng`, formatDateTime(t.createdAt)]), 'Chưa có giao dịch.');
     case 'EpisodeAccess':
       return rows((data as Access[]).map((x) => [`${x.episode.movie.title} · tập ${x.episode.episodeNumber}${x.revokedAt ? ' (đã thu hồi)' : ''}`, x.paidCoins ? `${x.paidCoins} Coin` : (ACCESS_SOURCE[x.source] ?? x.source)]), 'Chưa mở khoá tập nào.');
-    case 'Devices': {
-      const d = data as Devices;
-      return rows(d.devices.map((x) => [`${x.name ?? 'Thiết bị'} (${x.platform === 'ANDROID' ? 'Android' : x.platform})`, x.lastSeenAt ? `Dùng lần cuối ${formatDateTime(x.lastSeenAt)}` : 'Chưa dùng']), 'Chưa có thiết bị.');
-    }
+    case 'Devices':
+      return <MemberDevicesView data={data as MemberDevices} />;
     case 'WatchHistory':
       return rows((data as Watched[]).map((w) => [`${w.episode.movie.title} · tập ${w.episode.episodeNumber} · ${watchedAt(w)}`, formatDateTime(w.lastWatchedAt)]), 'Chưa xem tập nào.');
   }

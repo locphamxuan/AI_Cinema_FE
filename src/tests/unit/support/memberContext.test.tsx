@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemberContextPanel } from '@/features/staff/components/MemberContextPanel';
 import { routeFetch } from '@/tests/support/routeFetch';
+import { memberDevices } from '@/tests/support/memberDevices';
 import { signInAs } from '@/tests/support/signIn';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,7 +23,7 @@ const context = (subscription: unknown, wallet: unknown) => ({
         { source: 'OTHER', paidCoins: 0, grantedAt: past, revokedAt: null, episode: { episodeNumber: 3, title: 'T3', movie: { title: 'Phim A' } } },
       ],
     },
-    Devices: { data: { devices: [{ name: null, platform: 'ANDROID', lastSeenAt: null }, { name: 'Pixel', platform: 'IOS', lastSeenAt: past }], sessions: [] } },
+    Devices: { data: memberDevices() },
     WatchHistory: {
       data: [
         { positionSeconds: 754, durationSeconds: 2700, completed: false, lastWatchedAt: past, episode: { episodeNumber: 3, movie: { title: 'Phim A' } } },
@@ -46,9 +47,11 @@ describe('MemberContextPanel', () => {
     expect(screen.getByText('10 Coin')).toBeInTheDocument();
     expect(screen.getByText('miễn phí cho thành viên')).toBeInTheDocument();
     expect(screen.getByText('OTHER')).toBeInTheDocument();
-    expect(screen.getByText('Thiết bị (Android)')).toBeInTheDocument();
-    expect(screen.getByText('Chưa dùng')).toBeInTheDocument();
-    expect(screen.getByText('Pixel (IOS)')).toBeInTheDocument();
+    // The Admin's device view, read-only for the Staff: no button acts on a device.
+    expect(screen.getByText('Đã đăng ký 2/4 máy · Đang xem 1/2')).toBeInTheDocument();
+    expect(screen.getByText('Pixel 8 (Android)')).toBeInTheDocument();
+    expect(screen.getByText('Đang xem: Phim A · Tập 3 · 12:34 / 45:00')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gỡ thiết bị' })).not.toBeInTheDocument();
     expect(screen.getByText('Lịch sử xem')).toBeInTheDocument();
     expect(screen.getByText('Phim A · tập 3 · Dừng ở 12:34 / 45:00')).toBeInTheDocument();
     expect(screen.getByText('Phim A · tập 2 · Dừng ở 1:35')).toBeInTheDocument();
