@@ -46,14 +46,14 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and rev
   await expect(first.getByText('Tối đa 50% theo cài đặt của Admin.')).toBeVisible();
   await expect(send).toBeDisabled();
   await tvod.fill('25');
-  await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.')).toBeVisible();
+  await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.')).toBeVisible();
   await send.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Ký và gửi giá' }).click();
   await expect(page.getByText('Đã gửi đề xuất mới cho Hãng phim')).toBeVisible();
   const second = rounds(page).filter({ hasText: 'Vòng 2' });
   await expect(second.getByText('Quản lý nội dung đề xuất giá mới, chờ Hãng phim')).toBeVisible();
   const [counter] = await writes(page, /\/counter$/);
-  // AI Cinema's signature image is the Admin's (06/12/2026): the request carries only the offer.
+  // AI Cinema's signature image is the platform's (11/12/2026): the request carries only the offer.
   expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: 150_000_000, svodSharePercent: 20, tvodSharePercent: 25 } });
   expect(counter.body).not.toHaveProperty('files');
 
@@ -113,11 +113,11 @@ test('ST-WEB-13 a studio change names the new studio on the project and supersed
   await expect(page.getByRole('region', { name: 'Hợp đồng với Hãng phim Sao Studio' }).getByText('Đã gửi Hãng phim, chờ Hãng phim ký')).toBeVisible();
 });
 
-test("ST-WEB-33 the Admin saves AI Cinema's signature image, a PDF refused, and the Content Manager countersigns with it", async ({ page, request }) => {
+test("ST-WEB-33 the Admin saves AI Cinema's signature image in the platform settings, a PDF refused, and the Content Manager countersigns with it", async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, {}, true);
 
-  // The Content Manager keeps no signature image (06/12/2026): no panel in the profile, the API refuses.
+  // AI Cinema's signature is the platform's (11/12/2026): no staff profile keeps one, the API refuses them.
   await signIn(page, 'manager');
   await page.goto('/manager/profile');
   await expect(page.getByLabel('Tải ảnh chữ ký')).toHaveCount(0);
@@ -125,6 +125,10 @@ test("ST-WEB-33 the Admin saves AI Cinema's signature image, a PDF refused, and 
 
   await signIn(page, 'admin');
   await page.goto('/admin/profile');
+  await expect(page.getByLabel('Tải ảnh chữ ký')).toHaveCount(0);
+  expect(await callApi(page, 'GET', '/me/signature')).toBe(403);
+  await page.goto('/admin/settings');
+  await page.getByRole('button', { name: 'Hợp đồng (Bên A)' }).click();
   const signature = page.getByLabel('Tải ảnh chữ ký');
   await signature.setInputFiles({ name: 'hop-dong.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
   await expect(page.getByRole('alert').filter({ hasText: 'Ảnh chữ ký phải là file PNG hoặc JPG.' })).toBeVisible();
@@ -138,14 +142,14 @@ test("ST-WEB-33 the Admin saves AI Cinema's signature image, a PDF refused, and 
   await page.goto(`/manager${ALLEY}?tab=contract`);
   const round = rounds(page).filter({ hasText: 'Vòng 1' });
   await expect(round.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
-  await expect(round.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên', { exact: false })).toBeVisible();
+  await expect(round.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng', { exact: false })).toBeVisible();
   await round.getByRole('button', { name: 'Đồng ý và ký' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý và ký' }).click();
   await expect(page.getByText('Đã ký, hợp đồng hoàn tất')).toBeVisible();
   await expect(round.getByText('Đã ký đủ 2 bên')).toBeVisible();
 
-  // Only the Admin's image went up, once; signing sends no file, and the round offers all three signed copies.
-  const uploads = (await writes(page, /^\/me\/signature$/)).filter((w) => w.user === 'admin@aicinema.vn');
+  // Only the platform's image went up, once; signing sends no file, and the round offers all three signed copies.
+  const uploads = (await writes(page, /^\/admin\/platform-settings\/contract-signature$/)).filter((w) => w.user === 'admin@aicinema.vn');
   expect(uploads).toHaveLength(1);
   expect(uploads[0].body).toMatchObject({ files: [{ field: 'file', fileName: 'signature.png', contentType: 'image/png' }] });
   const signs = await writes(page, /\/contracts\/[^/]+\/sign$/);
