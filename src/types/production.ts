@@ -180,6 +180,11 @@ export interface PlatformSettings extends Partial<ContractPartySettings> {
   coinTopUpMinVnd: number;
   coinTopUpMaxVnd: number;
   refundOnRemoval: boolean;
+  /** Studio revenue shares a new contract prints, and the most an offer may propose (whole %, 11/12/2026). */
+  defaultSvodSharePercent: number;
+  defaultTvodSharePercent: number;
+  maxSvodSharePercent: number;
+  maxTvodSharePercent: number;
   updatedAt?: string;
 }
 
