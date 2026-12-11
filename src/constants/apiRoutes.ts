@@ -115,18 +115,11 @@ export const API_ROUTES = {
     AI_ANSWERS: '/admin/support/ai/answers',
     AI_ANSWERS_SUMMARY: '/admin/support/ai/answers/summary',
   },
-  // MF-5: the Financial Dashboard of the Admin (BR-48 monthly-plan revenue share)
+  // MF-5: the Financial Dashboard of the Admin and what the studios are owed (11/12/2026)
   FINANCE: {
     FILMS: '/admin/finance/films',
-    SETTLEMENTS: '/admin/finance/settlements',
-    RECALCULATE: (period: string) => `/admin/finance/settlements/${period}/recalculate`,
-    FINALIZE: (period: string) => `/admin/finance/settlements/${period}/finalize`,
-    PERIOD_STATEMENTS: (period: string) => `/admin/finance/settlements/${period}/statements`,
-    ADJUSTMENTS: (period: string) => `/admin/finance/settlements/${period}/adjustments`,
-    ADJUSTMENT: (id: string) => `/admin/finance/adjustments/${id}`,
-    STATEMENT: (id: string) => `/admin/finance/statements/${id}`,
-    STATEMENT_PAYMENTS: (id: string) => `/admin/finance/statements/${id}/payments`,
-    RESOLVE_DISPUTE: (id: string) => `/admin/finance/disputes/${id}/resolve`,
+    COMMISSIONS: '/admin/finance/commissions',
+    COMMISSION_PAYMENTS: (movieId: string) => `/admin/finance/commissions/${movieId}/payments`,
     CONTRACT_FEES: '/admin/finance/contract-fees',
     CONTRACT_FEE_PAYMENTS: (contractId: string) => `/admin/finance/contract-fees/${contractId}/payments`,
     /** RS-13: the Content Manager's read-only view of an own project. */

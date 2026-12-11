@@ -8,13 +8,16 @@ import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
-import { FilmRevenueCharts } from './FinanceCharts';
+import { FilmRevenueCharts, PlanRevenueChart } from './FinanceCharts';
 import { FilmProfitTable, compare, type Sort, type SortKey } from './FilmProfitTable';
 import { pageOf, vnd } from './financeFormat';
 
 const PAGE_SIZE = 20;
 
-/** One profit view per film: production cost, membership-plan revenue, episode sales, total revenue and profit. */
+/**
+ * The platform's money (11/12/2026): the Monthly plan is its own revenue, month by month; each film earns from its
+ * episode unlocks, less its production cost and its studios' commission.
+ */
 export function FilmProfitTab() {
   const report = useResource('finance:films', financeService.films);
   const [search, setSearch] = useState('');
@@ -39,29 +42,27 @@ export function FilmProfitTab() {
       {report.error && <ErrorNote message={report.error} onRetry={report.reload} />}
       {report.loading && !data && <Loading />}
       {t && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Phí sản xuất" value={vnd(t.productionCostVnd)} note={`${t.costedMovies} phim đã có chi phí`} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <StatCard label="Doanh thu gói Tháng" value={vnd(t.planRevenueVnd)} note="Thuộc về nền tảng, không chia Hãng phim" />
+          <StatCard label="Doanh thu mở khóa tập" value={vnd(t.revenueVnd)} note="Đã trừ Xu hoàn khi tập bị gỡ" />
+          <StatCard label="Chi phí sản xuất" value={vnd(t.productionCostVnd)} note={`${t.costedMovies} phim đã có chi phí`} />
+          <StatCard label="Hoa hồng Hãng phim" value={vnd(t.commissionVnd)} note="Trên doanh thu mở khóa tập" />
           <StatCard
-            label="Tổng doanh thu theo tập phim"
-            value={vnd(t.revenueVnd)}
-            note="Đã trừ Xu hoàn khi tập bị gỡ"
-          />
-          <StatCard label="Phần chia Hãng phim" value={vnd(t.studioShareVnd)} note="Theo các bảng kê đã chốt" />
-          <StatCard
-            label="Lợi nhuận"
-            value={vnd(t.profitVnd)}
-            noteTone={t.profitVnd < 0 ? 'bad' : t.profitVnd > 0 ? 'good' : 'muted'}
-            note="Tổng doanh thu − Phí sản xuất − Phần chia Hãng phim"
+            label="Lợi nhuận nền tảng"
+            value={vnd(t.platformProfitVnd)}
+            noteTone={t.platformProfitVnd < 0 ? 'bad' : t.platformProfitVnd > 0 ? 'good' : 'muted'}
+            note="Gói Tháng + lợi nhuận các phim"
           />
         </div>
       )}
 
-      {data && data.films.length > 0 && <FilmRevenueCharts report={data} />}
+      {data && <FilmRevenueCharts report={data} />}
+      {data && <PlanRevenueChart months={data.planMonths} />}
 
       {data && (
         <Panel
           title="Lợi nhuận từng phim"
-          description="Lợi nhuận = Tổng doanh thu − Phí sản xuất − Phần chia Hãng phim."
+          description="Lợi nhuận = Doanh thu mở khóa tập − Chi phí sản xuất − Hoa hồng Hãng phim."
           actions={
             <div className="relative w-64">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

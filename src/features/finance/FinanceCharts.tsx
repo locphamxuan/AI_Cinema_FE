@@ -3,20 +3,20 @@
 import { BarChart } from '@/components/charts/BarChart';
 import { DonutChart } from '@/components/charts/DonutChart';
 import { Panel } from '@/components/data/ui';
-import type { FilmFinance, FilmFinanceReport } from '@/types/finance';
-import type { SettlementPeriod, StatementSummary } from '@/types/settlement';
+import type { FilmCommission } from '@/types/commission';
+import type { FilmFinance, FilmFinanceReport, PlanMonth } from '@/types/finance';
 import { vnd } from './financeFormat';
 
 /**
- * The charts of the Admin's finance tab. Colour follows the meaning, the same in every chart: revenue (and what is
- * owed) in chart-1, production cost (and Monthly-plan shares) in chart-2, the studios' share (and what was paid) in
- * chart-3. The tables below each chart carry the exact figures.
+ * The charts of the Admin's finance tab. Colour follows the meaning, the same in every chart: the Monthly plan in
+ * chart-5, episode unlocks in chart-1, production cost in chart-2, the studios' commission (and what was paid of it)
+ * in chart-3, what is still owed in chart-4. The tables next to each chart carry the exact figures.
  */
-const REVENUE = 'var(--chart-1)';
+const PLAN = 'var(--chart-5)';
+const UNLOCKS = 'var(--chart-1)';
 const COST = 'var(--chart-2)';
-const SHARE = 'var(--chart-3)';
-const PLAN = 'var(--chart-1)';
-const EPISODES = 'var(--chart-2)';
+const COMMISSION = 'var(--chart-3)';
+const OWED = 'var(--chart-4)';
 
 const TOP_FILMS = 6;
 const MONTHS = 12;
@@ -25,80 +25,80 @@ const plain = (n: number) => `${n.toLocaleString('vi-VN')}`;
 /** "T10/26": a month short enough for the axis. */
 const shortMonth = (period: string) => `T${Number(period.slice(5))}/${period.slice(2, 4)}`;
 
-/** Where the revenue comes from, and the films that earn the most against what they cost and pay their studios. */
+/** Where the platform's revenue comes from, and the films that earn the most against their cost and commission. */
 export function FilmRevenueCharts({ report }: { report: FilmFinanceReport }) {
   const { totals, films } = report;
-  const episodeSales = films.reduce((sum, f) => sum + f.episodeSalesVnd, 0);
   const top = [...films].sort((a, b) => b.revenueVnd - a.revenueVnd).slice(0, TOP_FILMS).filter((f) => f.revenueVnd > 0);
   const series = (pick: (f: FilmFinance) => number) => top.map(pick);
 
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-      <Panel title="Nguồn doanh thu" description="Phần doanh thu gói Tháng chia về phim và Xu chính mở khóa tập." className="xl:col-span-2">
+      <Panel title="Nguồn doanh thu" description="Gói Tháng thuộc về nền tảng; mở khóa tập là doanh thu của từng phim." className="xl:col-span-2">
         <DonutChart
           valueUnit="VND"
           centerLabel="Tổng doanh thu (VND)"
-          centerValue={compactVnd(totals.revenueVnd)}
+          centerValue={compactVnd(totals.planRevenueVnd + totals.revenueVnd)}
           data={[
-            { label: 'Gói Tháng', value: Math.max(0, totals.revenueVnd - episodeSales), color: PLAN },
-            { label: 'Mở khóa tập', value: episodeSales, color: EPISODES },
+            { label: 'Gói Tháng', value: totals.planRevenueVnd, color: PLAN },
+            { label: 'Mở khóa tập', value: totals.revenueVnd, color: UNLOCKS },
           ]}
         />
       </Panel>
-      <Panel title={`${TOP_FILMS} phim doanh thu cao nhất`} description="Doanh thu, phí sản xuất và phần chia Hãng phim của từng phim." className="xl:col-span-3">
-        <BarChart
-          categories={top.map((f) => f.title)}
-          valueUnit="VND"
-          formatValue={plain}
-          series={[
-            { name: 'Doanh thu', color: REVENUE, values: series((f) => f.revenueVnd) },
-            { name: 'Phí sản xuất', color: COST, values: series((f) => f.productionCostVnd) },
-            { name: 'Phần chia Hãng phim', color: SHARE, values: series((f) => f.studioShareVnd) },
-          ]}
-        />
+      <Panel title={`${TOP_FILMS} phim doanh thu cao nhất`} description="Doanh thu mở khóa tập, chi phí sản xuất và hoa hồng Hãng phim." className="xl:col-span-3">
+        {top.length === 0 ? (
+          <p className="py-10 text-center text-xs text-muted-foreground">Chưa có phim nào có lượt mở khóa tập.</p>
+        ) : (
+          <BarChart
+            categories={top.map((f) => f.title)}
+            valueUnit="VND"
+            formatValue={plain}
+            series={[
+              { name: 'Doanh thu', color: UNLOCKS, values: series((f) => f.revenueVnd) },
+              { name: 'Chi phí sản xuất', color: COST, values: series((f) => f.productionCostVnd) },
+              { name: 'Hoa hồng Hãng phim', color: COMMISSION, values: series((f) => f.commissionVnd) },
+            ]}
+          />
+        )}
       </Panel>
     </div>
   );
 }
 
-/** What the studios are owed month by month, against what was paid; the last 12 months worked out, oldest first. */
-export function SettlementTrendChart({ periods }: { periods: SettlementPeriod[] }) {
-  const months = [...periods].sort((a, b) => a.period.localeCompare(b.period)).slice(-MONTHS);
+/** The platform's Monthly-plan revenue month by month: the last 12 months with payments, oldest first. */
+export function PlanRevenueChart({ months }: { months: PlanMonth[] }) {
+  const shown = [...months].sort((a, b) => a.period.localeCompare(b.period)).slice(-MONTHS);
   return (
-    <Panel title="Phải trả và đã trả Hãng phim theo tháng" description={`${months.length} tháng gần nhất đã tính.`}>
-      <BarChart
-        categories={months.map((p) => shortMonth(p.period))}
-        valueUnit="VND"
-        formatValue={plain}
-        series={[
-          { name: 'Phải trả', color: REVENUE, values: months.map((p) => p.totalDueVnd) },
-          { name: 'Đã trả', color: SHARE, values: months.map((p) => p.paidVnd) },
-        ]}
-      />
+    <Panel title="Doanh thu gói Tháng theo tháng" description={`${shown.length} tháng gần nhất có thanh toán, đã trừ các khoản hoàn.`}>
+      {shown.length === 0 ? (
+        <p className="py-10 text-center text-xs text-muted-foreground">Chưa có thanh toán gói Tháng nào.</p>
+      ) : (
+        <BarChart
+          categories={shown.map((m) => shortMonth(m.period))}
+          valueUnit="VND"
+          formatValue={plain}
+          series={[{ name: 'Gói Tháng', color: PLAN, values: shown.map((m) => m.revenueVnd) }]}
+        />
+      )}
     </Panel>
   );
 }
 
-/** What one month's studio shares come from: the Monthly plan (SVOD) or episode unlocks (TVOD). */
-export function StatementMixChart({ statements }: { statements: StatementSummary[] }) {
-  const svod = statements.reduce((sum, s) => sum + s.svodShareVnd, 0);
-  const tvod = statements.reduce((sum, s) => sum + s.tvodShareVnd, 0);
-  if (svod + tvod === 0) return null;
+/** The films whose studios earned the most commission: what was paid and what is still owed. */
+export function CommissionChart({ ledgers }: { ledgers: FilmCommission[] }) {
+  const top = [...ledgers].sort((a, b) => b.commissionVnd - a.commissionVnd).slice(0, TOP_FILMS).filter((l) => l.commissionVnd > 0);
+  if (top.length === 0) return null;
   return (
-    <div className="mb-5 rounded-lg border border-border p-4">
-      <p className="mb-3 text-sm font-medium">Cơ cấu phần chia trong tháng</p>
-      <DonutChart
-        size={168}
-        thickness={20}
+    <Panel title={`${TOP_FILMS} khoản hoa hồng lớn nhất`} description="Phần đã trả và phần còn nợ Hãng phim của từng phim.">
+      <BarChart
+        categories={top.map((l) => `${l.movieTitle} · ${l.studioName}`)}
         valueUnit="VND"
-        centerLabel="Phần chia (VND)"
-        centerValue={compactVnd(svod + tvod)}
-        data={[
-          { label: 'Từ gói Tháng', value: svod, color: PLAN },
-          { label: 'Từ mở khóa tập', value: tvod, color: EPISODES },
+        formatValue={plain}
+        series={[
+          { name: 'Đã trả', color: COMMISSION, values: top.map((l) => Math.min(l.paidVnd, l.commissionVnd)) },
+          { name: 'Còn nợ', color: OWED, values: top.map((l) => l.outstandingVnd) },
         ]}
       />
-    </div>
+    </Panel>
   );
 }
 

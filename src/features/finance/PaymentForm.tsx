@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { Modal } from '@/components/ui/Modal';
-import type { PaymentInput } from '@/types/settlement';
-import { todayInVietnam } from './settlementLabels';
-import { vnd } from './financeFormat';
+import type { PaymentInput } from '@/types/commission';
+import { todayInVietnam, vnd } from './financeFormat';
 
 /**
  * Records a transfer the Admin made outside the system (RS-12): amount, day, bank reference. It never exceeds what
