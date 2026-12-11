@@ -93,17 +93,21 @@ export async function apiAs(request: APIRequestContext, who: Account) {
 export const SIGNATURE_PNG_PATH = join(__dirname, 'assets', 'signature.png');
 const SIGNATURE_PNG = readFileSync(SIGNATURE_PNG_PATH);
 
-/** `who` (the Admin, or a studio) saves the PNG above as the signature image of the profile, as on the profile page. */
+/**
+ * Saves the PNG above as a signature image: the Admin's goes to the contract tab of the platform settings (AI Cinema's,
+ * 11/12/2026), a studio's to its profile.
+ */
 export async function withSignature(request: APIRequestContext, who: Account) {
   const login = await request.post(`${FAKE_API_URL}/auth/login`, { data: { email: ACCOUNTS[who], password: PASSWORD } });
-  await saveSignature(request, { Authorization: `Bearer ${(await login.json()).accessToken}` });
+  const headers = { Authorization: `Bearer ${(await login.json()).accessToken}` };
+  await saveSignature(request, headers, who === 'admin' ? '/admin/platform-settings/contract-signature' : '/me/signature');
 }
 
-/** Saves the PNG above as the signature image of the profile behind `headers`. */
-async function saveSignature(request: APIRequestContext, headers: Record<string, string>) {
+/** Saves the PNG above as the signature image at `path` behind `headers`. */
+async function saveSignature(request: APIRequestContext, headers: Record<string, string>, path = '/me/signature') {
   const file = { name: 'signature.png', mimeType: 'image/png', buffer: SIGNATURE_PNG };
-  const res = await request.post(`${FAKE_API_URL}/me/signature`, { headers, multipart: { file } });
-  expect(res.ok(), `POST /me/signature: ${await res.text()}`).toBe(true);
+  const res = await request.post(`${FAKE_API_URL}${path}`, { headers, multipart: { file } });
+  expect(res.ok(), `POST ${path}: ${await res.text()}`).toBe(true);
 }
 
 /** Every test starts from the seed of the fake API. */

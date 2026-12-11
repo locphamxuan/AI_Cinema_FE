@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { FilmFinance } from '@/types/finance';
 import { day, signTone, vnd } from './financeFormat';
 
-export type SortKey = 'title' | 'productionCostVnd' | 'revenueVnd' | 'profitVnd';
+export type SortKey = 'title' | 'productionCostVnd' | 'revenueVnd' | 'commissionVnd' | 'profitVnd';
 export interface Sort {
   key: SortKey;
   desc: boolean;
@@ -13,9 +13,14 @@ export interface Sort {
 
 /** Each money column with what it means, shown on hover. */
 const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
-  { key: 'productionCostVnd', label: 'Phí sản xuất', hint: 'Tổng chi phí làm phim đã ghi nhận.' },
-  { key: 'revenueVnd', label: 'Tổng doanh thu theo tập phim', hint: 'Doanh thu các tập của phim (Xu chính mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ, cùng phần doanh thu gói thành viên của phim).' },
-  { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất.' },
+  {
+    key: 'productionCostVnd',
+    label: 'Chi phí sản xuất',
+    hint: 'Giá trị hợp đồng đã ký (cùng khoản đã chi cho Hãng phim bị thay); khi chưa ký là ngân sách dự kiến.',
+  },
+  { key: 'revenueVnd', label: 'Doanh thu mở khóa tập', hint: 'Xu chính thành viên trả để mở khóa các tập của phim, đã trừ Xu hoàn khi tập bị gỡ.' },
+  { key: 'commissionVnd', label: 'Hoa hồng Hãng phim', hint: 'Hoa hồng Hãng phim được hưởng trên doanh thu mở khóa tập, đã trả hoặc chưa.' },
+  { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Doanh thu mở khóa tập − Chi phí sản xuất − Hoa hồng Hãng phim.' },
 ];
 
 export function compare(a: FilmFinance, b: FilmFinance, key: SortKey): number {
@@ -44,11 +49,15 @@ export function FilmProfitTable({ rows, sort, onSort }: { rows: FilmFinance[]; s
                   {[f.studioName, `tạo ngày ${day(f.createdAt)}`].filter(Boolean).join(' · ')}
                 </p>
               </TableCell>
-               <Money value={f.productionCostVnd} />
+               <TableCell className="text-right tabular-nums">
+                 {vnd(f.productionCostVnd)}
+                 {f.costEstimated && f.productionCostVnd > 0 && <p className="text-muted-foreground">ngân sách dự kiến</p>}
+               </TableCell>
                <TableCell className="text-right tabular-nums">
                  {vnd(f.revenueVnd)}
                  {f.refundedVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(f.refundedVnd)}</p>}
                </TableCell>
+              <Money value={f.commissionVnd} />
               <Money value={f.profitVnd} className={signTone(f.profitVnd)} strong />
             </TableRow>
         ))}

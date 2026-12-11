@@ -160,7 +160,7 @@
 ["Support case cannot move from {} to {}", "Yêu cầu hỗ trợ không chuyển được từ {1} sang {2}."],
 ["Support case not found", "Không tìm thấy yêu cầu hỗ trợ."],
 ["Support conversation not found", "Không tìm thấy cuộc trò chuyện hỗ trợ."],
-["The Admin has not uploaded the AI Cinema signature image yet", "Admin chưa tải ảnh chữ ký của AI Cinema lên Hồ sơ; hãy báo Admin tải ảnh chữ ký rồi ký lại."],
+["The Admin has not uploaded the AI Cinema signature image in the platform settings yet", "Chưa có ảnh chữ ký AI Cinema trong Cài đặt nền tảng (tab Hợp đồng); hãy báo Admin tải ảnh lên rồi ký lại."],
 ["The genre \"{}\" is archived; ask an Admin to restore it", "Thể loại \"{1}\" đã ngừng dùng; hãy nhờ Quản trị viên khôi phục."],
 ["The genre is still on films; archive it or merge it into another genre", "Thể loại đang được gắn với phim; hãy ngừng dùng hoặc gộp vào thể loại khác."],
 ["The prizes switched on would add up to {}%, not 100%", "Tổng tỉ lệ trúng của các giải đang bật sẽ là {1}%, phải đúng 100%. Hãy dùng \"Chia lại tỉ lệ\" để chỉnh cùng lúc."],

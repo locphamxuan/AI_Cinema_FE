@@ -12,7 +12,6 @@ import { accountService, PHONE_PATTERN, type AccountDetails } from '@/services/a
 import { productionService } from '@/services/productionService';
 import { useAppStore } from '@/store/useAppStore';
 import type { AuthRole } from '@/types/auth';
-import { SignaturePanel } from './SignaturePanel';
 
 const ROLE_LABEL: Record<AuthRole, string> = {
   MEMBER: 'Thành viên',
@@ -65,7 +64,6 @@ export function AccountProfilePage() {
           </Panel>
           <div className="lg:col-span-2 space-y-5">
             <EditDetails account={account.data} onSaved={account.reload} />
-            {role === 'ADMIN' && <SignaturePanel />}
             <ChangePassword />
           </div>
         </div>

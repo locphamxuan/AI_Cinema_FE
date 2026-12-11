@@ -85,6 +85,7 @@ export function seed() {
       coinTopUpMinVnd: 10000,
       coinTopUpMaxVnd: 1000000,
       refundOnRemoval: true,
+      defaultCommissionPercent: 20,
       contractCompanyName: null,
       contractAddress: null,
       contractTaxCode: null,

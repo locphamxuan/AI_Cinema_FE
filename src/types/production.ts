@@ -180,6 +180,8 @@ export interface PlatformSettings extends Partial<ContractPartySettings> {
   coinTopUpMinVnd: number;
   coinTopUpMaxVnd: number;
   refundOnRemoval: boolean;
+  /** Studio commission on episode unlocks a new contract prints (whole %, 11/12/2026); either side may propose another. */
+  defaultCommissionPercent: number;
   updatedAt?: string;
 }
 

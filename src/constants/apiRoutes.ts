@@ -19,9 +19,6 @@ export const API_ROUTES = {
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/me',
     CHANGE_PASSWORD: '/auth/me/password',
-    /** The Admin's AI Cinema signature image, drawn into the contracts a Content Manager signs. */
-    SIGNATURE: '/me/signature',
-    SIGNATURE_CONTENT: '/me/signature/content',
   },
   // Movies & Video
   MOVIES: {
@@ -51,6 +48,9 @@ export const API_ROUTES = {
     ACCOUNTS: (studioId: string) => `/studios/${studioId}/accounts`,
   },
   PLATFORM_SETTINGS: '/platform-settings',
+  /** AI Cinema's signature image, on the contract tab of the settings: drawn into the contracts a Content Manager signs. */
+  PLATFORM_SIGNATURE: '/admin/platform-settings/contract-signature',
+  PLATFORM_SIGNATURE_CONTENT: '/admin/platform-settings/contract-signature/content',
   POLICIES: '/policies',
   NOTIFICATIONS: {
     LIST: '/notifications',
@@ -96,6 +96,7 @@ export const API_ROUTES = {
     CONTRACTS: (movieId: string) => `/projects/${movieId}/contracts`,
     CONTRACT_SIGN: (id: string) => `/contracts/${id}/sign`,
     CONTRACT_COUNTER: (id: string) => `/contracts/${id}/counter`,
+    CONTRACT_DEFAULT_COMMISSION: '/contracts/default-commission',
     CONTRACT_DOCUMENTS: (id: string) => `/contracts/${id}/documents`,
     CONTRACT_DOCUMENT_CONTENT: (id: string, side: string) => `/contracts/${id}/documents/${side}/content`,
     /** The unsigned contract of a round, generated from the project, both parties and the budget ceiling. */
@@ -121,9 +122,15 @@ export const API_ROUTES = {
     AI_ANSWERS: '/admin/support/ai/answers',
     AI_ANSWERS_SUMMARY: '/admin/support/ai/answers/summary',
   },
-  // MF-5: the Financial Dashboard of the Admin (BR-48 monthly-plan revenue share)
+  // MF-5: the Financial Dashboard of the Admin and what the studios are owed (11/12/2026)
   FINANCE: {
     FILMS: '/admin/finance/films',
+    COMMISSIONS: '/admin/finance/commissions',
+    COMMISSION_PAYMENTS: (movieId: string) => `/admin/finance/commissions/${movieId}/payments`,
+    CONTRACT_FEES: '/admin/finance/contract-fees',
+    CONTRACT_FEE_PAYMENTS: (contractId: string) => `/admin/finance/contract-fees/${contractId}/payments`,
+    /** RS-13: the Content Manager's read-only view of an own project. */
+    PROJECT: (projectId: string) => `/projects/${projectId}/finance`,
   },
 } as const;
 

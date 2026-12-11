@@ -7,11 +7,14 @@ import { SignatureImageInput } from '@/features/production/components/shared/Sig
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime } from '@/lib/format';
-import { signatureService } from '@/services/signatureService';
+import { platformSignatureService as signatureService } from '@/services/platformSignatureService';
 
-/** AI Cinema's signature image, kept by the Admin: drawn into Bên A of every contract a Content Manager signs (06/12/2026). */
-export function SignaturePanel() {
-  const signature = useResource('account:signature', signatureService.get);
+/**
+ * AI Cinema's signature image on the contract tab of the platform settings (11/12/2026): the platform's, not one Admin's,
+ * so a contract is sent and signed by the system. Drawn into Bên A of every contract a Content Manager signs.
+ */
+export function PlatformSignaturePanel() {
+  const signature = useResource('settings:contract-signature', signatureService.get);
   const [file, setFile] = useState<File | null>(null);
   const [inputKey, setInputKey] = useState(0);
   const [preview, setPreview] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function SignaturePanel() {
   };
 
   return (
-    <Panel title="Ảnh chữ ký AI Cinema" description="Khi Quản lý nội dung ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ người đại diện và ngày ký.">
+    <Panel title="Ảnh chữ ký AI Cinema" description="Chữ ký của nền tảng, không thuộc tài khoản Admin nào: khi Quản lý nội dung ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ người đại diện và ngày ký.">
       <div className="space-y-4">
         {signature.error && <ErrorNote message={signature.error} onRetry={signature.reload} />}
         {signature.data?.hasSignature ? (
@@ -57,7 +60,7 @@ export function SignaturePanel() {
             <figcaption className="mt-2 border-t border-border pt-2 text-center">Cập nhật lúc {updatedAt ? formatDateTime(updatedAt) : '-'}</figcaption>
           </figure>
         ) : (
-          signature.data && <p className="text-xs text-warning">Chưa có ảnh chữ ký: Quản lý nội dung chưa thể ký hợp đồng cho đến khi bạn tải ảnh lên.</p>
+          signature.data && <p className="text-xs text-warning">Chưa có ảnh chữ ký: Quản lý nội dung chưa thể ký hợp đồng cho đến khi ảnh được tải lên.</p>
         )}
         <SignatureImageInput key={inputKey} label={signature.data?.hasSignature ? 'Thay ảnh chữ ký' : 'Tải ảnh chữ ký'} onChange={setFile} />
         <div className="flex justify-end gap-2">

@@ -41,6 +41,8 @@ export const PERMISSION = {
   SUPPORT_CASE_ASSIGN: 'support:case.assign',
   SUPPORT_KNOWLEDGE_MANAGE: 'support:knowledge.manage',
   FINANCE_REPORT_READ: 'finance:report.read',
+  FINANCE_SETTLEMENT_MANAGE: 'finance:settlement.manage',
+  FINANCE_PROJECT_READ: 'finance:project.read',
   // Administration
   MEMBER_OPS_READ: 'member:ops.read',
   USER_READ: 'user:read',
