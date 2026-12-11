@@ -102,7 +102,7 @@ export function DonutChart({
         </div>
 
         {showLegend && (
-          <ul className="flex w-full max-w-[260px] flex-col gap-1">
+          <ul className="flex w-full max-w-[300px] flex-col gap-1">
             {data.map((item, idx) => (
               <li
                 key={item.label}

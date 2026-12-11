@@ -58,7 +58,7 @@ export function BarChart({
           interval={0}
           tickFormatter={(name: string) => (categories.length > 4 && name.length > 10 ? `${name.slice(0, 9)}…` : name)}
         />
-        <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => compact.format(v)} />
+        <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact.format(v)} />
         <ChartTooltip
           cursor={{ fillOpacity: 0.6 }}
           content={
@@ -77,7 +77,7 @@ export function BarChart({
           }
         />
         {keys.map((key) => (
-          <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} maxBarSize={40} />
+          <Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false} />
         ))}
       </RechartsBarChart>
     </ChartContainer>
