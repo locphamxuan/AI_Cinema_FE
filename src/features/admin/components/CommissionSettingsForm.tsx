@@ -38,7 +38,7 @@ export function CommissionSettingsForm({ current, onSaved }: { current: Platform
       <p className="rounded-2xl border border-border bg-muted/40 p-3 leading-relaxed text-muted-foreground">
         Hãng phim được hưởng hoa hồng trên doanh thu mở khóa các tập mình giao (Xu chính, đã trừ Xu hoàn). Doanh thu gói
         Tháng thuộc về nền tảng, không tính hoa hồng. Tỷ lệ dưới đây được in sẵn trong hợp đồng mới; Quản lý nội dung và
-        Hãng phim có thể thỏa thuận tỷ lệ khác ở mỗi vòng. Hợp đồng đã ký giữ nguyên tỷ lệ đã ký.
+        Hãng phim có thể thỏa thuận tỷ lệ hoa hồng khác ở mỗi vòng. Hợp đồng đã ký giữ nguyên tỷ lệ đã ký.
       </p>
       <fieldset className="space-y-3 rounded-2xl border border-border bg-muted/60 p-3">
         <legend className="px-1 font-semibold text-foreground">Hoa hồng mở khóa tập</legend>

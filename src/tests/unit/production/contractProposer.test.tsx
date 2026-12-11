@@ -40,7 +40,7 @@ describe('contract price proposer', () => {
 
     expect(await screen.findByText('AI Cinema (Quản lý nội dung)')).toBeInTheDocument();
     expect(screen.getByText('bằng ngân sách sản xuất')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đề xuất giá / hoa hồng khác' })).not.toBeInTheDocument();
   });
 
   it('only countersigns a studio that signed the budget printed on the template', async () => {
@@ -51,7 +51,7 @@ describe('contract price proposer', () => {
 
     expect(await screen.findByRole('button', { name: 'Đồng ý và ký' })).toBeInTheDocument();
     expect(screen.getByText('AI Cinema (Quản lý nội dung)')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đề xuất giá / hoa hồng khác' })).not.toBeInTheDocument();
   });
 
   it('offers another price once the studio named its own', async () => {
@@ -59,7 +59,7 @@ describe('contract price proposer', () => {
     routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
-    expect(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' })).toBeInTheDocument();
     expect(screen.getByText('Hãng phim')).toBeInTheDocument();
   });
 });

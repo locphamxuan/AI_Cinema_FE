@@ -150,7 +150,7 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT, '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     const send = screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' });
     // The form starts at the round's offer (the template's default commission): the same offer is signed, not countered.
     await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
@@ -221,7 +221,7 @@ describe('ContractTab', () => {
     routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
     await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '1500');

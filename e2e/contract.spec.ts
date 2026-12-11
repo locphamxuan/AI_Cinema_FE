@@ -29,7 +29,7 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and a c
   await expect(first.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
   await expect(first.getByText(/Bên đề xuất giá: Hãng phim · Giá: 180\.000\.000/)).toBeVisible();
   await expect(first.getByText(/Hoa hồng Hãng phim: 20% doanh thu mở khóa tập/)).toBeVisible();
-  await first.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }).click();
+  await first.getByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }).click();
 
   // An amount that is not whole thousands is flagged under the field while the cursor stays in it.
   const price = first.getByLabel('Giá mới', { exact: true });

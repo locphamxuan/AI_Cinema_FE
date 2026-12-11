@@ -138,7 +138,7 @@ export function ContractCard({
             )}
             {canCounter && (
               <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(true)} disabled={busy}>
-                Đề xuất giá / tỷ lệ khác
+                Đề xuất giá / hoa hồng khác
               </Button>
             )}
           </div>
