@@ -8,6 +8,7 @@ import { useAction } from '@/hooks/useAction';
 import { billingAdminService } from '@/services/billingAdminService';
 import type { AdminPlan } from '@/types/billing';
 import {
+  MAX_NEW_DEVICES,
   MAX_PLAN_DEVICES,
   MONTHLY_DAYS,
   PLAN_QUALITIES,
@@ -113,6 +114,21 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
                 max={MAX_PLAN_DEVICES}
                 value={form.maxConcurrentStreams}
                 onChange={(e) => set({ maxConcurrentStreams: e.target.value })}
+                className={fieldInputClass}
+              />
+            </FormField>
+            <FormField
+              label="Số máy mới được thêm trong 30 ngày"
+              error={errorOf('maxNewDevicesPer30Days')}
+              hint="Chặn gỡ máy rồi thêm máy khác liên tục để chia sẻ tài khoản. Để trống: không giới hạn."
+            >
+              <input
+                type="number"
+                min={1}
+                max={MAX_NEW_DEVICES}
+                value={form.maxNewDevicesPer30Days}
+                onChange={(e) => set({ maxNewDevicesPer30Days: e.target.value })}
+                placeholder="Không giới hạn"
                 className={fieldInputClass}
               />
             </FormField>

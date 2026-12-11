@@ -38,6 +38,13 @@ export const API_ROUTES = {
     ROLES: '/roles',
     ROLE_PERMISSIONS: (role: string) => `/roles/${role}/permissions`,
   },
+  // MF-4: members' devices in the back office
+  ADMIN_DEVICES: {
+    OVERVIEW: '/admin/devices/overview',
+    MEMBER: (userId: string) => `/admin/members/${userId}/devices`,
+    DEVICE: (userId: string, deviceId: string) => `/admin/members/${userId}/devices/${deviceId}`,
+    END_STREAM: (userId: string, sessionId: string) => `/admin/members/${userId}/streams/${sessionId}/end`,
+  },
   STUDIOS: {
     LIST: '/studios',
     DETAIL: (studioId: string) => `/studios/${studioId}`,

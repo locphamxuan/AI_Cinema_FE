@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { MemberDevicesModal } from '@/features/devices/MemberDevicesSection';
 import { useResource } from '@/hooks/useResource';
 import { adminService } from '@/services/adminService';
 import { billingAdminService } from '@/services/billingAdminService';
@@ -9,6 +11,7 @@ import { PERMISSION } from '@/lib/permissions';
 import { Panel, Empty, ErrorNote, Loading } from '@/components/data/ui';
 import { MetaPager } from '@/components/data/MetaPager';
 import { formatDay } from '@/lib/format';
+import type { AccountRow } from '@/services/adminService';
 import type { AdminSubscription, SubscriptionStatus } from '@/types/billing';
 
 const PAGE_SIZE = 20;
@@ -23,11 +26,12 @@ const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, string> = {
   EXPIRED: 'Hết hạn',
 };
 
-/** Read-only member lookup for Staff: name, email and, when the member holds one, its plan. */
+/** Read-only member lookup for Staff: name, email, the plan the member holds, if any, and their devices. */
 export function StaffMembersLookup() {
   const can = useCan();
   const canPlans = can(PERMISSION.BILLING_SUBSCRIPTION_READ);
   const [page, setPage] = useState(1);
+  const [viewing, setViewing] = useState<AccountRow | null>(null);
   const list = useResource(`staff:members:${page}`, () => adminService.listAccounts({ role: 'MEMBER', page, limit: PAGE_SIZE }));
   // One wide read of the plans lets each member on screen show the plan it holds; no plan, no plan shown.
   const plans = useResource(canPlans ? 'staff:member-plans' : 'off', () =>
@@ -59,6 +63,7 @@ export function StaffMembersLookup() {
                   <th className="py-2 font-medium">Thành viên</th>
                   <th className="py-2 font-medium">Gói thành viên</th>
                   <th className="py-2 font-medium">Trạng thái</th>
+                  <th className="py-2" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -86,6 +91,11 @@ export function StaffMembersLookup() {
                       <td className="py-2.5">
                         <span className={member.isActive ? 'text-success' : 'text-destructive'}>{member.isActive ? 'Hoạt động' : 'Khoá'}</span>
                       </td>
+                      <td className="py-2.5 text-right">
+                        <Button size="sm" variant="secondary" onClick={() => setViewing(member)}>
+                          Thiết bị
+                        </Button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -95,6 +105,7 @@ export function StaffMembersLookup() {
           <MetaPager meta={meta} onPage={setPage} />
         </>
       )}
+      {viewing && <MemberDevicesModal member={viewing} onClose={() => setViewing(null)} />}
     </Panel>
   );
 }

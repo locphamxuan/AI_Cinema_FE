@@ -7,17 +7,23 @@ import { useResource } from '@/hooks/useResource';
 import { formatNumber } from '@/lib/format';
 import { billingAdminService } from '@/services/billingAdminService';
 import type { AccountRow } from '@/services/adminService';
+import { MemberDevicesSection } from '@/features/devices/MemberDevicesSection';
 import { BACKEND_ROLE_LABEL, ROLE_TONE } from '../roles';
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-/** Read-only card of one account: every field plus its Coin wallet. Nothing here changes the account. */
+/**
+ * Card of one account: every field plus its Coin wallet and, for a member, their devices. Only the device section
+ * acts (an Admin removes a device or ends a stream); nothing here changes the account itself.
+ */
 export function AccountDetailModal({ account, onClose }: { account: AccountRow; onClose: () => void }) {
   const wallet = useResource(`admin:account-wallet:${account.id}`, () => billingAdminService.wallet(account.id));
   const w = wallet.data;
 
   return (
-    <Modal open onClose={onClose} title="Chi tiết tài khoản" subtitle={`${account.fullName} · ${account.email}`} maxWidth="max-w-md">
+    <Modal open onClose={onClose} title="Chi tiết tài khoản" subtitle={`${account.fullName} · ${account.email}`}
+      maxWidth={account.role === 'MEMBER' ? 'max-w-xl' : 'max-w-md'}
+    >
       <dl className="space-y-3 text-sm">
         <div className="flex items-center justify-between gap-3">
           <dt className="text-muted-foreground">Họ tên</dt>
@@ -61,6 +67,13 @@ export function AccountDetailModal({ account, onClose }: { account: AccountRow; 
         )}
         {!wallet.loading && !w && !wallet.error && <p className="text-xs text-muted-foreground">Tài khoản này không có ví Xu.</p>}
       </div>
+
+      {account.role === 'MEMBER' && (
+        <div className="mt-4 border-t border-border pt-4">
+          <h3 className="mb-2 text-sm font-semibold">Thiết bị</h3>
+          <MemberDevicesSection userId={account.id} />
+        </div>
+      )}
     </Modal>
   );
 }

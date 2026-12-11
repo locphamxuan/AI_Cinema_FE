@@ -3,6 +3,7 @@ import type { AdminPlan, PlanFeatures, PlanInput } from '@/types/billing';
 /** The same bounds the BE checks (membership-plan DTOs), so the form explains before it sends. */
 export const MONTHLY_DAYS = { min: 28, max: 31 } as const;
 export const MAX_PLAN_DEVICES = 10;
+export const MAX_NEW_DEVICES = 30;
 export const MAX_PLAN_PRICE_COINS = 100_000;
 export const PLAN_QUALITIES = ['360p', '720p', '1080p'] as const;
 
@@ -19,6 +20,8 @@ export interface PlanForm {
   isFeatured: boolean;
   maxRegisteredDevices: string;
   maxConcurrentStreams: string;
+  /** Empty = the plan sets no 30-day limit on new devices. */
+  maxNewDevicesPer30Days: string;
   maxQuality: string;
 }
 
@@ -37,6 +40,7 @@ export function planFormOf(plan: AdminPlan | null): PlanForm {
     isFeatured: plan?.isFeatured ?? false,
     maxRegisteredDevices: String(numberOf(features.maxRegisteredDevices, NEW_PLAN_FEATURES.maxRegisteredDevices)),
     maxConcurrentStreams: String(numberOf(features.maxConcurrentStreams, NEW_PLAN_FEATURES.maxConcurrentStreams)),
+    maxNewDevicesPer30Days: features.maxNewDevicesPer30Days ? String(features.maxNewDevicesPer30Days) : '',
     maxQuality: features.maxQuality ?? NEW_PLAN_FEATURES.maxQuality,
   };
 }
@@ -63,6 +67,13 @@ export function planFormErrors(form: PlanForm, { isFree }: { creating?: boolean;
   } else if (!errors.maxRegisteredDevices && Number(form.maxConcurrentStreams) > Number(form.maxRegisteredDevices)) {
     errors.maxConcurrentStreams = 'Không được nhiều hơn số thiết bị được đăng ký.';
   }
+  if (form.maxNewDevicesPer30Days.trim() !== '') {
+    if (!wholeIn(form.maxNewDevicesPer30Days, 1, MAX_NEW_DEVICES)) {
+      errors.maxNewDevicesPer30Days = `Nhập từ 1 đến ${MAX_NEW_DEVICES} máy, hoặc để trống nếu không giới hạn.`;
+    } else if (!errors.maxRegisteredDevices && Number(form.maxNewDevicesPer30Days) < Number(form.maxRegisteredDevices)) {
+      errors.maxNewDevicesPer30Days = 'Không được ít hơn số thiết bị được đăng ký.';
+    }
+  }
   return errors;
 }
 
@@ -78,17 +89,19 @@ export function planInputOf(form: PlanForm, plan: AdminPlan | null): PlanInput {
     features: {
       maxRegisteredDevices: Number(form.maxRegisteredDevices),
       maxConcurrentStreams: Number(form.maxConcurrentStreams),
+      ...(form.maxNewDevicesPer30Days.trim() ? { maxNewDevicesPer30Days: Number(form.maxNewDevicesPer30Days) } : {}),
       maxQuality: form.maxQuality,
     },
   };
 }
 
-/** "4 thiết bị · xem cùng lúc 2 · tối đa 1080p" for the plan table; empty when unset. */
+/** "4 thiết bị · xem cùng lúc 2 · 6 máy mới/30 ngày · tối đa 1080p" for the plan table; empty when unset. */
 export function featuresSummary(features: AdminPlan['features']): string {
   const f = (features ?? {}) as PlanFeatures;
   const parts = [
     f.maxRegisteredDevices ? `${f.maxRegisteredDevices} thiết bị` : null,
     f.maxConcurrentStreams ? `xem cùng lúc ${f.maxConcurrentStreams}` : null,
+    f.maxNewDevicesPer30Days ? `${f.maxNewDevicesPer30Days} máy mới/30 ngày` : null,
     f.maxQuality ? `tối đa ${f.maxQuality}` : null,
   ];
   return parts.filter(Boolean).join(' · ');
