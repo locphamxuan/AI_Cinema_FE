@@ -121,7 +121,7 @@ describe('ContractTab', () => {
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/)).toBeInTheDocument();
-    expect(await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/)).toBeInTheDocument();
+    expect(await screen.findByText(/tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng/)).toBeInTheDocument();
     const sign = screen.getByRole('button', { name: /Đồng ý/ });
     await userEvent.click(sign);
     // Signing completes the contract and hands the project off: it asks once first.
@@ -133,14 +133,14 @@ describe('ContractTab', () => {
     });
   });
 
-  it("signs with the Admin's AI Cinema signature image: the Content Manager keeps none (06/12/2026)", async () => {
+  it("signs with AI Cinema's signature image from the platform settings: the Content Manager keeps none (11/12/2026)", async () => {
     signInAs('manager');
     const calls = routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByRole('button', { name: /Đồng ý/ })).toBeEnabled();
     expect(screen.queryByRole('link', { name: /Tải ảnh chữ ký/ })).not.toBeInTheDocument();
-    expect(calls.some((c) => c.path === '/me/signature')).toBe(false);
+    expect(calls.some((c) => c.path.includes('signature'))).toBe(false);
   });
 
   const LIMITS = { defaults: { svodSharePercent: 20, tvodSharePercent: 20 }, max: { svodSharePercent: 50, tvodSharePercent: 50 } };
@@ -241,7 +241,7 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/);
+    await screen.findByText(/tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng/);
     await userEvent.click(screen.getByRole('button', { name: /Đồng ý/ }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đồng ý và ký' }));
 

@@ -11,6 +11,7 @@ import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { ContractPartySettingsForm } from './ContractPartySettingsForm';
+import { PlatformSignaturePanel } from './PlatformSignaturePanel';
 import { RevenueShareSettingsForm } from './RevenueShareSettingsForm';
 
 type Key = { [K in keyof PlatformSettings]-?: PlatformSettings[K] extends number ? K : never }[keyof PlatformSettings];
@@ -189,7 +190,12 @@ export function PlatformSettingsPanel() {
         ))}
       </div>
 
-      {activeTab === 'contract' && <ContractPartySettingsForm current={current} onSaved={settings.reload} />}
+      {activeTab === 'contract' && (
+        <div className="space-y-5">
+          <ContractPartySettingsForm current={current} onSaved={settings.reload} />
+          <PlatformSignaturePanel />
+        </div>
+      )}
       {activeTab === 'share' && <RevenueShareSettingsForm current={current} onSaved={settings.reload} />}
 
       <form

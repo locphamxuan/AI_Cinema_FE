@@ -19,9 +19,6 @@ export const API_ROUTES = {
     LOGOUT: '/auth/logout',
     PROFILE: '/auth/me',
     CHANGE_PASSWORD: '/auth/me/password',
-    /** The Admin's AI Cinema signature image, drawn into the contracts a Content Manager signs. */
-    SIGNATURE: '/me/signature',
-    SIGNATURE_CONTENT: '/me/signature/content',
   },
   // Movies & Video
   MOVIES: {
@@ -44,6 +41,9 @@ export const API_ROUTES = {
     ACCOUNTS: (studioId: string) => `/studios/${studioId}/accounts`,
   },
   PLATFORM_SETTINGS: '/platform-settings',
+  /** AI Cinema's signature image, on the contract tab of the settings: drawn into the contracts a Content Manager signs. */
+  PLATFORM_SIGNATURE: '/admin/platform-settings/contract-signature',
+  PLATFORM_SIGNATURE_CONTENT: '/admin/platform-settings/contract-signature/content',
   POLICIES: '/policies',
   NOTIFICATIONS: {
     LIST: '/notifications',

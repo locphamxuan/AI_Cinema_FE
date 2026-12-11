@@ -159,7 +159,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với đề xuất mới"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào hợp đồng với giá và tỷ lệ chia mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá và tỷ lệ chia mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
@@ -175,7 +175,7 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'sign'}
         title="Đồng ý và ký hợp đồng"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của bản hợp đồng Hãng phim đã ký."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của bản hợp đồng Hãng phim đã ký."
         details={[
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
@@ -194,5 +194,5 @@ export function ContractCard({
 
 /** Signing draws AI Cinema's signature image, which the Admin uploads (06/12/2026); the Content Manager keeps none. */
 function SignatureNote() {
-  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.</p>;
+  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.</p>;
 }

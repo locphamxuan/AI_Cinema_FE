@@ -97,7 +97,7 @@ export function ContractOfferForm({
       )}
       {limits.error && <p className="text-destructive">{limits.error}</p>}
       <p className="text-muted-foreground">
-        Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.
+        Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.
       </p>
       <div className="flex justify-end gap-2">
         <Button type="button" size="sm" variant="secondary" onClick={onCancel} disabled={busy}>

@@ -100,8 +100,8 @@ describe('API messages in Vietnamese', () => {
     expect(localizeApiError('The signature image is 100x20 px; it must be at least 150x50 px', 400, undefined, '/x')).toBe(
       'Ảnh chữ ký 100x20 px quá nhỏ: cần ít nhất 150x50 px.',
     );
-    expect(localizeApiError('The Admin has not uploaded the AI Cinema signature image yet', 400, undefined, '/x')).toBe(
-      'Admin chưa tải ảnh chữ ký của AI Cinema lên Hồ sơ; hãy báo Admin tải ảnh chữ ký rồi ký lại.',
+    expect(localizeApiError('The Admin has not uploaded the AI Cinema signature image in the platform settings yet', 400, undefined, '/x')).toBe(
+      'Chưa có ảnh chữ ký AI Cinema trong Cài đặt nền tảng (tab Hợp đồng); hãy báo Admin tải ảnh lên rồi ký lại.',
     );
     expect(
       localizeApiError(
