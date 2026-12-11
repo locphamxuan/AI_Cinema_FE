@@ -11,6 +11,8 @@ export interface FilmFinance {
   episodeSalesVnd: number;
   refundedVnd: number;
   revenueVnd: number;
+  /** What the studios earned from the film on statements the Admin finalized (revenue sharing, 11/12/2026). */
+  studioShareVnd: number;
   profitVnd: number;
 }
 
@@ -23,6 +25,7 @@ export interface FilmFinanceReport {
     productionCostVnd: number;
     episodeSalesVnd: number;
     revenueVnd: number;
+    studioShareVnd: number;
     profitVnd: number;
     costedMovies: number;
   };

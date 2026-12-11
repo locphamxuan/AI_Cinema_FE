@@ -38,18 +38,19 @@ export function FilmProfitTab() {
       {report.error && <ErrorNote message={report.error} onRetry={report.reload} />}
       {report.loading && !data && <Loading />}
       {t && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Phí sản xuất" value={vnd(t.productionCostVnd)} note={`${t.costedMovies} phim đã có chi phí`} />
           <StatCard
             label="Tổng doanh thu theo tập phim"
             value={vnd(t.revenueVnd)}
             note="Đã trừ Xu hoàn khi tập bị gỡ"
           />
+          <StatCard label="Phần chia Hãng phim" value={vnd(t.studioShareVnd)} note="Theo các bảng kê đã chốt" />
           <StatCard
             label="Lợi nhuận"
             value={vnd(t.profitVnd)}
             noteTone={t.profitVnd < 0 ? 'bad' : t.profitVnd > 0 ? 'good' : 'muted'}
-            note="Tổng doanh thu − Phí sản xuất"
+            note="Tổng doanh thu − Phí sản xuất − Phần chia Hãng phim"
           />
         </div>
       )}
@@ -57,7 +58,7 @@ export function FilmProfitTab() {
       {data && (
         <Panel
           title="Lợi nhuận từng phim"
-          description="Lợi nhuận = Tổng doanh thu − Phí sản xuất."
+          description="Lợi nhuận = Tổng doanh thu − Phí sản xuất − Phần chia Hãng phim."
           actions={
             <div className="relative w-64">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

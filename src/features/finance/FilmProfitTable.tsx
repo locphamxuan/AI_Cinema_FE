@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { FilmFinance } from '@/types/finance';
 import { day, signTone, vnd } from './financeFormat';
 
-export type SortKey = 'title' | 'productionCostVnd' | 'revenueVnd' | 'profitVnd';
+export type SortKey = 'title' | 'productionCostVnd' | 'revenueVnd' | 'studioShareVnd' | 'profitVnd';
 export interface Sort {
   key: SortKey;
   desc: boolean;
@@ -15,7 +15,8 @@ export interface Sort {
 const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[] = [
   { key: 'productionCostVnd', label: 'Phí sản xuất', hint: 'Tổng chi phí làm phim đã ghi nhận.' },
   { key: 'revenueVnd', label: 'Tổng doanh thu theo tập phim', hint: 'Doanh thu các tập của phim (Xu chính mở khoá tập, đã trừ Xu hoàn khi tập bị gỡ, cùng phần doanh thu gói thành viên của phim).' },
-  { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất.' },
+  { key: 'studioShareVnd', label: 'Phần chia Hãng phim', hint: 'Phần doanh thu chia cho Hãng phim trên các bảng kê đã chốt.' },
+  { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Tổng doanh thu − Phí sản xuất − Phần chia Hãng phim.' },
 ];
 
 export function compare(a: FilmFinance, b: FilmFinance, key: SortKey): number {
@@ -49,6 +50,7 @@ export function FilmProfitTable({ rows, sort, onSort }: { rows: FilmFinance[]; s
                  {vnd(f.revenueVnd)}
                  {f.refundedVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(f.refundedVnd)}</p>}
                </TableCell>
+              <Money value={f.studioShareVnd} />
               <Money value={f.profitVnd} className={signTone(f.profitVnd)} strong />
             </TableRow>
         ))}
