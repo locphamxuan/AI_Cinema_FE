@@ -32,6 +32,11 @@ export interface Contract {
   costVnd: number | null;
   /** The budget ceiling printed on the round, fixed when its first side signed. */
   ceilingVnd?: number | null;
+  /**
+   * Studio commission on the main Coins spent unlocking the episodes it delivered, % (11/12/2026); null on a template
+   * not signed yet and on rounds signed before commissions existed (they earn none).
+   */
+  commissionPercent?: number | null;
   proposedBy: ContractProposedBy | null;
   status: ContractStatus;
   terms: string;
@@ -51,9 +56,25 @@ export interface Contract {
  * Owner, 05/12/2026: the template already is AI Cinema's offer at the budget, so the Content Manager proposes another
  * price only against a price the studio named itself (BE studioNamedPrice), never on the template or a signed budget.
  */
-export function studioNamedPrice(c: Pick<Contract, 'status' | 'proposedBy' | 'round' | 'costVnd' | 'ceilingVnd'>): boolean {
+export function studioNamedPrice(
+  c: Pick<Contract, 'status' | 'proposedBy' | 'round' | 'costVnd' | 'ceilingVnd' | 'commissionPercent'>,
+): boolean {
   if (c.status !== 'STUDIO_SIGNED' || c.proposedBy !== 'STUDIO') return false;
-  return !(c.round === 1 && c.costVnd !== null && c.costVnd === c.ceilingVnd);
+  // Rounds before commissions (none) marked an accepted template as the studio's: the same price is no offer.
+  const legacy = c.commissionPercent === null || c.commissionPercent === undefined;
+  return !(legacy && c.round === 1 && c.costVnd !== null && c.costVnd === c.ceilingVnd);
+}
+
+/** What a side signs for on a round: the production cost and the studio's commission (whole %), negotiated together. */
+export interface ContractOffer {
+  costVnd: number;
+  commissionPercent: number;
+}
+
+/** "25% doanh thu mở khóa tập", or null on a round with no commission yet. */
+export function commissionLabel(c: Pick<Contract, 'commissionPercent'>): string | null {
+  if (c.commissionPercent === null || c.commissionPercent === undefined) return null;
+  return `${c.commissionPercent}% doanh thu mở khóa tập`;
 }
 
 /** Who put the price of a round on the table; the template is AI Cinema's offer at the production budget. */

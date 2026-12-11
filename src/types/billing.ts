@@ -112,10 +112,12 @@ export interface PlanInput {
   features?: PlanFeatures;
 }
 
-/** What a plan allows (BR-34): device and stream limits and the highest quality. */
+/** What a plan allows (BR-34): device and stream limits, new devices per 30 days and the highest quality. */
 export interface PlanFeatures {
   maxRegisteredDevices?: number;
   maxConcurrentStreams?: number;
+  /** New devices an account may add in 30 days; unset = no limit. */
+  maxNewDevicesPer30Days?: number;
   maxQuality?: string;
 }
 

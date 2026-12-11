@@ -2,17 +2,16 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { FormField, fieldInputClass } from '@/components/ui/FormField';
-import { MAX_CONTRACT_VND, contractService } from '@/services/contractService';
+import { contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
-import { proposerOf, studioNamedPrice, type Contract } from '@/types/contract';
+import { commissionLabel, proposerOf, studioNamedPrice, type Contract, type ContractOffer } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { CONTRACT_STATUS } from '../../lib/labels';
 import { formatDateTime, formatVnd } from '@/lib/format';
-import { parseVnd } from '@/lib/vnd';
 import { StatusPill } from '@/components/data/ui';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
+import { ContractOfferForm } from './ContractOfferForm';
 
 /** One round of a project's contract negotiation: the cost proposed (if any), the terms and who has signed so far. */
 export function ContractCard({
@@ -23,7 +22,7 @@ export function ContractCard({
   onChanged,
 }: {
   contract: Contract;
-  /** The Content Manager in charge signs a round the studio signed, and counter-proposes only a price the studio named. */
+  /** The Content Manager in charge signs a round the studio signed, and counter-proposes only an offer the studio named. */
   canDecide?: boolean;
   /** Admin and Reviewer may download the signed copies (BE CONTRACT_DOCUMENT_READ). */
   canDownload?: boolean;
@@ -33,24 +32,14 @@ export function ContractCard({
 }) {
   const [countering, setCountering] = useState(false);
   const [confirming, setConfirming] = useState<'sign' | 'counter' | null>(null);
-  const [price, setPrice] = useState('');
+  const [offer, setOffer] = useState<ContractOffer | null>(null);
   const { busy, run } = useAction({ onStale: onChanged });
-  const priceVnd = parseVnd(price);
   const docs = useResource(canDownload ? `contract-docs:${c.id}` : null, () => contractService.documents(c.id));
-  const priceProblem = !price.trim()
-    ? null
-    : !(priceVnd > 0)
-      ? 'Nhập số tiền dương, là bội số của 1.000 ₫ (ví dụ 120.000.000).'
-      : priceVnd > MAX_CONTRACT_VND
-        ? `Tối đa ${formatVnd(MAX_CONTRACT_VND)}.`
-        : priceVnd === c.costVnd
-          ? 'Giá này bằng giá Hãng phim đề xuất; hãy bấm "Đồng ý và ký".'
-          : null;
+  const commission = commissionLabel(c);
 
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
   // Owner, 05/12/2026: never on the template (already AI Cinema's offer at the budget), only against the studio's own price.
   const canCounter = canDecide && studioNamedPrice(c);
-  const priceOk = priceVnd > 0 && priceVnd <= MAX_CONTRACT_VND && priceVnd !== c.costVnd;
   const downloadTemplate = async () => {
     if (!(await contractService.downloadTemplate(c))) toast.error('Không tải được hợp đồng', 'Thử lại sau.');
   };
@@ -66,11 +55,11 @@ export function ContractCard({
     }
   };
   const counter = async () => {
-    if (!priceOk) return;
-    if (await run(() => contractService.counter(c.id, priceVnd), 'Đã gửi mức giá mới cho Hãng phim')) {
+    if (!offer) return;
+    if (await run(() => contractService.counter(c.id, offer), 'Đã gửi đề xuất mới cho Hãng phim')) {
       setConfirming(null);
       setCountering(false);
-      setPrice('');
+      setOffer(null);
       await docs.reload();
       await onChanged?.();
     }
@@ -89,6 +78,11 @@ export function ContractCard({
           Bên đề xuất giá: <span className="font-semibold text-foreground">{proposerOf(c)}</span>
           {' · '}Giá:{' '}
           <span className="font-semibold text-foreground">{c.costVnd !== null ? formatVnd(c.costVnd) : 'bằng ngân sách sản xuất'}</span>
+          {commission && (
+            <>
+              {' · '}Hoa hồng Hãng phim: <span className="font-semibold text-foreground">{commission}</span>
+            </>
+          )}
         </p>
       )}
       {c.terms && <p className="whitespace-pre-line text-muted-foreground">Điều khoản: {c.terms}</p>}
@@ -144,7 +138,7 @@ export function ContractCard({
             )}
             {canCounter && (
               <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(true)} disabled={busy}>
-                Đề xuất giá khác
+                Đề xuất giá / hoa hồng khác
               </Button>
             )}
           </div>
@@ -152,36 +146,25 @@ export function ContractCard({
       )}
 
       {canCounter && countering && (
-        <div className="space-y-2.5 border-t border-border pt-2.5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FormField label="Giá mới (₫)" hint="Bội số của 1.000 ₫." error={priceProblem}>
-              <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} className={fieldInputClass} aria-label="Giá mới" />
-            </FormField>
-          </div>
-          <SignatureNote />
-          <div className="flex justify-end gap-2">
-            <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(false)} disabled={busy}>
-              Huỷ
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setConfirming('counter')}
-              disabled={busy || !priceOk}
-            >
-              Gửi giá cho Hãng phim
-            </Button>
-          </div>
-        </div>
+        <ContractOfferForm
+          contract={c}
+          busy={busy}
+          onCancel={() => setCountering(false)}
+          onSubmit={(next) => {
+            setOffer(next);
+            setConfirming('counter');
+          }}
+        />
       )}
       <ConfirmModal
         open={confirming === 'counter'}
-        title="Ký hợp đồng với giá mới"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào hợp đồng với giá mới và gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        title="Ký hợp đồng với đề xuất mới"
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá và tỷ lệ hoa hồng mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
-          ['Giá mới', formatVnd(priceVnd)],
+          ['Giá mới', offer ? formatVnd(offer.costVnd) : '—'],
+          ['Hoa hồng mới', offer ? commissionLabel(offer) : '—'],
         ]}
         consequence="vòng này khép lại; Hãng phim ký đồng ý hoặc trả giá khác. Chữ ký đã gửi không rút lại được."
         confirmLabel="Ký và gửi giá"
@@ -191,12 +174,13 @@ export function ContractCard({
       />
       <ConfirmModal
         open={confirming === 'sign'}
-        title="Đồng ý giá và ký hợp đồng"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của bản hợp đồng Hãng phim đã ký."
+        title="Đồng ý và ký hợp đồng"
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của bản hợp đồng Hãng phim đã ký."
         details={[
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
           ['Giá ký', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
+          ['Hoa hồng', commission ?? 'Theo mặc định của nền tảng'],
         ]}
         consequence={`hợp đồng đủ 2 chữ ký, dự án chuyển sang Đang sản xuất và tự động giao việc cho ${c.studio.name} với phí bằng giá ký. Không thể hoàn tác.`}
         confirmLabel="Đồng ý và ký"
@@ -210,5 +194,5 @@ export function ContractCard({
 
 /** Signing draws AI Cinema's signature image, which the Admin uploads (06/12/2026); the Content Manager keeps none. */
 function SignatureNote() {
-  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema do Admin tải lên vào ô Bên A của hợp đồng.</p>;
+  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.</p>;
 }

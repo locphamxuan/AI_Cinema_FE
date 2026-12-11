@@ -13,6 +13,7 @@ on('PATCH', '/platform-settings', ({ db, body }) => {
     'newMemberBonusCoins',
     'coinTopUpMinVnd',
     'coinTopUpMaxVnd',
+    'defaultCommissionPercent',
   ];
   for (const key of numeric) {
     if (body[key] !== undefined) {

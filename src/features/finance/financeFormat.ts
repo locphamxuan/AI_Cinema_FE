@@ -21,3 +21,8 @@ export function signTone(n: number | null | undefined): string {
 export function pageOf<T>(rows: T[], page: number, size: number): T[] {
   return rows.slice((page - 1) * size, page * size);
 }
+
+/** Today in Vietnam as YYYY-MM-DD, the default day of a transfer. */
+export function todayInVietnam(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
+}

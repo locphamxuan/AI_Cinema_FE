@@ -13,6 +13,7 @@ import {
   ScrollText,
   Search,
   Settings,
+  Smartphone,
   Tags,
   ShieldCheck,
   UserRound,
@@ -57,6 +58,7 @@ export const NAVIGATION: Record<Area, NavGroup[]> = {
         { href: '/admin/rewards', label: 'Điểm danh & vòng quay', icon: Gift },
         { href: '/admin/profile', label: 'Hồ sơ cá nhân', icon: UserRound },
         { href: '/admin/permissions', label: 'Tài khoản & Phân quyền', icon: Users },
+        { href: '/admin/devices', label: 'Thiết bị thành viên', icon: Smartphone, permission: PERMISSION.USER_READ },
       ],
     },
     {

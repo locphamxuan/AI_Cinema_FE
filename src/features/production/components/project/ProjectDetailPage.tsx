@@ -18,6 +18,7 @@ import { EpisodesTab } from './EpisodesTab';
 import { StudioTab } from './StudioTab';
 import { CostTab } from './CostTab';
 import { ContractTab } from './ContractTab';
+import { FinanceTab } from './FinanceTab';
 import { ActivityTab } from './ActivityTab';
 
 const TABS: readonly { key: ProjectTabKey; label: string }[] = [
@@ -26,6 +27,7 @@ const TABS: readonly { key: ProjectTabKey; label: string }[] = [
   { key: 'studio', label: 'Hãng phim' },
   { key: 'fee', label: 'Chi phí sản xuất' },
   { key: 'contract', label: 'Hợp đồng' },
+  { key: 'finance', label: 'Tài chính' },
   { key: 'activity', label: 'Lịch sử' },
 ];
 
@@ -178,6 +180,7 @@ export function ProjectDetailPage() {
           {current === 'studio' && <StudioTab />}
           {current === 'fee' && <CostTab />}
           {current === 'contract' && <ContractTab />}
+          {current === 'finance' && <FinanceTab />}
           {current === 'activity' && <ActivityTab />}
         </div>
       </main>

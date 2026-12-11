@@ -121,7 +121,7 @@ describe('ContractTab', () => {
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByText(/Hợp đồng với Hãng phim Lumen Studio/)).toBeInTheDocument();
-    expect(await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/)).toBeInTheDocument();
+    expect(await screen.findByText(/tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng/)).toBeInTheDocument();
     const sign = screen.getByRole('button', { name: /Đồng ý/ });
     await userEvent.click(sign);
     // Signing completes the contract and hands the project off: it asks once first.
@@ -133,35 +133,43 @@ describe('ContractTab', () => {
     });
   });
 
-  it("signs with the Admin's AI Cinema signature image: the Content Manager keeps none (06/12/2026)", async () => {
+  it("signs with AI Cinema's signature image from the platform settings: the Content Manager keeps none (11/12/2026)", async () => {
     signInAs('manager');
     const calls = routeFetch({ '/projects/m1/contracts': [round] });
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByRole('button', { name: /Đồng ý/ })).toBeEnabled();
     expect(screen.queryByRole('link', { name: /Tải ảnh chữ ký/ })).not.toBeInTheDocument();
-    expect(calls.some((c) => c.path === '/me/signature')).toBe(false);
+    expect(calls.some((c) => c.path.includes('signature'))).toBe(false);
   });
 
-  it('lets the Content Manager in charge counter-propose a cost in whole thousands', async () => {
+  const DEFAULT = { defaultCommissionPercent: 20 };
+
+  it('lets the Content Manager in charge counter-propose a cost and a commission, with no ceiling', async () => {
     signInAs('manager');
-    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/counter': round });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT, '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
-    const send = screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
+    const send = screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' });
+    // The form starts at the round's offer (the template's default commission): the same offer is signed, not countered.
+    await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
     expect(send).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
+    await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '85');
     await waitFor(() => expect(send).toBeEnabled());
     await userEvent.click(send);
-    // Signing at a new cost cannot be taken back: it asks once first.
+    // Signing a new offer cannot be taken back: it asks once first.
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('120.000.000 ₫')).toBeInTheDocument();
+    expect(within(dialog).getByText('85% doanh thu mở khóa tập')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/contracts/c1/counter')).toBe(false);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ký và gửi giá' }));
     await waitFor(() => {
       const sent = JSON.parse(calls.find((c) => c.path === '/contracts/c1/counter')!.body as string);
-      expect(sent).toEqual({ costVnd: 120_000_000 });
+      expect(sent).toEqual({ costVnd: 120_000_000, commissionPercent: 85 });
     });
   });
 
@@ -208,25 +216,22 @@ describe('ContractTab', () => {
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 
-  it('explains an invalid counter-offer under the price field', async () => {
+  it('explains an invalid cost or a commission outside 0-100% under its field', async () => {
     signInAs('manager');
-    routeFetch({ '/projects/m1/contracts': [round] });
+    routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
+    await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '1500');
     expect(screen.getByRole('alert')).toHaveTextContent(/số tiền dương/);
-  });
-
-  it('refuses a counter-offer at the price the studio already signed', async () => {
-    signInAs('manager');
-    routeFetch({ '/projects/m1/contracts': [round] });
-    render(withProject(assignedProject(), <ContractTab />));
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
-    await userEvent.type(screen.getByLabelText('Giá mới'), '150.000.000');
-    expect(screen.getByRole('alert')).toHaveTextContent('bằng giá Hãng phim đề xuất');
-    expect(screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' })).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
+    await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
+    await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '101');
+    expect(screen.getByRole('alert')).toHaveTextContent('Nhập số nguyên từ 0 đến 100.');
+    expect(screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' })).toBeDisabled();
   });
 
   it('says in Vietnamese why a round signed before signature images cannot be completed, and reloads', async () => {
@@ -236,7 +241,7 @@ describe('ContractTab', () => {
     const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/sign': failWith(409, missing) });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await screen.findByText(/tự ghép ảnh chữ ký AI Cinema do Admin tải lên/);
+    await screen.findByText(/tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng/);
     await userEvent.click(screen.getByRole('button', { name: /Đồng ý/ }));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Đồng ý và ký' }));
 

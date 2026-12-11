@@ -15,12 +15,11 @@ vi.mock('next/navigation', () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 const FILMS = {
-  currentPeriod: '2026-11',
-  lastSharedPeriod: '2026-10',
-  totals: { productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000, costedMovies: 1 },
+  totals: { productionCostVnd: 150_000_000, revenueVnd: 90_000_000, commissionVnd: 18_000_000, profitVnd: -78_000_000, costedMovies: 2, planRevenueVnd: 30_000_000, platformProfitVnd: -48_000_000 },
+  planMonths: [{ period: '2026-11', revenueVnd: 30_000_000, payments: 10 }],
   films: [
-    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, episodeSalesVnd: 90_000_000, refundedVnd: 2_000_000, revenueVnd: 120_000_000, profitVnd: -30_000_000 },
-    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 0, episodeSalesVnd: 0, refundedVnd: 0, revenueVnd: 0, profitVnd: 0 },
+    { movieId: 'm1', title: 'Mưa Sài Gòn', studioName: 'Studio Sen', createdAt: '2026-10-01T03:00:00Z', productionCostVnd: 150_000_000, costEstimated: false, grossSalesVnd: 92_000_000, refundedVnd: 2_000_000, revenueVnd: 90_000_000, commissionVnd: 18_000_000, profitVnd: -78_000_000 },
+    { movieId: 'm2', title: 'Mưa Sài Gòn', studioName: null, createdAt: '2026-11-05T03:00:00Z', productionCostVnd: 20_000_000, costEstimated: true, grossSalesVnd: 0, refundedVnd: 0, revenueVnd: 0, commissionVnd: 0, profitVnd: -20_000_000 },
   ],
 };
 
@@ -35,25 +34,29 @@ describe('Financial Dashboard formatting', () => {
 });
 
 describe('Profit per film', () => {
-  it('shows membership-plan revenue, the total of both sources and profit, with no break-even or ROI', async () => {
+  it('shows the Monthly plan as platform revenue and each film after its cost and commission, with no ROI', async () => {
     const calls = routeFetch({ '/admin/finance/films': FILMS });
     render(<FilmProfitTab />);
 
     expect(await screen.findByText('Studio Sen · tạo ngày 01/10/2026')).toBeInTheDocument();
     expect(calls[0].path).toBe('/admin/finance/films');
-    for (const name of ['Phí sản xuất', 'Tổng doanh thu theo tập phim', 'Lợi nhuận']) {
+    for (const name of ['Chi phí sản xuất', 'Doanh thu mở khóa tập', 'Hoa hồng Hãng phim', 'Lợi nhuận']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    expect(screen.queryByRole('button', { name: /gói thành viên/ })).toBeNull();
-    expect(screen.queryByText(/Xu thưởng không tính/)).toBeNull();
-    expect(screen.getByText('Lợi nhuận = Tổng doanh thu − Phí sản xuất.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /gói/ })).toBeNull();
+    expect(screen.getByText('Lợi nhuận = Doanh thu mở khóa tập − Chi phí sản xuất − Hoa hồng Hãng phim.')).toBeInTheDocument();
+    expect(screen.getByText('Lợi nhuận nền tảng')).toBeInTheDocument();
+    expect(screen.getByText('-48.000.000 VND')).toBeInTheDocument();
+    expect(screen.getByText('Doanh thu gói Tháng theo tháng')).toBeInTheDocument();
+    expect(screen.getByText('ngân sách dự kiến')).toBeInTheDocument();
     const table = screen.getByRole('table');
     expect(within(table).queryByRole('button', { name: 'ROI' })).toBeNull();
     expect(screen.queryByText(/ROI/)).toBeNull();
     expect(screen.queryByText(/hoà vốn/)).toBeNull();
     expect(screen.queryByText(/Biên lợi nhuận/)).toBeNull();
     expect(screen.getByText('đã trừ hoàn 2.000.000 VND')).toBeInTheDocument();
-    const loss = screen.getAllByText('-30.000.000 VND');
+    expect(screen.getAllByText('18.000.000 VND').length).toBeGreaterThan(0);
+    const loss = screen.getAllByText('-78.000.000 VND');
     expect(loss.some((el) => el.className.includes('text-destructive'))).toBe(true);
   });
 
@@ -66,7 +69,7 @@ describe('Profit per film', () => {
   });
 
   it('shows an empty state without films', async () => {
-    routeFetch({ '/admin/finance/films': { ...FILMS, lastSharedPeriod: null, films: [] } });
+    routeFetch({ '/admin/finance/films': { ...FILMS, films: [] } });
     render(<FilmProfitTab />);
     expect(await screen.findByText('Chưa có phim nào.')).toBeInTheDocument();
   });

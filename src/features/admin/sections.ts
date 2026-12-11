@@ -25,6 +25,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: 'Tài khoản & Phân quyền',
     permissions: [PERMISSION.USER_READ, PERMISSION.ROLE_MANAGE],
   },
+  { href: '/admin/devices', label: 'Thiết bị thành viên', permissions: [PERMISSION.USER_READ] },
   { href: '/admin/notifications', label: 'Thông báo', permissions: [PERMISSION.PROJECT_READ_ALL] },
   {
     href: '/admin/settings',

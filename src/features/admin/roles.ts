@@ -159,6 +159,14 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     title: 'Xem báo cáo doanh thu gói',
     desc: 'Xem biểu đồ doanh thu theo gói, số lượt thu phí và tăng trưởng tài chính nền tảng.',
   },
+  'finance:settlement.manage': {
+    title: 'Thanh toán Hãng phim',
+    desc: 'Xem hoa hồng mở khóa tập theo từng phim và phí sản xuất cố định còn nợ Hãng phim, ghi nhận các khoản đã chuyển.',
+  },
+  'finance:project.read': {
+    title: 'Xem tài chính dự án phụ trách',
+    desc: 'Xem doanh thu mở khóa tập, chi phí, lợi nhuận và hoa hồng Hãng phim của dự án mình phụ trách (chỉ đọc).',
+  },
 
   // Coin & Reward Rules
   'coin.wallet.read': {

@@ -23,13 +23,29 @@ function expect(contract, allowed, action) {
   }
 }
 
-function wholeCost(value, contract) {
+function wholeCost(value) {
   const cost = Number(value);
   if (!Number.isInteger(cost) || cost <= 0 || cost % 1000 !== 0) throw refuse(400, 'The cost must be a whole number of thousands of VND');
-  if (contract.costVnd !== null && cost === contract.costVnd) {
-    throw refuse(400, 'The new cost is the same as the cost of this round; sign the round instead');
-  }
   return cost;
+}
+
+/** The commission on episode unlocks a template prints (BE platform settings, 11/12/2026); there is no ceiling. */
+export const DEFAULT_COMMISSION = { defaultCommissionPercent: 20 };
+
+function commission(value) {
+  const n = value === undefined ? DEFAULT_COMMISSION.defaultCommissionPercent : Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 100) throw refuse(400, 'A commission is a whole percent from 0 to 100');
+  return n;
+}
+
+/** The cost and commission of an offer; the same offer as the round is answered by signing it instead (BE assertNewOffer). */
+function newOffer(body, contract) {
+  const offer = { costVnd: wholeCost(body.costVnd), commissionPercent: commission(body.commissionPercent) };
+  const current = contract.commissionPercent ?? DEFAULT_COMMISSION.defaultCommissionPercent;
+  if (offer.costVnd === contract.costVnd && offer.commissionPercent === current) {
+    throw refuse(400, 'The offer is the same as this round; sign the round instead');
+  }
+  return offer;
 }
 
 const sign = (contract, side) => {
@@ -95,15 +111,19 @@ on('POST', '/contracts/:id/sign', ({ db, user, params }) => {
 on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   const { contract } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED'], 'counter');
-  // Owner, 05/12/2026 (BE studioNamedPrice): another price only answers a price the studio named itself.
-  const named = contract.proposedBy === 'STUDIO' && !(contract.round === 1 && contract.costVnd === contract.ceilingVnd);
+  // Owner, 05/12/2026 (BE studioNamedPrice): another offer only answers an offer the studio named itself.
+  const legacy = contract.commissionPercent == null && contract.round === 1 && contract.costVnd === contract.ceilingVnd;
+  const named = contract.proposedBy === 'STUDIO' && !legacy;
   if (!named) throw refuse(409, 'Another price is proposed only after the studio proposed one of its own');
-  const costVnd = wholeCost(body.costVnd, contract);
+  const offer = newOffer(body, contract);
   platformSignatureOf(db);
-  const next = nextRound(db, contract, { costVnd, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
+  const next = nextRound(db, contract, { ...offer, proposedBy: 'ADMIN', status: 'ADMIN_COUNTERED', adminSignedAt: now(), adminSignedById: user.id });
   sign(next, 'ADMIN');
   return contractView(db, next);
 }, ['CONTENT_MANAGER']);
+
+on('GET', '/contracts/default-commission', () => DEFAULT_COMMISSION, ['CONTENT_MANAGER']);
+on('GET', '/studio-portal/contracts/default-commission', () => DEFAULT_COMMISSION, ['STUDIO']);
 
 on('GET', '/contracts/:id/documents', ({ db, user, params }) => contractFor(db, params.id, null, user, 'read').contract.documents, ['ADMIN', 'CONTENT_MANAGER']);
 
@@ -126,13 +146,15 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   const { contract, project } = contractFor(db, params.id, studioOf(db, user)?.id);
   expect(contract, ['SENT'], 'sign');
   profileSignatureOf(db, user);
-  const costVnd = body.costVnd ? wholeCost(body.costVnd, contract) : contract.ceilingVnd;
+  const costVnd = body.costVnd ? wholeCost(body.costVnd) : contract.ceilingVnd;
   if (!(costVnd > 0) || costVnd > contract.ceilingVnd) {
     throw refuse(409, 'The cost is above the production budget left');
   }
-  // Signing the budget printed on the template keeps it AI Cinema's offer (05/12/2026).
-  const proposedBy = costVnd === contract.ceilingVnd ? 'ADMIN' : 'STUDIO';
-  Object.assign(contract, { costVnd, proposedBy, studioSignedAt: now(), status: 'STUDIO_SIGNED' });
+  const commissionPercent = commission(body.commissionPercent);
+  // Signing the template as printed (budget and default commission) keeps it AI Cinema's offer (05/12/2026).
+  const asPrinted = costVnd === contract.ceilingVnd && commissionPercent === DEFAULT_COMMISSION.defaultCommissionPercent;
+  const proposedBy = asPrinted ? 'ADMIN' : 'STUDIO';
+  Object.assign(contract, { costVnd, commissionPercent, proposedBy, studioSignedAt: now(), status: 'STUDIO_SIGNED' });
   sign(contract, 'STUDIO');
   tellManager(project, `Hãng phim ${proposedBy === 'STUDIO' ? `đề xuất giá ${costVnd} ₫ và ` : ''}đã ký hợp đồng, chờ Quản lý nội dung.`);
   return contractView(db, contract);
@@ -151,11 +173,11 @@ on('POST', '/studio-portal/contracts/:id/sign', ({ db, user, params }) => {
 on('POST', '/studio-portal/contracts/:id/counter', ({ db, user, params, body }) => {
   const { contract, project } = contractFor(db, params.id, studioOf(db, user)?.id);
   expect(contract, ['ADMIN_COUNTERED'], 'answer with another price');
-  const costVnd = wholeCost(body.costVnd, contract);
+  const offer = newOffer(body, contract);
   profileSignatureOf(db, user);
-  const next = nextRound(db, contract, { costVnd, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
+  const next = nextRound(db, contract, { ...offer, proposedBy: 'STUDIO', status: 'STUDIO_SIGNED', studioSignedAt: now() });
   sign(next, 'STUDIO');
-  tellManager(project, `Hãng phim đề xuất giá ${costVnd} ₫, chờ Quản lý nội dung.`);
+  tellManager(project, `Hãng phim đề xuất giá ${offer.costVnd} ₫, chờ Quản lý nội dung.`);
   return contractView(db, next);
 }, ['STUDIO']);
 
