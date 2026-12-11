@@ -81,6 +81,7 @@ export type ProjectTabKey =
   | 'studio'
   | 'fee'
   | 'contract'
+  | 'finance'
   | 'activity';
 
 /**
@@ -93,6 +94,8 @@ export function isProjectTabVisible(key: ProjectTabKey, can: (p: PermissionKey) 
       return can(PERMISSION.PROJECT_MANAGE) || can(PERMISSION.PROJECT_READ_ALL);
     case 'fee':
       return can(PERMISSION.COST_ADJUST) || can(PERMISSION.PROJECT_READ_ALL);
+    case 'finance':
+      return can(PERMISSION.FINANCE_PROJECT_READ);
     default:
       return true;
   }
