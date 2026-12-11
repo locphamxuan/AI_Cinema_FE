@@ -9,6 +9,7 @@ import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
 import type { SettlementPeriod } from '@/types/settlement';
 import { AdjustmentModal } from './AdjustmentModal';
+import { StatementMixChart } from './FinanceCharts';
 import { StatementDetailModal } from './StatementDetailModal';
 import { PAYMENT_STATUS, STATEMENT_STATUS, monthLabel } from './settlementLabels';
 import { vnd } from './financeFormat';
@@ -40,6 +41,7 @@ export function PeriodStatements({ period, onChanged }: { period: SettlementPeri
       {statements.error && <ErrorNote message={statements.error} onRetry={statements.reload} />}
       {statements.loading && !statements.data && <Loading />}
       {statements.data?.length === 0 && <Empty>Tháng này không có bảng kê nào.</Empty>}
+      {!!statements.data?.length && <StatementMixChart statements={statements.data} />}
       {!!statements.data?.length && (
         <Table className="text-xs">
           <TableHeader>

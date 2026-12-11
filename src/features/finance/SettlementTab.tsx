@@ -10,6 +10,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime } from '@/lib/format';
 import { financeService } from '@/services/financeService';
 import type { SettlementPeriod } from '@/types/settlement';
+import { SettlementTrendChart } from './FinanceCharts';
 import { PeriodStatements } from './PeriodStatements';
 import { PERIOD_STATUS, monthLabel, previousPeriod } from './settlementLabels';
 import { vnd } from './financeFormat';
@@ -47,6 +48,7 @@ export function SettlementTab() {
     <div className="space-y-5">
       {overview.error && <ErrorNote message={overview.error} onRetry={overview.reload} />}
       {overview.loading && !data && <Loading />}
+      {data && data.periods.length > 0 && <SettlementTrendChart periods={data.periods} />}
       {data && (
         <Panel
           title="Quyết toán theo tháng"

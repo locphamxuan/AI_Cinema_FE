@@ -8,6 +8,7 @@ import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
+import { FilmRevenueCharts } from './FinanceCharts';
 import { FilmProfitTable, compare, type Sort, type SortKey } from './FilmProfitTable';
 import { pageOf, vnd } from './financeFormat';
 
@@ -54,6 +55,8 @@ export function FilmProfitTab() {
           />
         </div>
       )}
+
+      {data && data.films.length > 0 && <FilmRevenueCharts report={data} />}
 
       {data && (
         <Panel
