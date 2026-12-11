@@ -89,6 +89,7 @@ export const API_ROUTES = {
     CONTRACTS: (movieId: string) => `/projects/${movieId}/contracts`,
     CONTRACT_SIGN: (id: string) => `/contracts/${id}/sign`,
     CONTRACT_COUNTER: (id: string) => `/contracts/${id}/counter`,
+    CONTRACT_SHARE_LIMITS: '/contracts/share-limits',
     CONTRACT_DOCUMENTS: (id: string) => `/contracts/${id}/documents`,
     CONTRACT_DOCUMENT_CONTENT: (id: string, side: string) => `/contracts/${id}/documents/${side}/content`,
     /** The unsigned contract of a round, generated from the project, both parties and the budget ceiling. */
@@ -117,6 +118,19 @@ export const API_ROUTES = {
   // MF-5: the Financial Dashboard of the Admin (BR-48 monthly-plan revenue share)
   FINANCE: {
     FILMS: '/admin/finance/films',
+    SETTLEMENTS: '/admin/finance/settlements',
+    RECALCULATE: (period: string) => `/admin/finance/settlements/${period}/recalculate`,
+    FINALIZE: (period: string) => `/admin/finance/settlements/${period}/finalize`,
+    PERIOD_STATEMENTS: (period: string) => `/admin/finance/settlements/${period}/statements`,
+    ADJUSTMENTS: (period: string) => `/admin/finance/settlements/${period}/adjustments`,
+    ADJUSTMENT: (id: string) => `/admin/finance/adjustments/${id}`,
+    STATEMENT: (id: string) => `/admin/finance/statements/${id}`,
+    STATEMENT_PAYMENTS: (id: string) => `/admin/finance/statements/${id}/payments`,
+    RESOLVE_DISPUTE: (id: string) => `/admin/finance/disputes/${id}/resolve`,
+    CONTRACT_FEES: '/admin/finance/contract-fees',
+    CONTRACT_FEE_PAYMENTS: (contractId: string) => `/admin/finance/contract-fees/${contractId}/payments`,
+    /** RS-13: the Content Manager's read-only view of an own project. */
+    PROJECT: (projectId: string) => `/projects/${projectId}/finance`,
   },
 } as const;
 

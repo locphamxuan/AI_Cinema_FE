@@ -143,25 +143,33 @@ describe('ContractTab', () => {
     expect(calls.some((c) => c.path === '/me/signature')).toBe(false);
   });
 
-  it('lets the Content Manager in charge counter-propose a cost in whole thousands', async () => {
+  const LIMITS = { defaults: { svodSharePercent: 20, tvodSharePercent: 20 }, max: { svodSharePercent: 50, tvodSharePercent: 50 } };
+
+  it('lets the Content Manager in charge counter-propose a cost and revenue shares', async () => {
     signInAs('manager');
-    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/c1/counter': round });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/share-limits': LIMITS, '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
-    const send = screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
+    const send = screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' });
+    // The form starts at the round's offer (the template's default shares): the same offer is signed, not countered.
+    await waitFor(() => expect(screen.getByLabelText('Chia gói Tháng')).toHaveValue('20'));
     expect(send).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Chia mở khóa tập'));
+    await userEvent.type(screen.getByLabelText('Chia mở khóa tập'), '25');
     await waitFor(() => expect(send).toBeEnabled());
     await userEvent.click(send);
-    // Signing at a new cost cannot be taken back: it asks once first.
+    // Signing a new offer cannot be taken back: it asks once first.
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('120.000.000 ₫')).toBeInTheDocument();
+    expect(within(dialog).getByText('gói Tháng 20% · mở khóa tập 25%')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/contracts/c1/counter')).toBe(false);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ký và gửi giá' }));
     await waitFor(() => {
       const sent = JSON.parse(calls.find((c) => c.path === '/contracts/c1/counter')!.body as string);
-      expect(sent).toEqual({ costVnd: 120_000_000 });
+      expect(sent).toEqual({ costVnd: 120_000_000, svodSharePercent: 20, tvodSharePercent: 25 });
     });
   });
 
@@ -208,25 +216,22 @@ describe('ContractTab', () => {
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 
-  it('explains an invalid counter-offer under the price field', async () => {
+  it('explains an invalid cost or a share above the ceiling under its field', async () => {
     signInAs('manager');
-    routeFetch({ '/projects/m1/contracts': [round] });
+    routeFetch({ '/projects/m1/contracts': [round], '/contracts/share-limits': LIMITS });
     render(withProject(assignedProject(), <ContractTab />));
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
+    await waitFor(() => expect(screen.getByLabelText('Chia gói Tháng')).toHaveValue('20'));
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '1500');
     expect(screen.getByRole('alert')).toHaveTextContent(/số tiền dương/);
-  });
-
-  it('refuses a counter-offer at the price the studio already signed', async () => {
-    signInAs('manager');
-    routeFetch({ '/projects/m1/contracts': [round] });
-    render(withProject(assignedProject(), <ContractTab />));
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá khác' }));
-    await userEvent.type(screen.getByLabelText('Giá mới'), '150.000.000');
-    expect(screen.getByRole('alert')).toHaveTextContent('bằng giá Hãng phim đề xuất');
-    expect(screen.getByRole('button', { name: 'Gửi giá cho Hãng phim' })).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText('Giá mới'));
+    await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Chia gói Tháng'));
+    await userEvent.type(screen.getByLabelText('Chia gói Tháng'), '51');
+    expect(screen.getByRole('alert')).toHaveTextContent('Tối đa 50%');
+    expect(screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' })).toBeDisabled();
   });
 
   it('says in Vietnamese why a round signed before signature images cannot be completed, and reloads', async () => {
