@@ -143,33 +143,33 @@ describe('ContractTab', () => {
     expect(calls.some((c) => c.path.includes('signature'))).toBe(false);
   });
 
-  const LIMITS = { defaults: { svodSharePercent: 20, tvodSharePercent: 20 }, max: { svodSharePercent: 50, tvodSharePercent: 50 } };
+  const DEFAULT = { defaultCommissionPercent: 20 };
 
-  it('lets the Content Manager in charge counter-propose a cost and revenue shares', async () => {
+  it('lets the Content Manager in charge counter-propose a cost and a commission, with no ceiling', async () => {
     signInAs('manager');
-    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/share-limits': LIMITS, '/contracts/c1/counter': round });
+    const calls = routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT, '/contracts/c1/counter': round });
     render(withProject(assignedProject(), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
     const send = screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' });
-    // The form starts at the round's offer (the template's default shares): the same offer is signed, not countered.
-    await waitFor(() => expect(screen.getByLabelText('Chia gói Tháng')).toHaveValue('20'));
+    // The form starts at the round's offer (the template's default commission): the same offer is signed, not countered.
+    await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
     expect(send).toBeDisabled();
     await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
-    await userEvent.clear(screen.getByLabelText('Chia mở khóa tập'));
-    await userEvent.type(screen.getByLabelText('Chia mở khóa tập'), '25');
+    await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
+    await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '85');
     await waitFor(() => expect(send).toBeEnabled());
     await userEvent.click(send);
     // Signing a new offer cannot be taken back: it asks once first.
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('120.000.000 ₫')).toBeInTheDocument();
-    expect(within(dialog).getByText('gói Tháng 20% · mở khóa tập 25%')).toBeInTheDocument();
+    expect(within(dialog).getByText('85% doanh thu mở khóa tập')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/contracts/c1/counter')).toBe(false);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ký và gửi giá' }));
     await waitFor(() => {
       const sent = JSON.parse(calls.find((c) => c.path === '/contracts/c1/counter')!.body as string);
-      expect(sent).toEqual({ costVnd: 120_000_000, svodSharePercent: 20, tvodSharePercent: 25 });
+      expect(sent).toEqual({ costVnd: 120_000_000, commissionPercent: 85 });
     });
   });
 
@@ -216,21 +216,21 @@ describe('ContractTab', () => {
     expect(screen.queryByText(/150\.000\.000/)).not.toBeInTheDocument();
   });
 
-  it('explains an invalid cost or a share above the ceiling under its field', async () => {
+  it('explains an invalid cost or a commission outside 0-100% under its field', async () => {
     signInAs('manager');
-    routeFetch({ '/projects/m1/contracts': [round], '/contracts/share-limits': LIMITS });
+    routeFetch({ '/projects/m1/contracts': [round], '/contracts/default-commission': DEFAULT });
     render(withProject(assignedProject(), <ContractTab />));
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }));
-    await waitFor(() => expect(screen.getByLabelText('Chia gói Tháng')).toHaveValue('20'));
+    await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
     await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '1500');
     expect(screen.getByRole('alert')).toHaveTextContent(/số tiền dương/);
     await userEvent.clear(screen.getByLabelText('Giá mới'));
     await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
-    await userEvent.clear(screen.getByLabelText('Chia gói Tháng'));
-    await userEvent.type(screen.getByLabelText('Chia gói Tháng'), '51');
-    expect(screen.getByRole('alert')).toHaveTextContent('Tối đa 50%');
+    await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
+    await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '101');
+    expect(screen.getByRole('alert')).toHaveTextContent('Nhập số nguyên từ 0 đến 100.');
     expect(screen.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' })).toBeDisabled();
   });
 

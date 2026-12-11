@@ -18,7 +18,7 @@ async function finalScriptApproved(request: APIRequestContext) {
 
 const rounds = (page: Page) => page.getByRole('region', { name: 'Hợp đồng với Hãng phim Lumen Studio' }).getByRole('listitem');
 
-test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and revenue shares, both sign and production starts', async ({ page, request }) => {
+test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and a commission, both sign and production starts', async ({ page, request }) => {
   const { studio, roundId } = await finalScriptApproved(request);
   await studio('POST', `/studio-portal/contracts/${roundId}/propose`, { costVnd: '180000000' }, true);
   await withSignature(request, 'admin');
@@ -28,7 +28,7 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and rev
   const first = rounds(page).filter({ hasText: 'Vòng 1' });
   await expect(first.getByText('Hãng phim đã ký, chờ Quản lý nội dung')).toBeVisible();
   await expect(first.getByText(/Bên đề xuất giá: Hãng phim · Giá: 180\.000\.000/)).toBeVisible();
-  await expect(first.getByText(/Chia doanh thu cho Hãng phim: gói Tháng 20% · mở khóa tập 20%/)).toBeVisible();
+  await expect(first.getByText(/Hoa hồng Hãng phim: 20% doanh thu mở khóa tập/)).toBeVisible();
   await first.getByRole('button', { name: 'Đề xuất giá / tỷ lệ khác' }).click();
 
   // An amount that is not whole thousands is flagged under the field while the cursor stays in it.
@@ -40,12 +40,12 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and rev
   const send = first.getByRole('button', { name: 'Gửi đề xuất cho Hãng phim' });
   await expect(send).toBeDisabled();
   await price.fill('150.000.000');
-  // A share above the Admin's ceiling is flagged too; the revenue shares go with the cost (11/12/2026).
-  const tvod = first.getByLabel('Chia mở khóa tập', { exact: true });
-  await tvod.fill('51');
-  await expect(first.getByText('Tối đa 50% theo cài đặt của Admin.')).toBeVisible();
+  // A commission outside 0-100% is flagged too; any other one may be offered, there is no ceiling (11/12/2026).
+  const commission = first.getByLabel('Hoa hồng mở khóa tập', { exact: true });
+  await commission.fill('101');
+  await expect(first.getByText('Nhập số nguyên từ 0 đến 100.')).toBeVisible();
   await expect(send).toBeDisabled();
-  await tvod.fill('25');
+  await commission.fill('85');
   await expect(first.getByText('Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.')).toBeVisible();
   await send.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Ký và gửi giá' }).click();
@@ -54,7 +54,7 @@ test('ST-WEB-11 the studio proposes, the Content Manager counters a cost and rev
   await expect(second.getByText('Quản lý nội dung đề xuất giá mới, chờ Hãng phim')).toBeVisible();
   const [counter] = await writes(page, /\/counter$/);
   // AI Cinema's signature image is the platform's (11/12/2026): the request carries only the offer.
-  expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: 150_000_000, svodSharePercent: 20, tvodSharePercent: 25 } });
+  expect(counter).toMatchObject({ user: 'manager@aicinema.vn', body: { costVnd: 150_000_000, commissionPercent: 85 } });
   expect(counter.body).not.toHaveProperty('files');
 
   // The studio signs the Content Manager's price on Studio Web: the round carries both signatures.

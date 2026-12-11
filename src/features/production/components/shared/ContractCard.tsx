@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
-import { proposerOf, sharesLabel, studioNamedPrice, type Contract, type ContractOffer } from '@/types/contract';
+import { commissionLabel, proposerOf, studioNamedPrice, type Contract, type ContractOffer } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { CONTRACT_STATUS } from '../../lib/labels';
@@ -35,7 +35,7 @@ export function ContractCard({
   const [offer, setOffer] = useState<ContractOffer | null>(null);
   const { busy, run } = useAction({ onStale: onChanged });
   const docs = useResource(canDownload ? `contract-docs:${c.id}` : null, () => contractService.documents(c.id));
-  const shares = sharesLabel(c);
+  const commission = commissionLabel(c);
 
   const canSign = canDecide && c.status === 'STUDIO_SIGNED';
   // Owner, 05/12/2026: never on the template (already AI Cinema's offer at the budget), only against the studio's own price.
@@ -78,9 +78,9 @@ export function ContractCard({
           Bên đề xuất giá: <span className="font-semibold text-foreground">{proposerOf(c)}</span>
           {' · '}Giá:{' '}
           <span className="font-semibold text-foreground">{c.costVnd !== null ? formatVnd(c.costVnd) : 'bằng ngân sách sản xuất'}</span>
-          {shares && (
+          {commission && (
             <>
-              {' · '}Chia doanh thu cho Hãng phim: <span className="font-semibold text-foreground">{shares}</span>
+              {' · '}Hoa hồng Hãng phim: <span className="font-semibold text-foreground">{commission}</span>
             </>
           )}
         </p>
@@ -159,12 +159,12 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với đề xuất mới"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá và tỷ lệ chia mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá và tỷ lệ hoa hồng mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
           ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
           ['Giá mới', offer ? formatVnd(offer.costVnd) : '—'],
-          ['Tỷ lệ chia mới', offer ? sharesLabel(offer) : '—'],
+          ['Hoa hồng mới', offer ? commissionLabel(offer) : '—'],
         ]}
         consequence="vòng này khép lại; Hãng phim ký đồng ý hoặc trả giá khác. Chữ ký đã gửi không rút lại được."
         confirmLabel="Ký và gửi giá"
@@ -180,7 +180,7 @@ export function ContractCard({
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
           ['Giá ký', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
-          ['Chia doanh thu', shares ?? 'Theo mặc định của nền tảng'],
+          ['Hoa hồng', commission ?? 'Theo mặc định của nền tảng'],
         ]}
         consequence={`hợp đồng đủ 2 chữ ký, dự án chuyển sang Đang sản xuất và tự động giao việc cho ${c.studio.name} với phí bằng giá ký. Không thể hoàn tác.`}
         confirmLabel="Đồng ý và ký"

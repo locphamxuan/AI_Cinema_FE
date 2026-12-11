@@ -29,26 +29,20 @@ function wholeCost(value) {
   return cost;
 }
 
-/** The revenue shares a template prints and the ceilings an offer may not pass (BE platform settings, 11/12/2026). */
-export const SHARE_LIMITS = { defaults: { svodSharePercent: 20, tvodSharePercent: 20 }, max: { svodSharePercent: 50, tvodSharePercent: 50 } };
+/** The commission on episode unlocks a template prints (BE platform settings, 11/12/2026); there is no ceiling. */
+export const DEFAULT_COMMISSION = { defaultCommissionPercent: 20 };
 
-function share(value, fallback, max) {
-  const n = value === undefined ? fallback : Number(value);
-  if (!Number.isInteger(n) || n < 0 || n > 100) throw refuse(400, 'A revenue share is a whole percent from 0 to 100');
-  if (n > max) throw refuse(400, 'The studio share is above the ceiling');
+function commission(value) {
+  const n = value === undefined ? DEFAULT_COMMISSION.defaultCommissionPercent : Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 100) throw refuse(400, 'A commission is a whole percent from 0 to 100');
   return n;
 }
 
-/** The cost and shares of an offer; the same offer as the round is answered by signing it instead (BE assertNewOffer). */
+/** The cost and commission of an offer; the same offer as the round is answered by signing it instead (BE assertNewOffer). */
 function newOffer(body, contract) {
-  const offer = {
-    costVnd: wholeCost(body.costVnd),
-    svodSharePercent: share(body.svodSharePercent, SHARE_LIMITS.defaults.svodSharePercent, SHARE_LIMITS.max.svodSharePercent),
-    tvodSharePercent: share(body.tvodSharePercent, SHARE_LIMITS.defaults.tvodSharePercent, SHARE_LIMITS.max.tvodSharePercent),
-  };
-  const svod = contract.svodSharePercent ?? SHARE_LIMITS.defaults.svodSharePercent;
-  const tvod = contract.tvodSharePercent ?? SHARE_LIMITS.defaults.tvodSharePercent;
-  if (offer.costVnd === contract.costVnd && offer.svodSharePercent === svod && offer.tvodSharePercent === tvod) {
+  const offer = { costVnd: wholeCost(body.costVnd), commissionPercent: commission(body.commissionPercent) };
+  const current = contract.commissionPercent ?? DEFAULT_COMMISSION.defaultCommissionPercent;
+  if (offer.costVnd === contract.costVnd && offer.commissionPercent === current) {
     throw refuse(400, 'The offer is the same as this round; sign the round instead');
   }
   return offer;
@@ -118,7 +112,7 @@ on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   const { contract } = contractFor(db, params.id, null, user, 'manager');
   expect(contract, ['STUDIO_SIGNED'], 'counter');
   // Owner, 05/12/2026 (BE studioNamedPrice): another offer only answers an offer the studio named itself.
-  const legacy = contract.svodSharePercent == null && contract.round === 1 && contract.costVnd === contract.ceilingVnd;
+  const legacy = contract.commissionPercent == null && contract.round === 1 && contract.costVnd === contract.ceilingVnd;
   const named = contract.proposedBy === 'STUDIO' && !legacy;
   if (!named) throw refuse(409, 'Another price is proposed only after the studio proposed one of its own');
   const offer = newOffer(body, contract);
@@ -128,8 +122,8 @@ on('POST', '/contracts/:id/counter', ({ db, user, params, body }) => {
   return contractView(db, next);
 }, ['CONTENT_MANAGER']);
 
-on('GET', '/contracts/share-limits', () => SHARE_LIMITS, ['CONTENT_MANAGER']);
-on('GET', '/studio-portal/contracts/share-limits', () => SHARE_LIMITS, ['STUDIO']);
+on('GET', '/contracts/default-commission', () => DEFAULT_COMMISSION, ['CONTENT_MANAGER']);
+on('GET', '/studio-portal/contracts/default-commission', () => DEFAULT_COMMISSION, ['STUDIO']);
 
 on('GET', '/contracts/:id/documents', ({ db, user, params }) => contractFor(db, params.id, null, user, 'read').contract.documents, ['ADMIN', 'CONTENT_MANAGER']);
 
@@ -156,13 +150,11 @@ on('POST', '/studio-portal/contracts/:id/propose', ({ db, user, params, body }) 
   if (!(costVnd > 0) || costVnd > contract.ceilingVnd) {
     throw refuse(409, 'The cost is above the production budget left');
   }
-  const { defaults, max } = SHARE_LIMITS;
-  const svodSharePercent = share(body.svodSharePercent, defaults.svodSharePercent, max.svodSharePercent);
-  const tvodSharePercent = share(body.tvodSharePercent, defaults.tvodSharePercent, max.tvodSharePercent);
-  // Signing the template as printed (budget and default shares) keeps it AI Cinema's offer (05/12/2026).
-  const asPrinted = costVnd === contract.ceilingVnd && svodSharePercent === defaults.svodSharePercent && tvodSharePercent === defaults.tvodSharePercent;
+  const commissionPercent = commission(body.commissionPercent);
+  // Signing the template as printed (budget and default commission) keeps it AI Cinema's offer (05/12/2026).
+  const asPrinted = costVnd === contract.ceilingVnd && commissionPercent === DEFAULT_COMMISSION.defaultCommissionPercent;
   const proposedBy = asPrinted ? 'ADMIN' : 'STUDIO';
-  Object.assign(contract, { costVnd, svodSharePercent, tvodSharePercent, proposedBy, studioSignedAt: now(), status: 'STUDIO_SIGNED' });
+  Object.assign(contract, { costVnd, commissionPercent, proposedBy, studioSignedAt: now(), status: 'STUDIO_SIGNED' });
   sign(contract, 'STUDIO');
   tellManager(project, `Hãng phim ${proposedBy === 'STUDIO' ? `đề xuất giá ${costVnd} ₫ và ` : ''}đã ký hợp đồng, chờ Quản lý nội dung.`);
   return contractView(db, contract);

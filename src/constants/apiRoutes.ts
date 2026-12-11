@@ -89,7 +89,7 @@ export const API_ROUTES = {
     CONTRACTS: (movieId: string) => `/projects/${movieId}/contracts`,
     CONTRACT_SIGN: (id: string) => `/contracts/${id}/sign`,
     CONTRACT_COUNTER: (id: string) => `/contracts/${id}/counter`,
-    CONTRACT_SHARE_LIMITS: '/contracts/share-limits',
+    CONTRACT_DEFAULT_COMMISSION: '/contracts/default-commission',
     CONTRACT_DOCUMENTS: (id: string) => `/contracts/${id}/documents`,
     CONTRACT_DOCUMENT_CONTENT: (id: string, side: string) => `/contracts/${id}/documents/${side}/content`,
     /** The unsigned contract of a round, generated from the project, both parties and the budget ceiling. */

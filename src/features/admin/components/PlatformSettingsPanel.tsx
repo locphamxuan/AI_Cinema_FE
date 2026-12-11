@@ -12,7 +12,7 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { ContractPartySettingsForm } from './ContractPartySettingsForm';
 import { PlatformSignaturePanel } from './PlatformSignaturePanel';
-import { RevenueShareSettingsForm } from './RevenueShareSettingsForm';
+import { CommissionSettingsForm } from './CommissionSettingsForm';
 
 type Key = { [K in keyof PlatformSettings]-?: PlatformSettings[K] extends number ? K : never }[keyof PlatformSettings];
 
@@ -55,7 +55,7 @@ function settingProblem(raw: string, { min, max }: Pick<SettingField, 'min' | 'm
   return null;
 }
 
-type SettingsTab = 'all' | 'coin' | 'production' | 'streaming' | 'contract' | 'share';
+type SettingsTab = 'all' | 'coin' | 'production' | 'streaming' | 'contract' | 'commission';
 
 const TABS: { key: SettingsTab; label: string }[] = [
   { key: 'all', label: 'Tất cả' },
@@ -63,7 +63,7 @@ const TABS: { key: SettingsTab; label: string }[] = [
   { key: 'production', label: 'Giá tập' },
   { key: 'streaming', label: 'Trình phát & gói' },
   { key: 'contract', label: 'Hợp đồng (Bên A)' },
-  { key: 'share', label: 'Chia doanh thu' },
+  { key: 'commission', label: 'Hoa hồng Hãng phim' },
 ];
 
 /** Segmented platform policies: Coin, Production, Playback and the contract's party A. */
@@ -196,14 +196,14 @@ export function PlatformSettingsPanel() {
           <PlatformSignaturePanel />
         </div>
       )}
-      {activeTab === 'share' && <RevenueShareSettingsForm current={current} onSaved={settings.reload} />}
+      {activeTab === 'commission' && <CommissionSettingsForm current={current} onSaved={settings.reload} />}
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           setConfirming(true);
         }}
-        className={`space-y-5 text-xs ${activeTab === 'contract' || activeTab === 'share' ? 'hidden' : ''}`}>
+        className={`space-y-5 text-xs ${activeTab === 'contract' || activeTab === 'commission' ? 'hidden' : ''}`}>
         {/* Tab All: show all sections grouped */}
         {activeTab === 'all' && (
           <div className="space-y-6">

@@ -1,6 +1,6 @@
 /** Contract negotiation of a project's production cost: the Admin here, the studio on Studio Web (/studio-portal). */
 import { API_ROUTES } from '@/constants/apiRoutes';
-import type { Contract, ContractDocument, ContractDocumentSide, ContractOffer, ShareLimits } from '@/types/contract';
+import type { Contract, ContractDocument, ContractDocumentSide, ContractOffer } from '@/types/contract';
 import { saveBlob } from '@/lib/format';
 import { apiClient } from './apiClient';
 
@@ -48,7 +48,7 @@ export const contractService = {
   /** Content Manager: propose another cost and/or revenue shares, signed with the Admin's AI Cinema signature image. */
   counter: (id: string, offer: ContractOffer) => apiClient.post<Contract>(R.CONTRACT_COUNTER(id), offer),
   /** The revenue shares a new contract prints and the ceilings an offer may not pass. */
-  shareLimits: () => apiClient.get<ShareLimits>(R.CONTRACT_SHARE_LIMITS),
+  defaultCommission: () => apiClient.get<{ defaultCommissionPercent: number }>(R.CONTRACT_DEFAULT_COMMISSION),
   /** The signed copies of a round the system rendered (ADMIN, STUDIO, FINAL). */
   documents: (id: string) => apiClient.get<ContractDocument[]>(R.CONTRACT_DOCUMENTS(id)),
   /** Download a signed copy. */
