@@ -195,7 +195,7 @@ describe('AppShell header', () => {
     expect(screen.queryByLabelText('Vai trò của tài khoản')).not.toBeInTheDocument();
   });
 
-  it('keeps only the profile of the current area and sign out in the account menu', async () => {
+  it('gives the Admin only sign out in the account menu: the Admin has no profile page', async () => {
     nav.pathname = '/admin/permissions';
     signInAs('admin');
     routeFetch({});
@@ -203,7 +203,18 @@ describe('AppShell header', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /^Tài khoản/ }));
     const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Đăng xuất']);
+  });
+
+  it('keeps the profile of the current area and sign out in the account menu of a Content Manager', async () => {
+    nav.pathname = '/manager/projects';
+    signInAs('manager');
+    routeFetch({});
+    render(<AppShell area="manager"><div /></AppShell>);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Tài khoản/ }));
+    const items = screen.getAllByRole('menuitem');
     expect(items.map((item) => item.textContent)).toEqual(['Hồ sơ tài khoản', 'Đăng xuất']);
-    expect(items[0]).toHaveAttribute('href', '/admin/profile');
+    expect(items[0]).toHaveAttribute('href', '/manager/profile');
   });
 });

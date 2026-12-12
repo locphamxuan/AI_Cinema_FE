@@ -124,7 +124,7 @@ export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; c
             <input value={text} onChange={(e) => setText(e.target.value)} minLength={5} maxLength={500} className={fieldInputClass} />
           </FormField>
           <LabelPreview text={text.trim() || '…'} location={location} />
-          {recheck && <p className="text-[11px] text-warning">Đổi nhãn sẽ đưa tập về “Đã gắn nhãn AI” và phải kiểm tra pháp lý lại.</p>}
+          {recheck && <p className="text-[11px] text-warning">Đổi nhãn sẽ đưa tập về “Đã gắn nhãn AI” và phải kiểm tra tuân thủ lại.</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || text.trim().length < 5}>
               {label ? 'Lưu nhãn' : 'Gắn nhãn'}

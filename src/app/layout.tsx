@@ -21,7 +21,7 @@ const display = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
-  title: "AI Cinema - Quản trị & sản xuất",
+  title: "AI Cinema – Quản trị",
   description:
     "Khu làm việc của Quản lý nội dung, nhân viên vận hành và quản trị viên trên AI Cinema.",
   keywords: ["AI Cinema", "streaming", "phim AI", "OTT", "Việt Nam"],

@@ -48,7 +48,7 @@ export function PlatformSignaturePanel() {
   };
 
   return (
-    <Panel title="Ảnh chữ ký AI Cinema" description="Chữ ký của nền tảng, không thuộc tài khoản Admin nào: khi Quản lý nội dung ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ người đại diện và ngày ký.">
+    <Panel title="Ảnh chữ ký AI Cinema" description="Chữ ký của nền tảng, không thuộc riêng tài khoản nào: khi Quản lý nội dung ký hợp đồng, hệ thống tự đặt ảnh này vào ô Bên A kèm họ tên, chức vụ người đại diện và ngày ký.">
       <div className="space-y-4">
         {signature.error && <ErrorNote message={signature.error} onRetry={signature.reload} />}
         {signature.data?.hasSignature ? (
@@ -62,7 +62,7 @@ export function PlatformSignaturePanel() {
         ) : (
           signature.data && <p className="text-xs text-warning">Chưa có ảnh chữ ký: Quản lý nội dung chưa thể ký hợp đồng cho đến khi ảnh được tải lên.</p>
         )}
-        <SignatureImageInput key={inputKey} label={signature.data?.hasSignature ? 'Thay ảnh chữ ký' : 'Tải ảnh chữ ký'} onChange={setFile} />
+        <SignatureImageInput key={inputKey} label={signature.data?.hasSignature ? 'Thay ảnh chữ ký' : 'Tải lên ảnh chữ ký'} onChange={setFile} />
         <div className="flex justify-end gap-2">
           {signature.data?.hasSignature && (
             <Button type="button" variant="secondary" onClick={() => void remove()} disabled={busy}>

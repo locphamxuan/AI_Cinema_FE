@@ -52,7 +52,7 @@ test('ST-WEB-15 the Content Manager requests changes, then approves the new vers
   await checks.getByRole('checkbox', { name: 'Tôi đã đối chiếu tập phim với các chính sách đang áp dụng' }).check();
   await checks.getByRole('button', { name: 'Xác nhận đã kiểm tra và đạt' }).click();
   await expect(page.getByText('Tập đạt kiểm tra tuân thủ')).toBeVisible();
-  const results = page.getByRole('region', { name: 'Kiểm tra pháp lý và an toàn nội dung' }).getByRole('listitem');
+  const results = page.getByRole('region', { name: 'Kiểm tra tuân thủ' }).getByRole('listitem');
   await expect(results).toHaveCount(4);
   for (const check of ['Có nhãn AI', 'Thông báo theo Nghị định 142', 'An toàn nội dung', 'Không giả mạo người/sự kiện thật']) {
     await expect(results.filter({ hasText: check })).toContainText('Đạt');

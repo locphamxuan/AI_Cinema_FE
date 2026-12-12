@@ -269,7 +269,7 @@ export function StaffSupportWorkspace({
             />
           ) : (
             <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">
-              Chọn một yêu cầu ở hàng chờ để xem hội thoại, bối cảnh thành viên
+              Chọn một yêu cầu ở hàng chờ để xem hội thoại, thông tin thành viên
               và trả lời.
             </div>
           )}

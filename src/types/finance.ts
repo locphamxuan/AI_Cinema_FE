@@ -16,7 +16,7 @@ export interface FilmFinance {
   refundedVnd: number;
   /** Episode unlocks less refunds: the film's whole revenue (the Monthly plan belongs to no film). */
   revenueVnd: number;
-  /** Commission its studios earned on those unlocks, paid or not. */
+  /** Commission its studios earned on those unlocks. */
   commissionVnd: number;
   profitVnd: number;
 }

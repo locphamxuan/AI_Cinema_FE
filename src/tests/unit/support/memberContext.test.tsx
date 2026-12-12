@@ -48,7 +48,7 @@ describe('MemberContextPanel', () => {
     expect(screen.getByText('miễn phí cho thành viên')).toBeInTheDocument();
     expect(screen.getByText('OTHER')).toBeInTheDocument();
     // The Admin's device view, read-only for the Staff: no button acts on a device.
-    expect(screen.getByText('Đã đăng ký 2/4 máy · Đang xem 1/2')).toBeInTheDocument();
+    expect(screen.getByText('Đã đăng ký 2/4 thiết bị · Đang xem 1/2')).toBeInTheDocument();
     expect(screen.getByText('Pixel 8 (Android)')).toBeInTheDocument();
     expect(screen.getByText('Đang xem: Phim A · Tập 3 · 12:34 / 45:00')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Gỡ thiết bị' })).not.toBeInTheDocument();

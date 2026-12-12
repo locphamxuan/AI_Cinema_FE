@@ -73,7 +73,7 @@ describe('plan form rules', () => {
   it('sums up what a plan allows', () => {
     expect(featuresSummary(free.features)).toBe('2 thiết bị · xem cùng lúc 1 · tối đa 720p');
     expect(featuresSummary({ ...free.features, maxNewDevicesPer30Days: 4 })).toBe(
-      '2 thiết bị · xem cùng lúc 1 · 4 máy mới/30 ngày · tối đa 720p',
+      '2 thiết bị · xem cùng lúc 1 · 4 thiết bị mới/30 ngày · tối đa 720p',
     );
     expect(featuresSummary(null)).toBe('');
   });
@@ -91,7 +91,7 @@ describe('plan form rules', () => {
       'Không được ít hơn số thiết bị được đăng ký.',
     );
     expect(planFormErrors({ ...filled, maxNewDevicesPer30Days: '31' }, { isFree: false }).maxNewDevicesPer30Days).toMatch(
-      /Nhập từ 1 đến 30 máy/,
+      /Nhập từ 1 đến 30 thiết bị/,
     );
   });
 

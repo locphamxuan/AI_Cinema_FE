@@ -9,7 +9,7 @@ export const STAFF_ROLES: UserRole[] = ['CONTENT_MANAGER', 'STAFF', 'ADMIN'];
 export const ASSIGNABLE_ROLES: UserRole[] = BACKEND_ROLES.filter((role) => role !== 'STUDIO');
 
 export const BACKEND_ROLE_LABEL: Record<UserRole, string> = {
-  MEMBER: 'Thành viên (Khán giả)',
+  MEMBER: 'Thành viên',
   CONTENT_MANAGER: 'Quản lý nội dung',
   STUDIO: 'Hãng phim đối tác',
   STAFF: 'Nhân viên vận hành',
@@ -35,10 +35,10 @@ export const ROLE_TONE: Record<UserRole, 'purple' | 'emerald' | 'blue' | 'amber'
 /** Groups of the permission catalog (AI_Cinema_BE PERMISSION_CATALOG `area`). */
 export const PERMISSION_AREA_LABEL: Record<string, string> = {
   'movie-project': 'Dự án phim',
-  studio: 'Hãng phim & Đơn vị sản xuất',
+  studio: 'Hãng phim đối tác',
   media: 'Tập phim & nộp phim',
   review: 'Kiểm duyệt nội dung',
-  publishing: 'Phát hành & Bản quyền',
+  publishing: 'Phát hành',
   catalog: 'Danh mục & Thể loại',
   'episode-access': 'Quyền xem tập & ví thành viên',
   billing: 'Gói thành viên',
@@ -62,7 +62,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     desc: 'Chỉnh sửa thông tin, mùa, tập phim, hạn giao và huỷ dự án mình phụ trách.',
   },
   'studio:portal': {
-    title: 'Cổng Hãng phim (Cổng hãng phim)',
+    title: 'Làm việc trên Cổng hãng phim',
     desc: 'Tài khoản Hãng phim thương lượng, ký hợp đồng và nộp phim từng tập trên Cổng hãng phim.',
   },
   'episode:price': {
@@ -101,12 +101,12 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   // Review
   'content:review': {
     title: 'Kiểm duyệt nội dung & gắn nhãn AI',
-    desc: 'Xem xét nội dung tập phim, kiểm tra tuân thủ pháp lý và gắn nhãn AI.',
+    desc: 'Duyệt bản phim, gắn nhãn AI và kiểm tra tuân thủ.',
   },
 
   // Publishing
   'episode:publish': {
-    title: 'Xuất bản & gỡ tập phim',
+    title: 'Phát hành & gỡ tập phim',
     desc: 'Phát hành ngay hoặc hẹn giờ Phim bản cuối đã xác nhận, trả lại Phim bản cuối hoặc gỡ tập.',
   },
 
@@ -160,8 +160,8 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
     desc: 'Xem biểu đồ doanh thu theo gói, số lượt thu phí và tăng trưởng tài chính nền tảng.',
   },
   'finance:settlement.manage': {
-    title: 'Thanh toán Hãng phim',
-    desc: 'Xem hoa hồng mở khóa tập theo từng phim và phí sản xuất cố định còn nợ Hãng phim, ghi nhận các khoản đã chuyển.',
+    title: 'Xem hoa hồng Hãng phim',
+    desc: 'Xem hoa hồng mở khóa tập mà từng Hãng phim được hưởng, theo từng phim.',
   },
   'finance:project.read': {
     title: 'Xem tài chính dự án phụ trách',
@@ -188,12 +188,12 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
 
   // Administration
   'member:ops.read': {
-    title: 'Xem thông tin khán giả (chỉ xem)',
-    desc: 'Tra cứu hồ sơ tài khoản khán giả phục vụ hỗ trợ khách hàng và tra cứu sự cố.',
+    title: 'Xem thông tin thành viên (chỉ xem)',
+    desc: 'Tra cứu hồ sơ tài khoản thành viên phục vụ hỗ trợ khách hàng và tra cứu sự cố.',
   },
   'user:read': {
     title: 'Xem danh sách tài khoản toàn hệ thống',
-    desc: 'Xem toàn bộ tài khoản người dùng bao gồm nhân viên, nhà sáng tạo và kiểm duyệt viên.',
+    desc: 'Xem mọi tài khoản: thành viên, Hãng phim và nhân sự nội bộ.',
   },
   'user:manage': {
     title: 'Quản trị tài khoản & Cấp vai trò',
@@ -205,7 +205,7 @@ const PERMISSION_VI_MAP: Record<string, { title: string; desc: string }> = {
   },
   'platform:settings.manage': {
     title: 'Cài đặt chính sách nền tảng',
-    desc: 'Điều chỉnh tỷ giá Xu, khoảng giá tập, số tập xem miễn phí và các thông số khác.',
+    desc: 'Điều chỉnh tỷ giá Xu, khoảng giá tập, hoa hồng mặc định, thông tin Bên A và các thông số khác.',
   },
 };
 

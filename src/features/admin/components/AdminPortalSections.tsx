@@ -14,16 +14,16 @@ export function PortalMetrics({ data }: { data: AdminPipeline }) {
   return (
     <section aria-label="Thống kê dự án và hợp đồng" className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard label="Dự án đang chuẩn bị kịch bản" value={data.writingScripts.length} icon={ScrollText} accent={1} note="Hoàn tất kịch bản là hợp đồng tự gửi hãng phim" />
+        <StatCard label="Dự án đang chuẩn bị kịch bản" value={data.writingScripts.length} icon={ScrollText} accent={1} note="Hợp đồng tự gửi Hãng phim khi hoàn tất kịch bản" />
         <StatCard label="Hợp đồng chờ Quản lý nội dung ký" value={data.contractsToSign.length} icon={FileSignature} accent={0} note="Hãng phim đã ký trước" />
-        <StatCard label="Phim bản cuối chờ phát hành" value={data.readyFilms.length} icon={Film} accent={2} note="Đã gắn nhãn AI và qua kiểm tra pháp lý" />
+        <StatCard label="Phim bản cuối chờ phát hành" value={data.readyFilms.length} icon={Film} accent={2} note="Đã gắn nhãn AI và đạt kiểm tra tuân thủ" />
       </div>
       {data.writingScripts.length > 0 && (
         <ul aria-label="Dự án đang chuẩn bị kịch bản" className="flex flex-wrap gap-2 pt-1 text-xs">
           {data.writingScripts.map((project) => (
             <li key={project.id}>
               <Link href={`/admin/projects/${project.id}?tab=episodes`} className="inline-flex items-center gap-1.5 rounded-full border border-viz-2/35 bg-viz-2/10 px-3 py-1.5 font-semibold text-warning transition-colors hover:bg-viz-2/20">
-                Mở mùa &amp; tập: {project.title}
+                Mở kịch bản: {project.title}
               </Link>
             </li>
           ))}
@@ -94,7 +94,7 @@ function ReadyFilmRow({ film: { project, episode } }: { film: ReadyFilm }) {
       <div className="flex shrink-0 flex-col gap-1.5 text-xs">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 font-semibold text-success">
           <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-          Đã gắn nhãn AI và đạt tuân thủ
+          Đã gắn nhãn AI và đạt kiểm tra tuân thủ
         </span>
         <span className="text-muted-foreground">Hãng phim: {project.studio?.name ?? '-'}</span>
       </div>

@@ -4,13 +4,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { formatDateTime, formatDuration } from '@/lib/format';
 import type { MemberDevices, SharingSignal } from '@/types/devices';
+import { platformLabel } from './devicePlatforms';
 
 export const SIGNAL_LABEL: Record<SharingSignal, string> = {
   LIMIT_REFUSALS: 'Hay chạm giới hạn thiết bị',
-  DEVICE_CHURN: 'Thêm/gỡ máy nhiều lần',
+  DEVICE_CHURN: 'Thêm/gỡ thiết bị nhiều lần',
 };
-
-const platformLabel = (platform: string) => (platform === 'ANDROID' ? 'Android' : platform);
 
 type Session = MemberDevices['activeSessions'][number];
 
@@ -39,12 +38,12 @@ export function MemberDevicesView({ data, actions }: { data: MemberDevices; acti
   return (
     <div className="space-y-3 text-xs">
       <p className="text-sm font-medium">
-        Đã đăng ký {devices.length}/{limits.maxRegisteredDevices} máy · Đang xem {activeSessions.length}/
+        Đã đăng ký {devices.length}/{limits.maxRegisteredDevices} thiết bị · Đang xem {activeSessions.length}/
         {limits.maxConcurrentStreams}
       </p>
       <p className="text-muted-foreground">
         {activity.windowDays} ngày qua: thêm {activity.newDevices}
-        {limits.maxNewDevicesPer30Days ? `/${limits.maxNewDevicesPer30Days}` : ''} máy mới, gỡ {activity.removedDevices}{' '}
+        {limits.maxNewDevicesPer30Days ? `/${limits.maxNewDevicesPer30Days}` : ''} thiết bị mới, gỡ {activity.removedDevices}{' '}
         máy, bị chặn vì giới hạn {activity.limitRefusals} lần.
       </p>
       {activity.signals.length > 0 && (

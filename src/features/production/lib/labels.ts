@@ -22,8 +22,8 @@ interface Label {
 }
 
 export const MOVIE_STATUS: Record<MovieStatus, Label> = {
-  DRAFT: { label: 'Nháp', tone: 'neutral' },
-  IN_PRODUCTION: { label: 'Hãng phim đang sản xuất', tone: 'purple' },
+  DRAFT: { label: 'Đang lên kế hoạch', tone: 'neutral' },
+  IN_PRODUCTION: { label: 'Đang sản xuất', tone: 'purple' },
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
   STOPPED: { label: 'Đã dừng', tone: 'neutral' },
@@ -31,7 +31,7 @@ export const MOVIE_STATUS: Record<MovieStatus, Label> = {
 };
 
 export const SEASON_STATUS: Record<SeasonStatus, Label> = {
-  DRAFT: { label: 'Nháp', tone: 'neutral' },
+  DRAFT: { label: 'Đang lên kế hoạch', tone: 'neutral' },
   IN_PRODUCTION: { label: 'Đang sản xuất', tone: 'purple' },
   COMPLETED: { label: 'Hoàn tất', tone: 'emerald' },
   UNDER_REVISION: { label: 'Đang sửa tập', tone: 'amber' },
@@ -45,7 +45,7 @@ export const EPISODE_STATUS: Record<EpisodeStatus, Label> = {
   CHANGES_REQUESTED: { label: 'Yêu cầu sửa', tone: 'rose' },
   APPROVED: { label: 'Đã duyệt', tone: 'blue' },
   LABELED: { label: 'Đã gắn nhãn AI', tone: 'blue' },
-  COMPLIANCE_PASSED: { label: 'Đạt kiểm tra', tone: 'emerald' },
+  COMPLIANCE_PASSED: { label: 'Đạt kiểm tra tuân thủ', tone: 'emerald' },
   SCHEDULED: { label: 'Đã lên lịch', tone: 'purple' },
   PUBLISHED: { label: 'Đã phát hành', tone: 'emerald' },
   UNPUBLISHED: { label: 'Đã gỡ', tone: 'rose' },
@@ -62,9 +62,9 @@ export const INGEST_STATUS: Record<MediaIngestStatus, Label> = {
 };
 
 export const SOURCE_METHOD: Record<MediaSourceMethod, string> = {
-  UPLOAD: 'Tải file lên',
+  UPLOAD: 'Tải tệp lên',
   HLS_URL: 'Link video của Hãng phim',
-  REMOTE_FILE: 'Link file (hệ thống tải về)',
+  REMOTE_FILE: 'Link tệp (hệ thống tự tải về)',
 };
 
 export const LABEL_TYPE: Record<LabelType, string> = {
@@ -146,9 +146,9 @@ export const AI_PARTS: { value: string; label: string }[] = [
 export const EVENT_LABEL: Record<string, string> = {
   PROJECT_CREATED: 'Tạo dự án',
   PROJECT_UPDATED: 'Sửa thông tin dự án',
-  IDEA_FILE_UPLOADED: 'Tải file ý tưởng',
-  IDEA_FILE_DELETED: 'Xoá file ý tưởng',
-  IDEA_FILE_REMOVED: 'Xoá file ý tưởng',
+  IDEA_FILE_UPLOADED: 'Tải lên tệp ý tưởng',
+  IDEA_FILE_DELETED: 'Xoá tệp ý tưởng',
+  IDEA_FILE_REMOVED: 'Xoá tệp ý tưởng',
   SEASON_UPDATED: 'Sửa thông tin mùa phim',
   EPISODE_UPDATED: 'Sửa thông tin tập phim',
   EPISODE_DELETED: 'Xoá tập phim',
@@ -164,7 +164,7 @@ export const EVENT_LABEL: Record<string, string> = {
   SCRIPT_SUBMITTED: 'Lưu bản kịch bản',
   SCRIPT_REVIEWED: 'Kiểm tra kịch bản',
   SCRIPT_REVISION_REQUESTED: 'Yêu cầu sửa kịch bản',
-  SCRIPT_FINALIZED: 'Chốt Kịch bản bản cuối',
+  SCRIPT_FINALIZED: 'Hoàn tất kịch bản',
   CONTRACT_SENT: 'Gửi hợp đồng mẫu cho Hãng phim',
   CONTRACT_PROPOSED: 'Hãng phim báo giá và ký',
   CONTRACT_COUNTERED: 'Đề xuất giá mới',
@@ -175,14 +175,14 @@ export const EVENT_LABEL: Record<string, string> = {
   FINAL_FILM_REJECTED: 'Trả lại Phim bản cuối',
   STUDIO_HANDOFF_SENT: 'Gửi bản yêu cầu cho Hãng phim',
   STUDIO_CHANGED: 'Đổi Hãng phim',
-  STUDIO_MILESTONE_UPDATED: 'Cập nhật mốc Hãng phim',
+  STUDIO_MILESTONE_UPDATED: 'Cập nhật tiến độ Hãng phim',
   STUDIO_CREATED: 'Thêm Hãng phim vào danh mục',
   STUDIO_UPDATED: 'Sửa Hãng phim',
   STUDIO_DELETED: 'Xoá Hãng phim',
-  CREATOR_ADDED: 'Thêm Creator vào dự án',
-  CREATOR_REMOVED: 'Gỡ Creator khỏi dự án',
-  EPISODE_ASSIGNED: 'Giao tập cho Creator',
-  EPISODE_DELEGATED: 'Creator uỷ quyền tập',
+  CREATOR_ADDED: 'Thêm người phụ trách tập vào dự án',
+  CREATOR_REMOVED: 'Gỡ người phụ trách tập khỏi dự án',
+  EPISODE_ASSIGNED: 'Giao người phụ trách tập',
+  EPISODE_DELEGATED: 'Chuyển người phụ trách tập',
   EPISODE_NOTE_SENT: 'Ghi chú về tập',
   PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',

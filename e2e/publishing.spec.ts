@@ -31,12 +31,12 @@ test('ST-WEB-17 the Content Manager prices inside the Admin range, and publishes
   await price.fill('20');
   await release.getByRole('button', { name: 'Lưu giá' }).click();
   await expect(page.getByText('Đã lưu giá Xu')).toBeVisible();
-  await release.getByRole('checkbox', { name: 'Miễn phí cho thành viên chưa mua gói' }).check();
+  await release.getByRole('checkbox', { name: 'Miễn phí cho mọi thành viên' }).check();
   await release.getByRole('button', { name: 'Lưu giá' }).click();
   await expect(page.getByText('Tập miễn phí cho thành viên')).toBeVisible();
 
   await release.getByRole('button', { name: 'Phát hành ngay' }).click();
-  await expect(page.getByRole('dialog').getByText('Miễn phí cho thành viên', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Miễn phí cho mọi thành viên', { exact: true })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Phát hành' }).click();
   await expect(page.getByText('Tập đã phát hành')).toBeVisible();
   await expect(title(page, 'Tập 2: Mưa rào')).toContainText('Đã phát hành');
@@ -75,7 +75,7 @@ test('ST-WEB-18 a take-down for revision goes back to the studio, a removal refu
   await expect(title(page, 'Tập 1: Khởi đầu')).toContainText('Yêu cầu sửa');
 
   await page.goto(`/manager${LIGHT}`);
-  await expect(page.getByRole('status').filter({ hasText: 'Đang sửa' })).toHaveText('Đang sửa 1 tập: mùa 1: tập 1');
+  await expect(page.getByRole('status').filter({ hasText: 'Đang sửa' })).toHaveText('Đang sửa 1 tập: tập 1');
   await page.goto(`/manager${LIGHT}/episodes/${episode(1)}`);
   await expect(page.getByText(/Tập đã bị gỡ để sửa/)).toBeVisible();
   await expect(page.getByText('Taken down to be fixed: Lỗi âm thanh ở phút 05:00.')).toBeVisible();

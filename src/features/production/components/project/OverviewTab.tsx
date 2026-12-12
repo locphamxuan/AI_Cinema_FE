@@ -38,7 +38,7 @@ export function OverviewTab() {
   };
 
   const remove = async () => {
-    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá phim khỏi nền tảng')) {
+    if (await run(() => productionService.deleteProject(project.id), 'Đã xoá phim khỏi hệ thống')) {
       setDeleting(false);
       router.push('/admin/projects');
     }
@@ -120,7 +120,7 @@ export function OverviewTab() {
 
           <div className="px-5 pb-5 space-y-4 text-sm">
             <div className="rounded-xl bg-muted/60 border border-border p-4">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Ý tưởng & bản yêu cầu kịch bản</p>
+              <p className="text-xs font-medium text-muted-foreground mb-2">Ý tưởng gửi Hãng phim</p>
               <p className="whitespace-pre-line text-secondary-foreground leading-relaxed">{project.ideaDescription}</p>
             </div>
             {project.synopsis && (
@@ -180,8 +180,8 @@ export function OverviewTab() {
             <div className="px-5 py-4">
               <p className="mb-1.5 text-sm font-bold text-destructive">Xoá vĩnh viễn</p>
               <p className="mb-3 text-[11px] text-destructive">
-                Ẩn phim khỏi mọi trang của nền tảng, hoàn Xu cho người còn giữ tập đã mua. Sổ giao dịch, hợp đồng và lịch
-                sử vẫn được giữ. Không khôi phục được.
+                Xoá hẳn phim khỏi hệ thống cùng các tập, bản phim, hợp đồng và chi phí. Người còn giữ tập đã mua được hoàn
+                Xu. Chỉ giữ sổ giao dịch Xu và nhật ký thao tác. Không khôi phục được.
               </p>
               <Button size="sm" variant="danger" className="w-full" onClick={() => setDeleting(true)}>
                 Xoá vĩnh viễn
@@ -210,11 +210,11 @@ export function OverviewTab() {
         title="Xoá vĩnh viễn dự án?"
         description={
           <>
-            Phim <strong className="text-foreground">{project.title}</strong> biến mất khỏi bảng điều khiển và khỏi nền
-            tảng, không khôi phục được.
+            Phim <strong className="text-foreground">{project.title}</strong> bị xoá hẳn khỏi hệ thống, không khôi phục
+            được.
           </>
         }
-        consequence="Người còn giữ tập đã mua được hoàn Xu; sổ giao dịch, hợp đồng và lịch sử vẫn được giữ."
+        consequence="Người còn giữ tập đã mua được hoàn Xu trước khi xoá. Các tập, bản phim, hợp đồng và chi phí của phim bị xoá theo; chỉ giữ sổ giao dịch Xu và nhật ký thao tác."
         confirmLabel="Xoá vĩnh viễn"
         busy={busy}
         onClose={() => setDeleting(false)}

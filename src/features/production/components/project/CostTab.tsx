@@ -33,7 +33,7 @@ export function CostTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-5">
-        <Panel title="Ngân sách sản xuất" description="Quản lý nội dung đặt khi lên ý tưởng. Hãng phim nhận mức phí trọn gói đã thoả thuận, không chia doanh thu.">
+        <Panel title="Ngân sách sản xuất" description="Quản lý nội dung đặt khi lên ý tưởng. Giá trị hợp đồng trả cho Hãng phim một lần sau khi duyệt đủ các tập; hoa hồng mở khóa tập tính riêng.">
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Figure label="Tổng ngân sách" value={summary.budgetVnd} tone="sky" />
             <Figure label="Đã cam kết với Hãng phim" value={summary.committedVnd} tone="slate" />

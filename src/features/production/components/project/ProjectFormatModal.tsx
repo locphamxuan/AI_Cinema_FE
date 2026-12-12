@@ -35,7 +35,7 @@ export function ProjectFormatModal({ onClose }: { onClose: () => void }) {
       open
       onClose={onClose}
       title="Sửa cấu trúc dự án"
-      subtitle="Đổi được tới khi chốt kịch bản; mùa và tập đã lập phải khớp loại phim mới."
+      subtitle="Đổi được tới khi hoàn tất kịch bản; mùa và tập đã lập phải khớp loại phim mới."
       maxWidth="max-w-lg"
     >
       <form onSubmit={submit} className="space-y-4">

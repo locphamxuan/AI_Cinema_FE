@@ -7,8 +7,8 @@ export interface AccountMenuProps {
   name: string;
   roleLabel: string;
   onLogout: () => void;
-  /** The account's own profile page in the current area. */
-  profileHref: string;
+  /** The account's own profile page in the current area; left out for the Admin, who has none (owner, 12/12/2026). */
+  profileHref?: string;
 }
 
 const ITEM_CLASS =
@@ -54,9 +54,11 @@ export function AccountMenu({ name, roleLabel, onLogout, profileHref }: AccountM
             <p className="text-xs font-semibold text-foreground truncate">{name}</p>
             <p className="text-[11px] text-muted-foreground">{roleLabel}</p>
           </div>
-          <Link href={profileHref} role="menuitem" onClick={() => setOpen(false)} className={ITEM_CLASS}>
-            Hồ sơ tài khoản
-          </Link>
+          {profileHref && (
+            <Link href={profileHref} role="menuitem" onClick={() => setOpen(false)} className={ITEM_CLASS}>
+              Hồ sơ tài khoản
+            </Link>
+          )}
           <button
             type="button"
             role="menuitem"

@@ -10,7 +10,7 @@ export default function Page() {
       <PermissionGate permission={PERMISSION.CONTENT_REVIEW}>
         <Panel
           title="Chính sách đang áp dụng"
-          description="Các quy định bạn phải đối chiếu khi gắn nhãn AI và kiểm tra pháp lý của từng tập phim. Quản trị viên quản lý danh sách này."
+          description="Các quy định bạn phải đối chiếu khi gắn nhãn AI và kiểm tra tuân thủ từng tập phim. Quản trị viên quản lý danh sách này."
         >
           <InForcePolicies />
         </Panel>

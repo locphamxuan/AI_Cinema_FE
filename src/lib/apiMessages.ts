@@ -15,7 +15,7 @@ const TEMPLATES = PAIRS.filter(([en]) => en.includes('{}')).map(([en, vi]) => ({
 
 /** Statuses and actions the API puts into its sentences ("Cannot publish while the episode is IN_REVIEW"). */
 const VALUES: Record<string, string> = {
-  DRAFT: 'Nháp',
+  DRAFT: 'Đang lên kế hoạch',
   ASSIGNED: 'Đã giao',
   IN_PRODUCTION: 'Đang sản xuất',
   COMPLETED: 'Hoàn tất',
@@ -36,7 +36,7 @@ const VALUES: Record<string, string> = {
   SUBMITTED: 'Đã lưu',
   REVIEWER_APPROVED: 'Đã kiểm tra',
   REVISION_REQUESTED: 'Cần sửa',
-  FINAL: 'Kịch bản bản cuối',
+  FINAL: 'Kịch bản đã hoàn tất',
   SENT: 'Đã gửi Hãng phim',
   STUDIO_SIGNED: 'Hãng phim đã ký',
   ADMIN_COUNTERED: 'Quản lý nội dung đề xuất giá mới',

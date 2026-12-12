@@ -121,7 +121,7 @@ export function KnowledgeTab({ focus }: { focus: KnowledgeFocus | null }) {
       <ConfirmModal
         open={confirmingAll}
         title="Cho AI đọc lại tất cả bài Đang dùng?"
-        description="Mọi bài Đang dùng được xếp hàng để lập chỉ mục lại. Việc này có thể mất vài phút tuỳ số bài."
+        description="Mọi bài Đang dùng được xếp hàng để AI đọc lại. Việc này có thể mất vài phút tuỳ số bài."
         confirmLabel="Đọc lại tất cả"
         busy={busy}
         onClose={() => setConfirmingAll(false)}

@@ -113,7 +113,7 @@ export function StaffCaseChat({
           <div role="tablist" aria-label="Nội dung yêu cầu" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
             {(['chat', 'member'] as View[]).map((v) => (
               <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`cursor-pointer rounded-md px-3 py-1 ${view === v ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'}`}>
-                {v === 'chat' ? 'Hội thoại' : 'Bối cảnh thành viên'}
+                {v === 'chat' ? 'Hội thoại' : 'Thông tin thành viên'}
               </button>
             ))}
           </div>
