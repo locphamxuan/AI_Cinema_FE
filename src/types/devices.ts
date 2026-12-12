@@ -34,3 +34,34 @@ export interface DeviceOverview {
   liveStreams: number;
   flaggedAccounts: (DeviceActivity & { member: MemberDevices['member'] })[];
 }
+
+/** One row of GET /admin/devices: a member device and whose it is. */
+export interface DeviceRow {
+  id: string;
+  name: string;
+  platform: string;
+  createdAt: string;
+  lastSeenAt: string;
+  user: MemberDevices['member'];
+}
+
+export interface DevicePage {
+  items: DeviceRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface DeviceListQuery {
+  /** Device name, member name or email. */
+  search?: string;
+  platform?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+/** What the Admin enters for a device: its name (at most 120 characters) and its platform. */
+export interface DeviceInput {
+  name: string;
+  platform: string;
+}

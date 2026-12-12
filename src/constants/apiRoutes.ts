@@ -37,6 +37,7 @@ export const API_ROUTES = {
   },
   // MF-4: members' devices in the back office
   ADMIN_DEVICES: {
+    LIST: '/admin/devices',
     OVERVIEW: '/admin/devices/overview',
     MEMBER: (userId: string) => `/admin/members/${userId}/devices`,
     DEVICE: (userId: string, deviceId: string) => `/admin/members/${userId}/devices/${deviceId}`,
@@ -126,9 +127,6 @@ export const API_ROUTES = {
   FINANCE: {
     FILMS: '/admin/finance/films',
     COMMISSIONS: '/admin/finance/commissions',
-    COMMISSION_PAYMENTS: (movieId: string) => `/admin/finance/commissions/${movieId}/payments`,
-    CONTRACT_FEES: '/admin/finance/contract-fees',
-    CONTRACT_FEE_PAYMENTS: (contractId: string) => `/admin/finance/contract-fees/${contractId}/payments`,
     /** RS-13: the Content Manager's read-only view of an own project. */
     PROJECT: (projectId: string) => `/projects/${projectId}/finance`,
   },
