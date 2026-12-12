@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Film } from 'lucide-react';
+import { BrandMark } from '@/components/brand/BrandMark';
 import AuthForm from '@/components/auth/AuthForm';
 import { PosterWall } from '@/components/auth/PosterWall';
 import ThemeToggle from '@/components/theme/ThemeToggle';
@@ -17,9 +17,7 @@ export default function LoginPage() {
       </div>
       <div className="relative z-10 w-full max-w-sm space-y-6 rounded-2xl border border-border bg-card/95 p-8 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="space-y-4 text-center">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Film className="size-5" aria-hidden="true" />
-          </span>
+          <BrandMark className="mx-auto size-12 shadow-lg shadow-black/30 rounded-xl" />
           <div className="space-y-1">
             <h1 className="font-heading text-2xl font-semibold tracking-tight">Đăng nhập</h1>
             <p className="text-sm text-muted-foreground">Trang quản trị AI Cinema</p>
