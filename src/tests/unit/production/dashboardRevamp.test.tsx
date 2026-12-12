@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('downloadFile', () => {
   it('says so instead of failing silently when the file cannot be read', async () => {
     expect(await downloadFile(async () => null, 'brief.pdf')).toBe(false);
-    expect(toastError).toHaveBeenCalledWith('Không tải được file', expect.any(String));
+    expect(toastError).toHaveBeenCalledWith('Không tải về được tệp', expect.any(String));
   });
 
   it('saves the file through a link kept in the page until it was clicked', async () => {

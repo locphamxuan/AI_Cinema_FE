@@ -62,7 +62,7 @@ export function RoleColumnHeaders() {
           scope="col"
           className="py-3.5 px-6 text-left font-bold text-secondary-foreground w-1/3 min-w-[280px]"
         >
-          Chức năng & Diễn giải quyền hạn
+          Quyền và mô tả
         </th>
         {BACKEND_ROLES.map((role) => {
           return (

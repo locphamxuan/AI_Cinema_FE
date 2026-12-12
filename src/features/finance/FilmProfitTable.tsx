@@ -19,7 +19,7 @@ const COLUMNS: { key: Exclude<SortKey, 'title'>; label: string; hint: string }[]
     hint: 'Giá trị hợp đồng đã ký (cùng khoản đã chi cho Hãng phim bị thay); khi chưa ký là ngân sách dự kiến.',
   },
   { key: 'revenueVnd', label: 'Doanh thu mở khóa tập', hint: 'Xu chính thành viên trả để mở khóa các tập của phim, đã trừ Xu hoàn khi tập bị gỡ.' },
-  { key: 'commissionVnd', label: 'Hoa hồng Hãng phim', hint: 'Hoa hồng Hãng phim được hưởng trên doanh thu mở khóa tập, đã trả hoặc chưa.' },
+  { key: 'commissionVnd', label: 'Hoa hồng Hãng phim', hint: 'Hoa hồng Hãng phim được hưởng trên doanh thu mở khóa tập.' },
   { key: 'profitVnd', label: 'Lợi nhuận', hint: 'Doanh thu mở khóa tập − Chi phí sản xuất − Hoa hồng Hãng phim.' },
 ];
 

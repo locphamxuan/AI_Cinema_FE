@@ -126,7 +126,7 @@ describe('ReviewerAuditWorkspace', () => {
     render(<ReviewerAuditWorkspace />);
 
     expect(await screen.findByText('Chưa có bản phim nào chờ duyệt')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Xem hàng đợi dự án' })).toHaveAttribute('href', '/manager/projects');
+    expect(screen.getByRole('link', { name: 'Xem dự án của tôi' })).toHaveAttribute('href', '/manager/projects');
   });
 
   it('opens the film with its episode script, the Final Film action and publishing held until it is confirmed', async () => {
@@ -169,7 +169,7 @@ describe('AdminExecutivePortal (oversight)', () => {
     const calls = portal([row(), ready]);
     render(<AdminExecutivePortal />);
 
-    expect(await screen.findByRole('link', { name: 'Mở mùa & tập: Mưa Sài Gòn' })).toHaveAttribute('href', '/admin/projects/m1?tab=episodes');
+    expect(await screen.findByRole('link', { name: 'Mở kịch bản: Mưa Sài Gòn' })).toHaveAttribute('href', '/admin/projects/m1?tab=episodes');
     expect(screen.getByRole('link', { name: 'Xem phim bản cuối' })).toHaveAttribute('href', '/admin/projects/m2/episodes/e1');
     expect(screen.queryByRole('button', { name: /Phát hành ngay/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Tạo dự án/ })).not.toBeInTheDocument();

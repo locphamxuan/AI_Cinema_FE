@@ -80,7 +80,7 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/access-flags': {} });
     show(episode({ isFreeForMember: false }), { canPrice: true });
     expect(screen.queryByLabelText(/khách chưa đăng nhập/)).not.toBeInTheDocument();
-    await userEvent.click(await screen.findByLabelText('Miễn phí cho thành viên chưa mua gói'));
+    await userEvent.click(await screen.findByLabelText('Miễn phí cho mọi thành viên'));
     // Ticking alone saves nothing: the button sends it.
     expect(calls.some((c) => c.path === '/episodes/e1/access-flags')).toBe(false);
     expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();

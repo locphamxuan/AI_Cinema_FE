@@ -102,7 +102,7 @@ export function FinalFilmPanel({
       <ConfirmModal
         open={confirming}
         title="Xác nhận Phim bản cuối"
-        description="Bản đã duyệt, đã gắn nhãn AI và đã qua kiểm tra pháp lý của tập này trở thành Phim bản cuối."
+        description="Bản đã duyệt, đã gắn nhãn AI và đã đạt kiểm tra tuân thủ của tập này trở thành Phim bản cuối."
         details={[
           ['Tập', heading],
           ['Trạng thái mới', 'Phim bản cuối chờ phát hành'],

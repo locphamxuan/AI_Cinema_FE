@@ -101,7 +101,7 @@ const RELEASE_BLOCKERS: Record<string, string> = {
   'the movie synopsis': 'tóm tắt phim (điền ở tab Tổng quan)',
   'the movie age rating': 'độ tuổi phim (điền ở tab Tổng quan)',
   'an AI label (BR-40)': 'nhãn AI của bản phim',
-  'a passed compliance check (BR-42)': 'kết quả kiểm tra tuân thủ pháp lý',
+  'a passed compliance check (BR-42)': 'kết quả kiểm tra tuân thủ',
 };
 
 function releaseBlockedMessage(rawDetails: unknown): string {

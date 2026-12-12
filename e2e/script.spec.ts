@@ -26,13 +26,13 @@ test('ST-WEB-08 the Content Manager writes each episode script, completes them a
 
   await page.getByRole('button', { name: 'Hoàn tất kịch bản' }).click();
   await expect(page.getByText('Đã hoàn tất kịch bản, hợp đồng mẫu đã gửi cho hãng phim')).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Mùa, tập và kịch bản đã khoá' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Cấu trúc phim và kịch bản đã khoá' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sửa tập 1' })).toHaveCount(0);
   expect(await callApi(page, 'PATCH', `/episodes/${episode(10)}`, { script: 'Không được sửa sau khi hoàn tất' })).toBe(409);
 
   await page.getByRole('tab', { name: 'Hợp đồng' }).click();
   const contract = page.getByRole('region', { name: 'Hợp đồng với Hãng phim Lumen Studio' });
-  await expect(contract.getByText(/Vòng 1 · Hãng phim Lumen Studio/)).toBeVisible();
+  await expect(contract.getByRole('heading', { name: 'Vòng 1', exact: true })).toBeVisible();
   await expect(contract.getByText('Đã gửi Hãng phim, chờ Hãng phim ký')).toBeVisible();
 });
 

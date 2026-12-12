@@ -50,7 +50,7 @@ export function ReleaseAllPanel() {
       <ConfirmModal
         open={confirming}
         title="Phát hành tất cả"
-        description={`${waiting.length} tập sẽ hiện với khán giả trên ứng dụng ngay bây giờ.`}
+        description={`${waiting.length} tập sẽ hiện với thành viên trên ứng dụng ngay bây giờ.`}
         details={[['Số tập phát hành', String(waiting.length)]]}
         consequence="thành viên được báo phim đã phát hành; tập đã hẹn giờ vẫn giữ giờ đã hẹn."
         confirmLabel="Phát hành tất cả"

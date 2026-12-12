@@ -8,7 +8,7 @@ const season = (status: SeasonStatus, episodes: EpisodeStatus[]) =>
 
 describe('seasonProgress', () => {
   it('keeps draft and revision as stored', () => {
-    expect(seasonProgress(season('DRAFT', ['DRAFT'])).label).toBe('Nháp');
+    expect(seasonProgress(season('DRAFT', ['DRAFT'])).label).toBe('Đang lên kế hoạch');
     expect(seasonProgress(season('UNDER_REVISION', ['APPROVED'])).label).toBe('Đang sửa tập');
   });
 

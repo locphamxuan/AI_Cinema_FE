@@ -185,7 +185,7 @@ function FilmRow({ film, expanded, onToggle, pricing }: FilmRowProps) {
       {expanded && (
         <tr className="bg-muted/60">
           <td colSpan={5} className="px-4 py-3">
-            {!many && <p className="text-[11px] text-muted-foreground mb-2">Phim một tập - số liệu của tập chính là của phim.</p>}
+            {!many && <p className="text-[11px] text-muted-foreground mb-2">Phim chỉ có một tập nên số liệu của tập cũng là số liệu của phim.</p>}
             <table className="w-full text-[11px]">
               <thead className="text-muted-foreground text-left">
                 <tr>

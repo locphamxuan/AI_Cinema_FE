@@ -69,7 +69,7 @@ export function planFormErrors(form: PlanForm, { isFree }: { creating?: boolean;
   }
   if (form.maxNewDevicesPer30Days.trim() !== '') {
     if (!wholeIn(form.maxNewDevicesPer30Days, 1, MAX_NEW_DEVICES)) {
-      errors.maxNewDevicesPer30Days = `Nhập từ 1 đến ${MAX_NEW_DEVICES} máy, hoặc để trống nếu không giới hạn.`;
+      errors.maxNewDevicesPer30Days = `Nhập từ 1 đến ${MAX_NEW_DEVICES} thiết bị, hoặc để trống nếu không giới hạn.`;
     } else if (!errors.maxRegisteredDevices && Number(form.maxNewDevicesPer30Days) < Number(form.maxRegisteredDevices)) {
       errors.maxNewDevicesPer30Days = 'Không được ít hơn số thiết bị được đăng ký.';
     }
@@ -95,13 +95,13 @@ export function planInputOf(form: PlanForm, plan: AdminPlan | null): PlanInput {
   };
 }
 
-/** "4 thiết bị · xem cùng lúc 2 · 6 máy mới/30 ngày · tối đa 1080p" for the plan table; empty when unset. */
+/** "4 thiết bị · xem cùng lúc 2 · 6 thiết bị mới/30 ngày · tối đa 1080p" for the plan table; empty when unset. */
 export function featuresSummary(features: AdminPlan['features']): string {
   const f = (features ?? {}) as PlanFeatures;
   const parts = [
     f.maxRegisteredDevices ? `${f.maxRegisteredDevices} thiết bị` : null,
     f.maxConcurrentStreams ? `xem cùng lúc ${f.maxConcurrentStreams}` : null,
-    f.maxNewDevicesPer30Days ? `${f.maxNewDevicesPer30Days} máy mới/30 ngày` : null,
+    f.maxNewDevicesPer30Days ? `${f.maxNewDevicesPer30Days} thiết bị mới/30 ngày` : null,
     f.maxQuality ? `tối đa ${f.maxQuality}` : null,
   ];
   return parts.filter(Boolean).join(' · ');

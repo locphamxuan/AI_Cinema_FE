@@ -35,7 +35,7 @@ export function signatureSizeProblem(width: number, height: number): string | nu
 }
 
 /** "AIC-2026-9F2B4C6E-R1", the number the BE prints on a round and puts in the name of each of its files. */
-function contractNo(contract: Pick<Contract, 'id' | 'round' | 'createdAt'>): string {
+export function contractNo(contract: Pick<Contract, 'id' | 'round' | 'createdAt'>): string {
   return `AIC-${new Date(contract.createdAt).getUTCFullYear()}-${contract.id.slice(0, 8).toUpperCase()}-R${contract.round}`;
 }
 

@@ -68,7 +68,7 @@ export function PoliciesPanel() {
   return (
     <Panel
       title="Chính sách"
-      description="Các quy định mà Quản lý nội dung phải tuân theo khi gắn nhãn AI và kiểm tra pháp lý của từng tập phim. Quản lý nội dung thấy các chính sách đang áp dụng ngay cạnh phần kiểm tra tuân thủ."
+      description="Các quy định mà Quản lý nội dung phải tuân theo khi gắn nhãn AI và kiểm tra tuân thủ từng tập phim. Quản lý nội dung thấy các chính sách đang áp dụng ngay cạnh phần kiểm tra tuân thủ."
       actions={
         <Button size="sm" onClick={() => setEditing('new')}>
           Thêm chính sách

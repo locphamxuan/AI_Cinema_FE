@@ -54,7 +54,7 @@ export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewShe
 
   return (
     <Panel
-      title="Kiểm tra pháp lý và an toàn nội dung"
+      title="Kiểm tra tuân thủ"
       description="Rà soát nhãn AI, thông báo theo Nghị định 142, an toàn nội dung và nguy cơ gây nhầm lẫn với người hoặc sự kiện có thật. Nếu có mục không đạt, tập sẽ được gửi lại để Hãng phim sửa."
     >
       {sheet.complianceChecks.length > 0 && (

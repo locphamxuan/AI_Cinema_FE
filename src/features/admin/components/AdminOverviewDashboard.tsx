@@ -80,7 +80,7 @@ export function AdminOverviewDashboard() {
   ];
 
   const roleDonutData = [
-    { label: 'Thành viên (Khán giả)', value: counts?.accounts.members ?? 0, color: HUE.member },
+    { label: 'Thành viên', value: counts?.accounts.members ?? 0, color: HUE.member },
     { label: 'Quản lý nội dung', value: counts?.accounts.managers ?? 0, color: HUE.main },
     { label: 'Quản trị & nhân viên', value: counts?.accounts.office ?? 0, color: HUE.bonus },
   ];
@@ -157,7 +157,7 @@ export function AdminOverviewDashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <OverviewChartCard
           title="Trạng thái dự án phim"
-          description="Tỉ lệ dự án đang sản xuất, lên kế hoạch, hoàn tất và đã huỷ"
+          description="Tỉ lệ dự án đang sản xuất, lên kế hoạch, hoàn tất và đã dừng hoặc gỡ"
           link={{ href: '/admin/projects', label: 'Xem danh sách' }}
         >
           <DonutChart data={projectDonutData} centerLabel="dự án" centerValue={counts?.projects.total ?? 0} valueUnit="phim" size={180} />
@@ -165,7 +165,7 @@ export function AdminOverviewDashboard() {
 
         <OverviewChartCard
           title="Tài khoản theo vai trò"
-          description="Khán giả, đội ngũ sáng tạo và quản trị trên nền tảng"
+          description="Thành viên, Quản lý nội dung, nhân viên và quản trị viên"
           link={{ href: '/admin/permissions?tab=accounts', label: 'Quản lý tài khoản' }}
         >
           {countsRes.error && <ErrorNote message={countsRes.error} onRetry={countsRes.reload} />}

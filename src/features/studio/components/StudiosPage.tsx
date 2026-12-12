@@ -53,7 +53,7 @@ export function StudiosPage() {
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-foreground tracking-tight">Hãng phim đối tác</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Hãng phim là đối tác bên thứ ba, đăng nhập Cổng hãng phim bằng tài khoản Quản trị viên cấp để ký hợp đồng và nộp phim. Mỗi dự án đặt hàng một
+            Hãng phim là đối tác bên thứ ba, đăng nhập Cổng hãng phim bằng tài khoản Quản trị viên cấp để ký hợp đồng và nộp phim. Mỗi dự án giao cho một
             Hãng phim đang hoạt động.
           </p>
         </div>

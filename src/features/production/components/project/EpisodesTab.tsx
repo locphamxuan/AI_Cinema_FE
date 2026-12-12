@@ -7,7 +7,7 @@ import type { Episode, Season } from '@/types/production';
 import { Empty } from '@/components/data/ui';
 import { OPEN_PROJECT, isIn } from '../../lib/capabilities';
 import { AddEpisodeModal, AddSeasonModal, EditEpisodeModal, EditSeasonModal } from './EpisodeModals';
-import { structureAction } from '@/lib/projectFormat';
+import { structureAction, structureWording } from '@/lib/projectFormat';
 import { MOVIE_PROJECT_TYPE_LABEL } from '@/types/production-enums';
 import { useProject } from './ProjectContext';
 import { ProjectFormatModal } from './ProjectFormatModal';
@@ -29,6 +29,7 @@ export function EpisodesTab() {
   const [editing, setEditing] = useState<{ episode: Episode; season: Season } | null>(null);
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const action = structureAction(project.projectType, project.seasons);
+  const wording = structureWording(project.projectType);
   const seasonsFull = project.seasons.length >= MAX_SEASONS;
   const add = () => (action.kind === 'season' ? setAddingSeason(true) : setAddingTo({ season: project.seasons[0] ?? null }));
 
@@ -36,7 +37,7 @@ export function EpisodesTab() {
     <div className="space-y-4">
       {project.scriptCompletedAt && (
         <p className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground" role="status">
-          Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Mùa, tập và kịch bản đã khoá để khớp phạm vi hợp đồng.
+          Kịch bản đã hoàn tất và hợp đồng mẫu đã gửi cho Hãng phim. Cấu trúc phim và kịch bản đã khoá để khớp với hợp đồng.
         </p>
       )}
       <ReleaseAllPanel />
@@ -74,8 +75,8 @@ export function EpisodesTab() {
       {project.seasons.length === 0 && (
         <Empty>
           {plan
-            ? `Chưa có ${action.kind === 'season' ? 'mùa' : 'tập'} nào. ${action.label}, đặt hạn giao trước khi chốt Kịch bản bản cuối.`
-            : 'Quản lý nội dung chưa tạo mùa và tập cho dự án.'}
+            ? `${wording.empty} Bấm "${action.label}" và đặt hạn giao trước khi hoàn tất kịch bản.`
+            : `${wording.empty} Quản lý nội dung phụ trách chưa thêm vào dự án.`}
         </Empty>
       )}
 

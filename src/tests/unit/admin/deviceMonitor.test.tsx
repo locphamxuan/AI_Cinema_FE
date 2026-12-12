@@ -45,7 +45,7 @@ describe('Device monitor (MF-4, Admin)', () => {
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('an@test.vn')).toBeInTheDocument();
     expect(screen.getByText('Hay chạm giới hạn thiết bị')).toBeInTheDocument();
-    expect(screen.getByText('Thêm/gỡ máy nhiều lần')).toBeInTheDocument();
+    expect(screen.getByText('Thêm/gỡ thiết bị nhiều lần')).toBeInTheDocument();
   });
 
   it('says when no account looks shared', async () => {
@@ -66,7 +66,7 @@ describe('Device monitor (MF-4, Admin)', () => {
     render(<DeviceMonitorPanel />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Xem thiết bị' }));
-    expect(await screen.findByText('Đã đăng ký 2/4 máy · Đang xem 1/2')).toBeInTheDocument();
+    expect(await screen.findByText('Đã đăng ký 2/4 thiết bị · Đang xem 1/2')).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole('button', { name: 'Gỡ thiết bị' })[0]);
     const confirm = await screen.findByRole('dialog', { name: /Gỡ thiết bị "Galaxy A55"/ });
     await userEvent.click(within(confirm).getByRole('button', { name: 'Gỡ thiết bị' }));
@@ -85,7 +85,7 @@ describe('Device monitor (MF-4, Admin)', () => {
 
     expect(await screen.findByText('Đang xem: Phim A · Tập 3 · 12:34 / 45:00')).toBeInTheDocument();
     // The plan's new-device limit next to what the member added in the window.
-    expect(screen.getByText(/thêm 2\/6 máy mới/)).toBeInTheDocument();
+    expect(screen.getByText(/thêm 2\/6 thiết bị mới/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Dừng phát' }));
     const confirm = await screen.findByRole('dialog', { name: 'Dừng phiên xem này?' });
     await userEvent.click(within(confirm).getByRole('button', { name: 'Dừng phát' }));

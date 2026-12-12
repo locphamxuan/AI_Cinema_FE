@@ -31,7 +31,7 @@ function StudioField({ value, onChange }: { value: string; onChange: (studioId: 
   return (
     <FormField label="Hãng phim (tuỳ chọn)">
       <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldInputClass}>
-        <option value="">{studios.loading && !studios.data ? 'Đang tải…' : 'Chọn khi chốt Kịch bản bản cuối'}</option>
+        <option value="">{studios.loading && !studios.data ? 'Đang tải…' : 'Chọn sau, khi hoàn tất kịch bản'}</option>
         {studios.data?.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
@@ -130,7 +130,7 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
         <FormField label={`Ý tưởng phim (tối thiểu ${MIN_IDEA_LENGTH} ký tự)`} required>
           <textarea rows={5} value={idea} onChange={(e) => setIdea(e.target.value)} maxLength={20000} required className={fieldTextareaClass} />
         </FormField>
-        <AttachmentPicker label="Tải tệp ý tưởng gửi Hãng phim" files={ideaFiles} onChange={setIdeaFiles} />
+        <AttachmentPicker label="Tải lên tệp ý tưởng gửi Hãng phim" files={ideaFiles} onChange={setIdeaFiles} />
         <div>
           <span className="block text-muted-foreground mb-1 text-xs font-medium">Thể loại (1–5)</span>
           <GenrePicker value={genreIds} onChange={setGenreIds} />
@@ -152,9 +152,9 @@ export function CreateProjectModal({ onClose, onCreated }: { onClose: () => void
           />
         </FormField>
         <ProjectInfoFields value={info} onChange={setInfo} />
-        <AttachmentPicker label="Tải tệp tóm tắt cho người xem" files={synopsisFiles} onChange={setSynopsisFiles} />
+        <AttachmentPicker label="Tải lên tệp tóm tắt cho người xem" files={synopsisFiles} onChange={setSynopsisFiles} />
         <p className="text-[11px] text-muted-foreground">
-          Bạn phụ trách dự án từ đầu đến cuối: viết kịch bản, lên mùa, tập và hạn giao rồi chốt Kịch bản bản cuối.
+          Bạn phụ trách dự án từ đầu đến cuối: viết kịch bản, lên mùa, tập và hạn giao rồi hoàn tất kịch bản.
         </p>
 
         <div className="space-y-2 pt-2">

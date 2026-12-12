@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Film } from 'lucide-react';
+import { BrandMark } from '@/components/brand/BrandMark';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { Separator } from '@/components/shadcn/separator';
 import { TooltipProvider } from '@/components/shadcn/tooltip';
@@ -47,9 +47,7 @@ function AreaSidebar({ area }: { area: Area }) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href={AREAS[area].path}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Film className="size-4" aria-hidden="true" />
-                </span>
+                <BrandMark className="size-8" />
                 <span className="grid min-w-0 leading-tight">
                   <span className="truncate font-heading text-sm font-bold tracking-tight">AI Cinema</span>
                   <span className="truncate text-xs text-muted-foreground">{AREAS[area].label}</span>
@@ -130,7 +128,8 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
                 logout();
                 router.push('/login');
               }}
-              profileHref={`/${area}/profile`}
+              // The Admin has no profile page (owner, 12/12/2026); the other roles keep theirs.
+              profileHref={user?.role === 'admin' ? undefined : `/${area}/profile`}
             />
           </div>
         </header>

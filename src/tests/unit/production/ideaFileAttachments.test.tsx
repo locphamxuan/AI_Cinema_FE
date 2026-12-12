@@ -44,7 +44,7 @@ describe('IdeaFileAttachments', () => {
   it('gives a viewer who cannot manage downloads but no upload or delete', () => {
     routeFetch({});
     render(panel(false));
-    expect(screen.getByRole('button', { name: 'Tải y-tuong.pdf' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tải về y-tuong.pdf' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Đính kèm/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Xoá / })).not.toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe('IdeaFileAttachments', () => {
     const sent = calls.find((c) => c.path === '/projects/m1/idea-files')!;
     expect(sent.method).toBe('POST');
     expect(((sent.body as FormData).get('file') as File).name).toBe('tom-tat-2.txt');
-    expect(toast.success).toHaveBeenCalledWith('Đã tải tệp tóm tắt');
+    expect(toast.success).toHaveBeenCalledWith('Đã tải lên tệp tóm tắt');
   });
 
   it('refuses a file above 100 MB before sending it', async () => {
@@ -84,7 +84,7 @@ describe('IdeaFileAttachments', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Xoá y-tuong.pdf v2' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('không còn đi kèm bản yêu cầu gửi Hãng phim');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá file' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Xoá tệp' }));
 
     await waitFor(() => expect(reload).toHaveBeenCalled());
     expect(calls.some((c) => c.path === '/projects/m1/idea-files/f1' && c.method === 'DELETE')).toBe(true);
@@ -96,7 +96,7 @@ describe('IdeaFileAttachments', () => {
     render(panel(true, reload));
 
     await userEvent.click(screen.getByRole('button', { name: 'Xoá y-tuong.pdf v2' }));
-    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xoá file' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xoá tệp' }));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -112,7 +112,7 @@ describe('IdeaFileAttachments', () => {
   it('says so when a file cannot be downloaded', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(panel(false));
-    await userEvent.click(screen.getByRole('button', { name: 'Tải y-tuong.pdf' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải được file', expect.any(String)));
+    await userEvent.click(screen.getByRole('button', { name: 'Tải về y-tuong.pdf' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải về được tệp', expect.any(String)));
   });
 });

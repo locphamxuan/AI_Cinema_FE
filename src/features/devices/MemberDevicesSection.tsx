@@ -64,7 +64,7 @@ export function MemberDevicesSection({ userId }: { userId: string }) {
         title={pending?.kind === 'remove' ? `Gỡ thiết bị "${pending.device.name}"?` : 'Dừng phiên xem này?'}
         description={
           pending?.kind === 'remove'
-            ? 'Máy này bị đăng xuất ngay, phim đang phát trên máy bị dừng và máy được gỡ khỏi tài khoản.'
+            ? 'Thiết bị này bị đăng xuất ngay, phim đang phát trên đó bị dừng và thiết bị được gỡ khỏi tài khoản.'
             : 'Phim đang phát bị dừng ngay; thành viên có thể mở lại khi còn chỗ trong giới hạn của gói.'
         }
         consequence="Thành viên nhận thông báo trong ứng dụng."

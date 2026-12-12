@@ -45,7 +45,7 @@ describe('LabelPanel (BR-40)', () => {
 
     expect(screen.getByRole('img', { name: /Nội dung được tạo bởi AI/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Đổi nhãn/ }));
-    expect(screen.getByText(/phải kiểm tra pháp lý lại/)).toBeInTheDocument();
+    expect(screen.getByText(/phải kiểm tra tuân thủ lại/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lưu nhãn/ })).toBeEnabled();
   });
 

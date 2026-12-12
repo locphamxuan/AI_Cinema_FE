@@ -32,8 +32,8 @@ describe('PosterPanel – poster sent by the studio', () => {
     render(panel(STUDIO_POSTER));
 
     expect(screen.getByText(/Poster Hãng phim đã nộp:/)).toHaveTextContent('poster-mua-sai-gon.png');
-    expect(screen.getByRole('button', { name: 'Tải ảnh' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Tải poster của Hãng phim' }));
+    expect(screen.getByRole('button', { name: 'Tải ảnh lên' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tải về poster của Hãng phim' }));
 
     await waitFor(() => expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'poster-mua-sai-gon.png'));
     expect(calls.some((c) => c.path === '/projects/m1/studio-poster/content' && c.method === 'GET')).toBe(true);
@@ -43,7 +43,7 @@ describe('PosterPanel – poster sent by the studio', () => {
     signInAs('admin');
     routeFetch({});
     render(panel(STUDIO_POSTER, false));
-    expect(screen.getByRole('button', { name: 'Tải poster của Hãng phim' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tải về poster của Hãng phim' })).toBeInTheDocument();
   });
 
   it('shows nothing before the studio sends a poster, nor to a Content Manager who does not own the project', () => {
@@ -54,15 +54,15 @@ describe('PosterPanel – poster sent by the studio', () => {
     unmount();
     const other = assignedProject({ managerId: 'other-manager', studioPoster: STUDIO_POSTER, posterUrl: null });
     render(withProject(other, <PosterPanel canManage={false} />));
-    expect(screen.queryByRole('button', { name: 'Tải poster của Hãng phim' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tải về poster của Hãng phim' })).not.toBeInTheDocument();
   });
 
   it('says so when the poster cannot be downloaded', async () => {
     signInAs('manager');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(panel(STUDIO_POSTER));
-    await userEvent.click(screen.getByRole('button', { name: 'Tải poster của Hãng phim' }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải được file', expect.any(String)));
+    await userEvent.click(screen.getByRole('button', { name: 'Tải về poster của Hãng phim' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không tải về được tệp', expect.any(String)));
     expect(saveBlob).not.toHaveBeenCalled();
   });
 

@@ -84,7 +84,7 @@ export function CoinPriceForm({
             onChange={(e) => setFree(e.target.checked)}
             className="rounded border-input text-primary focus:ring-primary/30"
           />
-          <span className="text-xs text-secondary-foreground">Miễn phí cho thành viên chưa mua gói</span>
+          <span className="text-xs text-secondary-foreground">Miễn phí cho mọi thành viên</span>
         </label>
         <Button type="submit" size="sm" disabled={busy || !ready || unchanged}>
           {released ? 'Cập nhật giá Xu' : 'Lưu giá'}

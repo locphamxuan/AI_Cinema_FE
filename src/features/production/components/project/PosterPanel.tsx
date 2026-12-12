@@ -56,7 +56,7 @@ export function PosterPanel({ canManage }: { canManage: boolean }) {
           <>
             <input ref={input} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="Chọn ảnh bìa" onChange={(e) => upload(e.target.files?.[0])} />
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? 'Đang tải…' : project.posterUrl ? 'Đổi ảnh' : 'Tải ảnh'}
+              {busy ? 'Đang tải…' : project.posterUrl ? 'Đổi ảnh' : 'Tải ảnh lên'}
             </Button>
           </>
         )
@@ -75,7 +75,7 @@ export function PosterPanel({ canManage }: { canManage: boolean }) {
             {formatDateTime(studioPoster.uploadedAt)}
           </p>
           <Button size="sm" variant="secondary" className="w-full" disabled={fetching} onClick={() => void downloadStudioPoster()}>
-            {fetching ? 'Đang tải…' : 'Tải poster của Hãng phim'}
+            {fetching ? 'Đang tải…' : 'Tải về poster của Hãng phim'}
           </Button>
         </div>
       )}

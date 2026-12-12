@@ -43,7 +43,7 @@ export function FinanceTab() {
         </div>
       )}
       {finance.data && (
-        <Panel title="Hoa hồng Hãng phim" description="Chỉ xem. Admin ghi nhận các khoản thanh toán cho Hãng phim.">
+        <Panel title="Hoa hồng Hãng phim" description="Chỉ xem. Hoa hồng mỗi Hãng phim được hưởng trên doanh thu mở khóa tập của phim.">
           {finance.data.commissions.length === 0 ? (
             <Empty>Chưa có lượt mở khóa tập nào tính hoa hồng cho phim này.</Empty>
           ) : (

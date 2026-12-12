@@ -1,5 +1,5 @@
 // Báo cáo & tài chính (reports/finance): the Admin dashboard and the finance screens read these.
-import { on, refuse } from '../core.mjs';
+import { on } from '../core.mjs';
 
 const range = (query) => ({ from: query.get('from') ?? null, to: query.get('to') ?? null });
 
@@ -67,36 +67,19 @@ const EPISODE = {
   commissionVnd: 30000000,
 };
 
-/** What the studios are owed per film (11/12/2026): the payments recorded here take it down. */
-on('GET', '/admin/finance/commissions', ({ db }) => {
-  const payments = db.commissionPayments ?? [];
-  const paidVnd = payments.reduce((sum, p) => sum + p.amountVnd, 0);
-  return [
-    {
-      movieId: FILMS[0].movieId,
-      movieTitle: FILMS[0].title,
-      studioId: 'studio-lumen',
-      studioName: 'Lumen Studio',
-      commissionPercents: [20],
-      unlockCount: EPISODE.unlockCount,
-      grossVnd: EPISODE.grossVnd,
-      refundVnd: EPISODE.refundVnd,
-      netVnd: EPISODE.netVnd,
-      commissionVnd: EPISODE.commissionVnd,
-      paidVnd,
-      balanceVnd: EPISODE.commissionVnd - paidVnd,
-      outstandingVnd: Math.max(0, EPISODE.commissionVnd - paidVnd),
-      episodes: [EPISODE],
-      payments,
-    },
-  ];
-});
-
-on('POST', '/admin/finance/commissions/:movieId/payments', ({ db, body }) => {
-  db.commissionPayments ??= [];
-  const owed = EPISODE.commissionVnd - db.commissionPayments.reduce((sum, p) => sum + p.amountVnd, 0);
-  if (!(body.amountVnd > 0) || body.amountVnd > owed) throw refuse(400, `The payment is more than the ${owed} VND still owed`);
-  const payment = { id: `pay-${db.commissionPayments.length + 1}`, amountVnd: body.amountVnd, paidOn: body.paidOn, reference: body.reference, method: 'Chuyển khoản ngân hàng', note: body.note ?? null };
-  db.commissionPayments.push(payment);
-  return payment;
-});
+/** What the studios earn per film (12/12/2026): only the commission, its payment is tracked outside the system. */
+on('GET', '/admin/finance/commissions', () => [
+  {
+    movieId: FILMS[0].movieId,
+    movieTitle: FILMS[0].title,
+    studioId: 'studio-lumen',
+    studioName: 'Lumen Studio',
+    commissionPercents: [20],
+    unlockCount: EPISODE.unlockCount,
+    grossVnd: EPISODE.grossVnd,
+    refundVnd: EPISODE.refundVnd,
+    netVnd: EPISODE.netVnd,
+    commissionVnd: EPISODE.commissionVnd,
+    episodes: [EPISODE],
+  },
+]);

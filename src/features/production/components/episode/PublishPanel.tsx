@@ -105,14 +105,14 @@ export function PublishPanel({
               onSaveFree={saveFree}
             />
             <p className="text-[11px] text-muted-foreground">
-              Có tick: mọi thành viên xem miễn phí, không cần giá Xu. Không tick: nhập giá Xu; thành viên mua tập
-              bằng Xu hoặc xem bằng gói tháng. Tập đã phát hành đổi giá bằng nút Cập nhật giá Xu.
+              Chọn miễn phí: mọi thành viên xem được, không cần Xu. Không chọn: nhập giá Xu; thành viên mua tập bằng Xu
+              hoặc xem bằng gói Tháng. Giá mới chỉ áp dụng cho lượt mua sau đó.
             </p>
           </div>
         ) : (
           <div className="space-y-1 text-muted-foreground">
             <p>Giá Xu: {episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)}</p>
-            {episode.isFreeForMember && <p className="text-muted-foreground">Miễn phí cho thành viên chưa mua gói</p>}
+            {episode.isFreeForMember && <p className="text-muted-foreground">Miễn phí cho mọi thành viên</p>}
           </div>
         )}
 
@@ -181,13 +181,13 @@ export function PublishPanel({
       <ConfirmModal
         open={confirming !== null}
         title={confirming === 'schedule' ? 'Lên lịch phát hành tập' : 'Phát hành tập ngay'}
-        description={`${heading} sẽ hiện với khán giả trên ứng dụng.`}
+        description={`${heading} sẽ hiện với thành viên trên ứng dụng.`}
         details={[
           ['Giá Xu', formatNumber(episode.coinPrice)],
-          ['Miễn phí cho thành viên', episode.isFreeForMember ? 'Có' : 'Không'],
+          ['Miễn phí cho mọi thành viên', episode.isFreeForMember ? 'Có' : 'Không'],
           ...(confirming === 'schedule' && scheduleAt ? [['Thời điểm', formatDateTime(localDateTimeToIso(scheduleAt))] as [string, string]] : []),
         ]}
-        consequence="Khán giả mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Xu nếu gỡ hẳn)."
+        consequence="Thành viên mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Xu nếu gỡ hẳn)."
         confirmLabel={confirming === 'schedule' ? 'Lên lịch' : 'Phát hành'}
         busy={busy}
         onClose={() => setConfirming(null)}

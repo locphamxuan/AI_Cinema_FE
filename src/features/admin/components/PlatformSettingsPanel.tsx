@@ -34,13 +34,13 @@ const COIN_FIELDS: SettingField[] = [
 ];
 
 const PRODUCTION_FIELDS: SettingField[] = [
-  { key: 'episodeCoinPriceMin', label: 'Giá tập thấp nhất', unit: 'Xu', hint: 'Giá ngoài khoảng vẫn lưu được nhưng báo Quản trị viên.', min: 0, max: 1_000_000 },
+  { key: 'episodeCoinPriceMin', label: 'Giá tập thấp nhất', unit: 'Xu', hint: 'Quản lý nội dung không lưu được giá ngoài khoảng này.', min: 0, max: 1_000_000 },
   { key: 'episodeCoinPriceMax', label: 'Giá tập cao nhất', unit: 'Xu', hint: '', min: 0, max: 1_000_000 },
 ];
 
 const STREAMING_FIELDS: SettingField[] = [
   { key: 'playbackHeartbeatTimeoutSeconds', label: 'Tự ngắt khi mất tín hiệu', unit: 'giây', hint: 'Trình phát không gửi tín hiệu quá số giây này thì lượt xem bị ngắt.', min: 10, max: 3_600 },
-  { key: 'subscriptionCancelWindowHours', label: 'Hạn tắt gia hạn', unit: 'giờ', hint: 'Thành viên tắt tự gia hạn trước ngày gia hạn ít nhất ngần này giờ.', min: 0, max: 720 },
+  { key: 'subscriptionCancelWindowHours', label: 'Hạn tắt tự gia hạn', unit: 'giờ', hint: 'Thành viên tắt tự gia hạn trước ngày gia hạn ít nhất ngần này giờ.', min: 0, max: 720 },
   { key: 'planRenewalGraceHours', label: 'Thời gian thử gia hạn lại', unit: 'giờ', hint: 'Gia hạn thiếu Xu được thử lại trong ngần này giờ, không có quyền xem; 0 = gói hết hạn ngay.', min: 0, max: 720 },
 ];
 

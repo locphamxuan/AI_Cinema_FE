@@ -118,9 +118,9 @@ export function PlanFormModal({ plan, onClose, onDone }: Props) {
               />
             </FormField>
             <FormField
-              label="Số máy mới được thêm trong 30 ngày"
+              label="Số thiết bị mới được thêm trong 30 ngày"
               error={errorOf('maxNewDevicesPer30Days')}
-              hint="Chặn gỡ máy rồi thêm máy khác liên tục để chia sẻ tài khoản. Để trống: không giới hạn."
+              hint="Chặn việc gỡ rồi thêm thiết bị khác liên tục để chia sẻ tài khoản. Để trống: không giới hạn."
             >
               <input
                 type="number"

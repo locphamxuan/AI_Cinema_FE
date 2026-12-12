@@ -6,10 +6,10 @@ test('ST-WEB-25 Staff reads the member wallet and plan, then claims, drafts with
   const detail = page.getByRole('region', { name: 'Chi tiết yêu cầu' });
 
   // The member's data is read only.
-  await detail.getByRole('tab', { name: 'Bối cảnh thành viên' }).click();
+  await detail.getByRole('tab', { name: 'Thông tin thành viên' }).click();
   await expect(detail.getByRole('region', { name: 'Ví Xu' })).toContainText('Xu chính120');
   await expect(detail.getByRole('region', { name: 'Gói thành viên' })).toContainText('Gói Tháng');
-  await expect(detail.getByText('Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở màn quản trị.')).toBeVisible();
+  await expect(detail.getByText('Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở trang quản trị.')).toBeVisible();
   await expect(detail.getByRole('textbox')).toHaveCount(0);
 
   await detail.getByRole('tab', { name: 'Hội thoại' }).click();
