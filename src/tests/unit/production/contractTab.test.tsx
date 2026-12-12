@@ -72,8 +72,8 @@ describe('ContractTab', () => {
     // The form starts at the round's offer (the template's default commission): the same offer is signed, not countered.
     await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
     expect(send).toBeDisabled();
-    await userEvent.clear(screen.getByLabelText('Giá mới'));
-    await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Giá trị hợp đồng mới'));
+    await userEvent.type(screen.getByLabelText('Giá trị hợp đồng mới'), '120000000');
     await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
     await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '85');
     await waitFor(() => expect(send).toBeEnabled());
@@ -140,11 +140,11 @@ describe('ContractTab', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đề xuất giá / hoa hồng khác' }));
     await waitFor(() => expect(screen.getByLabelText('Hoa hồng mở khóa tập')).toHaveValue('20'));
-    await userEvent.clear(screen.getByLabelText('Giá mới'));
-    await userEvent.type(screen.getByLabelText('Giá mới'), '1500');
+    await userEvent.clear(screen.getByLabelText('Giá trị hợp đồng mới'));
+    await userEvent.type(screen.getByLabelText('Giá trị hợp đồng mới'), '1500');
     expect(screen.getByRole('alert')).toHaveTextContent(/số tiền dương/);
-    await userEvent.clear(screen.getByLabelText('Giá mới'));
-    await userEvent.type(screen.getByLabelText('Giá mới'), '120000000');
+    await userEvent.clear(screen.getByLabelText('Giá trị hợp đồng mới'));
+    await userEvent.type(screen.getByLabelText('Giá trị hợp đồng mới'), '120000000');
     await userEvent.clear(screen.getByLabelText('Hoa hồng mở khóa tập'));
     await userEvent.type(screen.getByLabelText('Hoa hồng mở khóa tập'), '101');
     expect(screen.getByRole('alert')).toHaveTextContent('Nhập số nguyên từ 0 đến 100.');

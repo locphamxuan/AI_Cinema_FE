@@ -53,7 +53,7 @@ export function ContractOfferForm({
     <div className="space-y-3 border-t border-border bg-muted/30 px-4 py-4 text-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <FormField label="Giá trị hợp đồng mới (₫)" hint="Bội số của 1.000 ₫." error={edits.cost === undefined ? null : problems.cost}>
-          <input inputMode="numeric" value={text.cost} onChange={set('cost')} className={fieldInputClass} aria-label="Giá mới" />
+          <input inputMode="numeric" value={text.cost} onChange={set('cost')} className={fieldInputClass} aria-label="Giá trị hợp đồng mới" />
         </FormField>
         <FormField
           label="Hoa hồng mở khóa tập (%)"
