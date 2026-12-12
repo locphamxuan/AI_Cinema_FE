@@ -4,16 +4,20 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { contractService } from '@/services/contractService';
 import { toast } from '@/components/ui/Toast';
-import { commissionLabel, proposerOf, studioNamedPrice, type Contract, type ContractOffer } from '@/types/contract';
+import { commissionLabel, studioNamedPrice, type Contract, type ContractOffer } from '@/types/contract';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { CONTRACT_STATUS } from '../../lib/labels';
-import { formatDateTime, formatVnd } from '@/lib/format';
+import { formatVnd } from '@/lib/format';
 import { StatusPill } from '@/components/data/ui';
 import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { ContractOfferForm } from './ContractOfferForm';
+import { ContractFiles, ContractInfo, ContractSignatures, ContractValue } from './ContractSections';
 
-/** One round of a project's contract negotiation: the cost proposed (if any), the terms and who has signed so far. */
+/**
+ * One round of a project's contract negotiation in four groups: the contract, its value and commission, who signed and
+ * the PDFs; then the decision of the Content Manager in charge.
+ */
 export function ContractCard({
   contract: c,
   canDecide = false,
@@ -66,83 +70,47 @@ export function ContractCard({
   };
 
   return (
-    <li className="rounded-xl border border-border bg-muted/60 p-3.5 text-xs space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground">
-          Vòng {c.round} · Hãng phim {c.studio.name} · {formatDateTime(c.createdAt)}
-        </p>
+    <li className="overflow-hidden rounded-xl border border-border bg-card">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/50 px-4 py-3">
+        <h3 className="text-sm font-semibold text-foreground">Vòng {c.round}</h3>
         <StatusPill {...CONTRACT_STATUS[c.status]} />
-      </div>
-      {showCost && (
-        <p>
-          Bên đề xuất giá: <span className="font-semibold text-foreground">{proposerOf(c)}</span>
-          {' · '}Giá:{' '}
-          <span className="font-semibold text-foreground">{c.costVnd !== null ? formatVnd(c.costVnd) : 'bằng ngân sách sản xuất'}</span>
-          {commission && (
-            <>
-              {' · '}Hoa hồng Hãng phim: <span className="font-semibold text-foreground">{commission}</span>
-            </>
-          )}
-        </p>
-      )}
-      {c.terms && <p className="whitespace-pre-line text-muted-foreground">Điều khoản: {c.terms}</p>}
-      <p className="text-muted-foreground">
-        {c.studioSignedAt && `Hãng phim ký lúc ${formatDateTime(c.studioSignedAt)}. `}
-        {c.adminSignedAt && c.adminSignedBy && `${c.adminSignedBy.fullName} (Quản lý nội dung) ký lúc ${formatDateTime(c.adminSignedAt)}.`}
-        {!c.studioSignedAt && !c.adminSignedAt && 'Chưa bên nào ký; chờ Hãng phim ký trên Cổng hãng phim (giá in sẵn là ngân sách sản xuất, Hãng phim được đề xuất giá khác).'}
-      </p>
-      {c.status === 'SIGNED' && c.handoff && (
-        <p className="text-success">Đã tự động giao việc cho Hãng phim: dự án vào sản xuất, các tập chờ Hãng phim nộp phim.</p>
-      )}
+      </header>
 
-      {canDownload && (
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border">
-          <span className="text-muted-foreground font-medium">Bản hợp đồng (cùng mẫu):</span>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="h-6 text-[11px] px-2 flex items-center gap-1"
-            onClick={() => void downloadTemplate()}
-          >
-            Hợp đồng chưa ký (bản Hãng phim nhận)
-          </Button>
-          {docs.data?.map((doc) => (
-            <Button
-              key={doc.id}
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="h-6 text-[11px] px-2 flex items-center gap-1"
-              onClick={() => void download(doc.side, doc.fileName)}
-            >
-              {doc.side === 'FINAL' ? 'Bản hoàn tất (đủ 2 chữ ký)' : doc.side === 'STUDIO' ? 'Bản Hãng phim đã ký' : 'Bản AI Cinema ký'}
-            </Button>
-          ))}
-        </div>
+      <div className="grid gap-x-10 gap-y-6 p-4 lg:grid-cols-2">
+        <ContractInfo contract={c} />
+        {showCost && <ContractValue contract={c} />}
+        <ContractSignatures contract={c} />
+        {canDownload && (
+          <ContractFiles
+            documents={docs.data ?? []}
+            onTemplate={() => void downloadTemplate()}
+            onDocument={(doc) => void download(doc.side, doc.fileName)}
+          />
+        )}
+      </div>
+
+      {c.status === 'SIGNED' && c.handoff && (
+        <p className="border-t border-border bg-success/8 px-4 py-2.5 text-xs text-success">
+          Hệ thống đã giao việc cho Hãng phim: dự án đang sản xuất, chờ Hãng phim nộp phim.
+        </p>
       )}
 
       {(canSign || canCounter) && !countering && (
-        <div className="space-y-2.5 border-t border-border pt-2.5">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/30 px-4 py-3">
           <SignatureNote />
           <div className="flex flex-wrap gap-2">
-            {canSign && (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setConfirming('sign')}
-                disabled={busy}
-              >
-                Đồng ý và ký
-              </Button>
-            )}
             {canCounter && (
               <Button type="button" size="sm" variant="secondary" onClick={() => setCountering(true)} disabled={busy}>
                 Đề xuất giá / hoa hồng khác
               </Button>
             )}
+            {canSign && (
+              <Button type="button" size="sm" onClick={() => setConfirming('sign')} disabled={busy}>
+                Đồng ý và ký
+              </Button>
+            )}
           </div>
-        </div>
+        </footer>
       )}
 
       {canCounter && countering && (
@@ -159,15 +127,15 @@ export function ContractCard({
       <ConfirmModal
         open={confirming === 'counter'}
         title="Ký hợp đồng với đề xuất mới"
-        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá và tỷ lệ hoa hồng mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
+        description="Hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào hợp đồng với giá trị và hoa hồng mới, rồi gửi vòng mới cho Hãng phim trên Cổng hãng phim."
         details={[
           ['Hãng phim', c.studio.name],
-          ['Giá hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
-          ['Giá mới', offer ? formatVnd(offer.costVnd) : '—'],
+          ['Giá trị hiện tại', c.costVnd !== null ? formatVnd(c.costVnd) : 'Bằng ngân sách sản xuất'],
+          ['Giá trị mới', offer ? formatVnd(offer.costVnd) : '—'],
           ['Hoa hồng mới', offer ? commissionLabel(offer) : '—'],
         ]}
-        consequence="vòng này khép lại; Hãng phim ký đồng ý hoặc trả giá khác. Chữ ký đã gửi không rút lại được."
-        confirmLabel="Ký và gửi giá"
+        consequence="vòng này đóng lại; Hãng phim ký đồng ý hoặc đề xuất giá khác. Không rút lại được chữ ký đã gửi."
+        confirmLabel="Ký và gửi đề xuất"
         busy={busy}
         onClose={() => setConfirming(null)}
         onConfirm={() => void counter()}
@@ -179,10 +147,10 @@ export function ContractCard({
         details={[
           ['Hãng phim', c.studio.name],
           ['Vòng', `Vòng ${c.round}`],
-          ['Giá ký', c.costVnd !== null ? formatVnd(c.costVnd) : 'Ngân sách tối đa'],
-          ['Hoa hồng', commission ?? 'Theo mặc định của nền tảng'],
+          ['Giá trị hợp đồng', c.costVnd !== null ? formatVnd(c.costVnd) : 'Bằng ngân sách sản xuất'],
+          ['Hoa hồng', commission ?? 'Theo mức mặc định của nền tảng'],
         ]}
-        consequence={`hợp đồng đủ 2 chữ ký, dự án chuyển sang Đang sản xuất và tự động giao việc cho ${c.studio.name} với phí bằng giá ký. Không thể hoàn tác.`}
+        consequence={`hợp đồng đủ 2 chữ ký, dự án chuyển sang Đang sản xuất và giao việc cho ${c.studio.name}. Giá trị hợp đồng trả một lần sau khi duyệt đủ các tập. Không thể hoàn tác.`}
         confirmLabel="Đồng ý và ký"
         busy={busy}
         onClose={() => setConfirming(null)}
@@ -194,5 +162,5 @@ export function ContractCard({
 
 /** Signing draws AI Cinema's signature image, which the Admin uploads (06/12/2026); the Content Manager keeps none. */
 function SignatureNote() {
-  return <p className="text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.</p>;
+  return <p className="min-w-0 flex-1 basis-64 text-xs leading-relaxed text-muted-foreground">Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.</p>;
 }

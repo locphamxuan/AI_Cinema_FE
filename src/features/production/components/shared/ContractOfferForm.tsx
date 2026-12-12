@@ -50,14 +50,14 @@ export function ContractOfferForm({
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement>) => setEdits((v) => ({ ...v, [field]: e.target.value }));
 
   return (
-    <div className="space-y-2.5 border-t border-border pt-2.5">
+    <div className="space-y-3 border-t border-border bg-muted/30 px-4 py-4 text-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <FormField label="Giá mới (₫)" hint="Bội số của 1.000 ₫." error={edits.cost === undefined ? null : problems.cost}>
+        <FormField label="Giá trị hợp đồng mới (₫)" hint="Bội số của 1.000 ₫." error={edits.cost === undefined ? null : problems.cost}>
           <input inputMode="numeric" value={text.cost} onChange={set('cost')} className={fieldInputClass} aria-label="Giá mới" />
         </FormField>
         <FormField
           label="Hoa hồng mở khóa tập (%)"
-          hint="Phần Xu chính thành viên trả để mở khóa các tập Hãng phim giao, từ 0 đến 100%."
+          hint="Phần Hãng phim nhận trên Xu chính thành viên trả để mở khóa tập, từ 0 đến 100%."
           error={edits.commission === undefined ? null : problems.commission}
         >
           <input
@@ -70,10 +70,10 @@ export function ContractOfferForm({
         </FormField>
       </div>
       {same && Object.keys(edits).length > 0 && (
-        <p className="text-warning">Đề xuất này giống vòng hiện tại; hãy bấm &quot;Đồng ý và ký&quot;.</p>
+        <p className="text-xs text-warning">Đề xuất này giống vòng hiện tại; hãy bấm &quot;Đồng ý và ký&quot;.</p>
       )}
-      {preset.error && <p className="text-destructive">{preset.error}</p>}
-      <p className="text-muted-foreground">
+      {preset.error && <p className="text-xs text-destructive">{preset.error}</p>}
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Khi ký, hệ thống tự ghép ảnh chữ ký AI Cinema trong Cài đặt nền tảng vào ô Bên A của hợp đồng.
       </p>
       <div className="flex justify-end gap-2">

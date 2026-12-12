@@ -39,7 +39,7 @@ describe('contract price proposer', () => {
     render(withProject(assignedProject(), <ContractTab />));
 
     expect(await screen.findByText('AI Cinema (Quản lý nội dung)')).toBeInTheDocument();
-    expect(screen.getByText('bằng ngân sách sản xuất')).toBeInTheDocument();
+    expect(screen.getByText('Bằng ngân sách sản xuất')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đề xuất giá / hoa hồng khác' })).not.toBeInTheDocument();
   });
 
