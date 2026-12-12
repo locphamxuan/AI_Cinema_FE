@@ -6,37 +6,33 @@ import { StatCard } from '@/components/data/StatCard';
 import { DataPagination } from '@/components/data/DataPagination';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { fieldInputClass } from '@/components/ui/FormField';
-import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
 import type { FilmCommission } from '@/types/commission';
 import { CommissionDetailModal } from './CommissionDetailModal';
 import { CommissionTable } from './CommissionTable';
 import { CommissionChart } from './FinanceCharts';
-import { PaymentModal } from './PaymentForm';
 import { pageOf, vnd } from './financeFormat';
 
 const PAGE_SIZE = 20;
 
 /**
- * The studios' commission on episode unlocks (11/12/2026), a running payable per film and studio: it grows as members
- * unlock the episodes a studio delivered and shrinks with refunds; the Admin records the transfers made outside the
- * system, never more than is still owed. Films with something owed come first.
+ * What the studios earn on episode unlocks, per film and studio: it grows as members unlock the episodes a studio
+ * delivered and shrinks with refunds. The system only shows what they earn; whether it was paid is tracked outside
+ * (owner, 12/12/2026). The largest commissions come first.
  */
 export function CommissionTab() {
   const ledgers = useResource('finance:commissions', financeService.commissions);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<FilmCommission | null>(null);
-  const [paying, setPaying] = useState<FilmCommission | null>(null);
-  const { busy, run } = useAction({ onStale: ledgers.reload });
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = (ledgers.data ?? []).filter(
       (l) => !q || l.movieTitle.toLowerCase().includes(q) || l.studioName.toLowerCase().includes(q),
     );
-    return [...list].sort((a, b) => b.outstandingVnd - a.outstandingVnd || b.commissionVnd - a.commissionVnd);
+    return [...list].sort((a, b) => b.commissionVnd - a.commissionVnd || a.movieTitle.localeCompare(b.movieTitle, 'vi'));
   }, [ledgers.data, search]);
   const all = ledgers.data ?? [];
   const sum = (pick: (l: FilmCommission) => number) => all.reduce((total, l) => total + pick(l), 0);
@@ -47,21 +43,20 @@ export function CommissionTab() {
       {ledgers.loading && !ledgers.data && <Loading />}
       {ledgers.data && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatCard label="Hoa hồng phát sinh" value={vnd(sum((l) => l.commissionVnd))} note={`${all.length} phim · Hãng phim`} />
-          <StatCard label="Đã trả" value={vnd(sum((l) => l.paidVnd))} note="Các khoản Admin đã ghi nhận" />
           <StatCard
-            label="Còn nợ Hãng phim"
-            value={vnd(sum((l) => l.outstandingVnd))}
-            noteTone={sum((l) => l.outstandingVnd) > 0 ? 'bad' : 'muted'}
-            note="Hoa hồng − đã trả, theo từng phim"
+            label="Hoa hồng hãng phim được hưởng"
+            value={vnd(sum((l) => l.commissionVnd))}
+            note={`${all.length} phim · Hãng phim`}
           />
+          <StatCard label="Doanh thu mở khóa tập" value={vnd(sum((l) => l.netVnd))} note="Xu chính, đã trừ Xu hoàn" />
+          <StatCard label="Lượt mở khóa tập" value={sum((l) => l.unlockCount).toLocaleString('vi-VN')} note="Các tập do Hãng phim giao" />
         </div>
       )}
       {ledgers.data && <CommissionChart ledgers={ledgers.data} />}
       {ledgers.data && (
         <Panel
           title="Hoa hồng theo phim"
-          description="Hoa hồng = (Xu chính mở khóa tập − Xu hoàn) × tỷ lệ trong hợp đồng của Hãng phim đã giao tập. Doanh thu gói Tháng không tính hoa hồng."
+          description="Hoa hồng = (Xu chính mở khóa tập − Xu hoàn) × tỷ lệ trong hợp đồng của Hãng phim đã giao tập. Doanh thu gói Tháng không tính hoa hồng. Việc chi trả cho Hãng phim được theo dõi ngoài hệ thống."
           actions={
             <div className="relative w-64">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -82,7 +77,7 @@ export function CommissionTab() {
             <Empty>{search ? 'Không có phim nào khớp tìm kiếm này.' : 'Chưa có lượt mở khóa tập nào tính hoa hồng.'}</Empty>
           ) : (
             <>
-              <CommissionTable rows={pageOf(rows, page, PAGE_SIZE)} onDetail={setDetail} onPay={setPaying} />
+              <CommissionTable rows={pageOf(rows, page, PAGE_SIZE)} onDetail={setDetail} />
               <DataPagination
                 page={page}
                 totalPages={Math.max(1, Math.ceil(rows.length / PAGE_SIZE))}
@@ -96,26 +91,6 @@ export function CommissionTab() {
         </Panel>
       )}
       {detail && <CommissionDetailModal ledger={detail} onClose={() => setDetail(null)} />}
-      {paying && (
-        <PaymentModal
-          key={`${paying.movieId}:${paying.studioId}`}
-          open
-          title={`Hoa hồng phim "${paying.movieTitle}" cho ${paying.studioName}`}
-          owedVnd={paying.outstandingVnd}
-          busy={busy}
-          onClose={() => setPaying(null)}
-          onSubmit={async (input) => {
-            const paid = await run(
-              () => financeService.payCommission(paying.movieId, paying.studioId, input),
-              'Đã ghi nhận thanh toán hoa hồng',
-            );
-            if (paid !== null) {
-              setPaying(null);
-              await ledgers.reload();
-            }
-          }}
-        />
-      )}
     </div>
   );
 }

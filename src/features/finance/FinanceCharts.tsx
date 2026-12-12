@@ -9,14 +9,13 @@ import { vnd } from './financeFormat';
 
 /**
  * The charts of the Admin's finance tab. Colour follows the meaning, the same in every chart: the Monthly plan in
- * chart-5, episode unlocks in chart-1, production cost in chart-2, the studios' commission (and what was paid of it)
- * in chart-3, what is still owed in chart-4. The tables next to each chart carry the exact figures.
+ * chart-5, episode unlocks in chart-1, production cost in chart-2, the studios' commission in chart-3. The tables
+ * next to each chart carry the exact figures.
  */
 const PLAN = 'var(--chart-5)';
 const UNLOCKS = 'var(--chart-1)';
 const COST = 'var(--chart-2)';
 const COMMISSION = 'var(--chart-3)';
-const OWED = 'var(--chart-4)';
 
 const TOP_FILMS = 6;
 const MONTHS = 12;
@@ -83,19 +82,19 @@ export function PlanRevenueChart({ months }: { months: PlanMonth[] }) {
   );
 }
 
-/** The films whose studios earned the most commission: what was paid and what is still owed. */
+/** The films whose studios earned the most commission, against the unlock revenue it is taken from. */
 export function CommissionChart({ ledgers }: { ledgers: FilmCommission[] }) {
   const top = [...ledgers].sort((a, b) => b.commissionVnd - a.commissionVnd).slice(0, TOP_FILMS).filter((l) => l.commissionVnd > 0);
   if (top.length === 0) return null;
   return (
-    <Panel title={`${TOP_FILMS} khoản hoa hồng lớn nhất`} description="Phần đã trả và phần còn nợ Hãng phim của từng phim.">
+    <Panel title={`${TOP_FILMS} khoản hoa hồng lớn nhất`} description="Doanh thu mở khóa tập và hoa hồng Hãng phim được hưởng trên từng phim.">
       <BarChart
         categories={top.map((l) => `${l.movieTitle} · ${l.studioName}`)}
         valueUnit="VND"
         formatValue={plain}
         series={[
-          { name: 'Đã trả', color: COMMISSION, values: top.map((l) => Math.min(l.paidVnd, l.commissionVnd)) },
-          { name: 'Còn nợ', color: OWED, values: top.map((l) => l.outstandingVnd) },
+          { name: 'Doanh thu mở khóa tập', color: UNLOCKS, values: top.map((l) => l.netVnd) },
+          { name: 'Hoa hồng Hãng phim được hưởng', color: COMMISSION, values: top.map((l) => l.commissionVnd) },
         ]}
       />
     </Panel>

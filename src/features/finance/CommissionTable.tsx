@@ -9,19 +9,17 @@ import { vnd } from './financeFormat';
 export const percentsLabel = (l: FilmCommission) => l.commissionPercents.map((p) => `${p}%`).join(' · ');
 
 /**
- * One row per film and studio: unlocks, the commission, what was paid and what is still owed. A studio paid more than
- * refunds left it is owed nothing; the difference is taken off its next commission.
+ * One row per film and studio: unlocks, the revenue they brought and the commission the studio earns on it. Whether
+ * it was paid is tracked outside the system (owner, 12/12/2026).
  */
 export function CommissionTable({
   rows,
   showFilm = true,
   onDetail,
-  onPay,
 }: {
   rows: FilmCommission[];
   showFilm?: boolean;
   onDetail: (row: FilmCommission) => void;
-  onPay?: (row: FilmCommission) => void;
 }) {
   return (
     <Table className="text-xs">
@@ -33,9 +31,7 @@ export function CommissionTable({
           <TableHead className="text-right" title="Xu chính mở khóa tập, đã trừ Xu hoàn">
             Doanh thu mở khóa tập
           </TableHead>
-          <TableHead className="text-right">Hoa hồng</TableHead>
-          <TableHead className="text-right">Đã trả</TableHead>
-          <TableHead className="text-right">Còn nợ</TableHead>
+          <TableHead className="text-right">Hoa hồng được hưởng</TableHead>
           <TableHead />
         </TableRow>
       </TableHeader>
@@ -52,21 +48,11 @@ export function CommissionTable({
               {vnd(l.netVnd)}
               {l.refundVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(l.refundVnd)}</p>}
             </TableCell>
-            <TableCell className="text-right tabular-nums">{vnd(l.commissionVnd)}</TableCell>
-            <TableCell className="text-right tabular-nums">{vnd(l.paidVnd)}</TableCell>
-            <TableCell className="text-right font-medium tabular-nums">
-              {vnd(l.outstandingVnd)}
-              {l.balanceVnd < 0 && <p className="font-normal text-warning">trả dư {vnd(-l.balanceVnd)}, trừ vào lần sau</p>}
-            </TableCell>
+            <TableCell className="text-right font-medium tabular-nums">{vnd(l.commissionVnd)}</TableCell>
             <TableCell className="text-right whitespace-nowrap">
               <Button size="sm" variant="ghost" onClick={() => onDetail(l)}>
                 Chi tiết
               </Button>
-              {onPay && l.outstandingVnd > 0 && (
-                <Button size="sm" variant="secondary" onClick={() => onPay(l)}>
-                  Ghi nhận thanh toán
-                </Button>
-              )}
             </TableCell>
           </TableRow>
         ))}

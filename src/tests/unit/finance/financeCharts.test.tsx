@@ -42,14 +42,16 @@ describe('finance charts', () => {
     expect(screen.getByText('Chưa có thanh toán gói Tháng nào.')).toBeInTheDocument();
   });
 
-  it('compares what was paid and what is still owed, and shows nothing without a commission', () => {
-    const ledger = (commissionVnd: number, paidVnd: number) =>
-      ({ movieId: 'm1', movieTitle: 'Mưa', studioName: 'Sen', commissionVnd, paidVnd, outstandingVnd: Math.max(0, commissionVnd - paidVnd) }) as FilmCommission;
-    const { rerender } = render(<CommissionChart ledgers={[ledger(500_000, 200_000)]} />);
-    expect(screen.getByText('Đã trả')).toBeInTheDocument();
-    expect(screen.getByText('Còn nợ')).toBeInTheDocument();
+  it('compares each film\'s unlock revenue with the commission earned, never paid or owed, and shows nothing without one', () => {
+    const ledger = (commissionVnd: number) =>
+      ({ movieId: 'm1', movieTitle: 'Mưa', studioName: 'Sen', netVnd: commissionVnd * 4, commissionVnd }) as FilmCommission;
+    const { rerender } = render(<CommissionChart ledgers={[ledger(500_000)]} />);
+    expect(screen.getByText('Hoa hồng Hãng phim được hưởng')).toBeInTheDocument();
+    expect(screen.getByText('Doanh thu mở khóa tập')).toBeInTheDocument();
+    expect(screen.queryByText('Đã trả')).toBeNull();
+    expect(screen.queryByText('Còn nợ')).toBeNull();
 
-    rerender(<CommissionChart ledgers={[ledger(0, 0)]} />);
+    rerender(<CommissionChart ledgers={[ledger(0)]} />);
     expect(screen.queryByText('6 khoản hoa hồng lớn nhất')).toBeNull();
   });
 });
