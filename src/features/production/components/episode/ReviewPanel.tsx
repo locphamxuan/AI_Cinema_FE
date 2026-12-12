@@ -113,7 +113,7 @@ export function ReviewPanel({
           ['Phiên bản', `Bản ${sheet.version}`],
           ['Nhãn AI Hãng phim đề xuất', LABEL_TYPE[sheet.proposedLabelType]],
         ]}
-        consequence="bước tiếp theo là gắn nhãn AI và kiểm tra tuân thủ pháp lý."
+        consequence="bước tiếp theo là gắn nhãn AI và kiểm tra tuân thủ."
         confirmLabel="Duyệt bản này"
         busy={busy}
         onClose={() => setApproving(false)}

@@ -47,8 +47,8 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   expect(screen.getByText(/= 200\.000\.000/)).toBeInTheDocument();
   // Seasons and episodes come afterwards; idea and synopsis files are picked here and go up once it exists.
   expect(screen.queryByText(/Mùa và tập/)).not.toBeInTheDocument();
-  await userEvent.upload(screen.getByLabelText('Tải tệp ý tưởng gửi Hãng phim'), new File(['y'], 'y-tuong.pdf', { type: 'application/pdf' }));
-  await userEvent.upload(screen.getByLabelText('Tải tệp tóm tắt cho người xem'), new File(['t'], 'tom-tat.txt', { type: 'text/plain' }));
+  await userEvent.upload(screen.getByLabelText('Tải lên tệp ý tưởng gửi Hãng phim'), new File(['y'], 'y-tuong.pdf', { type: 'application/pdf' }));
+  await userEvent.upload(screen.getByLabelText('Tải lên tệp tóm tắt cho người xem'), new File(['t'], 'tom-tat.txt', { type: 'text/plain' }));
   expect(screen.getByText('y-tuong.pdf')).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Tạo dự án' }));

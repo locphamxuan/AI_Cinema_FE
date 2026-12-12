@@ -46,7 +46,7 @@ export function StudioTab() {
             </Button>
           )}
           {project.status === 'DRAFT' && (
-            <p className="text-xs text-muted-foreground">Tự động giao việc cho Hãng phim khi hợp đồng có đủ chữ ký của Quản lý nội dung và Hãng phim (tab Hợp đồng).</p>
+            <p className="text-xs text-muted-foreground">Tự động giao việc cho Hãng phim khi hợp đồng có đủ chữ ký hai bên (tab Hợp đồng).</p>
           )}
         </div>
       </Panel>

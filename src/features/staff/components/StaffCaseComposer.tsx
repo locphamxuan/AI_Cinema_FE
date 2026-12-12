@@ -61,7 +61,7 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
       {suggestion && (
         <p className="text-[11px] text-muted-foreground">
           Bản nháp AI · độ tin cậy {Math.round(suggestion.confidence * 100)}%
-          {!suggestion.grounded && ' · không có bài tri thức liên quan, kiểm tra kỹ trước khi gửi'}
+          {!suggestion.grounded && ' · không có bài kiến thức liên quan, kiểm tra kỹ trước khi gửi'}
           {suggestion.sources.length > 0 && ` · nguồn: ${suggestion.sources.map((s) => s.title).join(', ')}`}
         </p>
       )}

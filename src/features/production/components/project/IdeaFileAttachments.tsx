@@ -40,7 +40,7 @@ export function IdeaFileAttachments({ canManage, purpose = 'IDEA' }: { canManage
       if (input.current) input.current.value = '';
       return;
     }
-    if (await run(() => productionService.uploadIdeaFile(project.id, file, purpose), `Đã tải ${copy.noun}`)) await reload();
+    if (await run(() => productionService.uploadIdeaFile(project.id, file, purpose), `Đã tải lên ${copy.noun}`)) await reload();
     if (input.current) input.current.value = '';
   };
 
@@ -67,7 +67,7 @@ export function IdeaFileAttachments({ canManage, purpose = 'IDEA' }: { canManage
                 {f.fileName} <span className="text-muted-foreground">· v{f.version} · {formatBytes(f.sizeBytes)}</span>
               </span>
               <span className="flex shrink-0 gap-1">
-                <Button type="button" size="sm" variant="ghost" onClick={() => download(f.id, f.fileName)} aria-label={`Tải ${f.fileName}`}>
+                <Button type="button" size="sm" variant="ghost" onClick={() => download(f.id, f.fileName)} aria-label={`Tải về ${f.fileName}`}>
                   <Download className="w-3.5 h-3.5" />
                 </Button>
                 {canManage && (
@@ -108,7 +108,7 @@ export function IdeaFileAttachments({ canManage, purpose = 'IDEA' }: { canManage
             Huỷ
           </Button>
           <Button type="button" variant="danger" disabled={busy} onClick={remove}>
-            Xoá file
+            Xoá tệp
           </Button>
         </div>
       </Modal>

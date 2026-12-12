@@ -93,7 +93,7 @@ export function ReviewerAuditWorkspace() {
         <div className="flex-1 flex flex-col items-center justify-center gap-4 p-10 text-center">
           <h1 className="text-lg font-bold text-foreground">Chưa có bản phim nào chờ duyệt</h1>
           <Link href="/manager/projects" className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold transition-all">
-            Xem hàng đợi dự án
+            Xem dự án của tôi
           </Link>
         </div>
       )}

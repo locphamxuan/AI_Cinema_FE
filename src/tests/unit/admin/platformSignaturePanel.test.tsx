@@ -15,7 +15,7 @@ describe('PlatformSignaturePanel', () => {
     expect(await screen.findByText(/Chưa có ảnh chữ ký/)).toBeInTheDocument();
     const save = screen.getByRole('button', { name: 'Lưu ảnh chữ ký' });
     expect(save).toBeDisabled();
-    const file = await attachSignature(document.body, /Tải ảnh chữ ký/);
+    const file = await attachSignature(document.body, /Tải lên ảnh chữ ký/);
     await userEvent.click(save);
 
     await waitFor(() => {

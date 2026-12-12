@@ -100,7 +100,7 @@ export function ReviewerProjectQueuePage() {
     <div className="min-h-screen w-full bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <GreetingCard
-          label="Hồ sơ Quản lý nội dung"
+          label="Tổng quan Quản lý nội dung"
           name={user?.name ?? 'Quản lý nội dung'}
           summary="Dự án bạn phụ trách: bản phim Hãng phim vừa nộp, những tập cần sửa và tiến độ phát hành."
           figures={
@@ -132,7 +132,7 @@ export function ReviewerProjectQueuePage() {
           <>
             <StageBar
               title="Tiến độ duyệt"
-              headline={{ value: items.length, label: 'hồ sơ bạn phụ trách' }}
+              headline={{ value: items.length, label: 'dự án bạn phụ trách' }}
               segments={FILTERS.slice(1).map((f) => ({ label: f.label, value: countOf(f.key), color: f.hue }))}
             />
 

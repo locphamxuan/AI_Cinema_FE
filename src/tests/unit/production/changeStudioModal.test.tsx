@@ -22,8 +22,8 @@ const producing = () =>
 async function fill({ email = 'moi@studio.vn', name = 'Studio Mới', fee = '120000000', kept = '', reason = 'Hãng phim cũ trễ hạn' } = {}) {
   if (name) await userEvent.type(screen.getByLabelText('Tên Hãng phim'), name);
   if (email) await userEvent.type(screen.getByLabelText('Email Hãng phim'), email);
-  if (kept) await userEvent.type(screen.getByLabelText('Hãng phim cũ giữ lại'), kept);
-  if (fee) await userEvent.type(screen.getByLabelText('Phí đề xuất'), fee);
+  if (kept) await userEvent.type(screen.getByLabelText('Đã chi hoặc đền bù cho Hãng phim cũ'), kept);
+  if (fee) await userEvent.type(screen.getByLabelText('Giá trị hợp đồng đề xuất'), fee);
   if (reason) await userEvent.type(screen.getByLabelText(/Lý do đổi Hãng phim/), reason);
 }
 
@@ -43,7 +43,7 @@ describe('ChangeStudioModal', () => {
     const onClose = vi.fn();
     render(withProject(producing(), <ChangeStudioModal onClose={onClose} />, reload));
 
-    expect(screen.getByText(/Phí đã đề xuất cho Hãng phim cũ: 100\.000\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Giá trị hợp đồng của Hãng phim cũ: 100\.000\.000/)).toBeInTheDocument();
     await fill({ kept: '20000000' });
     // 50 M left + 100 M freed - 20 M kept.
     expect(screen.getByText(/Tối đa 130\.000\.000/)).toBeInTheDocument();
@@ -67,10 +67,10 @@ describe('ChangeStudioModal', () => {
     routeFetch({});
     render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
 
-    expect(screen.getByLabelText('Phí đề xuất')).toBeInTheDocument();
-    expect(screen.getByText('Phí sản xuất đề xuất cho Hãng phim mới (₫)')).toBeInTheDocument();
-    expect(screen.getByText(/phí chính thức là giá ký trong hợp đồng/)).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toHaveTextContent('Hãng phim mới nhận bản yêu cầu kèm hợp đồng mẫu để ký (có thể đề xuất giá khác) trên Cổng hãng phim');
+    expect(screen.getByLabelText('Giá trị hợp đồng đề xuất')).toBeInTheDocument();
+    expect(screen.getByText('Giá trị hợp đồng đề xuất cho Hãng phim mới (₫)')).toBeInTheDocument();
+    expect(screen.getByText(/Giá chính thức là giá hai bên ký trong hợp đồng/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toHaveTextContent('Hãng phim mới nhận bản yêu cầu và hợp đồng mẫu trên Cổng hãng phim');
   });
 
   it('blocks a fee above what the budget allows and says the signed budget is fixed', async () => {
@@ -78,7 +78,7 @@ describe('ChangeStudioModal', () => {
     render(withProject(producing(), <ChangeStudioModal onClose={vi.fn()} />));
 
     await fill({ fee: '160000000' });
-    expect(screen.getByText(/Vượt phần ngân sách còn lại: ngân sách đã chốt theo hợp đồng đã ký/)).toBeInTheDocument();
+    expect(screen.getByText(/Vượt ngân sách còn lại; không cấp thêm được vì ngân sách đã chốt theo hợp đồng đã ký/)).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
   });
 
@@ -109,7 +109,7 @@ describe('ChangeStudioModal', () => {
     routeFetch({});
 
     await userEvent.selectOptions(screen.getByLabelText('Phạm vi giao việc'), 's1');
-    expect(screen.getByText(/Phí đã đề xuất cho Hãng phim cũ: 0/)).toBeInTheDocument();
+    expect(screen.getByText(/Giá trị hợp đồng của Hãng phim cũ: 0/)).toBeInTheDocument();
     expect(screen.getByText(/Tối đa 50\.000\.000/)).toBeInTheDocument();
   });
 

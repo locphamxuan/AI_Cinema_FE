@@ -74,11 +74,11 @@ function FeeField({ value, maxVnd, onChange }: { value: string; maxVnd: number; 
   const fee = parseVnd(value);
   const over = fee > maxVnd;
   return (
-    <FormField label="Phí sản xuất đề xuất cho Hãng phim mới (₫)" required>
-      <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} required className={fieldInputClass} aria-label="Phí đề xuất" />
+    <FormField label="Giá trị hợp đồng đề xuất cho Hãng phim mới (₫)" required>
+      <input inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} required className={fieldInputClass} aria-label="Giá trị hợp đồng đề xuất" />
       <span className={`block mt-1 text-[11px] ${over ? 'text-destructive' : 'text-muted-foreground'}`}>
-        Mức đề xuất ghi trong brief, trọn gói, không chia doanh thu; phí chính thức là giá ký trong hợp đồng. Tối đa {formatVnd(maxVnd)} (ngân sách còn lại).
-        {over && ' Vượt phần ngân sách còn lại: ngân sách đã chốt theo hợp đồng đã ký nên không cấp thêm được.'}
+        Giá chính thức là giá hai bên ký trong hợp đồng. Tối đa {formatVnd(maxVnd)} (ngân sách còn lại).
+        {over && ' Vượt ngân sách còn lại; không cấp thêm được vì ngân sách đã chốt theo hợp đồng đã ký.'}
       </span>
     </FormField>
   );
@@ -129,13 +129,13 @@ export function ChangeStudioModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal open onClose={onClose} title="Đổi Hãng phim" subtitle="Đợt giao việc cũ chuyển sang “Đã đổi Hãng phim”; Hãng phim mới nhận bản yêu cầu kèm hợp đồng mẫu để ký (có thể đề xuất giá khác) trên Cổng hãng phim, rồi mới bắt đầu sản xuất." maxWidth="max-w-lg">
+    <Modal open onClose={onClose} title="Đổi Hãng phim" subtitle="Hãng phim cũ ngừng làm dự án. Hãng phim mới nhận bản yêu cầu và hợp đồng mẫu trên Cổng hãng phim, ký xong mới bắt đầu sản xuất." maxWidth="max-w-lg">
       <form onSubmit={submit} className="space-y-4">
         <HandoffFields {...form} onChange={(patch) => setForm({ ...form, ...patch })} />
-        <FormField label="Hãng phim cũ giữ lại (₫, đã chi hoặc đền bù)">
-          <input inputMode="numeric" value={kept} onChange={(e) => setKept(e.target.value)} placeholder="0" className={fieldInputClass} aria-label="Hãng phim cũ giữ lại" />
+        <FormField label="Đã chi hoặc đền bù cho Hãng phim cũ (₫)">
+          <input inputMode="numeric" value={kept} onChange={(e) => setKept(e.target.value)} placeholder="0" className={fieldInputClass} aria-label="Đã chi hoặc đền bù cho Hãng phim cũ" />
           <span className={`block mt-1 text-[11px] ${keptValid ? 'text-muted-foreground' : 'text-destructive'}`}>
-            Phí đã đề xuất cho Hãng phim cũ: {formatVnd(preview.replacedFeeVnd)}. Phần còn lại trả về ngân sách.
+            Giá trị hợp đồng của Hãng phim cũ: {formatVnd(preview.replacedFeeVnd)}. Phần còn lại trả về ngân sách.
           </span>
         </FormField>
         <FeeField value={form.fee} maxVnd={preview.maxOfferVnd} onChange={(fee) => setForm({ ...form, fee })} />

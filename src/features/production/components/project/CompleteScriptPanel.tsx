@@ -51,7 +51,7 @@ export function CompleteScriptPanel() {
     const chosen = studioId && studioId !== project.studio?.id ? studioId : undefined;
     const done = await run(
       () => scriptService.complete(project.id, { studioId: chosen, terms }),
-      'Đã hoàn tất kịch bản, hợp đồng mẫu đã gửi cho hãng phim',
+      'Đã hoàn tất kịch bản, hợp đồng mẫu đã gửi cho Hãng phim',
     );
     if (done) await reload();
   };
@@ -59,13 +59,13 @@ export function CompleteScriptPanel() {
   return (
     <Panel
       title="Hoàn tất kịch bản"
-      description="Khi mọi tập của mọi mùa đã có kịch bản, bấm Hoàn tất kịch bản: hệ thống tự gửi hãng phim hợp đồng mẫu in sẵn ngân sách sản xuất."
+      description="Khi mọi tập đã có kịch bản, bấm Hoàn tất kịch bản: hệ thống tự gửi Hãng phim hợp đồng mẫu có giá trị bằng ngân sách sản xuất."
     >
       <form onSubmit={complete} className="space-y-3 text-xs">
         <FormField label="Hãng phim nhận hợp đồng" required>
           <select value={studioId} onChange={(e) => setStudioId(e.target.value)} required={!project.studio} className={fieldInputClass}>
             <option value="">
-              {project.studio ? `Giữ nguyên (${project.studio.name})` : studios.loading && !studios.data ? 'Đang tải…' : 'Chọn hãng phim'}
+              {project.studio ? `Giữ nguyên (${project.studio.name})` : studios.loading && !studios.data ? 'Đang tải…' : 'Chọn Hãng phim'}
             </option>
             {studios.data
               ?.filter((s) => s.id !== project.studio?.id)

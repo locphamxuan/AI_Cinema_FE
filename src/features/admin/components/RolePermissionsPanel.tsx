@@ -108,11 +108,11 @@ export function RolePermissionsPanel() {
                   Phân quyền theo vai trò
                 </h2>
                 <span className="text-[11px] font-semibold text-muted-foreground bg-muted px-2.5 py-0.5 rounded-full">
-                  {filteredPermissions.length} quyền khả dụng
+                  {filteredPermissions.length} quyền
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Nhấp trực tiếp vào ô trạng thái để bật hoặc tắt quyền hạn. Quyền có biểu tượng ổ khoá là quyền cốt lõi hệ thống được cố định.
+                Bấm vào ô trạng thái để bật hoặc tắt quyền. Quyền có biểu tượng ổ khoá là quyền bắt buộc, không tắt được.
               </p>
             </div>
 

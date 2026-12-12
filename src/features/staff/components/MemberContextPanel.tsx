@@ -58,7 +58,7 @@ function body(key: MemberContextSectionKey, data: unknown): ReactNode {
   switch (key) {
     case 'Account': {
       const a = data as Account;
-      return <Facts stacked items={[['Email', a.email], ['Điện thoại', a.phoneNumber ?? '—'], ['Trạng thái', a.isActive ? 'Đang hoạt động' : 'Đã khoá'], ['Xác minh email', a.emailVerifiedAt ? 'Đã xác minh' : 'Chưa'], ['Tham gia', formatDateTime(a.createdAt)]]} />;
+      return <Facts stacked items={[['Email', a.email], ['Điện thoại', a.phoneNumber ?? '—'], ['Trạng thái', a.isActive ? 'Đang hoạt động' : 'Đã khoá'], ['Xác minh email', a.emailVerifiedAt ? 'Đã xác minh' : 'Chưa xác minh'], ['Tham gia', formatDateTime(a.createdAt)]]} />;
     }
     case 'Subscription': {
       const s = data as Subscription;
@@ -113,7 +113,7 @@ export function MemberContextPanel({ caseId }: { caseId: string }) {
           </section>
         );
       })}
-      <p className="text-[11px] text-muted-foreground 2xl:col-span-2">Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở màn quản trị.</p>
+      <p className="text-[11px] text-muted-foreground 2xl:col-span-2">Chỉ đọc. Gói và thiết bị do Quản trị viên xử lý ở trang quản trị.</p>
     </div>
   );
 }
