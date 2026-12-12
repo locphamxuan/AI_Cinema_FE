@@ -19,6 +19,8 @@ export interface EpisodeValues {
 
 export function EpisodeForm(props: {
   values: EpisodeValues;
+  /** What the form edits, lower case: "tập", or "phim" for the single part of a feature film (structureWording). */
+  item?: string;
   handedOff?: boolean;
   deadlineRequired?: boolean;
   /** YYYY-MM-DD release day of the season: the deadline falls before it. */
@@ -39,6 +41,7 @@ export function EpisodeForm(props: {
   onCancel: () => void;
 }) {
   const { values } = props;
+  const item = props.item ?? 'tập';
   const set = (patch: Partial<EpisodeValues>) => props.onChange({ ...values, ...patch });
   const deadlineProblem = props.deadlineRequired === false ? null : deadlineError(values.deadline, props.releaseDate);
   const deadlineOk = deadlineProblem === null;
@@ -47,7 +50,7 @@ export function EpisodeForm(props: {
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_8rem_11rem] items-start gap-3">
-        <FormField label="Tên tập" required>
+        <FormField label={`Tên ${item}`} required>
           <input value={values.title} onChange={(e) => set({ title: e.target.value })} maxLength={255} required className={fieldInputClass} />
         </FormField>
         <FormField
@@ -86,13 +89,13 @@ export function EpisodeForm(props: {
         </FormField>
       )}
       {props.handedOff && <p className="text-[11px] text-muted-foreground">Đã giao cho Hãng phim: Hãng phim cũng phải nộp theo hạn mới.</p>}
-      <FormField label="Kịch bản của tập">
+      <FormField label={`Kịch bản của ${item}`}>
         <textarea
           rows={6}
           value={values.script}
           onChange={(e) => set({ script: e.target.value })}
           maxLength={200_000}
-          placeholder="Viết kịch bản để hãng phim sản xuất tập này."
+          placeholder={`Viết kịch bản để Hãng phim sản xuất ${item} này.`}
           className={fieldTextareaClass}
         />
       </FormField>

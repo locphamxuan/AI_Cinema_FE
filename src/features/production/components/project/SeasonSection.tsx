@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { episodeOrdinal, seasonLabel, seasonName } from '@/lib/seasonLabel';
+import { structureWording } from '@/lib/projectFormat';
 import type { Episode, Season } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { useResource } from '@/hooks/useResource';
@@ -20,7 +21,7 @@ import { MAX_EPISODES_PER_SEASON } from '../shared/EpisodeRowsEditor';
 import { useProject } from './ProjectContext';
 import { productionService } from '@/services/productionService';
 
-/** Submissions of one episode: every version of media the studio delivered. */
+/** Every version of media the studio delivered for one episode. */
 function Submissions({ episode }: { episode: Episode }) {
   const versions = useResource(`media:${episode.id}`, () => productionService.listMedia(episode.id));
   if (versions.loading && !versions.data) return <p className="text-muted-foreground">Đang tải bản phim…</p>;
@@ -29,7 +30,7 @@ function Submissions({ episode }: { episode: Episode }) {
     <ul className="space-y-1">
       {versions.data.map((media) => (
         <li key={media.id} className="flex flex-wrap gap-x-3 text-muted-foreground">
-          <span className="font-medium">v{media.version}</span>
+          <span className="font-medium">Bản {media.version}</span>
           <span>{INGEST_STATUS[media.ingestStatus].label}</span>
           <span>{media.submittedBy.fullName}</span>
           {media.studioHandoff && <span>Hãng phim: {media.studioHandoff.studio.name}</span>}
@@ -59,11 +60,15 @@ export function SeasonSection({
   const plan = caps.manage && isIn(project.status, OPEN_PROJECT) && !project.scriptCompletedAt;
   const today = getTodayDateString();
   const progress = seasonProgress(season);
+  const wording = structureWording(project.projectType);
+  const feature = project.projectType === 'FEATURE_FILM';
+  // A feature film has one part, so its row is "phim" and carries no number (structureWording).
+  const itemName = (episode: Episode) => (feature ? 'phim' : `tập ${episode.episodeNumber}`);
   // A Token price only matters once the Admin prices an episode; while the project is being made it is noise.
   const priced = season.episodes.some((ep) => ep.coinPrice != null);
   // An episode added by mistake goes while the structure is still planned (owner, 04/12/2026).
   const remove = async (episode: Episode) => {
-    if (await run(() => productionService.deleteEpisode(episode.id), 'Đã xoá tập')) {
+    if (await run(() => productionService.deleteEpisode(episode.id), `Đã xoá ${wording.item}`)) {
       setRemoving(null);
       await reload();
     }
@@ -109,14 +114,14 @@ export function SeasonSection({
         </div>
       </header>
       {season.episodes.length === 0 ? (
-        <Empty>{project.projectType === 'MULTI_SEASON' ? 'Mùa này chưa có tập.' : 'Chưa có tập nào.'}</Empty>
+        <Empty>{project.projectType === 'MULTI_SEASON' ? 'Mùa này chưa có tập.' : wording.empty}</Empty>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="text-muted-foreground text-left bg-muted/60">
               <tr>
                 <th className="px-3 py-2 font-medium w-10">#</th>
-                <th className="px-3 py-2 font-medium">Tập</th>
+                <th className="px-3 py-2 font-medium">{wording.column}</th>
                 <th className="px-3 py-2 font-medium">Trạng thái</th>
                 {priced && <th className="px-3 py-2 font-medium hidden sm:table-cell text-right">Giá Xu</th>}
                 <th className="px-3 py-2 font-medium hidden md:table-cell">Hạn Hãng phim phải giao</th>
@@ -154,17 +159,17 @@ export function SeasonSection({
                           variant="ghost"
                           onClick={() => setOpen(expanded ? null : ep.id)}
                           aria-expanded={expanded}
-                          aria-label={`Các bản nộp của tập ${ep.episodeNumber}`}
+                          aria-label={`Các bản phim đã nộp của ${itemName(ep)}`}
                         >
                           {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                         </Button>
                         {plan && isIn(ep.status, BEFORE_APPROVAL_EPISODE) && (
-                          <Button size="sm" variant="ghost" onClick={() => onEditEpisode(ep)} aria-label={`Sửa tập ${ep.episodeNumber}`}>
+                          <Button size="sm" variant="ghost" onClick={() => onEditEpisode(ep)} aria-label={`Sửa ${itemName(ep)}`}>
                             <Pencil className="w-3.5 h-3.5" />
                           </Button>
                         )}
                         {plan && (
-                          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRemoving(ep)} aria-label={`Xoá tập ${ep.episodeNumber}`}>
+                          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRemoving(ep)} aria-label={`Xoá ${itemName(ep)}`}>
                             <Trash2 className="w-3.5 h-3.5 text-destructive" />
                           </Button>
                         )}
@@ -188,9 +193,15 @@ export function SeasonSection({
       )}
       <ConfirmModal
         open={!!removing}
-        title="Xoá tập"
-        description={removing ? `Xoá "${removing.title}" khỏi ${seasonName(season.seasonNumber, project.projectType).toLocaleLowerCase('vi')}. Các tập sau được đánh số lại; không hoàn tác được.` : ''}
-        confirmLabel="Xoá tập"
+        title={`Xoá ${wording.item}`}
+        description={
+          !removing
+            ? ''
+            : feature
+              ? `Xoá "${removing.title}" khỏi dự án. Không hoàn tác được; có thể thêm lại trước khi hoàn tất kịch bản.`
+              : `Xoá "${removing.title}" khỏi ${seasonName(season.seasonNumber, project.projectType).toLocaleLowerCase('vi')}. Các tập sau được đánh số lại; không hoàn tác được.`
+        }
+        confirmLabel={`Xoá ${wording.item}`}
         danger
         busy={busy}
         onClose={() => setRemoving(null)}

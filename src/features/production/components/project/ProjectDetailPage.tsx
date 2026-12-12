@@ -6,6 +6,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { useAppStore } from '@/store/useAppStore';
 import { useCan } from '@/hooks/useCan';
 import { seasonLabel } from '@/lib/seasonLabel';
+import { revisionScope, structureSummary, structureWording } from '@/lib/projectFormat';
 import { productionService } from '@/services/productionService';
 import { useResource } from '@/hooks/useResource';
 import { isProjectTabVisible, projectCapabilities, type ProjectTabKey } from '../../lib/capabilities';
@@ -23,6 +24,7 @@ import { ActivityTab } from './ActivityTab';
 
 const TABS: readonly { key: ProjectTabKey; label: string }[] = [
   { key: 'overview', label: 'Tổng quan & Ý tưởng' },
+  // Named by the film format at render time (structureWording): "Mùa & tập phim", "Tập phim" or "Phim".
   { key: 'episodes', label: 'Mùa & tập phim' },
   { key: 'studio', label: 'Hãng phim' },
   { key: 'fee', label: 'Chi phí sản xuất' },
@@ -77,9 +79,11 @@ export function ProjectDetailPage() {
 
   const data = project.data;
   const caps = projectCapabilities(data, userId, can);
-  const totalEpisodes = data.seasons.reduce((n, s) => n + s.episodes.length, 0);
+  const wording = structureWording(data.projectType);
   // 04/12/2026: a signed contract (it opens the hand-off) means the studio agreed to the budget; the cost tab goes.
-  const shownTabs = tabs.filter((item) => !(item.key === 'fee' && data.handedOffAt));
+  const shownTabs = tabs
+    .filter((item) => !(item.key === 'fee' && data.handedOffAt))
+    .map((item) => (item.key === 'episodes' ? { ...item, label: wording.tab } : item));
   const current = shownTabs.some((item) => item.key === tab) ? tab : 'overview';
 
   return (
@@ -105,11 +109,11 @@ export function ProjectDetailPage() {
                 <Fact label="Hãng phim đối tác" value={data.studio?.name ?? 'Chưa chọn'} />
                 <div className="min-w-0">
                   <dt className="text-xs text-muted-foreground">
-                    Cấu trúc: {data.seasons.length} mùa · {totalEpisodes} tập
+                    Cấu trúc: {structureSummary(data.projectType, data.seasons)}
                   </dt>
                   <dd>
                     {data.seasons.length === 0 ? (
-                      <span className="text-sm text-muted-foreground">Chưa có mùa nào</span>
+                      <span className="text-sm text-muted-foreground">{wording.empty}</span>
                     ) : (
                       <ul aria-label="Tiến độ từng mùa" className="mt-1 space-y-1">
                         {data.seasons.map((season) => {
@@ -117,7 +121,9 @@ export function ProjectDetailPage() {
                           return (
                             <li key={season.id} className="flex flex-wrap items-center gap-2 text-sm">
                               <span className="font-semibold text-foreground">{seasonLabel(season.seasonNumber, data.projectType, season.title)}</span>
-                              <span className="text-xs text-muted-foreground">{season.episodes.length} tập</span>
+                              {data.projectType !== 'FEATURE_FILM' && (
+                                <span className="text-xs text-muted-foreground">{season.episodes.length} tập</span>
+                              )}
                               <StatusPill label={progress.label} tone={progress.tone} />
                             </li>
                           );
@@ -166,8 +172,8 @@ export function ProjectDetailPage() {
           {data.revision.episodeCount > 0 && (
             <div role="status" className="flex items-start gap-2 bg-warning/10 border-t border-warning/25 px-6 py-3 text-xs text-warning">
               <span>
-                <b>Đang sửa {data.revision.episodeCount} tập:</b>{' '}
-                {data.revision.bySeason.map((s) => `mùa ${s.seasonNumber}: tập ${s.episodeNumbers.join(', ')}`).join('; ')}
+                <b>{data.projectType === 'FEATURE_FILM' ? 'Đang sửa' : `Đang sửa ${data.revision.episodeCount} tập:`}</b>{' '}
+                {revisionScope(data.projectType, data.revision.bySeason)}
               </span>
             </div>
           )}

@@ -9,7 +9,7 @@ import type { Episode, Season } from '@/types/production';
 import { useAction } from '@/hooks/useAction';
 import { addDays, formatDay, toDateInput } from '@/lib/format';
 import { episodeOrdinal, seasonName } from '@/lib/seasonLabel';
-import { structureAction } from '@/lib/projectFormat';
+import { structureAction, structureWording } from '@/lib/projectFormat';
 import { toEpisodeInput } from '../shared/EpisodeRowsEditor';
 import { SeasonDraftEditor, emptySeason, seasonValid, toSeasonInput, type SeasonDraft } from '../shared/SeasonDraftEditor';
 import { downloadFile } from '../../lib/download';
@@ -130,13 +130,13 @@ export function AddEpisodeModal({ season, onClose }: { season: Season | null; on
         const res = await productionService.addSeason(project.id, { ...release, episodes: [input] });
         return { ...res, data: res.data?.episodes[0] };
       },
-      'Đã thêm tập',
+      `Đã thêm ${structureWording(project.projectType).item}`,
     );
     if (!created) return;
     if (scriptFile) {
       const uploaded = await run(
         () => productionService.uploadIdeaFile(project.id, scriptFile, 'SCRIPT', created.id),
-        'Đã tải tệp kịch bản',
+        'Đã tải lên tệp kịch bản',
       );
       if (!uploaded) {
         await reload();
@@ -157,6 +157,7 @@ export function AddEpisodeModal({ season, onClose }: { season: Season | null; on
     >
       <EpisodeForm
         values={values}
+        item={structureWording(project.projectType).item}
         deadlineRequired
         releaseDate={season ? toDateInput(season.releaseStartDate) || undefined : newReleaseDate || undefined}
         onReleaseDateChange={season ? undefined : setNewReleaseDate}
@@ -196,13 +197,13 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
           ...(values.script !== (episode.script ?? '') ? { script: values.script.trim() || null } : {}),
           ...(moved ? { deliveryDeadline } : {}),
         }),
-      'Đã lưu tập',
+      `Đã lưu ${structureWording(project.projectType).item}`,
     );
     if (!done) return;
     if (scriptFile) {
       const uploaded = await run(
         () => productionService.uploadIdeaFile(project.id, scriptFile, 'SCRIPT', episode.id),
-        'Đã tải tệp kịch bản',
+        'Đã tải lên tệp kịch bản',
       );
       if (!uploaded) return;
     }
@@ -211,9 +212,16 @@ export function EditEpisodeModal({ episode, season, onClose }: { episode: Episod
   };
 
   return (
-    <Modal open onClose={onClose} maxWidth="max-w-2xl" title={`Sửa tập ${episodeOrdinal(season, episode.id)}`} subtitle="Đổi thời lượng mục tiêu và hạn giao được tới khi tập được duyệt.">
+    <Modal
+      open
+      onClose={onClose}
+      maxWidth="max-w-2xl"
+      title={project.projectType === 'FEATURE_FILM' ? 'Sửa phim' : `Sửa tập ${episodeOrdinal(season, episode.id)}`}
+      subtitle="Đổi được thời lượng mục tiêu và hạn giao cho tới khi được duyệt."
+    >
       <EpisodeForm
         values={values}
+        item={structureWording(project.projectType).item}
         handedOff={!!episode.dueDate}
         deadlineRequired={moved}
         releaseDate={toDateInput(season.releaseStartDate) || undefined}
