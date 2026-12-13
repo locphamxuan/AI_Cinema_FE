@@ -57,6 +57,9 @@ on('GET', '/admin/finance/films', () => ({
 const EPISODE = {
   episodeId: '22222222-2222-4222-8222-000000000001',
   episodeNumber: 1,
+  seasonNumber: 1,
+  seasonEpisodeNumber: 1,
+  multiSeason: false,
   episodeTitle: 'Khởi đầu',
   contractId: '33333333-3333-4333-8333-000000000001',
   commissionPercent: 20,
