@@ -11,7 +11,7 @@ export interface EpisodeCommission {
   /** Its season and its place in that season (BE 13/12/2026). */
   seasonNumber: number;
   seasonEpisodeNumber: number;
-  /** A multi-season film: its episodes read "Mùa S · Tập N". */
+  /** A multi-season film: its episodes are listed season by season. */
   multiSeason: boolean;
   episodeTitle: string;
   contractId: string;
@@ -23,9 +23,12 @@ export interface EpisodeCommission {
   commissionVnd: number;
 }
 
-/** "Mùa 2 · Tập 1" for a multi-season film, "Tập 3" otherwise: the episode counted within its season. */
-export const episodeLabel = (e: Pick<EpisodeCommission, 'seasonNumber' | 'seasonEpisodeNumber' | 'multiSeason'>) =>
-  e.multiSeason ? `Mùa ${e.seasonNumber} · Tập ${e.seasonEpisodeNumber}` : `Tập ${e.seasonEpisodeNumber}`;
+/** The episodes of a multi-season film season by season, in their order; null for a film without seasons to tell apart. */
+export function episodesBySeason(episodes: EpisodeCommission[]): { seasonNumber: number; episodes: EpisodeCommission[] }[] | null {
+  if (!episodes.some((e) => e.multiSeason)) return null;
+  const numbers = [...new Set(episodes.map((e) => e.seasonNumber))].sort((a, b) => a - b);
+  return numbers.map((seasonNumber) => ({ seasonNumber, episodes: episodes.filter((e) => e.seasonNumber === seasonNumber) }));
+}
 
 /** What one studio earned on one film from episode unlocks. */
 export interface FilmCommission {
