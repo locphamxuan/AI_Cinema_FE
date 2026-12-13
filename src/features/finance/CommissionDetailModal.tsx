@@ -2,7 +2,7 @@
 
 import { Modal } from '@/components/ui/Modal';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
-import type { FilmCommission } from '@/types/commission';
+import { episodeLabel, type FilmCommission } from '@/types/commission';
 import { percentsLabel } from './CommissionTable';
 import { vnd } from './financeFormat';
 
@@ -28,7 +28,7 @@ export function CommissionDetailModal({ ledger: l, onClose }: { ledger: FilmComm
               {l.episodes.map((e) => (
                 <TableRow key={e.episodeId}>
                   <TableCell>
-                    Tập {e.episodeNumber} · {e.episodeTitle}
+                    {episodeLabel(e)} · {e.episodeTitle}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{e.commissionPercent}%</TableCell>
                   <TableCell className="text-right tabular-nums">{e.unlockCount.toLocaleString('vi-VN')}</TableCell>

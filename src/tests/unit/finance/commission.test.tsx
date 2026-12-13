@@ -14,7 +14,8 @@ vi.mock('@/components/ui/Toast', () => ({ toast: { success: vi.fn(), error: vi.f
 afterEach(() => vi.unstubAllGlobals());
 
 const EPISODE = {
-  episodeId: 'e3', episodeNumber: 3, episodeTitle: 'Đêm mưa', contractId: 'c1', commissionPercent: 25,
+  episodeId: 'e3', episodeNumber: 3, seasonNumber: 2, seasonEpisodeNumber: 1, multiSeason: true, episodeTitle: 'Đêm mưa',
+  contractId: 'c1', commissionPercent: 25,
   unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000,
 };
 const EARNED = {
@@ -50,7 +51,8 @@ describe('Commission tab (Admin)', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Chi tiết' }));
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Tập 3 · Đêm mưa')).toBeInTheDocument();
+    // Episode 3 of the film is the first of season 2: counted within its season, as the studio numbers it.
+    expect(within(dialog).getByText('Mùa 2 · Tập 1 · Đêm mưa')).toBeInTheDocument();
     expect(within(dialog).queryByText('Các lần thanh toán')).toBeNull();
     expect(within(dialog).queryByText(/còn nợ/)).toBeNull();
     expect(within(dialog).getByText(/Hoa hồng Hãng phim được hưởng/)).toHaveTextContent('500.000 VND');
