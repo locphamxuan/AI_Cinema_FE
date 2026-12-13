@@ -16,14 +16,14 @@ afterEach(() => vi.unstubAllGlobals());
 const EPISODE = {
   episodeId: 'e3', episodeNumber: 3, seasonNumber: 2, seasonEpisodeNumber: 1, multiSeason: true, episodeTitle: 'Đêm mưa',
   contractId: 'c1', commissionPercent: 25,
-  unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000,
+  unlockCount: 40, netVnd: 2_000_000, commissionVnd: 500_000,
 };
 const EARNED = {
   movieId: 'm1', movieTitle: 'Mưa Sài Gòn', studioId: 'st1', studioName: 'Studio Sen', commissionPercents: [25],
-  unlockCount: 40, grossVnd: 2_000_000, refundVnd: 0, netVnd: 2_000_000, commissionVnd: 500_000, episodes: [EPISODE],
+  unlockCount: 40, netVnd: 2_000_000, commissionVnd: 500_000, episodes: [EPISODE],
 };
 const REFUNDED = {
-  ...EARNED, movieId: 'm2', movieTitle: 'Gió Bấc', commissionPercents: [20, 30], unlockCount: 10, refundVnd: 1_000_000,
+  ...EARNED, movieId: 'm2', movieTitle: 'Gió Bấc', commissionPercents: [20, 30], unlockCount: 10,
   netVnd: 1_000_000, commissionVnd: 200_000,
 };
 
@@ -36,7 +36,7 @@ describe('Commission tab (Admin)', () => {
     const rows = within(table).getAllByRole('row');
     expect(rows[1]).toHaveTextContent('Mưa Sài Gòn');
     expect(rows[2]).toHaveTextContent('20% · 30%');
-    expect(rows[2]).toHaveTextContent('đã trừ hoàn 1.000.000 VND');
+    expect(within(table).queryByText(/đã trừ hoàn/)).toBeNull();
     expect(within(table).getByText('Hoa hồng được hưởng')).toBeInTheDocument();
     expect(screen.getByText('Hoa hồng hãng phim được hưởng')).toBeInTheDocument();
     expect(screen.getByText('700.000 VND')).toBeInTheDocument();

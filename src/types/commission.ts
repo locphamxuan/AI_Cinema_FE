@@ -17,8 +17,6 @@ export interface EpisodeCommission {
   contractId: string;
   commissionPercent: number;
   unlockCount: number;
-  grossVnd: number;
-  refundVnd: number;
   netVnd: number;
   commissionVnd: number;
 }
@@ -39,8 +37,6 @@ export interface FilmCommission {
   /** The commissions of the contracts that delivered its episodes, usually one. */
   commissionPercents: number[];
   unlockCount: number;
-  grossVnd: number;
-  refundVnd: number;
   netVnd: number;
   commissionVnd: number;
   episodes: EpisodeCommission[];

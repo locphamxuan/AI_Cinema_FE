@@ -61,8 +61,6 @@ const EPISODE = {
   contractId: '33333333-3333-4333-8333-000000000001',
   commissionPercent: 20,
   unlockCount: 1520,
-  grossVnd: 152000000,
-  refundVnd: 2000000,
   netVnd: 150000000,
   commissionVnd: 30000000,
 };
@@ -76,8 +74,6 @@ on('GET', '/admin/finance/commissions', () => [
     studioName: 'Lumen Studio',
     commissionPercents: [20],
     unlockCount: EPISODE.unlockCount,
-    grossVnd: EPISODE.grossVnd,
-    refundVnd: EPISODE.refundVnd,
     netVnd: EPISODE.netVnd,
     commissionVnd: EPISODE.commissionVnd,
     episodes: [EPISODE],

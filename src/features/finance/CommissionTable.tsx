@@ -44,10 +44,7 @@ export function CommissionTable({
             </TableCell>
             <TableCell className="text-right tabular-nums">{percentsLabel(l)}</TableCell>
             <TableCell className="text-right tabular-nums">{l.unlockCount.toLocaleString('vi-VN')}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {vnd(l.netVnd)}
-              {l.refundVnd > 0 && <p className="text-muted-foreground">đã trừ hoàn {vnd(l.refundVnd)}</p>}
-            </TableCell>
+            <TableCell className="text-right tabular-nums">{vnd(l.netVnd)}</TableCell>
             <TableCell className="text-right font-medium tabular-nums">{vnd(l.commissionVnd)}</TableCell>
             <TableCell className="text-right whitespace-nowrap">
               <Button size="sm" variant="ghost" onClick={() => onDetail(l)}>
