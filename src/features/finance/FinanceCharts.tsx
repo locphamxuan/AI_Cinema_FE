@@ -4,7 +4,7 @@ import { BarChart } from '@/components/charts/BarChart';
 import { DonutChart } from '@/components/charts/DonutChart';
 import { Panel } from '@/components/data/ui';
 import type { FilmCommission } from '@/types/commission';
-import type { FilmFinance, FilmFinanceReport, PlanMonth } from '@/types/finance';
+import type { FilmFinance, FilmFinanceReport } from '@/types/finance';
 import { vnd } from './financeFormat';
 
 /**
@@ -18,11 +18,8 @@ const COST = 'var(--chart-2)';
 const COMMISSION = 'var(--chart-3)';
 
 const TOP_FILMS = 6;
-const MONTHS = 12;
 
 const plain = (n: number) => `${n.toLocaleString('vi-VN')}`;
-/** "T10/26": a month short enough for the axis. */
-const shortMonth = (period: string) => `T${Number(period.slice(5))}/${period.slice(2, 4)}`;
 
 /** Where the platform's revenue comes from, and the films that earn the most against their cost and commission. */
 export function FilmRevenueCharts({ report }: { report: FilmFinanceReport }) {
@@ -60,25 +57,6 @@ export function FilmRevenueCharts({ report }: { report: FilmFinanceReport }) {
         )}
       </Panel>
     </div>
-  );
-}
-
-/** The platform's Monthly-plan revenue month by month: the last 12 months with payments, oldest first. */
-export function PlanRevenueChart({ months }: { months: PlanMonth[] }) {
-  const shown = [...months].sort((a, b) => a.period.localeCompare(b.period)).slice(-MONTHS);
-  return (
-    <Panel title="Doanh thu gói Tháng theo tháng" description={`${shown.length} tháng gần nhất có thanh toán, đã trừ các khoản hoàn.`}>
-      {shown.length === 0 ? (
-        <p className="py-10 text-center text-xs text-muted-foreground">Chưa có thanh toán gói Tháng nào.</p>
-      ) : (
-        <BarChart
-          categories={shown.map((m) => shortMonth(m.period))}
-          valueUnit="VND"
-          formatValue={plain}
-          series={[{ name: 'Gói Tháng', color: PLAN, values: shown.map((m) => m.revenueVnd) }]}
-        />
-      )}
-    </Panel>
   );
 }
 

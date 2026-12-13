@@ -8,7 +8,8 @@ import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { useResource } from '@/hooks/useResource';
 import { financeService } from '@/services/financeService';
-import { FilmRevenueCharts, PlanRevenueChart } from './FinanceCharts';
+import { FilmRevenueCharts } from './FinanceCharts';
+import { PlanRevenueChart } from './PlanRevenueChart';
 import { FilmProfitTable, compare, type Sort, type SortKey } from './FilmProfitTable';
 import { pageOf, vnd } from './financeFormat';
 
