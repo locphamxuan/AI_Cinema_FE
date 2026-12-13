@@ -19,7 +19,6 @@ afterEach(() => {
 const overview = {
   windowDays: 30,
   registeredDevices: 12,
-  membersWithDevices: 7,
   liveStreams: 3,
   flaggedAccounts: [
     {

@@ -248,6 +248,7 @@ export function NotificationsPage() {
                   item={item}
                   href={notificationHref(item.link, role, item.payload as { projectId?: string; episodeId?: string })}
                   onOpen={() => open(item)}
+                  showLink={role !== 'admin'}
                 />
               ))}
             </div>
