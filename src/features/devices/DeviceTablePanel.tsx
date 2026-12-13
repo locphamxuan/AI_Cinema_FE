@@ -6,6 +6,7 @@ import { ConfirmModal } from '@/components/data/ConfirmModal';
 import { DataPagination } from '@/components/data/DataPagination';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/shadcn/tooltip';
 import { Button } from '@/components/ui/Button';
 import { fieldInputClass } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
@@ -17,7 +18,6 @@ import { formatDateTime } from '@/lib/format';
 import { PERMISSION } from '@/lib/permissions';
 import { deviceAdminService } from '@/services/deviceAdminService';
 import type { DeviceItem, MemberDevices } from '@/types/devices';
-import { DeviceFormModal } from './DeviceFormModal';
 import { PLATFORM_FILTER_OPTIONS, platformLabel } from './devicePlatforms';
 
 const PAGE_SIZE = 20;
@@ -25,15 +25,33 @@ const PAGE_SIZE = 20;
 type Removing = { device: DeviceItem; member: MemberDevices['member'] };
 
 /**
- * Members with their devices (MF-4), one row per member since 13/12/2026: the Admin searches, adds and removes devices,
- * never renames one (the name is the member's); reading needs user:read only.
+ * The device's name, its full ID on hover or keyboard focus: two phones of the same model share a name, never an ID. It
+ * is the ID of the registration; the X-Device-Id the phone signs its calls with stays on the server.
+ */
+function DeviceName({ device }: { device: DeviceItem }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} className="cursor-help underline decoration-muted-foreground/50 decoration-dotted underline-offset-4">
+          {device.name}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>
+        ID thiết bị: <span className="font-mono select-all">{device.id}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * Members with their devices (MF-4), one row per member since 13/12/2026: the Admin searches and removes devices,
+ * never adds or renames one (a phone joins when its member signs in on it); reading needs user:read only.
  */
 export function DeviceTablePanel() {
   const canManage = useCan()(PERMISSION.USER_MANAGE);
   const [search, setSearch] = useState('');
   const [platform, setPlatform] = useState('');
   const [page, setPage] = useState(1);
-  const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<Removing | null>(null);
   const query = useDebounced(search.trim());
   const devices = useResource(`admin:devices:${platform}:${page}:${query}`, () =>
@@ -86,11 +104,6 @@ export function DeviceTablePanel() {
             size="sm"
             className="w-40"
           />
-          {canManage && (
-            <Button size="sm" onClick={() => setAdding(true)}>
-              Thêm thiết bị
-            </Button>
-          )}
         </>
       }
     >
@@ -122,7 +135,7 @@ export function DeviceTablePanel() {
                         <li key={device.id} className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
                           <div className="min-w-0">
                             <p className="font-medium">
-                              {device.name} <span className="font-normal text-muted-foreground">· {platformLabel(device.platform)}</span>
+                              <DeviceName device={device} /> <span className="font-normal text-muted-foreground">· {platformLabel(device.platform)}</span>
                             </p>
                             <p className="tabular-nums text-muted-foreground">
                               Đăng ký {formatDateTime(device.createdAt)} · Hoạt động gần nhất {formatDateTime(device.lastSeenAt)}
@@ -157,7 +170,6 @@ export function DeviceTablePanel() {
           />
         </>
       )}
-      {adding && <DeviceFormModal onClose={() => setAdding(false)} onSaved={devices.reload} />}
       {removing && (
         <ConfirmModal
           open

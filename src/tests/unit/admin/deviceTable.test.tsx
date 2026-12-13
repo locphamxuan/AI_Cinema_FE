@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NAVIGATION } from '@/components/shell/navigation';
+import { TooltipProvider } from '@/components/shadcn/tooltip';
 import { toast } from '@/components/ui/Toast';
 import { DeviceTablePanel } from '@/features/devices/DeviceTablePanel';
 import { fakeResponse } from '@/tests/support/fakeResponse';
@@ -13,8 +14,12 @@ const MEMBER = { id: 'u1', fullName: 'An', email: 'an@test.vn' };
 const DEVICE = { id: 'd1', name: 'Galaxy A55', platform: 'ANDROID', createdAt: '2026-01-01T00:00:00Z', lastSeenAt: '2026-02-01T00:00:00Z' };
 const TABLET = { ...DEVICE, id: 'd2', name: 'Galaxy Tab' };
 const ROW = { member: MEMBER, devices: [DEVICE, TABLET] };
-const refusal = (reason: string, details = {}) =>
-  fakeResponse({ error: { code: 'FORBIDDEN', message: 'Refused', details: { reason, ...details } } }, 403);
+const renderTable = () =>
+  render(
+    <TooltipProvider delayDuration={0}>
+      <DeviceTablePanel />
+    </TooltipProvider>,
+  );
 
 type Call = { method: string; path: string; search: URLSearchParams; body: unknown };
 let calls: Call[];
@@ -29,7 +34,6 @@ function serve({ items = [ROW], total = items.length, write = () => fakeResponse
       const path = pathname.replace(/^\/api/, '');
       calls.push({ method, path, search: searchParams, body: init?.body ? JSON.parse(init.body as string) : undefined });
       if (method !== 'GET') return write();
-      if (path === '/users') return fakeResponse({ data: [MEMBER], meta: { totalItems: 1, currentPage: 1, totalPages: 1, itemsPerPage: 6 } });
       return fakeResponse({ items, total, page: 1, pageSize: 20 });
     }),
   );
@@ -46,28 +50,17 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function fillNewDevice() {
-  await userEvent.click(await screen.findByRole('button', { name: 'Thêm thiết bị' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Thêm thiết bị' });
-  const submit = within(dialog).getByRole('button', { name: 'Thêm thiết bị' });
-  expect(submit).toBeDisabled();
-  await userEvent.click(await within(dialog).findByRole('button', { name: /an@test.vn/ }));
-  await userEvent.type(within(dialog).getByLabelText('Tên thiết bị'), 'Pixel 8');
-  await userEvent.click(submit);
-  return dialog;
-}
-
 describe('Device table (MF-4, Admin)', () => {
   it('lists each member once with all their devices, and asks the server for the search and the page', async () => {
     serve({ total: 45 });
-    render(<DeviceTablePanel />);
+    renderTable();
 
     const row = (await screen.findByText('Galaxy A55')).closest('tr')!;
     expect(screen.getAllByText('an@test.vn')).toHaveLength(1);
     expect(row).toHaveTextContent('Galaxy Tab');
     expect(row).toHaveTextContent('Android');
     expect(row).toHaveTextContent('2 thiết bị');
-    expect(screen.queryByRole('button', { name: /^Sửa/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Sửa|Thêm)/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
     await waitFor(() => expect(listed().at(-1)!.search.get('page')).toBe('2'));
 
@@ -76,33 +69,19 @@ describe('Device table (MF-4, Admin)', () => {
     expect(listed().at(-1)!.search.get('page')).toBe('1');
   });
 
-  it('adds a device to the member picked by name or email', async () => {
-    serve();
-    render(<DeviceTablePanel />);
-    await fillNewDevice();
-
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Đã thêm thiết bị'));
-    expect(calls.find((c) => c.path === '/users')!.search.get('filter.role')).toBe('$eq:MEMBER');
-    expect(sent('POST')).toMatchObject([{ path: '/admin/devices', body: { userId: 'u1', name: 'Pixel 8', platform: 'ANDROID' } }]);
-    await waitFor(() => expect(listed()).toHaveLength(2));
-  });
-
-  it.each([
-    ['DEVICE_LIMIT_REACHED', { registeredDevices: 4, maxRegisteredDevices: 4 }, /hết số thiết bị của gói \(4\/4 máy\)/],
-    ['DEVICE_CHANGE_LIMIT_REACHED', { windowDays: 30 }, /trong 30 ngày/],
-    ['DEVICE_PLATFORM_NOT_SUPPORTED', {}, /điện thoại Android/],
-  ])('keeps the dialog open and explains %s', async (reason, details, message) => {
-    serve({ write: () => refusal(reason, details) });
-    render(<DeviceTablePanel />);
-    const dialog = await fillNewDevice();
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thêm được thiết bị', expect.stringMatching(message)));
-    expect(dialog).toBeInTheDocument();
+  it('shows the full ID of a device on focus or hover, so two phones of one model are told apart', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    serve({ items: [{ member: MEMBER, devices: [DEVICE, { ...DEVICE, id: 'd2-full-id' }] }] });
+    renderTable();
+    const [, second] = await screen.findAllByText('Galaxy A55');
+    expect(screen.queryByText('d2-full-id')).not.toBeInTheDocument();
+    await userEvent.hover(second);
+    expect((await screen.findAllByText('d2-full-id')).length).toBeGreaterThan(0);
   });
 
   it('removes a device only after a confirm', async () => {
     serve({ write: () => fakeResponse(null, 204) });
-    render(<DeviceTablePanel />);
+    renderTable();
     await userEvent.click(await screen.findByRole('button', { name: 'Gỡ Galaxy A55' }));
     const confirm = await screen.findByRole('dialog', { name: /Gỡ thiết bị "Galaxy A55"/ });
     expect(sent('DELETE')).toHaveLength(0);
@@ -114,7 +93,7 @@ describe('Device table (MF-4, Admin)', () => {
 
   it('tells an empty table from a search without a match', async () => {
     serve({ items: [] });
-    render(<DeviceTablePanel />);
+    renderTable();
     expect(await screen.findByText('Chưa có thành viên nào đăng ký thiết bị.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Tìm theo thiết bị, tên hoặc email thành viên'), 'x');
     expect(await screen.findByText('Không có thiết bị nào khớp bộ lọc.')).toBeInTheDocument();

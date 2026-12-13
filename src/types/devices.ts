@@ -34,16 +34,6 @@ export interface DeviceOverview {
   flaggedAccounts: (DeviceActivity & { member: MemberDevices['member'] })[];
 }
 
-/** A device the Admin added (POST /admin/devices) and whose it is. */
-export interface DeviceRow {
-  id: string;
-  name: string;
-  platform: string;
-  createdAt: string;
-  lastSeenAt: string;
-  user: MemberDevices['member'];
-}
-
 export type DeviceItem = MemberDevices['devices'][number];
 
 /** One row of GET /admin/devices (13/12/2026): a member, once, with their devices, the latest seen first. */
@@ -65,10 +55,4 @@ export interface DeviceListQuery {
   platform?: string;
   page?: number;
   pageSize?: number;
-}
-
-/** What the Admin enters for a device: its name (at most 120 characters) and its platform. */
-export interface DeviceInput {
-  name: string;
-  platform: string;
 }
