@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { ErrorNote, Facts, Loading, StatusPill, TextPromptModal } from '@/components/data/ui';
 import { Button } from '@/components/ui/Button';
 import { useAction } from '@/hooks/useAction';
@@ -13,6 +12,7 @@ import { staffSupportService } from '@/services/staffSupportService';
 import { CASE_STATUS, ESCALATION, PRIORITY, caseActions } from '../supportLabels';
 import { AUTO_CLOSE_HOURS } from '../caseTiming';
 import { AssignCaseModal } from './AssignCaseModal';
+import { CaseBrief } from './CaseBrief';
 import { CaseMilestones } from './CaseMilestones';
 import { CaseTranscript } from './CaseTranscript';
 import { MemberContextPanel } from './MemberContextPanel';
@@ -87,28 +87,7 @@ export function StaffCaseChat({
           </div>
         </div>
         <CaseMilestones c={c} />
-        {(c.escalationReason || c.aiSummary) && (
-          <div className="space-y-2">
-            {c.aiSummary && (
-              <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
-                <p className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
-                  <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-                  Tóm tắt AI
-                </p>
-                <p className="leading-relaxed text-muted-foreground">{c.aiSummary}</p>
-              </div>
-            )}
-            {c.escalationReason && (
-              <div className="rounded-lg bg-warning/10 px-3 py-2 text-xs">
-                <span className="font-medium text-warning">Lý do chuyển: </span>
-                <span className="text-foreground">
-                  {ESCALATION[c.escalationReason]}
-                  {c.escalationNote ? ` — ${c.escalationNote}` : ''}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
+        <CaseBrief c={c} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="tablist" aria-label="Nội dung yêu cầu" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs">
             {(['chat', 'member'] as View[]).map((v) => (
