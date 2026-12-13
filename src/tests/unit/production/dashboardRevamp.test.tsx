@@ -39,7 +39,7 @@ describe('notification tabs', () => {
     expect(typesOf(projectTab)).toEqual(expect.arrayContaining(['PROJECT_STOPPED', 'PROJECT_ASSIGNED', 'SCRIPT_UPDATED', 'COST_BUDGET_CHANGED']));
     expect(typesOf(projectTab)).not.toContain('MEDIA_SUBMITTED');
     expect(typesOf(studioTab)).toEqual(
-      expect.arrayContaining(['MEDIA_SUBMITTED', 'MEDIA_READY', 'EPISODE_OVERDUE', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED']),
+      expect.arrayContaining(['MEDIA_SUBMITTED', 'MEDIA_READY', 'EPISODE_DUE_SOON', 'EPISODE_OVERDUE', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED']),
     );
     expect(typesOf(releaseTab)).toEqual(expect.arrayContaining(['FINAL_FILM_REJECTED', 'EPISODE_PUBLISHED', 'HLS_LINK_DEAD']));
     expect(notificationTabsFor('admin').map((t) => t.key)).toEqual(['projects', 'support']);
@@ -74,7 +74,7 @@ describe('notification tabs', () => {
   it('files the oversight notifications the backend sends the Admin, and no project work', () => {
     const admin = typesOf(notificationTabsFor('admin')[0]);
     expect(admin).toEqual(
-      expect.arrayContaining(['CONTRACT_UPDATED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
+      expect.arrayContaining(['CONTRACT_UPDATED', 'CONTRACT_VALUE_EARNED', 'PROJECT_STOPPED', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD']),
     );
     expect(admin).not.toContain('SCRIPT_UPDATED');
     // No email goes to studios any more (03/12/2026): nothing about a failed one is filed.

@@ -14,7 +14,7 @@ const PROBLEM = new Set([
   'FINAL_FILM_REJECTED',
   'EPISODE_RELEASE_FAILED',
 ]);
-const DONE = new Set(['MEDIA_READY', 'EPISODE_PUBLISHED']);
+const DONE = new Set(['MEDIA_READY', 'EPISODE_PUBLISHED', 'CONTRACT_VALUE_EARNED']);
 
 /** The category badge of a notification, by its type. */
 function badgeOf(type: string): { label: string; tone: BadgeProps['tone'] } {

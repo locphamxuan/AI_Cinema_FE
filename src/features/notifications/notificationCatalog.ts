@@ -35,11 +35,11 @@ const MANAGER_TABS: NotificationTab[] = [
   {
     key: 'studio',
     label: 'Hãng phim & hợp đồng',
-    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim và trễ hạn.',
+    description: 'Chọn và đổi Hãng phim, hợp đồng, tập Hãng phim nộp trên Cổng hãng phim, tập sắp đến hạn và trễ hạn.',
     sections: [
       section('contract', 'Hãng phim & hợp đồng', 'STUDIO_SELECTED', 'STUDIO_HANDOFF_SENT', 'CONTRACT_UPDATED'),
       section('delivery', 'Nộp tập', 'MEDIA_SUBMITTED', 'MEDIA_READY'),
-      section('late', 'Trễ hạn', 'EPISODE_OVERDUE'),
+      section('late', 'Hạn giao tập', 'EPISODE_DUE_SOON', 'EPISODE_OVERDUE'),
     ],
   },
   {
@@ -69,16 +69,16 @@ const SUPPORT_TAB: NotificationTab = {
 const STAFF_TABS: NotificationTab[] = [SUPPORT_TAB];
 
 /**
- * Admin (oversight): signed contracts, releases, take-downs, late or dead deliveries, cancelled or
- * stopped projects, and the studio emails the Admin sent that could not be delivered.
+ * Admin (oversight): signed contracts and contract values due to a studio (13/12/2026), releases, take-downs,
+ * late or dead deliveries and stopped projects.
  */
 const ADMIN_TABS: NotificationTab[] = [
   {
     key: 'projects',
     label: 'Giám sát dự án',
-    description: 'Hợp đồng đã ký, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị huỷ hoặc dừng.',
+    description: 'Hợp đồng đã ký và đến hạn thanh toán, phát hành và gỡ tập, tập trễ hạn, link video hỏng, dự án bị dừng.',
     sections: [
-      section('contract', 'Hợp đồng', 'CONTRACT_UPDATED'),
+      section('contract', 'Hợp đồng', 'CONTRACT_UPDATED', 'CONTRACT_VALUE_EARNED'),
       section('published', 'Phát hành', 'EPISODE_PUBLISHED', 'EPISODE_UNPUBLISHED'),
       section('status', 'Tiến độ & sự cố', 'PROJECT_STOPPED', 'EPISODE_OVERDUE', 'HLS_LINK_DEAD'),
     ],
