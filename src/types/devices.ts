@@ -30,12 +30,11 @@ export type SharingSignal = 'LIMIT_REFUSALS' | 'DEVICE_CHURN';
 export interface DeviceOverview {
   windowDays: number;
   registeredDevices: number;
-  membersWithDevices: number;
   liveStreams: number;
   flaggedAccounts: (DeviceActivity & { member: MemberDevices['member'] })[];
 }
 
-/** One row of GET /admin/devices: a member device and whose it is. */
+/** A device the Admin added (POST /admin/devices) and whose it is. */
 export interface DeviceRow {
   id: string;
   name: string;
@@ -45,8 +44,16 @@ export interface DeviceRow {
   user: MemberDevices['member'];
 }
 
+export type DeviceItem = MemberDevices['devices'][number];
+
+/** One row of GET /admin/devices (13/12/2026): a member, once, with their devices, the latest seen first. */
+export interface MemberDeviceRow {
+  member: MemberDevices['member'];
+  devices: DeviceItem[];
+}
+
 export interface DevicePage {
-  items: DeviceRow[];
+  items: MemberDeviceRow[];
   total: number;
   page: number;
   pageSize: number;

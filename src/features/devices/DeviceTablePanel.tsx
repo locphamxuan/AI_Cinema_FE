@@ -16,20 +16,25 @@ import { useResource } from '@/hooks/useResource';
 import { formatDateTime } from '@/lib/format';
 import { PERMISSION } from '@/lib/permissions';
 import { deviceAdminService } from '@/services/deviceAdminService';
-import type { DeviceRow } from '@/types/devices';
+import type { DeviceItem, MemberDevices } from '@/types/devices';
 import { DeviceFormModal } from './DeviceFormModal';
 import { PLATFORM_FILTER_OPTIONS, platformLabel } from './devicePlatforms';
 
 const PAGE_SIZE = 20;
 
-/** Every member device (MF-4): the Admin searches, adds, renames and removes them; reading needs user:read only. */
+type Removing = { device: DeviceItem; member: MemberDevices['member'] };
+
+/**
+ * Members with their devices (MF-4), one row per member since 13/12/2026: the Admin searches, adds and removes devices,
+ * never renames one (the name is the member's); reading needs user:read only.
+ */
 export function DeviceTablePanel() {
   const canManage = useCan()(PERMISSION.USER_MANAGE);
   const [search, setSearch] = useState('');
   const [platform, setPlatform] = useState('');
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState<DeviceRow | 'new' | null>(null);
-  const [removing, setRemoving] = useState<DeviceRow | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<Removing | null>(null);
   const query = useDebounced(search.trim());
   const devices = useResource(`admin:devices:${platform}:${page}:${query}`, () =>
     deviceAdminService.list({ search: query, platform, page, pageSize: PAGE_SIZE }),
@@ -39,18 +44,21 @@ export function DeviceTablePanel() {
 
   const remove = async () => {
     if (!removing) return;
-    const done = await run(() => deviceAdminService.removeDevice(removing.user.id, removing.id), 'Đã gỡ thiết bị');
+    const done = await run(() => deviceAdminService.removeDevice(removing.member.id, removing.device.id), 'Đã gỡ thiết bị');
     setRemoving(null);
     if (!done) return;
-    // The last row of a later page leaves that page empty: go back one.
-    if (data?.items.length === 1 && page > 1) setPage(page - 1);
+    // The last device of the only member on a later page leaves that page empty: go back one.
+    const lastOnPage = data?.items.length === 1 && data.items[0].devices.length === 1;
+    if (lastOnPage && page > 1) setPage(page - 1);
     else await devices.reload();
   };
 
   return (
     <Panel
       title="Danh sách thiết bị"
-      description={data ? `${data.total} thiết bị của thành viên, thiết bị hoạt động gần nhất xếp trước.` : 'Thiết bị của thành viên.'}
+      description={
+        data ? `${data.total} thành viên có thiết bị, mỗi thành viên một dòng; ai dùng gần nhất xếp trước.` : 'Thiết bị của thành viên.'
+      }
       actions={
         <>
           <label className="relative">
@@ -79,7 +87,7 @@ export function DeviceTablePanel() {
             className="w-40"
           />
           {canManage && (
-            <Button size="sm" onClick={() => setEditing('new')}>
+            <Button size="sm" onClick={() => setAdding(true)}>
               Thêm thiết bị
             </Button>
           )}
@@ -96,41 +104,45 @@ export function DeviceTablePanel() {
           <Table className="text-xs">
             <TableHeader>
               <TableRow>
+                <TableHead className="w-64">Thành viên</TableHead>
                 <TableHead>Thiết bị</TableHead>
-                <TableHead>Nền tảng</TableHead>
-                <TableHead>Thành viên</TableHead>
-                <TableHead>Đăng ký lúc</TableHead>
-                <TableHead>Hoạt động gần nhất</TableHead>
-                {canManage && <TableHead className="text-right">Thao tác</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.items.map((device) => (
-                <TableRow key={device.id}>
-                  <TableCell className="max-w-56 font-medium whitespace-normal">{device.name}</TableCell>
-                  <TableCell>{platformLabel(device.platform)}</TableCell>
+              {data.items.map(({ member, devices: owned }) => (
+                <TableRow key={member.id} className="align-top">
                   <TableCell>
-                    <p className="font-medium">{device.user.fullName}</p>
-                    <p className="text-muted-foreground">{device.user.email}</p>
+                    <p className="font-medium">{member.fullName}</p>
+                    <p className="text-muted-foreground">{member.email}</p>
+                    <p className="mt-1 text-muted-foreground">{owned.length} thiết bị</p>
                   </TableCell>
-                  <TableCell className="tabular-nums">{formatDateTime(device.createdAt)}</TableCell>
-                  <TableCell className="tabular-nums">{formatDateTime(device.lastSeenAt)}</TableCell>
-                  {canManage && (
-                    <TableCell className="text-right whitespace-nowrap">
-                      <Button size="sm" variant="ghost" aria-label={`Sửa ${device.name}`} onClick={() => setEditing(device)}>
-                        Sửa
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`Gỡ ${device.name}`}
-                        onClick={() => setRemoving(device)}
-                        className="text-destructive"
-                      >
-                        Gỡ
-                      </Button>
-                    </TableCell>
-                  )}
+                  <TableCell className="whitespace-normal">
+                    <ul className="divide-y divide-border">
+                      {owned.map((device) => (
+                        <li key={device.id} className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
+                          <div className="min-w-0">
+                            <p className="font-medium">
+                              {device.name} <span className="font-normal text-muted-foreground">· {platformLabel(device.platform)}</span>
+                            </p>
+                            <p className="tabular-nums text-muted-foreground">
+                              Đăng ký {formatDateTime(device.createdAt)} · Hoạt động gần nhất {formatDateTime(device.lastSeenAt)}
+                            </p>
+                          </div>
+                          {canManage && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Gỡ ${device.name}`}
+                              onClick={() => setRemoving({ device, member })}
+                              className="shrink-0 text-destructive"
+                            >
+                              Gỡ
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -140,19 +152,18 @@ export function DeviceTablePanel() {
             totalPages={Math.max(1, Math.ceil(data.total / PAGE_SIZE))}
             totalItems={data.total}
             pageSize={PAGE_SIZE}
-            unit="thiết bị"
+            unit="thành viên"
             onChange={setPage}
           />
         </>
       )}
-      {editing && <DeviceFormModal device={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={devices.reload} />}
+      {adding && <DeviceFormModal onClose={() => setAdding(false)} onSaved={devices.reload} />}
       {removing && (
         <ConfirmModal
           open
           tone="danger"
-          title={`Gỡ thiết bị "${removing.name}"?`}
+          title={`Gỡ thiết bị "${removing.device.name}"?`}
           description="Thiết bị này bị đăng xuất ngay, phim đang phát trên đó bị dừng và thiết bị được gỡ khỏi tài khoản."
-          details={[['Thành viên', `${removing.user.fullName} · ${removing.user.email}`]]}
           consequence="Thành viên nhận thông báo trong ứng dụng."
           confirmLabel="Gỡ thiết bị"
           busy={busy}

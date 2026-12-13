@@ -10,17 +10,17 @@ import { signInAs } from '@/tests/support/signIn';
 vi.mock('@/components/ui/Toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const MEMBER = { id: 'u1', fullName: 'An', email: 'an@test.vn' };
-const DEVICE = {
-  id: 'd1', name: 'Galaxy A55', platform: 'ANDROID', createdAt: '2026-01-01T00:00:00Z', lastSeenAt: '2026-02-01T00:00:00Z', user: MEMBER,
-};
+const DEVICE = { id: 'd1', name: 'Galaxy A55', platform: 'ANDROID', createdAt: '2026-01-01T00:00:00Z', lastSeenAt: '2026-02-01T00:00:00Z' };
+const TABLET = { ...DEVICE, id: 'd2', name: 'Galaxy Tab' };
+const ROW = { member: MEMBER, devices: [DEVICE, TABLET] };
 const refusal = (reason: string, details = {}) =>
   fakeResponse({ error: { code: 'FORBIDDEN', message: 'Refused', details: { reason, ...details } } }, 403);
 
 type Call = { method: string; path: string; search: URLSearchParams; body: unknown };
 let calls: Call[];
 
-/** The device endpoints; `write` answers every POST, PATCH and DELETE. */
-function serve({ items = [DEVICE], total = items.length, write = () => fakeResponse(DEVICE) }: { items?: unknown[]; total?: number; write?: () => unknown } = {}) {
+/** The device endpoints; `write` answers every POST and DELETE. */
+function serve({ items = [ROW], total = items.length, write = () => fakeResponse({ ...DEVICE, user: MEMBER }) }: { items?: unknown[]; total?: number; write?: () => unknown } = {}) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -58,14 +58,16 @@ async function fillNewDevice() {
 }
 
 describe('Device table (MF-4, Admin)', () => {
-  it('lists each device with its member, and asks the server for the search and the page', async () => {
+  it('lists each member once with all their devices, and asks the server for the search and the page', async () => {
     serve({ total: 45 });
     render(<DeviceTablePanel />);
 
     const row = (await screen.findByText('Galaxy A55')).closest('tr')!;
+    expect(screen.getAllByText('an@test.vn')).toHaveLength(1);
+    expect(row).toHaveTextContent('Galaxy Tab');
     expect(row).toHaveTextContent('Android');
-    expect(row).toHaveTextContent('An');
-    expect(row).toHaveTextContent('an@test.vn');
+    expect(row).toHaveTextContent('2 thiết bị');
+    expect(screen.queryByRole('button', { name: /^Sửa/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
     await waitFor(() => expect(listed().at(-1)!.search.get('page')).toBe('2'));
 
@@ -96,20 +98,6 @@ describe('Device table (MF-4, Admin)', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thêm được thiết bị', expect.stringMatching(message)));
     expect(dialog).toBeInTheDocument();
-  });
-
-  it('renames a device, sending only what changed', async () => {
-    serve();
-    render(<DeviceTablePanel />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Sửa Galaxy A55' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Sửa thiết bị' });
-    const save = within(dialog).getByRole('button', { name: 'Lưu' });
-    expect(save).toBeDisabled();
-    await userEvent.type(within(dialog).getByLabelText('Tên thiết bị'), ' 5G');
-    await userEvent.click(save);
-
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Đã lưu thiết bị'));
-    expect(sent('PATCH')).toMatchObject([{ path: '/admin/members/u1/devices/d1', body: { name: 'Galaxy A55 5G' } }]);
   });
 
   it('removes a device only after a confirm', async () => {

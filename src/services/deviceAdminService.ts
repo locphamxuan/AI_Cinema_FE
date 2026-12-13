@@ -9,7 +9,7 @@ import type { DeviceInput, DeviceListQuery, DeviceOverview, DevicePage, DeviceRo
 const ROUTES = API_ROUTES.ADMIN_DEVICES;
 
 export const deviceAdminService = {
-  /** Every member device, the most recently seen first. */
+  /** Members with their devices, one row per member, the latest seen first. The Admin never renames a device. */
   list(query: DeviceListQuery = {}): Promise<ApiResponse<DevicePage>> {
     return apiClient.get<DevicePage>(`${ROUTES.LIST}${queryString({ ...query })}`);
   },
@@ -17,10 +17,6 @@ export const deviceAdminService = {
   /** Adds a device to a member; refused once the plan's device limit is full. */
   create(userId: string, input: DeviceInput): Promise<ApiResponse<DeviceRow>> {
     return apiClient.post<DeviceRow>(ROUTES.LIST, { userId, ...input });
-  },
-
-  update(userId: string, deviceId: string, input: Partial<DeviceInput>): Promise<ApiResponse<DeviceRow>> {
-    return apiClient.patch<DeviceRow>(ROUTES.DEVICE(userId, deviceId), input);
   },
 
   overview(): Promise<ApiResponse<DeviceOverview>> {
