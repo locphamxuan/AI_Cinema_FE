@@ -8,6 +8,9 @@ const SENDER: Record<SupportMessage['senderType'], string> = {
   SYSTEM: 'Hệ thống',
 };
 
+/** The resolved line goes on to tell the member which button to press (BE RESOLVED_HINT): Staff has no use for it. */
+const MEMBER_HINT = 'Chọn "Đã giải quyết"';
+
 /** The messages of a case, oldest first, as the backend stored them; internal notes are marked as such. */
 export function CaseTranscript({ messages }: { messages: SupportMessage[] }) {
   if (!messages.length) return <p className="py-8 text-center text-sm text-muted-foreground">Chưa có tin nhắn.</p>;
@@ -16,8 +19,8 @@ export function CaseTranscript({ messages }: { messages: SupportMessage[] }) {
       {messages.map((m) => {
         if (m.senderType === 'SYSTEM') {
           return (
-            <li key={m.id} className="text-center text-[11px] text-muted-foreground">
-              {m.content} · {formatDateTime(m.createdAt)}
+            <li key={m.id} className="mx-auto w-fit max-w-[85%] rounded-full bg-muted/60 px-3 py-1 text-center text-[11px] text-muted-foreground">
+              {m.content.split(MEMBER_HINT)[0].trim()} · {formatDateTime(m.createdAt)}
             </li>
           );
         }

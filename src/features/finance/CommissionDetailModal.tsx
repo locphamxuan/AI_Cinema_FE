@@ -1,13 +1,30 @@
 'use client';
 
+import { Fragment } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
-import type { FilmCommission } from '@/types/commission';
+import { episodesBySeason, type EpisodeCommission, type FilmCommission } from '@/types/commission';
 import { percentsLabel } from './CommissionTable';
 import { vnd } from './financeFormat';
 
-/** The basis of one film's commission, episode by episode. No member data. */
+/** One episode, counted within its season. The revenue has the refunded Coins already taken off. */
+function EpisodeRow({ episode: e }: { episode: EpisodeCommission }) {
+  return (
+    <TableRow>
+      <TableCell className="whitespace-normal">
+        Tập {e.seasonEpisodeNumber} · {e.episodeTitle}
+      </TableCell>
+      <TableCell className="text-right tabular-nums">{e.commissionPercent}%</TableCell>
+      <TableCell className="text-right tabular-nums">{e.unlockCount.toLocaleString('vi-VN')}</TableCell>
+      <TableCell className="text-right tabular-nums">{vnd(e.netVnd)}</TableCell>
+      <TableCell className="text-right font-medium tabular-nums">{vnd(e.commissionVnd)}</TableCell>
+    </TableRow>
+  );
+}
+
+/** The basis of one film's commission, episode by episode, a multi-season film under its seasons. No member data. */
 export function CommissionDetailModal({ ledger: l, onClose }: { ledger: FilmCommission; onClose: () => void }) {
+  const seasons = episodesBySeason(l.episodes);
   return (
     <Modal open onClose={onClose} title={`Hoa hồng phim "${l.movieTitle}"`} subtitle={`${l.studioName} · ${percentsLabel(l)}`} maxWidth="max-w-3xl" tone="info">
       <div className="space-y-5 text-xs">
@@ -19,29 +36,27 @@ export function CommissionDetailModal({ ledger: l, onClose }: { ledger: FilmComm
                 <TableHead>Tập</TableHead>
                 <TableHead className="text-right">Tỷ lệ</TableHead>
                 <TableHead className="text-right">Lượt mở khóa</TableHead>
-                <TableHead className="text-right">Xu chính đã trả</TableHead>
-                <TableHead className="text-right">Đã hoàn</TableHead>
+                <TableHead className="text-right">Doanh thu mở khóa tập</TableHead>
                 <TableHead className="text-right">Hoa hồng</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {l.episodes.map((e) => (
-                <TableRow key={e.episodeId}>
-                  <TableCell>
-                    Tập {e.episodeNumber} · {e.episodeTitle}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{e.commissionPercent}%</TableCell>
-                  <TableCell className="text-right tabular-nums">{e.unlockCount.toLocaleString('vi-VN')}</TableCell>
-                  <TableCell className="text-right tabular-nums">{vnd(e.grossVnd)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{vnd(e.refundVnd)}</TableCell>
-                  <TableCell className="text-right font-medium tabular-nums">{vnd(e.commissionVnd)}</TableCell>
-                </TableRow>
-              ))}
+              {seasons
+                ? seasons.map((season) => (
+                    <Fragment key={season.seasonNumber}>
+                      <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableHead colSpan={5} scope="rowgroup" className="h-8 font-semibold">
+                          Mùa {season.seasonNumber}
+                        </TableHead>
+                      </TableRow>
+                      {season.episodes.map((e) => (
+                        <EpisodeRow key={e.episodeId} episode={e} />
+                      ))}
+                    </Fragment>
+                  ))
+                : l.episodes.map((e) => <EpisodeRow key={e.episodeId} episode={e} />)}
             </TableBody>
           </Table>
-          <p className="text-muted-foreground">
-            Hoa hồng = (Xu chính đã trả − đã hoàn) × tỷ lệ, làm tròn xuống tới đồng. Xu thưởng không tính.
-          </p>
           <p className="text-right">
             Hoa hồng Hãng phim được hưởng: <span className="font-semibold">{vnd(l.commissionVnd)}</span>
           </p>

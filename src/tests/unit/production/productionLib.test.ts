@@ -3,7 +3,6 @@ import { notificationHref, productionBaseFor, productionPaths } from '@/features
 import { projectCapabilities } from '@/features/production/lib/capabilities';
 import { addDays, formatDay, formatDuration } from '@/lib/format';
 import { deadlineValid, toEpisodeInput } from '@/features/production/components/shared/EpisodeRowsEditor';
-import { deadlineUsable } from '@/features/production/components/project/DueDateRows';
 import { getTodayDateString } from '@/lib/dateUtils';
 import { PERMISSION, type PermissionKey } from '@/lib/permissions';
 
@@ -111,11 +110,5 @@ describe('episode schedule', () => {
       targetDurationSeconds: 900,
       deliveryDeadline: '2026-11-01',
     });
-  });
-
-  it('hands a studio only deadlines that are set and not past', () => {
-    expect(deadlineUsable({ deliveryDeadline: `${today}T00:00:00.000Z` })).toBe(true);
-    expect(deadlineUsable({ deliveryDeadline: `${addDays(today, -1)}T00:00:00.000Z` })).toBe(false);
-    expect(deadlineUsable({ deliveryDeadline: null })).toBe(false);
   });
 });

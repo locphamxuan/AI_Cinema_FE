@@ -56,7 +56,6 @@ export function CommissionTab() {
       {ledgers.data && (
         <Panel
           title="Hoa hồng theo phim"
-          description="Hoa hồng = (Xu chính mở khóa tập − Xu hoàn) × tỷ lệ trong hợp đồng của Hãng phim đã giao tập. Doanh thu gói Tháng không tính hoa hồng. Việc chi trả cho Hãng phim được theo dõi ngoài hệ thống."
           actions={
             <div className="relative w-64">
               <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />

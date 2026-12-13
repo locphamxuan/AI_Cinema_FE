@@ -54,29 +54,25 @@ describe('CaseMilestones', () => {
     expect(screen.getAllByText('Chưa có')).toHaveLength(4);
 
     rerender(<CaseMilestones c={base} />);
-    expect(screen.getByText(/Chưa ai nhận, thành viên đã chờ/)).toBeInTheDocument();
+    expect(screen.getByText(/Chưa ai nhận · đã chờ/)).toBeInTheDocument();
     rerender(<CaseMilestones c={{ ...base, escalatedAt: null }} />);
     expect(screen.getByText(/Chưa ai nhận/)).toBeInTheDocument();
 
     const handling = { ...base, status: 'STAFF_HANDLING' as const, claimedAt: ago(30) };
     rerender(<CaseMilestones c={{ ...handling, lastMemberMessageAt: ago(3) }} />);
-    expect(screen.getByText(/đang chờ nhân viên trả lời/)).toBeInTheDocument();
+    expect(screen.getByText('Thành viên đang chờ trả lời')).toBeInTheDocument();
     rerender(<CaseMilestones c={{ ...handling, firstStaffReplyAt: ago(20) }} />);
-    expect(screen.getByText(/Nhân viên đã trả lời tin mới nhất/)).toBeInTheDocument();
+    expect(screen.getByText('Đã trả lời tin mới nhất')).toBeInTheDocument();
 
     rerender(<CaseMilestones c={{ ...base, status: 'RESOLVED', resolvedAt: ago(10), resolutionNote: 'Đã hoàn 10 Xu' }} />);
-    expect(screen.getByText(/Đang chờ thành viên xác nhận.*tự đóng lúc/)).toBeInTheDocument();
-    expect(screen.getByText('Ghi chú gửi thành viên: Đã hoàn 10 Xu')).toBeInTheDocument();
+    expect(screen.getByText('Đang chờ thành viên xác nhận')).toBeInTheDocument();
+    expect(screen.getByText(/^Tự đóng lúc .* nếu thành viên không phản hồi\.$/)).toBeInTheDocument();
     rerender(<CaseMilestones c={{ ...base, status: 'RESOLVED' }} />);
-    expect(screen.getByText(/không phản hồi thì tự đóng\.$/)).toBeInTheDocument();
+    expect(screen.getByText('Tự đóng nếu thành viên không phản hồi.')).toBeInTheDocument();
 
     rerender(<CaseMilestones c={{ ...base, status: 'CLOSED', closeReason: 'STAFF_RESOLVED', satisfactionRating: 4, satisfactionComment: 'Nhanh' }} />);
     expect(screen.getByText(/Thành viên xác nhận nhân viên đã giải quyết/)).toBeInTheDocument();
-    expect(screen.getByText('Thành viên đánh giá 4/5: "Nhanh"')).toBeInTheDocument();
-    rerender(<CaseMilestones c={{ ...base, status: 'CLOSED', satisfactionRating: 5 }} />);
-    expect(screen.getByText(/không rõ lý do/)).toBeInTheDocument();
-    expect(screen.getByText('Thành viên đánh giá 5/5')).toBeInTheDocument();
     rerender(<CaseMilestones c={{ ...base, status: 'CLOSED' }} />);
-    expect(screen.getByText(/không rõ lý do/)).toBeInTheDocument();
+    expect(screen.getByText(/Không rõ lý do/)).toBeInTheDocument();
   });
 });

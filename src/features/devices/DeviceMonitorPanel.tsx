@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { MonitorPlay, Smartphone, Users } from 'lucide-react';
+import { MonitorPlay, Smartphone } from 'lucide-react';
 import { StatCard } from '@/components/data/StatCard';
 import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { Badge } from '@/components/ui/Badge';
@@ -28,13 +28,12 @@ export function DeviceMonitorPanel() {
       {overview.loading && !data && <Loading label="Đang tải thống kê thiết bị…" />}
       {data && (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StatCard label="Thiết bị đã đăng ký" value={formatNumber(data.registeredDevices)} icon={Smartphone} />
-            <StatCard label="Thành viên có thiết bị" value={formatNumber(data.membersWithDevices)} icon={Users} />
             <StatCard label="Đang xem ngay lúc này" value={formatNumber(data.liveStreams)} unit="luồng" icon={MonitorPlay} />
           </div>
           <Panel
-            title="Tài khoản nghi chia sẻ"
+            title="Tài khoản có dấu hiệu dùng chung"
             description={`Thành viên trong ${data.windowDays} ngày qua bị chặn vì giới hạn thiết bị từ 3 lần, hoặc thêm/gỡ từ 3 máy.`}
             actions={
               <Button size="sm" variant="secondary" onClick={overview.reload}>

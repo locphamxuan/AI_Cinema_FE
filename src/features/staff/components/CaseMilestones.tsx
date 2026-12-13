@@ -35,34 +35,38 @@ export function CaseMilestones({ c }: { c: SupportCase }) {
   );
 }
 
+/** Who the case waits on, in a few bold words, then what happens next. */
 function NextStep({ c, now }: { c: SupportCase; now: number }) {
-  const line = (tone: string, text: string, extra?: string | null) => (
-    <p className={`rounded-lg px-3 py-2 text-xs leading-relaxed ${tone}`}>
-      {text}
-      {extra && <span className="mt-1 block text-muted-foreground">{extra}</span>}
-    </p>
+  const line = (tone: string, title: string, detail: string) => (
+    <div className={`rounded-lg border-l-4 px-3 py-2 text-xs ${tone}`}>
+      <p className="font-semibold text-foreground">{title}</p>
+      <p className="mt-0.5 leading-relaxed text-muted-foreground">{detail}</p>
+    </div>
   );
-  const note = c.resolutionNote ? `Ghi chú gửi thành viên: ${c.resolutionNote}` : null;
+  const calm = 'border-border bg-muted/50';
+  const waiting = 'border-warning bg-warning/10';
   switch (c.status) {
     case 'AI_HANDLING':
-      return line('bg-muted/60', `Trợ lý AI đang trả lời (${c.aiTurns} lượt). Yêu cầu chỉ vào hàng chờ khi AI hoặc thành viên yêu cầu nhân viên.`);
+      return line(calm, `Trợ lý AI đang trả lời (${c.aiTurns} lượt)`, 'Yêu cầu chỉ vào hàng chờ khi AI hoặc thành viên cần nhân viên.');
     case 'WAITING_FOR_STAFF':
-      return line('bg-warning/10 text-foreground', `Chưa ai nhận, thành viên đã chờ ${formatSpan(now - new Date(c.escalatedAt ?? c.createdAt).getTime())}. Bấm "Nhận yêu cầu" để trả lời.`);
+      return line(
+        waiting,
+        `Chưa ai nhận · đã chờ ${formatSpan(now - new Date(c.escalatedAt ?? c.createdAt).getTime())}`,
+        'Bấm "Nhận yêu cầu" để trả lời.',
+      );
     case 'STAFF_HANDLING':
       return awaitsStaffReply(c)
-        ? line('bg-warning/10 text-foreground', `Thành viên nhắn lúc ${formatDateTime(c.lastMemberMessageAt)} và đang chờ nhân viên trả lời.`)
-        : line('bg-muted/60', 'Nhân viên đã trả lời tin mới nhất. Xong việc thì bấm "Đã giải quyết xong" để thành viên xác nhận.');
+        ? line(waiting, 'Thành viên đang chờ trả lời', `Nhắn lúc ${formatDateTime(c.lastMemberMessageAt)}.`)
+        : line(calm, 'Đã trả lời tin mới nhất', 'Xong việc thì bấm "Đã giải quyết xong" để thành viên xác nhận.');
     case 'RESOLVED': {
       const at = autoCloseAt(c);
       return line(
-        'bg-success/10 text-foreground',
-        `Đang chờ thành viên xác nhận. Thành viên chọn "Vẫn cần hỗ trợ" thì yêu cầu quay lại hàng chờ; không phản hồi thì tự đóng${at ? ` lúc ${formatDateTime(at.toISOString())}` : ''}.`,
-        note,
+        'border-success bg-success/10',
+        'Đang chờ thành viên xác nhận',
+        `Tự đóng${at ? ` lúc ${formatDateTime(at.toISOString())}` : ''} nếu thành viên không phản hồi.`,
       );
     }
-    case 'CLOSED': {
-      const rating = c.satisfactionRating ? `Thành viên đánh giá ${c.satisfactionRating}/5${c.satisfactionComment ? `: "${c.satisfactionComment}"` : ''}` : null;
-      return line('bg-muted/60', `Đã kết thúc: ${c.closeReason ? CLOSE_REASON[c.closeReason] : 'không rõ lý do'}. Không gửi thêm tin được.`, [note, rating].filter(Boolean).join(' · ') || null);
-    }
+    case 'CLOSED':
+      return line(calm, 'Đã kết thúc', `${c.closeReason ? CLOSE_REASON[c.closeReason] : 'Không rõ lý do'}. Không gửi thêm tin được.`);
   }
 }
