@@ -34,7 +34,7 @@ export function DeviceMonitorPanel() {
             <StatCard label="Đang xem ngay lúc này" value={formatNumber(data.liveStreams)} unit="luồng" icon={MonitorPlay} />
           </div>
           <Panel
-            title="Tài khoản nghi chia sẻ"
+            title="Tài khoản có dấu hiệu dùng chung"
             description={`Thành viên trong ${data.windowDays} ngày qua bị chặn vì giới hạn thiết bị từ 3 lần, hoặc thêm/gỡ từ 3 máy.`}
             actions={
               <Button size="sm" variant="secondary" onClick={overview.reload}>

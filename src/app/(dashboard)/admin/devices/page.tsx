@@ -8,10 +8,10 @@ export default function Page() {
   return (
     <SectionTabs
       title="Thiết bị thành viên"
-      description="Quản lý thiết bị của thành viên và theo dõi tài khoản nghi chia sẻ."
+      description="Quản lý thiết bị của thành viên và theo dõi tài khoản có dấu hiệu dùng chung."
       tabs={[
         { key: 'list', label: 'Danh sách thiết bị', permission: PERMISSION.USER_READ, content: <DeviceTablePanel /> },
-        { key: 'sharing', label: 'Thống kê và tài khoản nghi chia sẻ', permission: PERMISSION.USER_READ, content: <DeviceMonitorPanel /> },
+        { key: 'sharing', label: 'Thống kê và tài khoản dùng chung', permission: PERMISSION.USER_READ, content: <DeviceMonitorPanel /> },
       ]}
     />
   );
