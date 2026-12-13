@@ -46,10 +46,12 @@ interface NotificationCardProps {
   item: AppNotification;
   href: string | null;
   onOpen: () => void;
+  /** Show the "Xem chi tiết" hint when the notification leads somewhere; the Admin centre leaves it out. */
+  showLink?: boolean;
 }
 
 /** One notification in the center: category badge, unread marker, and a link hint when it leads somewhere. */
-export function NotificationCard({ item, href, onOpen }: NotificationCardProps) {
+export function NotificationCard({ item, href, onOpen, showLink = true }: NotificationCardProps) {
   const isUnread = !item.readAt;
   const badge = badgeOf(item.type?.toUpperCase() ?? '');
 
@@ -118,7 +120,7 @@ export function NotificationCard({ item, href, onOpen }: NotificationCardProps) 
               {formatDateTime(item.createdAt)}
             </span>
 
-            {href && (
+            {href && showLink && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-4 group-hover:underline">
                 <span>Xem chi tiết</span>
               </span>

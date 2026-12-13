@@ -49,4 +49,11 @@ describe('NotificationCard', () => {
     await userEvent.click(card);
     expect(onOpen).toHaveBeenCalledTimes(2);
   });
+
+  it('hints at the linked page unless the link hint is turned off', () => {
+    const { rerender } = render(<NotificationCard item={item} href="/projects/p1" onOpen={vi.fn()} />);
+    expect(screen.getByText('Xem chi tiết')).toBeInTheDocument();
+    rerender(<NotificationCard item={item} href="/projects/p1" onOpen={vi.fn()} showLink={false} />);
+    expect(screen.queryByText('Xem chi tiết')).not.toBeInTheDocument();
+  });
 });
