@@ -18,6 +18,17 @@ test('ST-WEB-29 the Admin sees the Monthly plan as platform revenue and each fil
   await search.fill('Ánh sáng');
   await expect(table.getByText('Ánh sáng cuối')).toBeVisible();
   await expect(table.getByText('Mùa Đông ấm')).toHaveCount(0);
+
+  // 13/12/2026: the Monthly-plan chart is narrowed to a year and months in a dialog; its menus work inside the dialog.
+  await page.getByRole('button', { name: 'Lọc theo tháng và năm: 12 tháng gần nhất' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Lọc doanh thu gói Tháng' });
+  await dialog.locator('button[role=combobox]').nth(0).click();
+  await page.getByRole('listbox').getByRole('option', { name: /^Năm 20/ }).first().click();
+  await dialog.locator('button[role=combobox]').nth(1).click();
+  await page.getByRole('listbox').getByRole('option', { name: 'Tháng 10' }).click();
+  await dialog.getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Lọc theo tháng và năm: T10 – T12\/20/ })).toBeVisible();
 });
 
 test('ST-WEB-41 the Admin reads the commission each studio earns per film, episode by episode, and records no payment', async ({ page }) => {

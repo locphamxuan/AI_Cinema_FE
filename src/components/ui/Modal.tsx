@@ -62,6 +62,10 @@ export function Modal({ open, onClose, title, subtitle, children, maxWidth = 'ma
           smClass,
         )}
         {...(subtitle ? {} : { 'aria-describedby': undefined })}
+        // A Select's menu is drawn on the body, outside the dialog: choosing in it must not close the dialog.
+        onInteractOutside={(event) => {
+          if ((event.target as Element | null)?.closest?.('[role="listbox"]')) event.preventDefault();
+        }}
       >
         <ClapperBand tone={tone} />
         <DialogHeader className="flex-row items-start border-b border-border px-6 pt-5 pb-4 pr-12 text-left">
