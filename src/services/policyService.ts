@@ -34,7 +34,7 @@ export const policyService = {
   list: (page: number, limit: number, filters?: PolicyFilters) =>
     apiClient.get<Page<Policy>>(`${API_ROUTES.POLICIES}?${policiesQuery(page, limit, filters)}`),
 
-  /** The policies switched on and within their dates: what the Reviewer must follow now. */
+  /** The policies switched on and within their dates: what the Content Manager must follow now. */
   inForce: () => apiClient.get<Policy[]>(`${API_ROUTES.POLICIES}/in-force`),
 
   create: (input: PolicyInput) => apiClient.post<Policy>(API_ROUTES.POLICIES, input),

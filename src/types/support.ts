@@ -178,5 +178,4 @@ export interface AiAnswerLog {
 export interface AiAnswerSummary {
   totalAnswers: number;
   handedOffToStaff: number;
-  averageSatisfaction: number | null;
 }

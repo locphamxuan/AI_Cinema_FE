@@ -34,10 +34,6 @@ export const billingAdminService = {
   cancelSubscription: (id: string, reason?: string) =>
     apiClient.post<unknown>(`/admin/subscriptions/${id}/cancel`, reason ? { reason } : {}),
 
-  /** Member ends their own plan right now; access stops immediately, no Coin refund. */
-  cancelMySubscription: (id: string, reason?: string) =>
-    apiClient.post<unknown>(`/subscriptions/${id}/cancel`, reason ? { reason } : {}),
-
   /** Every Coin row of the platform, each naming its member account; `account` matches a name or an email. */
   ledger: ({ page = 1, kind, entryType, walletId, account, from, to }: StatementQuery = {}): Promise<ApiResponse<Page<LedgerLine>>> =>
     apiClient.get<Page<LedgerLine>>(

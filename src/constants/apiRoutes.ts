@@ -73,7 +73,6 @@ export const API_ROUTES = {
     SEASON_EPISODES: (seasonId: string) => `/seasons/${seasonId}/episodes`,
     POSTER: (movieId: string) => `/projects/${movieId}/poster`,
     STUDIO_POSTER_CONTENT: (movieId: string) => `/projects/${movieId}/studio-poster/content`,
-    EPISODE_THUMBNAIL: (episodeId: string) => `/episodes/${episodeId}/thumbnail`,
     EPISODE: (episodeId: string) => `/episodes/${episodeId}`,
     IDEA_FILES: (movieId: string) => `/projects/${movieId}/idea-files`,
     IDEA_FILE: (movieId: string, fileId: string) => `/projects/${movieId}/idea-files/${fileId}`,
