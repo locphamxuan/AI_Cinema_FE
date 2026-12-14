@@ -21,7 +21,7 @@ function accentOf(label: string): StatAccent {
   return (hash % ACCENTS.length) as StatAccent;
 }
 
-/** Change against the period before, in percent; `null` when there is nothing to compare with. */
+/** Change against the period before, in percent; `null` when there is nothing to compare with (no line is shown). */
 export interface StatTrend {
   delta: number | null;
   /** What the change is measured against ("so với 30 ngày trước"). */
@@ -31,9 +31,7 @@ export interface StatTrend {
 const trendText = (delta: number) => `${delta > 0 ? '+' : ''}${delta.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 
 function TrendChip({ trend, featured }: { trend: StatTrend; featured: boolean }) {
-  if (trend.delta === null) {
-    return <p className={cn('text-xs', featured ? 'text-white/75' : 'text-muted-foreground')}>Chưa có số liệu kỳ trước để so sánh</p>;
-  }
+  if (trend.delta === null) return null;
   const tone =
     trend.delta > 0
       ? featured ? 'bg-white/20 text-white' : 'bg-success/12 text-success'

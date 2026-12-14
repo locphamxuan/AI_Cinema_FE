@@ -36,7 +36,8 @@ describe('dashboard widgets', () => {
     expect(screen.getByText('+12,5%')).toBeInTheDocument();
     expect(screen.getByText(/so với 7 ngày trước đó/)).toBeInTheDocument();
     rerender(<StatCard label="Doanh thu gói" value="0" trend={{ delta: null, label: 'so với 7 ngày trước đó' }} />);
-    expect(screen.getByText('Chưa có số liệu kỳ trước để so sánh')).toBeInTheDocument();
+    expect(screen.queryByText(/kỳ trước để so sánh/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('names every stage of the bar with its count, so the split does not rest on colour', () => {
