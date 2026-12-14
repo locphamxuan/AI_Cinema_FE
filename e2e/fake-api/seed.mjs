@@ -24,8 +24,8 @@ const prize = (pid, name, type, amount, isActive, weight) => ({
   code: pid,
   name,
   type,
-  bonusCoins: type === 'BONUS_COIN' ? amount : null,
-  planDays: type === 'PLAN_DAYS' ? amount : null,
+  bonusCoins: amount,
+  planDays: null,
   weight,
   isActive,
   createdAt: AT,
@@ -95,7 +95,7 @@ export function seed() {
     },
     prizes: [
       prize('pz-a', 'Giải A', 'BONUS_COIN', 100, true, 6000),
-      prize('pz-b', 'Giải B', 'PLAN_DAYS', 7, true, 4000),
+      prize('pz-b', 'Giải B', 'BONUS_COIN', 50, true, 4000),
       prize('pz-c', 'Giải C', 'BONUS_COIN', 20, false, 1000),
     ],
     knowledge: [

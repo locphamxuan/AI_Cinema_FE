@@ -13,7 +13,7 @@ export const STAGE_STYLE: Record<QueueStage, { badge: string; action: string; bu
 
 export const episodeText = (item: QueueItem) => item.episodeLabel ?? `${item.totalEpisodes} tập`;
 
-/** One piece of the Reviewer's work: the film, who made it, and the way in. */
+/** One piece of the Content Manager's work: the film, who made it, and the way in. */
 export function ReviewerQueueCard({ item }: { item: QueueItem }) {
   const style = STAGE_STYLE[item.stage];
   return (

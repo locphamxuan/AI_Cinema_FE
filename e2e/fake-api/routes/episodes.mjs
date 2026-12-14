@@ -125,19 +125,19 @@ on('POST', '/episodes/:id/final-confirmation', ({ db, user, params }) => {
 }, ['CONTENT_MANAGER']);
 on('POST', '/episodes/:id/final-rejection', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
-  if (!episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
+  if (!episode.finalConfirmedAt) throw refuse(409, 'The Content Manager has not confirmed this Final Film');
   if (!String(body.reason ?? '').trim()) throw refuse(400, 'Say why the Final Film goes back (reason)');
   Object.assign(episode, { finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: body.reason.trim() });
   touch(project);
   return episode;
 }, ['CONTENT_MANAGER']);
 
-// ---- Price, free flags and releases (the Content Manager in charge) ----
+// ---- Price and releases (the Content Manager in charge) ----
 on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
   const price = Number(body.coinPrice);
-  if (!Number.isInteger(price) || price < 0 || price > 1_000_000) throw refuse(400, 'The Coin price must be a whole number from 0 to 1000000');
-  // BR-47: the price must sit inside the range the Admin sets (pricing.service).
+  if (!Number.isInteger(price) || price < 1 || price > 1_000_000) throw refuse(400, 'coinPrice must not be less than 1');
+  // BR-42: the price must sit inside the range the Admin sets (pricing.service).
   const { episodeCoinPriceMin: rangeMin, episodeCoinPriceMax: rangeMax } = db.settings;
   if (price < rangeMin || price > rangeMax) {
     throw refuse(400, `The price must be between ${rangeMin} and ${rangeMax} Coins`, { reason: 'PRICE_OUT_OF_RANGE', rangeMin, rangeMax });
@@ -145,13 +145,6 @@ on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
   episode.coinPrice = price;
   touch(project);
   return { episodeId: episode.id, coinPrice: price, inRange: true, rangeMin, rangeMax, alert: null };
-}, ['CONTENT_MANAGER']);
-on('PATCH', '/episodes/:id/access-flags', ({ db, user, params, body }) => {
-  const { episode } = episodeFor(db, params.id, user, 'manager');
-  // Free for members means no Coin price (BE pricing.service): ticking sets 0, unticking asks for a price again.
-  const isFreeForMember = !!body.isFreeForMember;
-  Object.assign(episode, { isFreeForMember, coinPrice: isFreeForMember ? 0 : null });
-  return { episodeId: episode.id, isFreeForMember, coinPrice: episode.coinPrice };
 }, ['CONTENT_MANAGER']);
 
 const publicationView = (p) => ({ ...p, publishedBy: person(userById(p.publishedById)), unpublishedBy: person(p.unpublishedById ? userById(p.unpublishedById) : null) });
@@ -163,7 +156,7 @@ on('GET', '/episodes/:id/publications', ({ db, user, params }) => {
 on('POST', '/episodes/:id/publications', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
   assertStatus(episode.status, RELEASABLE, 'publish an episode');
-  if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
+  if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Content Manager has not confirmed this Final Film');
   if (episode.coinPrice === null) throw refuse(409, 'Set the Coin price of the episode first');
   // BE publication.service (03/12/2026): nothing of a project goes out while another episode is unfinished.
   const unfinished = db.episodes.filter((e) => e.movieId === episode.movieId && e.id !== episode.id
@@ -200,7 +193,7 @@ on('POST', '/publications/:id/unpublish', ({ db, user, params, body }) => {
     if (project.status === 'COMPLETED') project.status = 'UNDER_REVISION';
   } else {
     episode.status = live ? 'UNPUBLISHED' : 'COMPLIANCE_PASSED';
-    // BR-52: an episode taken down for good pays back everyone who bought it.
+    // BR-46: an episode taken down for good pays back everyone who bought it.
     if (live && db.settings.refundOnRemoval) {
       for (const unlock of db.unlocks.filter((u) => u.episodeId === episode.id && !u.revokedAt)) {
         unlock.revokedAt = now();

@@ -23,7 +23,7 @@ export interface Person {
   email?: string;
 }
 
-/** A partner studio (BR-59); since MF-1 07/11/2026 it signs in to Studio Web with STUDIO accounts. */
+/** A partner studio (BR-52); since MF-1 07/11/2026 it signs in to Studio Web with STUDIO accounts. */
 export interface Studio {
   id: string;
   name: string;
@@ -73,7 +73,7 @@ export interface HandoffContract {
   costVnd: number | null;
 }
 
-/** One hand-off: which studio, which season (null = the whole project), when and with what (BR-58, BR-59). */
+/** One hand-off: which studio, which season (null = the whole project), when and with what (BR-51, BR-52). */
 export interface StudioHandoff {
   id: string;
   studio: { id: string; name: string; email: string };
@@ -84,7 +84,7 @@ export interface StudioHandoff {
    * contract is signed, then the signed cost.
    */
   offeredFeeVnd: number | string;
-  /** VND the studio kept when it was replaced (BR-59); 0 otherwise. */
+  /** VND the studio kept when it was replaced (BR-52); 0 otherwise. */
   forfeitedVnd: number | string;
   changeReason: string | null;
   briefFileKey: string | null;

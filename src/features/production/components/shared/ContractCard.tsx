@@ -28,9 +28,9 @@ export function ContractCard({
   contract: Contract;
   /** The Content Manager in charge signs a round the studio signed, and counter-proposes only an offer the studio named. */
   canDecide?: boolean;
-  /** Admin and Reviewer may download the signed copies (BE CONTRACT_DOCUMENT_READ). */
+  /** The Admin and the Content Manager may download the signed copies (BE CONTRACT_DOCUMENT_READ). */
   canDownload?: boolean;
-  /** The cost of a round; hidden from Creators, who never see production costs. */
+  /** The cost of a round. */
   showCost?: boolean;
   onChanged?: () => Promise<unknown>;
 }) {

@@ -16,7 +16,7 @@ import { toQueueItems, type QueueItem } from '../reviewQueue';
 import { ReviewerAuditCanvas } from './ReviewerAuditCanvas';
 import { ReviewerFeedbackPanel, ReviewerStagePanels } from './ReviewerFeedbackPanel';
 
-/** The film to open: the one in the URL, else the first one waiting for the Reviewer. */
+/** The film to open: the one in the URL, else the first one waiting for the Content Manager. */
 function pickEpisode(queue: QueueItem[], projectId: string | null, episodeId: string | null): { projectId: string; episodeId: string } | null {
   if (projectId && episodeId) return { projectId, episodeId };
   const first = queue.find((item) => item.stage === 'MASTER_AUDIT' && item.episodeId);

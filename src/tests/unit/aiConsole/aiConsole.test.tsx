@@ -191,7 +191,7 @@ describe('Answers tab', () => {
 
   it('shows the chat history with no rating, and drafts an article from a question', async () => {
     routeFetch({
-      '/admin/support/ai/answers/summary': { totalAnswers: 1, handedOffToStaff: 1, averageSatisfaction: null },
+      '/admin/support/ai/answers/summary': { totalAnswers: 1, handedOffToStaff: 1 },
       '/admin/support/ai/answers': page([log]),
     });
     const onDraft = vi.fn();

@@ -2,7 +2,7 @@ import type { ProjectDetail, StudioHandoff } from '@/types/production';
 
 type SwapHandoff = Pick<StudioHandoff, 'seasonId' | 'milestoneStatus' | 'offeredFeeVnd'>;
 
-/** What a studio change of one scope frees and what the new studio's brief may offer at most (BR-59). */
+/** What a studio change of one scope frees and what the new studio's brief may offer at most (BR-52). */
 export interface SwapPreview {
   /** Fee of the hand-offs being replaced: it returns to the budget, minus what the old studio keeps. */
   replacedFeeVnd: number;

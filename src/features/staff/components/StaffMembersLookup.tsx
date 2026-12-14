@@ -79,7 +79,6 @@ export function StaffMembersLookup() {
                         {plan ? (
                           <>
                             <span className="font-medium">{plan.plan.name}</span>
-                            {plan.source === 'REWARD' && <span className="ml-1 text-primary">(vòng quay)</span>}
                             <p className="text-[11px] text-muted-foreground">
                               {SUBSCRIPTION_STATUS[plan.status]} · đến {formatDay(plan.currentPeriodEnd)}
                             </p>

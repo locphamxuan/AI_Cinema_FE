@@ -20,7 +20,7 @@ import { StudioModal } from './StudioModal';
 const PAGE_SIZE = 15;
 
 /**
- * Catalog of partner studios (BR-59): add, edit and remove the studios a project can be ordered from;
+ * Catalog of partner studios (BR-52): add, edit and remove the studios a project can be ordered from;
  * the Admin also opens each studio's STUDIO login accounts for Studio Web.
  */
 export function StudiosPage() {

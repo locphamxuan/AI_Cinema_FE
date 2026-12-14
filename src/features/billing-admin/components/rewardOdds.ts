@@ -1,7 +1,6 @@
 import type { RewardPrize } from '@/types/billing';
 
 /** The BE limits for a prize: plan days 1–30, bonus Coins 1–100 000 (also a check-in day). */
-export const MAX_PLAN_DAYS = 30;
 export const MAX_REWARD_BONUS_COINS = 100_000;
 
 /**
@@ -46,6 +45,6 @@ export function evenSplit(count: number): number[] {
 }
 
 /** What the prize pays, in plain words. */
-export function prizeReward(prize: Pick<RewardPrize, 'type' | 'bonusCoins' | 'planDays'>): string {
-  return prize.type === 'PLAN_DAYS' ? `${prize.planDays} ngày gói Tháng` : `${prize.bonusCoins} Xu thưởng`;
+export function prizeReward(prize: Pick<RewardPrize, 'bonusCoins'>): string {
+  return `${prize.bonusCoins} Xu thưởng`;
 }

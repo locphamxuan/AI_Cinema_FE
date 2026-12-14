@@ -5,7 +5,7 @@ import type { AgeRating } from '@/types/production';
 
 /**
  * What viewers see of the movie, filled in when the Admin creates the project: summary, age, year. Idea and
- * synopsis files are added afterwards on the Overview tab by the Reviewer in charge.
+ * synopsis files are added afterwards on the Overview tab by the Content Manager in charge.
  */
 export interface ProjectInfoDraft {
   synopsis: string;

@@ -15,7 +15,7 @@ import { SeasonSection } from './SeasonSection';
 import { CompleteScriptPanel } from './CompleteScriptPanel';
 import { ReleaseAllPanel } from './ReleaseAllPanel';
 
-/** BR-37: a movie holds at most 20 seasons (project-structure.service). */
+/** BR-32: a movie holds at most 20 seasons (project-structure.service). */
 const MAX_SEASONS = 20;
 
 /** Seasons with their release window, price and status, and the episodes of each with their prices and dates. */

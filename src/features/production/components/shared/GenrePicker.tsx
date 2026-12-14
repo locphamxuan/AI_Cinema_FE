@@ -7,7 +7,7 @@ import type { Genre } from '@/types/production';
 const MAX_GENRES = 5;
 
 /**
- * Toggle chips over the active genre catalog; at most MAX_GENRES (BR-12). Only the Admin adds genres, on the Thể loại
+ * Toggle chips over the active genre catalog; at most MAX_GENRES (BR-10). Only the Admin adds genres, on the Thể loại
  * page; whoever creates a project picks from the list. `current` is what the film already has: a
  * genre the Admin archived since stays on the film, shown as "ngừng dùng", and can only be taken off.
  */

@@ -22,8 +22,8 @@ const PAGE_SIZE = 20;
 type Pending = { kind: 'toggle' | 'delete'; policy: Policy };
 
 /**
- * Admin "Chính sách": the rules a Content Reviewer must follow when labelling an episode and checking its legal
- * compliance (BR-40, BR-42). Labelling and the compliance check record the newest policy of each type in force.
+ * Admin "Chính sách": the rules a Content Manager must follow when labelling an episode and checking its legal
+ * compliance (BR-35, BR-37). Labelling and the compliance check record the newest policy of each type in force.
  */
 export function PoliciesPanel() {
   const [filters, setFilters] = useState<PolicyFilters>({});

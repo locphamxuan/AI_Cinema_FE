@@ -17,7 +17,7 @@ const season = (patch: Partial<SeasonDraft> = {}): SeasonDraft => ({
   ...patch,
 });
 
-describe('season draft (BR-37, BR-60)', () => {
+describe('season draft (BR-32, BR-53)', () => {
   it('needs episodes with a deadline', () => {
     expect(seasonValid(season())).toBe(true);
     expect(seasonValid(season({ episodes: [emptyEpisode(1)] }))).toBe(false);

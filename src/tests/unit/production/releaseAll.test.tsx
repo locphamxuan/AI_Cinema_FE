@@ -30,7 +30,7 @@ describe('ReleaseAllPanel', () => {
   it('releases every confirmed Final Film at once, then reloads the project', async () => {
     const calls = routeFetch({ '/projects/m1/publications': { released: [1, 2] } });
     const reload = vi.fn(async () => undefined);
-    render(withProject(project([ep('e1'), ep('e2', { status: 'PUBLISHED' }), ep('e3', { coinPrice: 0, isFreeForMember: true })]), <ReleaseAllPanel />, reload));
+    render(withProject(project([ep('e1'), ep('e2', { status: 'PUBLISHED' }), ep('e3', { coinPrice: 7 })]), <ReleaseAllPanel />, reload));
 
     expect(screen.getByText(/2 tập là Phim bản cuối chờ phát hành/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Phát hành tất cả' }));

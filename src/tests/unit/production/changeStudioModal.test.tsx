@@ -114,7 +114,7 @@ describe('ChangeStudioModal', () => {
   });
 
   it('shows the refusal of the API and keeps the form open', async () => {
-    routeFetch({ '/projects/m1/studio-change': failWith(409, 'That hand-off was replaced by another studio') });
+    routeFetch({ '/projects/m1/studio-change': failWith(409, 'The studio of this project changed meanwhile; reload it') });
     const onClose = vi.fn();
     const reload = vi.fn(async () => undefined);
     render(withProject(producing(), <ChangeStudioModal onClose={onClose} />, reload));
@@ -122,7 +122,7 @@ describe('ChangeStudioModal', () => {
     await fill();
     await userEvent.click(submitButton());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Đợt giao việc này đã được chuyển cho Hãng phim khác. Màn hình đã được tải lại.'));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Không thực hiện được', 'Hãng phim của dự án vừa thay đổi; hãy tải lại. Màn hình đã được tải lại.'));
     expect(onClose).not.toHaveBeenCalled();
     // 409: the project changed meanwhile, so it is loaded again.
     expect(reload).toHaveBeenCalled();

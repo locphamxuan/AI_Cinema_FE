@@ -9,14 +9,14 @@ import { addDays } from '@/lib/format';
 
 export interface EpisodeDraft {
   title: string;
-  /** Minutes; the API takes seconds. No platform limit (BR-31), only the API's 12 h. */
+  /** Minutes; the API takes seconds. No platform limit (BR-28), only the API's 12 h. */
   minutes: number;
   /** YYYY-MM-DD: the day the studio must deliver the episode. */
   deadline: string;
 }
 
 export const MAX_EPISODE_MINUTES = 12 * 60;
-/** NewSeasonDto.episodes: a season holds 1 to 100 episodes (BR-37). */
+/** NewSeasonDto.episodes: a season holds 1 to 100 episodes (BR-32). */
 export const MAX_EPISODES_PER_SEASON = 100;
 
 export function emptyEpisode(n: number, deadline = ''): EpisodeDraft {

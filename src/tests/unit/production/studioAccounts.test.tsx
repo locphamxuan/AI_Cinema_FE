@@ -40,7 +40,7 @@ describe('STUDIO accounts', () => {
     });
   });
 
-  it('gives a Reviewer the catalog but not the logins', async () => {
+  it('gives a Content Manager the catalog but not the logins', async () => {
     signInAs('manager');
     routeFetch({ '/studios': [STUDIO] });
     render(<StudiosPage />);

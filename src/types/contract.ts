@@ -43,7 +43,7 @@ export interface Contract {
   adminSignedAt: string | null;
   studioSignedAt: string | null;
   createdAt: string;
-  project: { id: string; reviewerId: string; creatorId: string | null; movie: { title: string } };
+  project: { id: string; managerId: string; movie: { title: string } };
   studio: { id: string; name: string };
   handoff: { id: string; milestoneStatus: string } | null;
   createdBy: Person;

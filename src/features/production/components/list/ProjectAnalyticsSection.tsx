@@ -9,13 +9,13 @@ import { Card } from '@/components/shadcn/card';
 import { Button } from '@/components/shadcn/button';
 import type { ProjectSummary } from '@/types/production';
 
-interface CreatorAnalyticsSectionProps {
+interface ProjectAnalyticsSectionProps {
   projects: ProjectSummary[];
-  roleTitle?: string;
+  roleTitle: string;
   defaultCollapsed?: boolean;
 }
 
-export function CreatorAnalyticsSection({ projects, roleTitle = 'Creator', defaultCollapsed = false }: CreatorAnalyticsSectionProps) {
+export function ProjectAnalyticsSection({ projects, roleTitle, defaultCollapsed = false }: ProjectAnalyticsSectionProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
   // Status breakdown

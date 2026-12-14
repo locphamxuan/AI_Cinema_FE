@@ -14,8 +14,8 @@ import { LabelPanel } from './LabelPanel';
 import { CompliancePanel } from './CompliancePanel';
 
 /**
- * Steps 8–11 on one delivered version: the review sheet, approve or send back to the studio (BR-16, BR-18),
- * the AI label (BR-40) and the compliance check (BR-42, CompliancePanel). `canAct` is the Reviewer in charge while the studio works.
+ * Steps 8–11 on one delivered version: the review sheet, approve or send back to the studio (BR-14, BR-15),
+ * the AI label (BR-35) and the compliance check (BR-37, CompliancePanel). `canAct` is the Content Manager in charge while the studio works.
  */
 export function ReviewPanel({
   sheet,
@@ -135,12 +135,12 @@ export function ReviewPanel({
   );
 }
 
-/** Whether the studio signed one of its BR-41 pledges in the delivery. */
+/** Whether the studio signed one of its BR-36 pledges in the delivery. */
 function Pledged({ given }: { given: boolean }) {
   return given ? <span>Hãng phim đã cam kết</span> : <span className="text-destructive font-semibold">Hãng phim chưa cam kết</span>;
 }
 
-/** Steps 10–11 after approval: the AI label (BR-40), then the legal and content-safety check (BR-42). */
+/** Steps 10–11 after approval: the AI label (BR-35), then the legal and content-safety check (BR-37). */
 export function ReviewStages({ sheet, canAct, onChanged }: { sheet: ReviewSheet; canAct: boolean; onChanged: () => Promise<void> }) {
   const status = sheet.episode.status;
   const reviewed = isIn(status, REVIEWED_EPISODE) && sheet.isApprovedVersion;

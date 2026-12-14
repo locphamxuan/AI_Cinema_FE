@@ -36,11 +36,11 @@ export interface ProjectCapabilities {
   ingest: boolean;
   /** Review films, label them, check compliance and confirm the Final Film. */
   review: boolean;
-  /** Set the Coin price (inside the Admin range) and the free flags of an episode. */
+  /** Set the Coin price of an episode (inside the Admin range). */
   price: boolean;
   /** Publish, schedule, take down or send back the Final Film. */
   publish: boolean;
-  /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-39). */
+  /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-34). */
   canStop: boolean;
   /** Permanently delete the project and its movie (sensitive): the Admin. */
   canDelete: boolean;

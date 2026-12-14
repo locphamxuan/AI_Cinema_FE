@@ -78,7 +78,7 @@ describe('plan form rules', () => {
     expect(featuresSummary(null)).toBe('');
   });
 
-  it('sends the new-device limit the Admin types, and none when the box is empty (BR-34)', () => {
+  it('sends the new-device limit the Admin types, and none when the box is empty (BR-29)', () => {
     expect(planInputOf({ ...filled, maxNewDevicesPer30Days: ' 4 ' }, null).features).toEqual({
       maxRegisteredDevices: 2,
       maxConcurrentStreams: 1,

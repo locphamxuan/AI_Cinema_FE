@@ -17,7 +17,7 @@ import { featuresSummary, MAX_PLAN_PRICE_COINS, priceError } from '../lib/planFo
 import { PlanFormModal } from './PlanFormModal';
 import { Pager, pageOf } from '@/components/data/Pager';
 
-const PERIOD_LABEL: Record<PlanPeriod, string> = { WEEKLY: 'Tuần', MONTHLY: 'Tháng', YEARLY: 'Năm' };
+const PERIOD_LABEL: Record<PlanPeriod, string> = { MONTHLY: 'Tháng' };
 
 type Dialog = { mode: 'create' } | { mode: 'edit' | 'price'; plan: AdminPlan };
 

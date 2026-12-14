@@ -129,7 +129,7 @@ describe('Policies', () => {
     expect(fromLocalInput(toLocalInput(iso))).toBe(iso);
   });
 
-  it('puts "Chính sách" in the Reviewer and Admin menus by permission', () => {
+  it('puts "Chính sách" in the Content Manager and Admin menus by permission', () => {
     signInAs('manager');
     const { unmount } = render(<AppShell area="manager"><div /></AppShell>);
     expect(screen.getByRole('link', { name: 'Chính sách' })).toHaveAttribute('aria-current', 'page');

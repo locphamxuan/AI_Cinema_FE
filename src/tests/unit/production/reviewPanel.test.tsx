@@ -48,7 +48,7 @@ describe('ReviewPanel - the review sheet', () => {
     expect(screen.getByText('Hãng phim chưa cam kết')).toBeInTheDocument();
   });
 
-  it('lets the Reviewer in charge approve a version under review', async () => {
+  it('lets the Content Manager in charge approve a version under review', async () => {
     const calls = routeFetch({ '/media-assets/a1/reviews': {} });
     const onChanged = renderPanel(sheet('IN_REVIEW'));
 
@@ -112,7 +112,7 @@ describe('ReviewPanel - the review sheet', () => {
   });
 });
 
-describe('ReviewPanel - the compliance check (BR-42)', () => {
+describe('ReviewPanel - the compliance check (BR-37)', () => {
   const form = () => screen.getByRole('form', { name: 'Kết quả kiểm tra tuân thủ' });
   const pass = (name: string) => userEvent.click(within(within(form()).getByText(name).parentElement!).getByLabelText('Đạt'));
   const compared = () => userEvent.click(screen.getByLabelText('Tôi đã đối chiếu tập phim với các chính sách đang áp dụng'));
@@ -124,7 +124,7 @@ describe('ReviewPanel - the compliance check (BR-42)', () => {
     },
   ];
 
-  it('shows the policies in force beside the form and asks the Reviewer to confirm comparing them', async () => {
+  it('shows the policies in force beside the form and asks the Content Manager to confirm comparing them', async () => {
     routeFetch({ '/policies/in-force': inForce, '/media-assets/a1/compliance-checks': {} });
     renderPanel(sheet('LABELED'));
 

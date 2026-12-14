@@ -105,7 +105,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
   const { user, logout } = useAppStore();
   const can = useCan();
   const title = useTitle(area);
-  // An account that reads every project without managing any only oversees it (BR-55).
+  // An account that reads every project without managing any only oversees it (BR-10).
   const oversight = area === 'manager' && !can(PERMISSION.PROJECT_MANAGE) && can(PERMISSION.PROJECT_READ_ALL);
 
   return (

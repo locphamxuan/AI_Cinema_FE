@@ -200,7 +200,7 @@ function FilmRow({ film, expanded, onToggle, pricing }: FilmRowProps) {
                 {film.episodes.map((e) => (
                   <tr key={e.id} className="border-t border-border">
                     <td className="py-1.5 pl-10">Tập {e.episodeNumber}{e.title && e.title !== `Tập ${e.episodeNumber}` ? ` - ${e.title}` : ''}</td>
-                    <td className="py-1.5 text-right tabular-nums">{e.coinPrice ? `${e.coinPrice} Xu` : 'Miễn phí'}</td>
+                    <td className="py-1.5 text-right tabular-nums">{e.coinPrice ? `${e.coinPrice} Xu` : 'Chưa đặt giá'}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatNumber(e.views)}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatNumber(e.purchases)}</td>
                     <td className="py-1.5 text-right tabular-nums text-warning">

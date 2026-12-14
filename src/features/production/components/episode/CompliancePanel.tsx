@@ -13,7 +13,7 @@ import { COMPLIANCE_CHECK, COMPLIANCE_RESULT } from '../../lib/labels';
 type Verdict = { result: 'PASS' | 'FAIL' | null; failureReason: string };
 
 /**
- * Step 11 (BR-42): the Reviewer checks the approved version against the policies in force, shown beside the form,
+ * Step 11 (BR-37): the Content Manager checks the approved version against the policies in force, shown beside the form,
  * and confirms having compared them before recording the result.
  */
 export function CompliancePanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; canAct: boolean; onChanged: () => Promise<void> }) {

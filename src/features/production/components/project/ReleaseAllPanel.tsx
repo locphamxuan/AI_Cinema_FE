@@ -41,7 +41,7 @@ export function ReleaseAllPanel() {
       <div className="text-sm">
         <p className="font-semibold text-foreground">Đã duyệt xong toàn bộ: {waiting.length} tập là Phim bản cuối chờ phát hành.</p>
         {unpriced.length > 0 && (
-          <p className="text-muted-foreground">Còn {unpriced.length} tập chưa đặt giá Xu hoặc chọn miễn phí; đặt xong mới phát hành tất cả được.</p>
+          <p className="text-muted-foreground">Còn {unpriced.length} tập chưa đặt giá Xu; đặt xong mới phát hành tất cả được.</p>
         )}
       </div>
       <Button size="sm" onClick={() => setConfirming(true)} disabled={unpriced.length > 0}>

@@ -3,7 +3,7 @@ import { Panel } from '@/components/data/ui';
 import { InForcePolicies } from '@/features/policies/InForcePolicies';
 import { PERMISSION } from '@/lib/permissions';
 
-/** The Reviewer's read-only view of the rules in force; the same list shows beside each compliance check. */
+/** The Content Manager's read-only view of the rules in force; the same list shows beside each compliance check. */
 export default function Page() {
   return (
     <main className="mx-auto w-full max-w-4xl px-6 py-6">
