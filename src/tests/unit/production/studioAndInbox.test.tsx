@@ -167,7 +167,7 @@ describe('StudiosPage (BR-59)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('shows the catalog read-only to Reviewer or an account that cannot manage it', async () => {
+  it('shows the catalog read-only to Content Manager or an account that cannot manage it', async () => {
     nav.pathname = '/manager/studios';
     signInAs('manager');
     routeFetch({ '/studios': [studio()] });

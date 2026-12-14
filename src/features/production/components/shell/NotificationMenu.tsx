@@ -97,7 +97,7 @@ export function NotificationMenu() {
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push(`/${homeAreaOf(role) ?? 'reviewer'}/notifications`);
+                router.push(`/${homeAreaOf(role) ?? 'manager'}/notifications`);
               }}
               className="text-[11px] font-medium text-muted-foreground hover:text-primary hover:underline cursor-pointer"
             >

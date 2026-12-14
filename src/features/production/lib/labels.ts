@@ -73,7 +73,7 @@ export const LABEL_TYPE: Record<LabelType, string> = {
   AI_ASSISTED: 'AI hỗ trợ',
 };
 
-/** Default text of each label, editable by the Reviewer (BR-40). */
+/** Default text of each label, editable by the Content Manager (BR-40). */
 export const LABEL_DEFAULT_TEXT: Record<LabelType, string> = {
   AI_GENERATED: 'Nội dung được tạo bởi AI',
   AI_EDITED: 'Nội dung được chỉnh sửa bằng AI',

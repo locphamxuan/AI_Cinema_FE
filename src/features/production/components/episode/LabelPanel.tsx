@@ -33,7 +33,7 @@ function LabelPreview({ text, location }: { text: string; location: LabelLocatio
 }
 
 /**
- * Step 10: the Reviewer confirms the label the Creator proposed or changes it, and sees how it will show over the
+ * Step 10: the Content Manager confirms the label the studio proposed or changes it, and sees how it will show over the
  * video. Changing a label after the legal check sends the episode back to be checked again.
  */
 export function LabelPanel({ sheet, canAct, onChanged }: { sheet: ReviewSheet; canAct: boolean; onChanged: () => Promise<void> }) {

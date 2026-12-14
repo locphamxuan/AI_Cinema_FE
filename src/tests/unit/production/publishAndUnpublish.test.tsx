@@ -140,7 +140,7 @@ describe('PublishPanel - release (Content Manager in charge)', () => {
   });
 
   it('shows the refusal of the API when the release fails', async () => {
-    routeFetch({ '/episodes/e1/publications': failWith(409, 'The Reviewer has not confirmed this Final Film') });
+    routeFetch({ '/episodes/e1/publications': failWith(409, 'The Content Manager has not confirmed this Final Film') });
     const onChanged = show(episode(), { canPublish: true });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Phát hành ngay' }));

@@ -5,7 +5,7 @@ import { PosterWall } from '@/components/auth/PosterWall';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 
 /**
- * Sign-in for the internal back office (Reviewer, Creator, Staff, Admin): one card in the middle of a wall of
+ * Sign-in for the internal back office (Content Manager, Staff, Admin): one card in the middle of a wall of
  * the AI films the platform publishes.
  */
 export default function LoginPage() {

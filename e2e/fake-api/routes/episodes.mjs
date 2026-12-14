@@ -125,7 +125,7 @@ on('POST', '/episodes/:id/final-confirmation', ({ db, user, params }) => {
 }, ['CONTENT_MANAGER']);
 on('POST', '/episodes/:id/final-rejection', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
-  if (!episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
+  if (!episode.finalConfirmedAt) throw refuse(409, 'The Content Manager has not confirmed this Final Film');
   if (!String(body.reason ?? '').trim()) throw refuse(400, 'Say why the Final Film goes back (reason)');
   Object.assign(episode, { finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: body.reason.trim() });
   touch(project);
@@ -163,7 +163,7 @@ on('GET', '/episodes/:id/publications', ({ db, user, params }) => {
 on('POST', '/episodes/:id/publications', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
   assertStatus(episode.status, RELEASABLE, 'publish an episode');
-  if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Reviewer has not confirmed this Final Film');
+  if (episode.status === 'COMPLIANCE_PASSED' && !episode.finalConfirmedAt) throw refuse(409, 'The Content Manager has not confirmed this Final Film');
   if (episode.coinPrice === null) throw refuse(409, 'Set the Coin price of the episode first');
   // BE publication.service (03/12/2026): nothing of a project goes out while another episode is unfinished.
   const unfinished = db.episodes.filter((e) => e.movieId === episode.movieId && e.id !== episode.id

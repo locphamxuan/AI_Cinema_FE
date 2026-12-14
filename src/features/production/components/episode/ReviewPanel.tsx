@@ -15,7 +15,7 @@ import { CompliancePanel } from './CompliancePanel';
 
 /**
  * Steps 8–11 on one delivered version: the review sheet, approve or send back to the studio (BR-16, BR-18),
- * the AI label (BR-40) and the compliance check (BR-42, CompliancePanel). `canAct` is the Reviewer in charge while the studio works.
+ * the AI label (BR-40) and the compliance check (BR-42, CompliancePanel). `canAct` is the Content Manager in charge while the studio works.
  */
 export function ReviewPanel({
   sheet,

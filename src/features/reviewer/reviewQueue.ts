@@ -26,7 +26,7 @@ export interface QueueItem {
   stages?: QueueStage[];
 }
 
-export const FILTER_STAGE: Record<Exclude<QueueFilter, 'all'>, QueueStage> = {
+const FILTER_STAGE: Record<Exclude<QueueFilter, 'all'>, QueueStage> = {
   master: 'MASTER_AUDIT',
   revising: 'STUDIO_REVISING',
   approved: 'FINAL_CONFIRMED',

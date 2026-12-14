@@ -7,7 +7,7 @@ test('ST-WEB-04 a Content Manager creates a project with idea, genre and budget,
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Tạo dự án phim')).toBeVisible();
-  // No Reviewer or Creator to pick: whoever creates the project is in charge of it.
+  // Nobody to pick: whoever creates the project is in charge of it.
   await expect(dialog.getByLabel(/Reviewer|Creator/)).toHaveCount(0);
   await dialog.getByLabel('Tên phim').fill('Dự án thử nghiệm');
   await dialog.getByLabel('Loại phim').selectOption({ label: 'Phim nhiều tập' });

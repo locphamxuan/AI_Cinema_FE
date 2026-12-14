@@ -9,15 +9,13 @@ import { PERMISSION, type PermissionKey } from '@/lib/permissions';
 const grant = (...keys: PermissionKey[]) => (p: PermissionKey) => keys.includes(p);
 
 describe('production routes', () => {
-  it('sends Creators to /creator and everyone else to /reviewer', () => {
-    expect(productionBaseFor('manager')).toBe('/manager');
+  it('sends the Content Manager to /manager and the Admin to /admin', () => {
     expect(productionBaseFor('manager')).toBe('/manager');
     expect(productionBaseFor('admin')).toBe('/admin');
     expect(productionPaths.project('/manager', 'm1', 'studio')).toBe('/manager/projects/m1?tab=studio');
   });
 
   it.each([
-    ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
     ['/projects/m1/episodes/e1', 'manager', '/manager/projects/m1/episodes/e1'],
     ['/projects/m1/studio', 'manager', '/manager/projects/m1?tab=studio'],
     ['/projects/m1', 'admin', '/admin/projects/m1'],

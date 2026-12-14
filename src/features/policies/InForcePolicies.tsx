@@ -7,8 +7,8 @@ import { POLICY_TYPE_KEYS, POLICY_TYPES } from './policyLabels';
 import { PolicyText } from './PolicyText';
 
 /**
- * The policies in force right now (GET /policies/in-force), grouped by type, each with what the Reviewer checks
- * against it. Shown next to the compliance check and on the Reviewer's "Chính sách" page.
+ * The policies in force right now (GET /policies/in-force), grouped by type, each with what the Content Manager checks
+ * against it. Shown next to the compliance check and on the Content Manager's "Chính sách" page.
  */
 export function InForcePolicies() {
   const list = useResource('policies:in-force', () => policyService.inForce());
