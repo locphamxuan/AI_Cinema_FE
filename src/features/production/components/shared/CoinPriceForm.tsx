@@ -11,13 +11,11 @@ const MAX_COIN_PRICE = 1_000_000;
 export interface PricedEpisode {
   id: string;
   coinPrice: number | null;
-  isFreeForMember?: boolean | null;
 }
 
 /**
- * The Xu price of an episode on one line: price, "free for members", and the button that saves both. Ticking "free"
- * no longer saves on its own, so a released episode never loses its price by accident: the button sends either the
- * free flag or the new price. On a released episode the button reads "Cập nhật giá Xu".
+ * The Xu price of an episode on one line, with the button that saves it. Every episode is paid (14/12/2026): the price
+ * is a whole number of at least 1 Xu inside the Admin's range. On a released episode the button reads "Cập nhật giá Xu".
  */
 export function CoinPriceForm({
   episode,
@@ -25,7 +23,6 @@ export function CoinPriceForm({
   range,
   busy,
   onSavePrice,
-  onSaveFree,
 }: {
   episode: PricedEpisode;
   released: boolean;
@@ -33,28 +30,24 @@ export function CoinPriceForm({
   range?: { min: number; max: number };
   busy: boolean;
   onSavePrice: (coinPrice: number) => Promise<boolean>;
-  onSaveFree: () => Promise<boolean>;
 }) {
-  const wasFree = !!episode.isFreeForMember;
-  const [price, setPrice] = useState(!wasFree && episode.coinPrice !== null ? String(episode.coinPrice) : '');
-  const [free, setFree] = useState(wasFree);
+  const [price, setPrice] = useState(episode.coinPrice ? String(episode.coinPrice) : '');
   const value = Number(price);
-  const valid = price !== '' && Number.isInteger(value) && value >= 0 && value <= MAX_COIN_PRICE;
+  const valid = price !== '' && Number.isInteger(value) && value >= 1 && value <= MAX_COIN_PRICE;
   const outOfRange = valid && !!range && (value < range.min || value > range.max);
   const problem =
-    free || price === '' ? null
-    : !valid ? `Giá Xu phải là số nguyên từ 0 đến ${formatNumber(MAX_COIN_PRICE)}.`
+    price === '' ? null
+    : !valid ? `Giá Xu phải là số nguyên từ 1 đến ${formatNumber(MAX_COIN_PRICE)}.`
     : outOfRange ? `Giá Xu phải trong khoảng Quản trị viên cho phép (${range!.min}–${range!.max}).`
     : null;
-  const unchanged = free ? wasFree : !wasFree && value === episode.coinPrice;
-  const ready = free || (valid && !outOfRange);
+  const unchanged = value === episode.coinPrice;
+  const ready = valid && !outOfRange;
   const label = `Giá Xu${range ? ` (khoảng hợp lệ ${range.min}–${range.max})` : ''}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ready || unchanged) return;
-    if (free) await onSaveFree();
-    else await onSavePrice(value);
+    await onSavePrice(value);
   };
 
   return (
@@ -64,27 +57,17 @@ export function CoinPriceForm({
           <span className="text-xs font-medium text-foreground">{label}</span>
           <input
             type="number"
-            min={0}
+            min={1}
             max={MAX_COIN_PRICE}
             step={1}
             aria-label={label}
             aria-invalid={!!problem}
-            value={free ? '' : price}
-            disabled={free || busy}
-            placeholder={free ? 'Miễn phí' : 'Nhập giá'}
+            value={price}
+            disabled={busy}
+            placeholder="Nhập giá"
             onChange={(e) => setPrice(e.target.value)}
             className={`${fieldInputClass} w-28 py-1.5`}
           />
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
-          <input
-            type="checkbox"
-            checked={free}
-            disabled={busy}
-            onChange={(e) => setFree(e.target.checked)}
-            className="rounded border-input text-primary focus:ring-primary/30"
-          />
-          <span className="text-xs text-secondary-foreground">Miễn phí cho mọi thành viên</span>
         </label>
         <Button type="submit" size="sm" disabled={busy || !ready || unchanged}>
           {released ? 'Cập nhật giá Xu' : 'Lưu giá'}

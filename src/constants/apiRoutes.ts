@@ -87,7 +87,6 @@ export const API_ROUTES = {
     AI_LABELS: (id: string) => `/media-assets/${id}/ai-content-labels`,
     COMPLIANCE: (id: string) => `/media-assets/${id}/compliance-checks`,
     COIN_PRICE: (episodeId: string) => `/episodes/${episodeId}/coin-price`,
-    ACCESS_FLAGS: (episodeId: string) => `/episodes/${episodeId}/access-flags`,
     FINAL_CONFIRMATION: (episodeId: string) => `/episodes/${episodeId}/final-confirmation`,
     FINAL_REJECTION: (episodeId: string) => `/episodes/${episodeId}/final-rejection`,
     PUBLICATIONS: (episodeId: string) => `/episodes/${episodeId}/publications`,

@@ -36,7 +36,7 @@ export interface ProjectCapabilities {
   ingest: boolean;
   /** Review films, label them, check compliance and confirm the Final Film. */
   review: boolean;
-  /** Set the Coin price (inside the Admin range) and the free flags of an episode. */
+  /** Set the Coin price of an episode (inside the Admin range). */
   price: boolean;
   /** Publish, schedule, take down or send back the Final Film. */
   publish: boolean;

@@ -108,7 +108,7 @@ export function FinalFilmPanel({
           ['Trạng thái mới', 'Phim bản cuối chờ phát hành'],
           ...(poster ? [['Ảnh bìa', poster.set ? 'Đã có' : 'Chưa có'] as [string, string]] : []),
         ]}
-        consequence="tập chuyển sang đặt giá Xu, cấu hình tập miễn phí và phát hành."
+        consequence="tập chuyển sang đặt giá Xu và phát hành."
         confirmLabel="Xác nhận Phim bản cuối"
         busy={busy}
         onClose={() => setConfirming(false)}

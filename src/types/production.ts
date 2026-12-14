@@ -77,7 +77,6 @@ export interface Episode {
   dueDate: string | null;
   approvedMediaAssetId: string | null;
   coinPrice: number | null;
-  isFreeForMember?: boolean;
   /** The Content Manager confirmed this version as the Final Film; only then may it be published. */
   finalConfirmedAt: string | null;
   finalConfirmedById: string | null;
