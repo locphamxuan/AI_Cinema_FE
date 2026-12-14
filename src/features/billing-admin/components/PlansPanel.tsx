@@ -137,7 +137,7 @@ function PriceModal({ plan, onClose, onDone }: ModalProps & { plan: AdminPlan })
         <FormField label="Bắt đầu áp dụng" hint="Để trống để áp dụng ngay.">
           <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} className={fieldInputClass} />
         </FormField>
-        <p className="text-[11px] text-muted-foreground">Người đang dùng gói giữ giá cũ tới hết kỳ đã trả; từ lần gia hạn sau mới tính giá mới.</p>
+        <p className="text-[11px] text-muted-foreground">Người đang dùng gói giữ giá cũ tới hết kỳ đã trả; từ lần gia hạn sau mới tính giá mới. Ai đã qua hạn tắt tự gia hạn thì kỳ kế tiếp vẫn tính giá cũ nếu giá tăng. Người đang bật tự gia hạn được báo ngay khi đặt giá.</p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>
             Huỷ
