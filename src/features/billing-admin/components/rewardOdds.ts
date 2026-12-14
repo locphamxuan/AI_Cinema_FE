@@ -1,7 +1,6 @@
 import type { RewardPrize } from '@/types/billing';
 
 /** The BE limits for a prize: plan days 1–30, bonus Coins 1–100 000 (also a check-in day). */
-export const MAX_PLAN_DAYS = 30;
 export const MAX_REWARD_BONUS_COINS = 100_000;
 
 /**
