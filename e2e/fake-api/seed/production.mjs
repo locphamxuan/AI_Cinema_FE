@@ -32,7 +32,6 @@ function episode(movieId, seasonId, n, episodeNumber, title, status, fields = {}
     dueDate: null,
     approvedMediaAssetId: null,
     coinPrice: null,
-    isFreeForMember: false,
     finalConfirmedAt: null,
     finalConfirmedById: null,
     finalRejectionNote: null,

@@ -137,7 +137,7 @@ describe('AdminMoviesPanel', () => {
             genres: [{ id: 'g1', name: 'Kinh dị' }], likeCount: 12, viewCount: 340, purchases: 9, coinsEarned: 27, refundedCoins: 0,
             episodes: [
               { id: 'e1', episodeNumber: 1, title: 'Tập 1', coinPrice: 0, status: 'PUBLISHED', views: 200, purchases: 0, coinsEarned: 0, refundedCoins: 0 },
-              { id: 'e2', episodeNumber: 2, title: 'Tập 2', coinPrice: 3, isFreeForMember: false, status: 'PUBLISHED', views: 140, purchases: 9, coinsEarned: 27, refundedCoins: 0 },
+              { id: 'e2', episodeNumber: 2, title: 'Tập 2', coinPrice: 3, status: 'PUBLISHED', views: 140, purchases: 9, coinsEarned: 27, refundedCoins: 0 },
             ],
           },
         ],

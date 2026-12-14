@@ -72,21 +72,19 @@ describe('PublishPanel - the Coin price (Content Manager in charge)', () => {
     const input = await screen.findByLabelText(/Giá Xu/);
     await userEvent.clear(input);
     await userEvent.type(input, '1000001');
-    expect(screen.getByText(/Giá Xu phải là số nguyên từ 0 đến 1/)).toBeInTheDocument();
+    expect(screen.getByText(/Giá Xu phải là số nguyên từ 1 đến 1/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
-  it('makes an episode free for members with no price, and offers no Guest option any more', async () => {
-    const calls = routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings, '/episodes/e1/access-flags': {} });
-    show(episode({ isFreeForMember: false }), { canPrice: true });
-    expect(screen.queryByLabelText(/khách chưa đăng nhập/)).not.toBeInTheDocument();
-    await userEvent.click(await screen.findByLabelText('Miễn phí cho mọi thành viên'));
-    // Ticking alone saves nothing: the button sends it.
-    expect(calls.some((c) => c.path === '/episodes/e1/access-flags')).toBe(false);
-    expect(screen.getByPlaceholderText('Miễn phí')).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Lưu giá' }));
-
-    await waitFor(() => expect(bodyOf(calls, '/episodes/e1/access-flags', 'PATCH')).toEqual({ isFreeForMember: true }));
+  it('offers no free option: every episode needs a price of at least 1 Xu (14/12/2026)', async () => {
+    routeFetch({ '/episodes/e1/publications': [], '/platform-settings': settings });
+    show(episode(), { canPrice: true });
+    const input = await screen.findByLabelText(/Giá Xu/);
+    expect(screen.queryByLabelText(/Miễn phí/)).not.toBeInTheDocument();
+    await userEvent.clear(input);
+    await userEvent.type(input, '0');
+    expect(screen.getByText(/Giá Xu phải là số nguyên từ 1/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu giá' })).toBeDisabled();
   });
 
   it('lets the Content Manager change the price of a released episode with "Cập nhật giá Xu"', async () => {

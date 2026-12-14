@@ -132,11 +132,11 @@ on('POST', '/episodes/:id/final-rejection', ({ db, user, params, body }) => {
   return episode;
 }, ['CONTENT_MANAGER']);
 
-// ---- Price, free flags and releases (the Content Manager in charge) ----
+// ---- Price and releases (the Content Manager in charge) ----
 on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
   const price = Number(body.coinPrice);
-  if (!Number.isInteger(price) || price < 0 || price > 1_000_000) throw refuse(400, 'The Coin price must be a whole number from 0 to 1000000');
+  if (!Number.isInteger(price) || price < 1 || price > 1_000_000) throw refuse(400, 'coinPrice must not be less than 1');
   // BR-42: the price must sit inside the range the Admin sets (pricing.service).
   const { episodeCoinPriceMin: rangeMin, episodeCoinPriceMax: rangeMax } = db.settings;
   if (price < rangeMin || price > rangeMax) {
@@ -145,13 +145,6 @@ on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
   episode.coinPrice = price;
   touch(project);
   return { episodeId: episode.id, coinPrice: price, inRange: true, rangeMin, rangeMax, alert: null };
-}, ['CONTENT_MANAGER']);
-on('PATCH', '/episodes/:id/access-flags', ({ db, user, params, body }) => {
-  const { episode } = episodeFor(db, params.id, user, 'manager');
-  // Free for members means no Coin price (BE pricing.service): ticking sets 0, unticking asks for a price again.
-  const isFreeForMember = !!body.isFreeForMember;
-  Object.assign(episode, { isFreeForMember, coinPrice: isFreeForMember ? 0 : null });
-  return { episodeId: episode.id, isFreeForMember, coinPrice: episode.coinPrice };
 }, ['CONTENT_MANAGER']);
 
 const publicationView = (p) => ({ ...p, publishedBy: person(userById(p.publishedById)), unpublishedBy: person(p.unpublishedById ? userById(p.unpublishedById) : null) });

@@ -13,7 +13,7 @@ function newEpisode(db, movieId, seasonId, input, episodeNumber) {
     id: id(), movieId, seasonId, episodeNumber, title: input.title.trim(), synopsis: input.synopsis ?? null, script: input.script ?? null,
     thumbnailUrl: null, status: 'DRAFT', targetDurationSeconds: input.targetDurationSeconds, deliveryDeadline: input.deliveryDeadline,
     dueDate: null, approvedMediaAssetId: null, coinPrice: null,
-    isFreeForMember: false, finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
+    finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
     revisionStartedAt: null, createdAt: now(), updatedAt: now(),
   };
   db.episodes.push(episode);
