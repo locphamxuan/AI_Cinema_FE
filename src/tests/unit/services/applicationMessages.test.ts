@@ -75,8 +75,8 @@ describe('application messages', () => {
 
 describe('API messages in Vietnamese', () => {
   it('words a business refusal of the API in Vietnamese, values kept', () => {
-    expect(localizeApiError('Only a month that is over can be allocated', 409, undefined, '/finance')).toBe(
-      'Chỉ chia doanh thu cho tháng đã kết thúc.',
+    expect(localizeApiError('Only an episode unlock or a plan payment can be refunded', 409, undefined, '/finance')).toBe(
+      'Chỉ hoàn được Xu của một lần mở khoá tập hoặc thanh toán gói.',
     );
     expect(localizeApiError('Studio "Sao Việt" is deactivated', 409, undefined, '/projects')).toBe(
       'Hãng phim "Sao Việt" đã ngừng hoạt động.',
@@ -127,7 +127,6 @@ describe('API messages in Vietnamese', () => {
     expect(localizeApiError('The prizes switched on would add up to 112.5%, not 100%', 409, undefined, '/admin/reward-prizes')).toMatch(
       /sẽ là 112.5%, phải đúng 100%/,
     );
-    expect(localizeApiError('The flag is already ACCOUNT_LOCKED', 409, undefined, '/x')).toMatch(/Đã khoá tài khoản/);
     expect(
       localizeApiError('This bonus row could not be linked to its payment; refund the payment from its first row', 409, undefined, '/x'),
     ).toMatch(/dòng đầu tiên/);

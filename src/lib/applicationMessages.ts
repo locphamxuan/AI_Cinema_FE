@@ -96,7 +96,7 @@ export const APPLICATION_MESSAGES = {
 /** BR-19: what the backend still misses before a release, named in Vietnamese for the Content Manager in charge. */
 const RELEASE_BLOCKERS: Record<string, string> = {
   'an approved media version': 'bản phim đã được duyệt',
-  'the Final Film confirmation of the Reviewer': 'xác nhận Phim bản cuối',
+  'the Final Film confirmation of the Content Manager': 'xác nhận Phim bản cuối',
   'a Coin price (BR-29)': 'giá Xu của tập',
   'the movie synopsis': 'tóm tắt phim (điền ở tab Tổng quan)',
   'the movie age rating': 'độ tuổi phim (điền ở tab Tổng quan)',
