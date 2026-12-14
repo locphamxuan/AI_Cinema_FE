@@ -187,7 +187,8 @@ export function Select<T extends string = string>({
           id={listboxId}
           role="listbox"
           tabIndex={-1}
-          style={menuStyle}
+          // Inside a dialog the body takes no pointer events: the menu, drawn on the body, takes them back.
+          style={{ ...menuStyle, pointerEvents: 'auto' }}
           className={`w-max min-w-[170px] z-[60] rounded-xl border border-border bg-card backdrop-blur-md shadow-xl shadow-black/20 dark:shadow-black/40 py-1.5 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150 ${menuClassName}`}
         >
           <div className="max-h-60 overflow-y-auto space-y-0.5 px-1 scrollbar-thin">
