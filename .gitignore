@@ -140,3 +140,4 @@ vite.config.ts.timestamp-*
 
 # CodeGraph local index (machine-specific cache, do not commit)
 .codegraph/
+AGENTS.md
