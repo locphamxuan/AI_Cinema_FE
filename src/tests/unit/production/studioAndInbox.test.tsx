@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('StudiosPage (BR-59)', () => {
+describe('StudiosPage (BR-52)', () => {
   it('lets the Admin add a studio and delete only one nobody used', async () => {
     nav.pathname = '/admin/studios';
     signInAs('admin');

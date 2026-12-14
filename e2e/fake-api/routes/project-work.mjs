@@ -20,7 +20,7 @@ function newEpisode(db, movieId, seasonId, input, episodeNumber) {
   return episode;
 }
 
-// Stop an open project (BR-102), its Content Manager or the Admin as oversight: STOPPED with its reason, signed
+// Stop an open project (BR-34), its Content Manager or the Admin as oversight: STOPPED with its reason, signed
 // contract or not (05/12/2026: the separate cancel was merged into it); open rounds are withdrawn.
 on('POST', '/projects/:id/stop', ({ db, params, body, user }) => {
   const project = projectFor(db, params.id, user, can(db, user, 'project:oversee') ? 'read' : 'manager');

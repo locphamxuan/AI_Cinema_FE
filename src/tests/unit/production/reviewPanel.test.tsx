@@ -112,7 +112,7 @@ describe('ReviewPanel - the review sheet', () => {
   });
 });
 
-describe('ReviewPanel - the compliance check (BR-42)', () => {
+describe('ReviewPanel - the compliance check (BR-37)', () => {
   const form = () => screen.getByRole('form', { name: 'Kết quả kiểm tra tuân thủ' });
   const pass = (name: string) => userEvent.click(within(within(form()).getByText(name).parentElement!).getByLabelText('Đạt'));
   const compared = () => userEvent.click(screen.getByLabelText('Tôi đã đối chiếu tập phim với các chính sách đang áp dụng'));

@@ -112,7 +112,7 @@ export interface PlanInput {
   features?: PlanFeatures;
 }
 
-/** What a plan allows (BR-34): device and stream limits, new devices per 30 days and the highest quality. */
+/** What a plan allows (BR-29): device and stream limits, new devices per 30 days and the highest quality. */
 export interface PlanFeatures {
   maxRegisteredDevices?: number;
   maxConcurrentStreams?: number;
@@ -180,7 +180,7 @@ export interface ReportRange {
   to?: string;
 }
 
-/** GET /admin/reward-rules - one rung of the check-in streak ladder (BR-05). */
+/** GET /admin/reward-rules - one rung of the check-in streak ladder (BR-04). */
 export interface RewardRule {
   id: string;
   code: string;

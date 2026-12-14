@@ -6,7 +6,7 @@ import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import type { NewSeasonInput } from '@/types/production';
 import { EpisodeRowsEditor, emptyEpisode, episodesValid, toEpisodeInput, type EpisodeDraft } from './EpisodeRowsEditor';
 
-/** A season as the Content Manager plans it: the day it is released and its episodes (BR-37, BR-60). */
+/** A season as the Content Manager plans it: the day it is released and its episodes (BR-32, BR-53). */
 export interface SeasonDraft {
   title: string;
   /** YYYY-MM-DD, optional: the day the season is released. */

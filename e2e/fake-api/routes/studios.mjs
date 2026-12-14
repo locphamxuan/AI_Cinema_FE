@@ -1,4 +1,4 @@
-// Partner studios (BR-59): the catalog the Admin keeps and the Create Project modal picks from.
+// Partner studios (BR-52): the catalog the Admin keeps and the Create Project modal picks from.
 import { on, refuse } from '../core.mjs';
 
 on('GET', '/studios', ({ db, query }) => {

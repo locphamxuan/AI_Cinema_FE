@@ -14,7 +14,7 @@ const POLL_MS = 60_000;
 /** Notifications the bell lists; the full list is on the notifications page. */
 const LATEST_COUNT = 15;
 
-/** In-app notifications of internal accounts (BR-53): unread badge, latest list, open the linked screen. */
+/** In-app notifications of internal accounts (BR-47): unread badge, latest list, open the linked screen. */
 export function NotificationMenu() {
   const router = useRouter();
   const role = useAppStore((s) => s.user?.role);

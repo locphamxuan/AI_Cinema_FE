@@ -16,7 +16,7 @@ Dùng skill này khi review hoặc tự kiểm tra một màn hình/component v�
 - [ ] Component nhạy cảm bọc trong `<RequirePermission permission="...">`, không chỉ ẩn bằng CSS.
 - [ ] Nút hành động (Publish, Adjust wallet, Lock account...) disable rõ ràng kèm tooltip lý do khi user thiếu quyền, không im lặng biến mất.
 
-### Cổng tuân thủ nhãn AI (MF-5 / BR-10)
+### Cổng tuân thủ nhãn AI (MF-5 / BR-35)
 - [ ] Màn hình review/publish phim hiển thị **trạng thái từng điều kiện nhãn** (overlay/metadata/legal_basis/coverage) dạng checklist trực quan, không chỉ 1 thông báo lỗi chung chung.
 - [ ] Nút "Publish" tự disable khi còn điều kiện chưa đạt — không dựa hoàn toàn vào lỗi 400 từ API.
 

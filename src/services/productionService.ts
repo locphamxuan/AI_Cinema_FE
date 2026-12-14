@@ -104,7 +104,7 @@ export const productionService = {
   /** The poster image the studio sent: the Content Manager in charge or the Admin downloads it, then sets the poster. */
   downloadStudioPoster: (movieId: string) => apiClient.getBlob(R.STUDIO_POSTER_CONTENT(movieId)),
 
-  // ---- Production cost (VND, BR-45/46) ----
+  // ---- Production cost (VND, BR-40/41) ----
   getCosts: (movieId: string) => apiClient.get<CostLedger>(R.COSTS(movieId)),
   /** Admin: BUDGET once, then CORRECTION with a reason; ADDITIONAL only comes from an approved cost request. */
   addCostEntry: (movieId: string, entry: { entryType: 'BUDGET' | 'CORRECTION'; amountVnd: number; reason?: string }) =>

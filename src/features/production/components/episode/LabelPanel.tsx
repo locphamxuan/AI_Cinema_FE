@@ -19,7 +19,7 @@ const POSITION: Record<LabelLocation, string> = {
   INTRO_NOTICE: 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
 };
 
-/** What the viewer sees over the video: the AI label at the chosen place (BR-40, Điều 44 Luật AI, Điều 18 NĐ 142). */
+/** What the viewer sees over the video: the AI label at the chosen place (BR-35, Điều 44 Luật AI, Điều 18 NĐ 142). */
 function LabelPreview({ text, location }: { text: string; location: LabelLocation }) {
   return (
     <div

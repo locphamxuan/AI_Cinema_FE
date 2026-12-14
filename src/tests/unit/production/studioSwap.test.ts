@@ -6,7 +6,7 @@ type Status = 'BRIEF_SENT' | 'STUDIO_ACCEPTED' | 'IN_PROGRESS' | 'DELIVERED' | '
 const handoff = (seasonId: string | null, milestoneStatus: Status, offeredFeeVnd: number) => ({ seasonId, milestoneStatus, offeredFeeVnd });
 const cost = (remainingVnd: number) => ({ budgetVnd: 0, committedVnd: 0, remainingVnd });
 
-describe('studio swap preview (BR-59)', () => {
+describe('studio swap preview (BR-52)', () => {
   it('gives the replaced fee back to the budget when the old studio keeps nothing', () => {
     const project = { cost: cost(10_000_000), studioHandoffs: [handoff('s1', 'IN_PROGRESS', 40_000_000), handoff('s2', 'BRIEF_SENT', 50_000_000)] };
     expect(swapPreview(project, 's2')).toEqual({ replacedFeeVnd: 50_000_000, maxOfferVnd: 60_000_000 });

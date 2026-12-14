@@ -1,5 +1,5 @@
 /**
- * Partner studios (BR-59), their STUDIO login accounts, and the hand-offs (BR-58): the catalog the Admin keeps,
+ * Partner studios (BR-52), their STUDIO login accounts, and the hand-offs (BR-51): the catalog the Admin keeps,
  * the hand-off the signed contract opens, and a studio change with its brief. The system moves the milestones.
  */
 import { apiClient } from './apiClient';

@@ -20,9 +20,9 @@ import { UnpublishModal } from './UnpublishModal';
 /** The highest Coin price the API accepts for one episode (SetCoinPriceRequestDto). */
 
 /**
- * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-29, BR-47; the API
- * answers 400 PRICE_OUT_OF_RANGE otherwise) and the free flags (BR-03/19), releases the Final Film now or on a
- * schedule once it was confirmed, and takes an episode down (BR-52, BR-56).
+ * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-26, BR-42; the API
+ * answers 400 PRICE_OUT_OF_RANGE otherwise) and the free flags (BR-03/16), releases the Final Film now or on a
+ * schedule once it was confirmed, and takes an episode down (BR-46, BR-49).
  */
 export function PublishPanel({
   episode,

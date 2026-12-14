@@ -28,7 +28,7 @@ const applied: AiContentLabel = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('LabelPanel (BR-40)', () => {
+describe('LabelPanel (BR-35)', () => {
   it('shows the Content Manager the proposed label and how it will look over the video before it is applied', async () => {
     const calls = routeFetch({});
     render(<LabelPanel sheet={sheet('APPROVED', null)} canAct onChanged={async () => undefined} />);

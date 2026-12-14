@@ -25,7 +25,7 @@ interface Props {
   onDone: () => Promise<void>;
 }
 
-/** Create or edit a plan: how Members see it, how long a cycle lasts and what it allows (BR-34). */
+/** Create or edit a plan: how Members see it, how long a cycle lasts and what it allows (BR-29). */
 export function PlanFormModal({ plan, onClose, onDone }: Props) {
   const [form, setForm] = useState<PlanForm>(() => planFormOf(plan));
   // Errors show once a field was touched or the Admin tried to save, not while the form is still empty.

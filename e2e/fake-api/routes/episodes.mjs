@@ -137,7 +137,7 @@ on('PATCH', '/episodes/:id/coin-price', ({ db, user, params, body }) => {
   const { episode, project } = episodeFor(db, params.id, user, 'manager');
   const price = Number(body.coinPrice);
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) throw refuse(400, 'The Coin price must be a whole number from 0 to 1000000');
-  // BR-47: the price must sit inside the range the Admin sets (pricing.service).
+  // BR-42: the price must sit inside the range the Admin sets (pricing.service).
   const { episodeCoinPriceMin: rangeMin, episodeCoinPriceMax: rangeMax } = db.settings;
   if (price < rangeMin || price > rangeMax) {
     throw refuse(400, `The price must be between ${rangeMin} and ${rangeMax} Coins`, { reason: 'PRICE_OUT_OF_RANGE', rangeMin, rangeMax });
@@ -200,7 +200,7 @@ on('POST', '/publications/:id/unpublish', ({ db, user, params, body }) => {
     if (project.status === 'COMPLETED') project.status = 'UNDER_REVISION';
   } else {
     episode.status = live ? 'UNPUBLISHED' : 'COMPLIANCE_PASSED';
-    // BR-52: an episode taken down for good pays back everyone who bought it.
+    // BR-46: an episode taken down for good pays back everyone who bought it.
     if (live && db.settings.refundOnRemoval) {
       for (const unlock of db.unlocks.filter((u) => u.episodeId === episode.id && !u.revokedAt)) {
         unlock.revokedAt = now();

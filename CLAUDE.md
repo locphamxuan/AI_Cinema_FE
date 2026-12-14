@@ -22,7 +22,7 @@ Mỗi `features/<name>` tự chứa: `pages/`, `components/`, `hooks/`, `api.ts`
 ## Quy ước bắt buộc
 
 - **Guard theo permission**, không theo role name: `<RequirePermission permission="movie:publish">`. Bám đúng ma trận phân quyền ở PROJECT_OVERVIEW.md §2.1.
-- Màn hình **Approve & Publish** phim (module `cms-review`) phải hiển thị rõ trạng thái cổng tuân thủ (BR-10) — không cho bấm Publish nếu API trả về thiếu nhãn, disable nút + hiện lý do, không chỉ dựa vào lỗi 400 từ BE.
+- Màn hình **Approve & Publish** phim (module `cms-review`) phải hiển thị rõ trạng thái cổng tuân thủ (BR-35) — không cho bấm Publish nếu API trả về thiếu nhãn, disable nút + hiện lý do, không chỉ dựa vào lỗi 400 từ BE.
 - Mọi form chạm tiền/coin (điều chỉnh ví, refund) phải gửi kèm `Idempotency-Key` và show trạng thái loading chống double-submit.
 - Dùng TanStack Query cho toàn bộ data-fetching, không tự quản lý loading/error state thủ công bằng useState.
 - Tuân thủ **Web Interface Guidelines** khi review UI — dùng skill `web-design-guidelines` hoặc `.claude/skills/ui-ux-review/SKILL.md` trong repo này.

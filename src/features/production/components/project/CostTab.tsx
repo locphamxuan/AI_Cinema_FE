@@ -17,7 +17,7 @@ import { Empty, ErrorNote, Loading, Panel } from '@/components/data/ui';
 import { useProject } from './ProjectContext';
 
 /**
- * Production cost in VND (BR-45, BR-46): the budget the Admin set, what studios hold (the fee each brief offered,
+ * Production cost in VND (BR-40, BR-41): the budget the Admin set, what studios hold (the fee each brief offered,
  * or what a replaced studio kept) and what is left for a new fee. Studios are paid a fixed agreed fee, never a
  * share of revenue.
  */

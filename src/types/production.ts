@@ -73,7 +73,7 @@ export interface Episode {
   targetDurationSeconds: number;
   /** The day the Content Manager wants the studio to deliver; null only on very old episodes. */
   deliveryDeadline: string | null;
-  /** The studio's due date, set when the episode is handed off (BR-38). */
+  /** The studio's due date, set when the episode is handed off (BR-33). */
   dueDate: string | null;
   approvedMediaAssetId: string | null;
   coinPrice: number | null;
@@ -154,7 +154,7 @@ export interface ProjectDetail {
   seasons: Season[];
   ideaFiles: IdeaFile[];
   studioHandoffs: StudioHandoff[];
-  /** Budget, committed and left, in VND (BR-46). */
+  /** Budget, committed and left, in VND (BR-41). */
   cost: CostSummary;
   revision: RevisionSummary;
 }

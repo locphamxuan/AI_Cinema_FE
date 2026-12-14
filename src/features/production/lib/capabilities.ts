@@ -40,7 +40,7 @@ export interface ProjectCapabilities {
   price: boolean;
   /** Publish, schedule, take down or send back the Final Film. */
   publish: boolean;
-  /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-39). */
+  /** Cancel the project while no episode was published: its Content Manager or the overseeing Admin (BR-34). */
   canStop: boolean;
   /** Permanently delete the project and its movie (sensitive): the Admin. */
   canDelete: boolean;

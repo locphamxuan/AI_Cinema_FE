@@ -73,7 +73,7 @@ export const LABEL_TYPE: Record<LabelType, string> = {
   AI_ASSISTED: 'AI hỗ trợ',
 };
 
-/** Default text of each label, editable by the Content Manager (BR-40). */
+/** Default text of each label, editable by the Content Manager (BR-35). */
 export const LABEL_DEFAULT_TEXT: Record<LabelType, string> = {
   AI_GENERATED: 'Nội dung được tạo bởi AI',
   AI_EDITED: 'Nội dung được chỉnh sửa bằng AI',
@@ -132,7 +132,7 @@ export const UNPUBLISH_REASON: Record<UnpublishReason, string> = {
   BROKEN_SOURCE: 'Nguồn video hỏng',
 };
 
-/** Parts of an episode the studio may have made with AI (BR-41). */
+/** Parts of an episode the studio may have made with AI (BR-36). */
 export const AI_PARTS: { value: string; label: string }[] = [
   { value: 'image', label: 'Hình ảnh' },
   { value: 'video', label: 'Video' },

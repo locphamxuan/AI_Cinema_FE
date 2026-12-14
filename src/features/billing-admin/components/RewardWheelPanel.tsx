@@ -21,7 +21,7 @@ interface Rebalance {
 }
 
 /**
- * BR-09: the prizes of the lucky wheel. Each spin wins exactly one prize, so the prizes switched on add up to
+ * BR-07: the prizes of the lucky wheel. Each spin wins exactly one prize, so the prizes switched on add up to
  * exactly 100 %. A switch or a delete that would break it opens "Chia lại tỉ lệ" with that change applied, so the
  * Admin sets every chance in one save. Switching off keeps a prize in the list; delete removes it for good.
  */

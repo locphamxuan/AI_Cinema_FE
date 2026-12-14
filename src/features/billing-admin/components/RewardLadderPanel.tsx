@@ -12,7 +12,7 @@ import type { RewardRule } from '@/types/billing';
 import { MAX_LADDER_DAYS, RewardRuleModal } from './RewardRuleModal';
 
 /**
- * BR-05 / BR-09: the check-in schedule, as many days as the Admin sets (up to 31). One card per day shows the bonus Coins it pays and
+ * BR-04 / BR-07: the check-in schedule, as many days as the Admin sets (up to 31). One card per day shows the bonus Coins it pays and
  * whether it also gives a spin; switched-off rewards are listed under it so they can be turned back on.
  */
 export function RewardLadderPanel() {

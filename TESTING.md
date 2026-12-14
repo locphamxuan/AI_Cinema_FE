@@ -13,7 +13,7 @@
 
 ## Ưu tiên theo mức rủi ro nghiệp vụ
 
-1. **Cổng publish phim (MF-5, BR-10)** — E2E: publish phim thiếu nhãn → nút disable + hiện lý do; đủ nhãn → publish thành công.
+1. **Cổng publish phim (MF-5, BR-35)** — E2E: publish phim thiếu nhãn → nút disable + hiện lý do; đủ nhãn → publish thành công.
 2. **Guard theo permission** — Integration: user không có `movie:publish` không thấy/không bấm được nút Publish, kể cả gọi trực tiếp route.
 3. **Form ví/coin** — Integration: double-click nút submit chỉ gửi 1 request (kiểm tra qua MSW request count), có `Idempotency-Key` header.
 4. **Membership cancel** — Integration: hiển thị đúng thông báo trước/sau mốc 24h dựa trên `current_period_end` giả lập.
