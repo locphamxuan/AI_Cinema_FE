@@ -22,7 +22,7 @@ describe('application messages', () => {
       APPLICATION_MESSAGES.MSG13.message,
     );
     expect(
-      localizeApiError('The episode cannot be released yet (BR-19)', 409, ['review'], '/episodes/e1/publications'),
+      localizeApiError('The episode cannot be released yet (BR-16)', 409, ['review'], '/episodes/e1/publications'),
     ).toBe(APPLICATION_MESSAGES.MSG14.message);
     expect(
       localizeApiError('The request is invalid', 400, ['email must be an email'], '/auth/register'),
@@ -63,11 +63,11 @@ describe('application messages', () => {
     expect(localizeApiError(undefined, 429, undefined, '/movies')).toBe(APPLICATION_MESSAGES.MSG19.message);
     expect(localizeApiError(undefined, 500, undefined, '/movies')).toBe(APPLICATION_MESSAGES.MSG18.message);
   });
-  it('names what a release still misses (BR-19) instead of a generic refusal', () => {
+  it('names what a release still misses (BR-16) instead of a generic refusal', () => {
     expect(
-      localizeApiError('The episode cannot be released yet (BR-19)', 409, ['the movie synopsis', 'the movie age rating'], '/episodes/e1/publications'),
+      localizeApiError('The episode cannot be released yet (BR-16)', 409, ['the movie synopsis', 'the movie age rating'], '/episodes/e1/publications'),
     ).toBe('Chưa thể phát hành tập này. Còn thiếu: tóm tắt phim (điền ở tab Tổng quan); độ tuổi phim (điền ở tab Tổng quan).');
-    expect(localizeApiError('The episode cannot be released yet (BR-19)', 409, undefined, '/episodes/e1/publications')).toBe(
+    expect(localizeApiError('The episode cannot be released yet (BR-16)', 409, undefined, '/episodes/e1/publications')).toBe(
       APPLICATION_MESSAGES.MSG14.message,
     );
   });
@@ -75,8 +75,8 @@ describe('application messages', () => {
 
 describe('API messages in Vietnamese', () => {
   it('words a business refusal of the API in Vietnamese, values kept', () => {
-    expect(localizeApiError('Only a month that is over can be allocated', 409, undefined, '/finance')).toBe(
-      'Chỉ chia doanh thu cho tháng đã kết thúc.',
+    expect(localizeApiError('Only an episode unlock or a plan payment can be refunded', 409, undefined, '/finance')).toBe(
+      'Chỉ hoàn được Xu của một lần mở khoá tập hoặc thanh toán gói.',
     );
     expect(localizeApiError('Studio "Sao Việt" is deactivated', 409, undefined, '/projects')).toBe(
       'Hãng phim "Sao Việt" đã ngừng hoạt động.',
@@ -127,7 +127,6 @@ describe('API messages in Vietnamese', () => {
     expect(localizeApiError('The prizes switched on would add up to 112.5%, not 100%', 409, undefined, '/admin/reward-prizes')).toMatch(
       /sẽ là 112.5%, phải đúng 100%/,
     );
-    expect(localizeApiError('The flag is already ACCOUNT_LOCKED', 409, undefined, '/x')).toMatch(/Đã khoá tài khoản/);
     expect(
       localizeApiError('This bonus row could not be linked to its payment; refund the payment from its first row', 409, undefined, '/x'),
     ).toMatch(/dòng đầu tiên/);

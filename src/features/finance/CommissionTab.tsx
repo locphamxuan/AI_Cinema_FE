@@ -43,13 +43,9 @@ export function CommissionTab() {
       {ledgers.loading && !ledgers.data && <Loading />}
       {ledgers.data && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatCard
-            label="Hoa hồng hãng phim được hưởng"
-            value={vnd(sum((l) => l.commissionVnd))}
-            note={`${all.length} phim · Hãng phim`}
-          />
-          <StatCard label="Doanh thu mở khóa tập" value={vnd(sum((l) => l.netVnd))} note="Xu chính, đã trừ Xu hoàn" />
-          <StatCard label="Lượt mở khóa tập" value={sum((l) => l.unlockCount).toLocaleString('vi-VN')} note="Các tập do Hãng phim giao" />
+          <StatCard label="Hoa hồng hãng phim được hưởng" value={vnd(sum((l) => l.commissionVnd))} />
+          <StatCard label="Doanh thu mở khóa tập" value={vnd(sum((l) => l.netVnd))} />
+          <StatCard label="Lượt mở khóa tập" value={sum((l) => l.unlockCount).toLocaleString('vi-VN')} />
         </div>
       )}
       {ledgers.data && <CommissionChart ledgers={ledgers.data} />}

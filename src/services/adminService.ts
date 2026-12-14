@@ -63,7 +63,7 @@ export const adminService = {
     return apiClient.get<AccountPage>(accountsUrl(query));
   },
 
-  /** A staff account (Creator, Reviewer, Staff, Admin); members sign up themselves. */
+  /** A staff account (Content Manager, Staff, Admin); members sign up themselves. */
   createAccount(dto: { email: string; fullName: string; role: UserRole; password: string }): Promise<ApiResponse<AccountRow>> {
     return apiClient.post<AccountRow>(ROUTES.USERS, dto);
   },

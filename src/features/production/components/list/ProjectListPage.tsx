@@ -16,7 +16,7 @@ import { ErrorNote, Loading } from '@/components/data/ui';
 import { CreateProjectModal } from './CreateProjectModal';
 import { ProjectGrid } from './ProjectGrid';
 import { ProjectTable } from './ProjectTable';
-import { CreatorAnalyticsSection } from './CreatorAnalyticsSection';
+import { ProjectAnalyticsSection } from './ProjectAnalyticsSection';
 import { DataPagination } from '@/components/data/DataPagination';
 
 const FILTERS: { key: string; label: string; status?: MovieStatus[] }[] = [
@@ -41,7 +41,7 @@ const INTRO: Record<ProductionBase, string> = {
   '/admin': 'Mọi dự án trên nền tảng, chỉ xem. Quản trị viên có thể đổi Quản lý nội dung phụ trách hoặc huỷ dự án chưa phát hành tập nào.',
 };
 
-/** Projects the account may see (own projects of a Reviewer, assigned ones of a Creator, all for the Admin). */
+/** Projects the account may see (their own for a Content Manager, all for the Admin). */
 export function ProjectListPage() {
   const base = baseFromPath(usePathname());
   const router = useRouter();
@@ -171,7 +171,7 @@ export function ProjectListPage() {
         {projects.data && (
           <>
             {projects.data.data.length > 0 && (
-              <CreatorAnalyticsSection
+              <ProjectAnalyticsSection
                 projects={projects.data.data}
                 roleTitle={base === '/manager' ? 'Quản lý nội dung' : 'Quản trị viên'}
                 defaultCollapsed

@@ -11,7 +11,7 @@ import { ChangeStudioModal } from './HandoffModals';
 import { useProject } from './ProjectContext';
 
 /**
- * The studio of the project (BR-58, BR-59) and the studio change. Signing the contract opens the hand-off by itself;
+ * The studio of the project (BR-51, BR-52) and the studio change. Signing the contract opens the hand-off by itself;
  * the studio delivers each episode on Studio Web. 04/12/2026: the studio timeline of hand-offs left this tab.
  */
 export function StudioTab() {

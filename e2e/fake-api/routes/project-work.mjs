@@ -13,14 +13,14 @@ function newEpisode(db, movieId, seasonId, input, episodeNumber) {
     id: id(), movieId, seasonId, episodeNumber, title: input.title.trim(), synopsis: input.synopsis ?? null, script: input.script ?? null,
     thumbnailUrl: null, status: 'DRAFT', targetDurationSeconds: input.targetDurationSeconds, deliveryDeadline: input.deliveryDeadline,
     dueDate: null, approvedMediaAssetId: null, coinPrice: null,
-    isFreeForMember: false, finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
+    finalConfirmedAt: null, finalConfirmedById: null, finalRejectionNote: null,
     revisionStartedAt: null, createdAt: now(), updatedAt: now(),
   };
   db.episodes.push(episode);
   return episode;
 }
 
-// Stop an open project (BR-102), its Content Manager or the Admin as oversight: STOPPED with its reason, signed
+// Stop an open project (BR-34), its Content Manager or the Admin as oversight: STOPPED with its reason, signed
 // contract or not (05/12/2026: the separate cancel was merged into it); open rounds are withdrawn.
 on('POST', '/projects/:id/stop', ({ db, params, body, user }) => {
   const project = projectFor(db, params.id, user, can(db, user, 'project:oversee') ? 'read' : 'manager');

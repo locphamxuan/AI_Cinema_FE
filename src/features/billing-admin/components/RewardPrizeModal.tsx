@@ -7,22 +7,22 @@ import { FormField, fieldInputClass } from '@/components/ui/FormField';
 import { Modal } from '@/components/ui/Modal';
 import { useAction } from '@/hooks/useAction';
 import { rewardPrizeService } from '@/services/rewardPrizeService';
-import type { RewardPrize, RewardPrizeType } from '@/types/billing';
-import { MAX_PLAN_DAYS, MAX_REWARD_BONUS_COINS, activeTotal, formatChance, parsePercent, percentInput, totalProblem } from './rewardOdds';
+import type { RewardPrize } from '@/types/billing';
+import { MAX_REWARD_BONUS_COINS, activeTotal, formatChance, parsePercent, percentInput, totalProblem } from './rewardOdds';
 
 const isIntIn = (n: number, min: number, max = Number.MAX_SAFE_INTEGER) => Number.isInteger(n) && n >= min && n <= max;
 
 /** The prize key the BE needs (unique, never shown to the Admin): `bonus_50`, then `bonus_50_2`… */
-export function suggestPrizeCode(type: RewardPrizeType, amount: number, prizes: RewardPrize[]): string {
+export function suggestPrizeCode(amount: number, prizes: RewardPrize[]): string {
   const taken = new Set(prizes.map((p) => p.code.toLowerCase()));
-  const base = `${type === 'PLAN_DAYS' ? 'plan' : 'bonus'}_${amount}`;
+  const base = `bonus_${amount}`;
   let code = base;
   for (let i = 2; taken.has(code); i += 1) code = `${base}_${i}`;
   return code;
 }
 
 /**
- * Adds a prize to the wheel, or edits one (BR-09). The Admin types the chance in percent; the prizes switched on
+ * Adds a prize to the wheel, or edits one (BR-07). The Admin types the chance in percent; the prizes switched on
  * must still add up to exactly 100 % after the save, so the modal shows the new total and refuses otherwise. A
  * new prize can be added switched off and switched on later with "Chia lại tỉ lệ".
  */
@@ -43,19 +43,17 @@ export function RewardPrizeModal({
 }) {
   const [form, setForm] = useState({
     name: prize?.name ?? '',
-    type: (prize?.type ?? 'BONUS_COIN') as RewardPrizeType,
-    amount: String((prize?.type === 'PLAN_DAYS' ? prize.planDays : prize?.bonusCoins) ?? ''),
+    amount: String(prize?.bonusCoins ?? ''),
     chance: prize?.weight ? percentInput(prize.weight) : '',
     isActive: prize?.isActive ?? true,
   });
   const { busy, run } = useAction();
   const set = (patch: Partial<typeof form>) => setForm({ ...form, ...patch });
 
-  const plan = form.type === 'PLAN_DAYS';
   const amount = Number(form.amount);
   const weight = parsePercent(form.chance);
-  const amountOk = plan ? isIntIn(amount, 1, MAX_PLAN_DAYS) : isIntIn(amount, 1, MAX_REWARD_BONUS_COINS);
-  const defaultName = amountOk ? (plan ? `${amount} ngày gói Tháng` : `${amount} Xu thưởng`) : '';
+  const amountOk = isIntIn(amount, 1, MAX_REWARD_BONUS_COINS);
+  const defaultName = amountOk ? `${amount} Xu thưởng` : '';
   const name = form.name.trim() || defaultName;
 
   // Only a change of the chances on the wheel is checked, as the API does: renaming a prize never is.
@@ -69,18 +67,17 @@ export function RewardPrizeModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (weight === null) return;
-    const amountField = plan ? { planDays: amount } : { bonusCoins: amount };
     const done = prize
-      ? await run(() => rewardPrizeService.updatePrize(prize.id, { name, weight, isActive: form.isActive, ...amountField }), 'Đã lưu giải')
+      ? await run(() => rewardPrizeService.updatePrize(prize.id, { name, weight, isActive: form.isActive, bonusCoins: amount }), 'Đã lưu giải')
       : await run(
           () =>
             rewardPrizeService.createPrize({
-              code: suggestPrizeCode(form.type, amount, prizes),
+              code: suggestPrizeCode(amount, prizes),
               name,
-              type: form.type,
+              type: 'BONUS_COIN',
               weight,
               isActive: form.isActive,
-              ...amountField,
+              bonusCoins: amount,
             }),
           'Đã thêm giải vào vòng quay',
         );
@@ -93,16 +90,15 @@ export function RewardPrizeModal({
   return (
     <Modal open onClose={onClose} title={prize ? `Sửa giải: ${prize.name}` : 'Thêm giải vào vòng quay'}>
       <form onSubmit={submit} className="space-y-4 pt-1">
-        {/* The wheel gives bonus Coins only: a plan-days prize can no longer be added, only an old one edited. */}
         <FormField
-          label={plan ? `Số ngày gói Tháng (1–${MAX_PLAN_DAYS})` : `Số Xu thưởng (1–${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')})`}
+          label={`Số Xu thưởng (1–${MAX_REWARD_BONUS_COINS.toLocaleString('vi-VN')})`}
           error={form.amount && !amountOk ? 'Nhập số nguyên trong khoảng cho phép.' : null}
           required
         >
           <input
             type="number"
             min={1}
-            max={plan ? MAX_PLAN_DAYS : MAX_REWARD_BONUS_COINS}
+            max={MAX_REWARD_BONUS_COINS}
             step={1}
             value={form.amount}
             onChange={(e) => set({ amount: e.target.value })}

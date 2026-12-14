@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/format';
 import { productionPaths, type ProductionBase } from '../../lib/routes';
 import { CARD, StatusPill } from '@/components/data/ui';
 
-/** The projects as a table; a Creator sees who reviews each one, the others who creates it. */
+/** The projects as a table. */
 export function ProjectTable({ projects, base }: { projects: ProjectSummary[]; base: ProductionBase }) {
   const router = useRouter();
   return (

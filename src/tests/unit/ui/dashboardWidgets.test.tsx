@@ -57,7 +57,7 @@ describe('dashboard widgets', () => {
   });
 
   it('greets by name with the figures of the day', () => {
-    render(<GreetingCard label="Hồ sơ Reviewer" name="Lan" figures={[{ label: 'Chờ bạn xử lý', value: 4 }]} />);
+    render(<GreetingCard label="Hồ sơ Quản lý nội dung" name="Lan" figures={[{ label: 'Chờ bạn xử lý', value: 4 }]} />);
     expect(screen.getByRole('heading', { name: 'Xin chào, Lan' })).toBeInTheDocument();
     expect(screen.getByText('Chờ bạn xử lý').nextSibling).toHaveTextContent('4');
   });

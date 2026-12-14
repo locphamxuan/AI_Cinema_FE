@@ -9,7 +9,7 @@ import type { Publication, UnpublishMode, UnpublishReason } from '@/types/produc
 import { useAction } from '@/hooks/useAction';
 import { UNPUBLISH_MODE, UNPUBLISH_REASON } from '../../lib/labels';
 
-/** The Admin takes a live episode down (to fix it, or for good) or cancels a scheduled release (BR-52, BR-56). */
+/** The Admin takes a live episode down (to fix it, or for good) or cancels a scheduled release (BR-46, BR-49). */
 export function UnpublishModal({ publication, onClose, onDone }: { publication: Publication; onClose: () => void; onDone: () => Promise<void> }) {
   const live = publication.publishedAt !== null;
   const [mode, setMode] = useState<UnpublishMode>('REVISION');

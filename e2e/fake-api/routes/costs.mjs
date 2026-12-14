@@ -25,7 +25,7 @@ on('POST', '/projects/:id/costs/entries', ({ db, user, params, body }) => {
     if (amountVnd <= 0) throw refuse(400, 'The budget must be above 0 VND');
   } else {
     if (!budgetVnd) throw refuse(409, 'Set the budget first');
-    if (!String(body.reason ?? '').trim()) throw refuse(400, 'A correction needs a reason (BR-46)');
+    if (!String(body.reason ?? '').trim()) throw refuse(400, 'A correction needs a reason (BR-41)');
     if (budgetVnd + amountVnd < committedVnd) throw refuse(400, 'The budget cannot drop below what the studios hold');
   }
   db.costEntries.push({ id: id(), projectId: project.id, entryType: body.entryType, amountVnd, reason: body.reason ?? null, createdAt: now(), createdById: user.id });
@@ -33,7 +33,7 @@ on('POST', '/projects/:id/costs/entries', ({ db, user, params, body }) => {
   return ledger(db, project.id);
 }, ['CONTENT_MANAGER']);
 
-// ---- Hand-offs and the studio change (BR-58, BR-59) ----
+// ---- Hand-offs and the studio change (BR-51, BR-52) ----
 on('GET', '/projects/:id/handoffs', ({ db, user, params }) => {
   const project = projectFor(db, params.id, user);
   return db.handoffs.filter((h) => h.movieId === project.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((h) => handoffView(db, h));

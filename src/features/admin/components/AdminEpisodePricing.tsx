@@ -30,13 +30,12 @@ export function AdminEpisodePricing({
             {e.title && e.title !== `Tập ${e.episodeNumber}` ? ` - ${e.title}` : ''}
           </span>
           <CoinPriceForm
-            key={`${e.coinPrice}:${e.isFreeForMember}`}
+            key={String(e.coinPrice)}
             episode={e}
             released={e.status === 'PUBLISHED' || e.status === 'SCHEDULED'}
             range={range}
             busy={busy}
             onSavePrice={async (coinPrice) => after(await run(() => filmReportService.setPrice(e.id, coinPrice), 'Đã cập nhật giá Xu'))}
-            onSaveFree={async () => after(await run(() => filmReportService.setFree(e.id), 'Tập miễn phí cho thành viên'))}
           />
         </div>
       ))}

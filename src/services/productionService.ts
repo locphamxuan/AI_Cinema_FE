@@ -91,11 +91,6 @@ export const productionService = {
     form.append('file', file);
     return apiClient.postForm<{ posterUrl: string }>(R.POSTER(movieId), form);
   },
-  uploadThumbnail(episodeId: string, file: File) {
-    const form = new FormData();
-    form.append('file', file);
-    return apiClient.postForm<{ thumbnailUrl: string }>(R.EPISODE_THUMBNAIL(episodeId), form);
-  },
 
   /** IDEA travels with the studio brief; SYNOPSIS backs the summary for viewers; SCRIPT is one episode's script. */
   uploadIdeaFile(movieId: string, file: File, purpose: IdeaFilePurpose = 'IDEA', episodeId?: string) {
@@ -106,19 +101,17 @@ export const productionService = {
   },
   deleteIdeaFile: (movieId: string, fileId: string) => apiClient.delete<null>(R.IDEA_FILE(movieId, fileId)),
   downloadIdeaFile: (movieId: string, fileId: string) => apiClient.getBlob(R.IDEA_FILE_CONTENT(movieId, fileId)),
-  /** The poster image the studio sent: the Reviewer in charge or the Admin downloads it, then sets the poster. */
+  /** The poster image the studio sent: the Content Manager in charge or the Admin downloads it, then sets the poster. */
   downloadStudioPoster: (movieId: string) => apiClient.getBlob(R.STUDIO_POSTER_CONTENT(movieId)),
 
-  // ---- Production cost (VND, BR-45/46) ----
+  // ---- Production cost (VND, BR-40/41) ----
   getCosts: (movieId: string) => apiClient.get<CostLedger>(R.COSTS(movieId)),
-  /** Admin: BUDGET once, then CORRECTION with a reason; ADDITIONAL only comes from an approved cost request. */
+  /** Admin: BUDGET once, then CORRECTION with a reason. */
   addCostEntry: (movieId: string, entry: { entryType: 'BUDGET' | 'CORRECTION'; amountVnd: number; reason?: string }) =>
     apiClient.post<CostLedger>(R.COST_ENTRIES(movieId), entry),
 
   // ---- Media the studio delivered on Studio Web (steps 5–7, read-only here) ----
   listMedia: (episodeId: string) => apiClient.get<MediaAsset[]>(R.EPISODE_MEDIA(episodeId)),
-
-  // ---- Notes between the Creator holding an episode and the lead (BR-67) ----
 
   // ---- Review, AI label, compliance (steps 8–11) ----
   getReviewSheet: (mediaAssetId: string) => apiClient.get<ReviewSheet>(R.REVIEW_SHEET(mediaAssetId)),
@@ -128,15 +121,13 @@ export const productionService = {
     apiClient.post<ReviewSheet>(R.AI_LABELS(mediaAssetId), label),
   runCompliance: (mediaAssetId: string, input: ComplianceInput) => apiClient.post<ReviewSheet>(R.COMPLIANCE(mediaAssetId), input),
 
-  // ---- Final Film (MF-1 §5–6): the Reviewer confirms, the Admin publishes or sends it back ----
+  // ---- Final Film (MF-1 §5–6): the Content Manager confirms, the Admin publishes or sends it back ----
   confirmFinalFilm: (episodeId: string) => apiClient.post<Episode>(R.FINAL_CONFIRMATION(episodeId), {}),
   rejectFinalFilm: (episodeId: string, reason: string) =>
     apiClient.post<Episode>(R.FINAL_REJECTION(episodeId), { reason: reason.trim() }),
 
   // ---- Publishing (steps 12–16) ----
   setCoinPrice: (episodeId: string, coinPrice: number) => apiClient.patch<unknown>(R.COIN_PRICE(episodeId), { coinPrice }),
-  setAccessFlags: (episodeId: string, flags: { isFreeForMember: boolean }) =>
-    apiClient.patch<unknown>(R.ACCESS_FLAGS(episodeId), flags),
   listPublications: (episodeId: string) => apiClient.get<Publication[]>(R.PUBLICATIONS(episodeId)),
   publish: (episodeId: string, scheduledAt?: string) =>
     apiClient.post<Publication>(R.PUBLICATIONS(episodeId), scheduledAt ? { scheduledAt } : {}),

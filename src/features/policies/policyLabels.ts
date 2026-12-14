@@ -2,7 +2,7 @@ import { formatDay } from '@/lib/format';
 import type { Tone } from '@/features/production/lib/labels';
 import type { Policy, PolicyType } from '@/types/policy';
 
-/** Each type in plain words: what it covers and which compliance items the Reviewer checks against it (BE ComplianceService). */
+/** Each type in plain words: what it covers and which compliance items the Content Manager checks against it (BE ComplianceService). */
 export const POLICY_TYPES: Record<PolicyType, { label: string; purpose: string; usedFor: string }> = {
   AI_LABELING: {
     label: 'Gắn nhãn AI',

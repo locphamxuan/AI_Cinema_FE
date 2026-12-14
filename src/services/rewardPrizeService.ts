@@ -6,7 +6,6 @@ export interface CreateRewardPrizeDto {
   name: string;
   type: RewardPrizeType;
   bonusCoins?: number;
-  planDays?: number;
   /** Chance in basis points (10 000 = 100 %). */
   weight: number;
   /** false adds it switched off, to be switched on with a rebalance. */
@@ -16,7 +15,6 @@ export interface CreateRewardPrizeDto {
 export interface UpdateRewardPrizeDto {
   name?: string;
   bonusCoins?: number;
-  planDays?: number;
   weight?: number;
   isActive?: boolean;
 }

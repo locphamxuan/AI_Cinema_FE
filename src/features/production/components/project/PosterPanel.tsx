@@ -16,7 +16,7 @@ const IMAGE_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif';
 const POSTER_MAX_BYTES = 20 * 1024 * 1024;
 
 /**
- * The poster of the project (PNG, JPEG, WebP, GIF, BMP or AVIF, ≤ 20 MB) the catalog shows; the Reviewer uploads and
+ * The poster of the project (PNG, JPEG, WebP, GIF, BMP or AVIF, ≤ 20 MB) the catalog shows; the Content Manager uploads and
  * replaces it. The poster image the studio sent is downloaded here first, then uploaded as the poster.
  */
 export function PosterPanel({ canManage }: { canManage: boolean }) {

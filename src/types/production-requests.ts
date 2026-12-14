@@ -41,7 +41,7 @@ export interface CreateProjectInput {
   synopsis?: string;
   ageRating?: AgeRating;
   releaseYear?: number;
-  /** Active studio of the catalog (BR-59); it may also be picked on the Final Script. */
+  /** Active studio of the catalog (BR-52); it may also be picked on the Final Script. */
   studioId?: string;
   /** Production budget (VND, whole thousands): the ceiling of the contract the studio receives. */
   budgetVnd?: number;

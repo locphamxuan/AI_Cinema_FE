@@ -73,7 +73,7 @@ export const LABEL_TYPE: Record<LabelType, string> = {
   AI_ASSISTED: 'AI hỗ trợ',
 };
 
-/** Default text of each label, editable by the Reviewer (BR-40). */
+/** Default text of each label, editable by the Content Manager (BR-35). */
 export const LABEL_DEFAULT_TEXT: Record<LabelType, string> = {
   AI_GENERATED: 'Nội dung được tạo bởi AI',
   AI_EDITED: 'Nội dung được chỉnh sửa bằng AI',
@@ -103,7 +103,6 @@ export const COMPLIANCE_RESULT: Record<ComplianceResult, Label> = {
 
 export const COST_ENTRY: Record<CostEntryType, string> = {
   BUDGET: 'Ngân sách ban đầu',
-  ADDITIONAL: 'Cấp thêm theo yêu cầu',
   CORRECTION: 'Điều chỉnh',
 };
 
@@ -132,7 +131,7 @@ export const UNPUBLISH_REASON: Record<UnpublishReason, string> = {
   BROKEN_SOURCE: 'Nguồn video hỏng',
 };
 
-/** Parts of an episode the studio may have made with AI (BR-41). */
+/** Parts of an episode the studio may have made with AI (BR-36). */
 export const AI_PARTS: { value: string; label: string }[] = [
   { value: 'image', label: 'Hình ảnh' },
   { value: 'video', label: 'Video' },
@@ -147,23 +146,13 @@ export const EVENT_LABEL: Record<string, string> = {
   PROJECT_CREATED: 'Tạo dự án',
   PROJECT_UPDATED: 'Sửa thông tin dự án',
   IDEA_FILE_UPLOADED: 'Tải lên tệp ý tưởng',
-  IDEA_FILE_DELETED: 'Xoá tệp ý tưởng',
   IDEA_FILE_REMOVED: 'Xoá tệp ý tưởng',
   SEASON_UPDATED: 'Sửa thông tin mùa phim',
   EPISODE_UPDATED: 'Sửa thông tin tập phim',
   EPISODE_DELETED: 'Xoá tập phim',
-  EPISODE_FLAGS_SET: 'Đổi tập miễn phí / cần mở khoá',
-  PRICE_CHANGE_ASKED: 'Đề nghị đổi giá Xu',
   COST_BUDGET_SET: 'Đặt ngân sách sản xuất',
-  COST_ADDED: 'Cấp thêm chi phí sản xuất',
   COST_CORRECTED: 'Điều chỉnh ngân sách sản xuất',
-  COST_REQUESTED: 'Yêu cầu thêm chi phí sản xuất',
-  COST_REQUEST_APPROVED: 'Quản trị viên duyệt yêu cầu thêm chi phí',
-  COST_REQUEST_REJECTED: 'Quản trị viên từ chối yêu cầu thêm chi phí',
   PROJECT_ASSIGNED: 'Giao Quản lý nội dung phụ trách',
-  SCRIPT_SUBMITTED: 'Lưu bản kịch bản',
-  SCRIPT_REVIEWED: 'Kiểm tra kịch bản',
-  SCRIPT_REVISION_REQUESTED: 'Yêu cầu sửa kịch bản',
   SCRIPT_FINALIZED: 'Hoàn tất kịch bản',
   CONTRACT_SENT: 'Gửi hợp đồng mẫu cho Hãng phim',
   CONTRACT_PROPOSED: 'Hãng phim báo giá và ký',
@@ -179,11 +168,6 @@ export const EVENT_LABEL: Record<string, string> = {
   STUDIO_CREATED: 'Thêm Hãng phim vào danh mục',
   STUDIO_UPDATED: 'Sửa Hãng phim',
   STUDIO_DELETED: 'Xoá Hãng phim',
-  CREATOR_ADDED: 'Thêm người phụ trách tập vào dự án',
-  CREATOR_REMOVED: 'Gỡ người phụ trách tập khỏi dự án',
-  EPISODE_ASSIGNED: 'Giao người phụ trách tập',
-  EPISODE_DELEGATED: 'Chuyển người phụ trách tập',
-  EPISODE_NOTE_SENT: 'Ghi chú về tập',
   PROJECT_STOPPED: 'Dừng dự án',
   PROJECT_COMPLETED: 'Hoàn tất dự án',
   PROJECT_UNDER_REVISION: 'Dự án có tập đang sửa',
@@ -197,10 +181,6 @@ export const EVENT_LABEL: Record<string, string> = {
   COMPLIANCE_FAILED: 'Không đạt kiểm tra tuân thủ',
   EPISODE_PRICED: 'Đặt giá Xu',
   PRICE_OUT_OF_RANGE: 'Giá Xu ngoài khoảng',
-  PROJECT_CHANGE_REQUESTED: 'Gửi đề xuất cho Quản trị viên',
-  PROJECT_CHANGE_APPROVED: 'Quản trị viên duyệt đề xuất',
-  PROJECT_CHANGE_ACCEPTED: 'Quản trị viên duyệt đề xuất',
-  PROJECT_CHANGE_REJECTED: 'Quản trị viên từ chối đề xuất',
   EPISODE_SCHEDULED: 'Lên lịch phát hành',
   EPISODE_PUBLISHED: 'Phát hành tập',
   EPISODE_UNPUBLISHED: 'Gỡ tập',

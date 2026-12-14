@@ -49,7 +49,7 @@ export interface MediaAsset {
   submissionNote: string | null;
   lastCheckedAt: string | null;
   createdAt: string;
-  /** The Creator who uploaded what the studio delivered. */
+  /** The studio account that delivered the version. */
   submittedBy: Person;
   /** The hand-off that covered the episode when the Submission was uploaded. */
   studioHandoff: { id: string; studio: { id: string; name: string } } | null;

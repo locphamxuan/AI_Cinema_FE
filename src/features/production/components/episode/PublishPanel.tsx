@@ -20,9 +20,9 @@ import { UnpublishModal } from './UnpublishModal';
 /** The highest Coin price the API accepts for one episode (SetCoinPriceRequestDto). */
 
 /**
- * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-29, BR-47; the API
- * answers 400 PRICE_OUT_OF_RANGE otherwise) and the free flags (BR-03/19), releases the Final Film now or on a
- * schedule once it was confirmed, and takes an episode down (BR-52, BR-56).
+ * Steps 12–16: the Content Manager in charge sets the Coin price inside the Admin's range (BR-26, BR-42; the API
+ * answers 400 PRICE_OUT_OF_RANGE otherwise; every episode is paid, BR-03), releases the Final Film now or on a
+ * schedule once it was confirmed, and takes an episode down (BR-46, BR-49).
  */
 export function PublishPanel({
   episode,
@@ -62,13 +62,6 @@ export function PublishPanel({
   const releaseBlocked = episode.coinPrice === null || awaitingFinal || unfinished.length > 0;
   const active = publications.data?.find((p) => !p.unpublishedAt);
 
-  // Free for members means no price (owner, 2026-12-01); the form saves it only when its button is pressed.
-  const saveFree = async () => {
-    const done = await run(() => productionService.setAccessFlags(episode.id, { isFreeForMember: true }), 'Tập miễn phí cho thành viên');
-    if (done) await onChanged();
-    return !!done;
-  };
-
   const savePrice = async (coinPrice: number) => {
     const done = await run(() => productionService.setCoinPrice(episode.id, coinPrice), 'Đã lưu giá Xu');
     if (done) await onChanged();
@@ -90,29 +83,27 @@ export function PublishPanel({
   return (
     <Panel
       title="Định giá & phát hành"
-      description="Quản lý nội dung phụ trách đặt giá Xu trong khoảng Quản trị viên cho phép và quyền xem miễn phí, rồi phát hành Phim bản cuối đã xác nhận và có giá Xu."
+      description="Quản lý nội dung phụ trách đặt giá Xu trong khoảng Quản trị viên cho phép, rồi phát hành Phim bản cuối đã xác nhận và có giá Xu."
     >
       <div className="space-y-5 text-xs">
         {canPrice ? (
           <div className="space-y-2">
             <CoinPriceForm
-              key={`${episode.coinPrice}:${episode.isFreeForMember}`}
+              key={String(episode.coinPrice)}
               episode={episode}
               released={isIn(episode.status, ['PUBLISHED', 'SCHEDULED'])}
               range={min !== undefined && max !== undefined ? { min, max } : undefined}
               busy={busy}
               onSavePrice={savePrice}
-              onSaveFree={saveFree}
             />
             <p className="text-[11px] text-muted-foreground">
-              Chọn miễn phí: mọi thành viên xem được, không cần Xu. Không chọn: nhập giá Xu; thành viên mua tập bằng Xu
-              hoặc xem bằng gói Tháng. Giá mới chỉ áp dụng cho lượt mua sau đó.
+              Mọi tập đều có giá Xu: thành viên mua tập bằng Xu hoặc xem bằng gói Tháng, Hãng phim hưởng hoa hồng trên
+              mỗi lượt mở khoá. Giá mới chỉ áp dụng cho lượt mua sau đó.
             </p>
           </div>
         ) : (
           <div className="space-y-1 text-muted-foreground">
-            <p>Giá Xu: {episode.isFreeForMember ? 'Miễn phí' : formatNumber(episode.coinPrice)}</p>
-            {episode.isFreeForMember && <p className="text-muted-foreground">Miễn phí cho mọi thành viên</p>}
+            <p>Giá Xu: {formatNumber(episode.coinPrice)}</p>
           </div>
         )}
 
@@ -184,7 +175,6 @@ export function PublishPanel({
         description={`${heading} sẽ hiện với thành viên trên ứng dụng.`}
         details={[
           ['Giá Xu', formatNumber(episode.coinPrice)],
-          ['Miễn phí cho mọi thành viên', episode.isFreeForMember ? 'Có' : 'Không'],
           ...(confirming === 'schedule' && scheduleAt ? [['Thời điểm', formatDateTime(localDateTimeToIso(scheduleAt))] as [string, string]] : []),
         ]}
         consequence="Thành viên mua hoặc xem tập theo giá trên. Muốn dừng phải gỡ tập (người đã mua được hoàn Xu nếu gỡ hẳn)."

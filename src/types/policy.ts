@@ -1,4 +1,4 @@
-/** BE `PolicyDto` (GET /policies): the rules a Reviewer follows when labelling and checking an episode. */
+/** BE `PolicyDto` (GET /policies): the rules a Content Manager follows when labelling and checking an episode. */
 export type PolicyType = 'AI_LABELING' | 'CONTENT_POLICY' | 'LEGAL';
 
 export interface Policy {

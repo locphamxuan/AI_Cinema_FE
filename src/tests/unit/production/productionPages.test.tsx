@@ -99,7 +99,7 @@ describe('ProjectDetailPage', () => {
     expect(within(season).queryByRole('button', { name: 'Sửa tập 1' })).not.toBeInTheDocument();
   });
 
-  it('lets the Admin reassign the Content Manager and stop the project, but not edit directly (BR-55)', async () => {
+  it('lets the Admin reassign the Content Manager and stop the project, but not edit directly (BR-10)', async () => {
     open();
     signInAs('admin');
     routeFetch({ '/projects/m1': project() });

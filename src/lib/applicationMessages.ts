@@ -58,8 +58,8 @@ export const APPLICATION_MESSAGES = {
   },
   MSG13: {
     type: 'Inline or toast',
-    scenario: 'An attempt is made to purchase an unpublished, free, or already-unlocked episode.',
-    message: 'Không thể mua tập này. Tập có thể chưa phát hành, miễn phí hoặc đã được mở khoá.',
+    scenario: 'An attempt is made to purchase an unpublished or already-unlocked episode.',
+    message: 'Không thể mua tập này. Tập có thể chưa phát hành hoặc đã được mở khoá.',
   },
   MSG14: {
     type: 'Inline or toast',
@@ -93,15 +93,15 @@ export const APPLICATION_MESSAGES = {
   },
 } as const;
 
-/** BR-19: what the backend still misses before a release, named in Vietnamese for the Content Manager in charge. */
+/** BR-16: what the backend still misses before a release, named in Vietnamese for the Content Manager in charge. */
 const RELEASE_BLOCKERS: Record<string, string> = {
   'an approved media version': 'bản phim đã được duyệt',
-  'the Final Film confirmation of the Reviewer': 'xác nhận Phim bản cuối',
-  'a Coin price (BR-29)': 'giá Xu của tập',
+  'the Final Film confirmation of the Content Manager': 'xác nhận Phim bản cuối',
+  'a Coin price (BR-26)': 'giá Xu của tập',
   'the movie synopsis': 'tóm tắt phim (điền ở tab Tổng quan)',
   'the movie age rating': 'độ tuổi phim (điền ở tab Tổng quan)',
-  'an AI label (BR-40)': 'nhãn AI của bản phim',
-  'a passed compliance check (BR-42)': 'kết quả kiểm tra tuân thủ',
+  'an AI label (BR-35)': 'nhãn AI của bản phim',
+  'a passed compliance check (BR-37)': 'kết quả kiểm tra tuân thủ',
 };
 
 function releaseBlockedMessage(rawDetails: unknown): string {
@@ -135,7 +135,6 @@ export function localizeApiError(
     ['EPISODE_NOT_PUBLISHED', 'EPISODE_NOT_PRICED', 'ACCESS_ALREADY_OWNED'].includes(String(reason)) ||
     normalized.includes('episode is not published') ||
     normalized.includes('episode has no coin price') ||
-    normalized.includes('episode is free') ||
     normalized.includes('episode is already unlocked')
   ) {
     return APPLICATION_MESSAGES.MSG13.message;

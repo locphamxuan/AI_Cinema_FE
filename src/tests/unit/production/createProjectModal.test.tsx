@@ -32,7 +32,7 @@ it('lets a Content Manager create a project with its studio, without seasons, an
   await userEvent.selectOptions(screen.getByLabelText('Loại phim'), 'FEATURE_FILM');
   await userEvent.type(screen.getByLabelText(/Ý tưởng phim/), 'Một thị trấn bị phong toả sau dịch bệnh lạ.');
   await userEvent.click(await screen.findByRole('button', { name: 'Kinh dị' }));
-  // No Reviewer or Creator to pick any more: the Content Manager who creates the project owns it.
+  // Nobody to pick any more: the Content Manager who creates the project owns it.
   expect(screen.queryByLabelText(/Reviewer/)).toBeNull();
   expect(screen.queryByLabelText(/Creator/)).toBeNull();
   await userEvent.selectOptions(screen.getByLabelText('Hãng phim (tuỳ chọn)'), await screen.findByRole('option', { name: 'Lumen Studio' }));

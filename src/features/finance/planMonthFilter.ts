@@ -3,7 +3,7 @@ import type { PlanMonth } from '@/types/finance';
 /** Which months of Monthly-plan revenue the chart shows: the latest twelve with payments, or a span of one year. */
 export type PlanMonthFilter = { year: null } | { year: number; from: number; to: number };
 
-export const LATEST = 12;
+const LATEST = 12;
 export const ALL_LATEST: PlanMonthFilter = { year: null };
 
 /** The years that had a payment, newest first. */

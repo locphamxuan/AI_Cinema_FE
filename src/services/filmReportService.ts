@@ -9,7 +9,4 @@ export const filmReportService = {
   /** The Admin reprices a listed episode (BE PATCH /admin/episodes/:id/coin-price, in the Admin range). */
   setPrice: (episodeId: string, coinPrice: number) =>
     apiClient.patch<unknown>(`/admin/episodes/${encodeURIComponent(episodeId)}/coin-price`, { coinPrice }),
-  /** The Admin makes a listed episode free for members. */
-  setFree: (episodeId: string) =>
-    apiClient.patch<unknown>(`/admin/episodes/${encodeURIComponent(episodeId)}/access-flags`, { isFreeForMember: true }),
 };
