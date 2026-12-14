@@ -44,10 +44,8 @@ export type ComplianceCheckType = 'AI_LABEL_PRESENCE' | 'DECREE_142_NOTICE' | 'C
 export type ComplianceResult = 'PENDING' | 'PASS' | 'FAIL';
 export type StudioMilestoneStatus =
   | 'BRIEF_SENT'
-  | 'STUDIO_ACCEPTED'
   | 'IN_PROGRESS'
   | 'DELIVERED'
-  | 'STUDIO_DECLINED'
   | 'SUPERSEDED';
 export type HandoffMaterialKind = 'BRIEF' | 'SCRIPT' | 'REFERENCE' | 'OTHER';
 export type UnpublishMode = 'REVISION' | 'REMOVAL';

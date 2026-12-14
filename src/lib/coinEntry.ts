@@ -10,8 +10,6 @@ export const COIN_ENTRY_LABEL: Record<CoinEntryType, string> = {
   REWARD_SPIN: 'Vòng quay',
   SIGNUP_BONUS: 'Thưởng đăng ký',
   REFUND: 'Hoàn Xu',
-  BONUS_EXPIRY: 'Xu thưởng hết hạn',
-  ADJUSTMENT: 'Điều chỉnh',
 };
 
 export const COIN_ENTRY_TYPES = Object.keys(COIN_ENTRY_LABEL) as CoinEntryType[];
@@ -28,7 +26,6 @@ const DESCRIPTIONS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^Renewal cycle (\d+)$/, (m) => `Gia hạn chu kỳ ${m[1]}`],
   [/^Unlocked one episode$/, () => 'Mở khoá một tập phim'],
   [/^Bonus Coins of a new account$/, () => 'Xu thưởng cho tài khoản mới'],
-  [/^Bonus Coins expired on (\d{4})-(\d{2})-(\d{2})$/, (m) => `Xu thưởng hết hạn ngày ${m[3]}/${m[2]}/${m[1]}`],
   [/^Refund: the content was taken down for good \((.+)\)$/, (m) => `Hoàn Xu: tập phim đã bị gỡ hẳn (${m[1]})`],
 ];
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { swapPreview } from '@/features/production/lib/studioSwap';
 
-type Status = 'BRIEF_SENT' | 'STUDIO_ACCEPTED' | 'IN_PROGRESS' | 'DELIVERED' | 'STUDIO_DECLINED' | 'SUPERSEDED';
+type Status = 'BRIEF_SENT' | 'IN_PROGRESS' | 'DELIVERED' | 'SUPERSEDED';
 
 const handoff = (seasonId: string | null, milestoneStatus: Status, offeredFeeVnd: number) => ({ seasonId, milestoneStatus, offeredFeeVnd });
 const cost = (remainingVnd: number) => ({ budgetVnd: 0, committedVnd: 0, remainingVnd });

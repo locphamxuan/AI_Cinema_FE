@@ -106,7 +106,7 @@ export const productionService = {
 
   // ---- Production cost (VND, BR-40/41) ----
   getCosts: (movieId: string) => apiClient.get<CostLedger>(R.COSTS(movieId)),
-  /** Admin: BUDGET once, then CORRECTION with a reason; ADDITIONAL only comes from an approved cost request. */
+  /** Admin: BUDGET once, then CORRECTION with a reason. */
   addCostEntry: (movieId: string, entry: { entryType: 'BUDGET' | 'CORRECTION'; amountVnd: number; reason?: string }) =>
     apiClient.post<CostLedger>(R.COST_ENTRIES(movieId), entry),
 

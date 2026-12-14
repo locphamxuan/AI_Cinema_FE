@@ -91,7 +91,6 @@ export function SubscriptionsPanel() {
                   </td>
                   <td className="py-2">
                     {row.plan.name}
-                    {row.source === 'REWARD' && <span className="ml-1 text-xs text-primary">(vòng quay)</span>}
                   </td>
                   <td className="py-2">
                     <StatusPill {...SUBSCRIPTION_STATUS[row.status]} />
@@ -165,7 +164,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string; onClose: ()
 function SubscriptionFacts({ sub }: { sub: AdminSubscription }) {
   const facts: [string, string][] = [
     ['Thành viên', `${sub.user.fullName} · ${sub.user.email}`],
-    ['Gói', `${sub.plan.name}${sub.source === 'REWARD' ? ' (tặng từ vòng quay)' : ''}`],
+    ['Gói', sub.plan.name],
     ['Trạng thái', SUBSCRIPTION_STATUS[sub.status].label + (sub.endReason ? ` - ${END_REASON[sub.endReason]}` : '')],
     ['Bắt đầu', formatDateTime(sub.startedAt)],
     ['Hết kỳ hiện tại', formatDateTime(sub.currentPeriodEnd)],

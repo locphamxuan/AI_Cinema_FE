@@ -8,9 +8,7 @@ export type CoinEntryType =
   | 'REWARD_SPIN'
   | 'PLAN_PAYMENT'
   | 'PLAN_RENEWAL'
-  | 'REFUND'
-  | 'BONUS_EXPIRY'
-  | 'ADJUSTMENT';
+  | 'REFUND';
 
 export type StatementKind = 'ALL' | 'MAIN' | 'BONUS';
 
@@ -81,7 +79,7 @@ export interface AdminWallet {
   lots: CoinLot[];
 }
 
-export type PlanPeriod = 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export type PlanPeriod = 'MONTHLY';
 
 /** GET /admin/membership-plans */
 export interface AdminPlan {
@@ -128,7 +126,7 @@ export type SubscriptionEndReason = 'CANCELLED_BY_MEMBER' | 'CANCELLED_BY_ADMIN'
 export interface AdminSubscription {
   id: string;
   status: SubscriptionStatus;
-  source: 'PURCHASE' | 'REWARD';
+  source: 'PURCHASE';
   autoRenew: boolean;
   priceCoins: number;
   startedAt: string;
@@ -148,7 +146,7 @@ export interface SubscriptionCycle {
   periodStart: string;
   periodEnd: string;
   priceCoins: number;
-  status: 'PAID' | 'FAILED' | 'SKIPPED' | 'REFUNDED';
+  status: 'PAID' | 'FAILED' | 'REFUNDED';
   mainCoinsCharged: number;
   bonusCoinsCharged: number;
   failureReason: string | null;
@@ -201,7 +199,7 @@ export interface RewardRuleInput {
 }
 
 /** GET /admin/reward-prizes - a prize of the reward wheel. */
-export type RewardPrizeType = 'BONUS_COIN' | 'PLAN_DAYS';
+export type RewardPrizeType = 'BONUS_COIN';
 
 export interface RewardPrize {
   id: string;
@@ -209,7 +207,6 @@ export interface RewardPrize {
   name: string;
   type: RewardPrizeType;
   bonusCoins: number | null;
-  planDays: number | null;
   /** Admin only: chance in basis points (1 = 0,01 %, 10 000 = 100 %). */
   weight?: number;
   chancePercent?: number;

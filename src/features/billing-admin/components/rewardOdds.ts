@@ -45,6 +45,6 @@ export function evenSplit(count: number): number[] {
 }
 
 /** What the prize pays, in plain words. */
-export function prizeReward(prize: Pick<RewardPrize, 'type' | 'bonusCoins' | 'planDays'>): string {
-  return prize.type === 'PLAN_DAYS' ? `${prize.planDays} ngày gói Tháng` : `${prize.bonusCoins} Xu thưởng`;
+export function prizeReward(prize: Pick<RewardPrize, 'bonusCoins'>): string {
+  return `${prize.bonusCoins} Xu thưởng`;
 }
