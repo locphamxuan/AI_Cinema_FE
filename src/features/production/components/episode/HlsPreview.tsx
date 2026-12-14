@@ -5,9 +5,10 @@ import Hls from 'hls.js';
 
 /**
  * Plain HLS player for reviewing a delivered version (self-hosted renditions or the studio's link).
- * hls.js comes first: self-hosted versions are AES-128 encrypted, and the native HLS player newer desktop Chrome
- * reports through canPlayType loads the playlists and segments but never decrypts them. The native player is only
- * the fallback where Media Source Extensions are missing (Safari on iPhone).
+ * hls.js comes first: the playlist lives on the API and its segments on the playback Worker, and the native HLS player
+ * newer desktop Chrome reports through canPlayType refuses a playlist whose segments sit on another origin when the
+ * <video> has no CORS mode (checked on Chrome 158). The native player is only the fallback where Media Source
+ * Extensions are missing (Safari on iPhone).
  */
 export function HlsPreview({ src }: { src: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);

@@ -32,7 +32,7 @@ describe('HlsPreview (Content Manager preview player)', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('plays through hls.js even when the browser also reports native HLS (encrypted versions need hls.js)', () => {
+  it('plays through hls.js even when the browser also reports native HLS (it refuses segments on another origin)', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('maybe');
     const { container } = render(<HlsPreview src={SRC} />);
     expect(hls.instances).toHaveLength(1);
