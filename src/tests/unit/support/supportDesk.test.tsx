@@ -73,6 +73,25 @@ describe('Support queue', () => {
     });
   });
 
+  it('shows the AI note for Staff apart from the reply box, and keeps the box when the draft was dropped', async () => {
+    signInAs('staff');
+    const note = 'AI định xin mật khẩu, mã xác nhận hoặc số thẻ của thành viên nên bản nháp đã bị bỏ.';
+    routeFetch({
+      '/admin/support/conversations': page([CASE]),
+      '/admin/support/conversations/c1': { conversation: { ...CASE, status: 'STAFF_HANDLING' }, messages: MESSAGES },
+      '/admin/support/conversations/c1/ai-suggestion': { draft: '', staffNote: note, confidence: 0, grounded: true, sources: [] },
+    });
+    render(<StaffSupportWorkspace />);
+    await userEvent.click(await within(screen.getByRole('region', { name: 'Hàng chờ hỗ trợ' })).findByText('Nguyễn An'));
+    const detail = screen.getByRole('region', { name: 'Chi tiết yêu cầu' });
+    const box = await within(detail).findByLabelText('Trả lời thành viên');
+    await userEvent.type(box, 'Chào bạn');
+
+    await userEvent.click(within(detail).getByRole('button', { name: /Gợi ý bằng AI/ }));
+    expect(await within(detail).findByRole('note', { name: 'Ghi chú AI cho nhân viên' })).toHaveTextContent(note);
+    expect(box).toHaveValue('Chào bạn');
+  });
+
   it('switches between the three queues and resolves a case for the member to confirm', async () => {
     signInAs('staff');
     const handled = { ...CASE, status: 'STAFF_HANDLING', assignedAgentId: useAppStore.getState().user?.id ?? null };
