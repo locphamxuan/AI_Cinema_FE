@@ -62,7 +62,10 @@ export interface AiSource {
 }
 
 export interface StaffAiSuggestion {
+  /** Empty when the AI dropped its draft; `staffNote` then says why. */
   draft: string;
+  /** For Staff only, never sent to the member. */
+  staffNote?: string | null;
   confidence: number;
   grounded: boolean;
   sources: AiSource[];

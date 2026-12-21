@@ -11,7 +11,8 @@ type Mode = 'reply' | 'note';
 
 /**
  * Reply to the member or leave an internal note. "Gợi ý bằng AI" drafts a reply into the box from the knowledge
- * base and the member's data; nothing reaches the member until Staff sends it.
+ * base and the member's data; nothing reaches the member until Staff sends it. The AI's note for Staff (what it checked,
+ * what Staff must do, why a draft was dropped) is shown apart and never goes into the box.
  */
 export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: string; canSuggest: boolean; onSent: () => Promise<void> }) {
   const [mode, setMode] = useState<Mode>('reply');
@@ -25,7 +26,8 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
     if (res) {
       const s = res as StaffAiSuggestion;
       setSuggestion(s);
-      setContent(s.draft);
+      // A dropped draft leaves what Staff already typed; the note below says why.
+      if (s.draft) setContent(s.draft);
       setMode('reply');
     }
   };
@@ -63,6 +65,12 @@ export function StaffCaseComposer({ caseId, canSuggest, onSent }: { caseId: stri
           Bản nháp AI · độ tin cậy {Math.round(suggestion.confidence * 100)}%
           {!suggestion.grounded && ' · không có bài kiến thức liên quan, kiểm tra kỹ trước khi gửi'}
           {suggestion.sources.length > 0 && ` · nguồn: ${suggestion.sources.map((s) => s.title).join(', ')}`}
+        </p>
+      )}
+      {suggestion?.staffNote && (
+        <p role="note" aria-label="Ghi chú AI cho nhân viên" className="whitespace-pre-line rounded-md border border-warning/40 bg-warning/5 p-2 text-xs">
+          <span className="font-medium">Chỉ nhân viên thấy: </span>
+          {suggestion.staffNote}
         </p>
       )}
 
